@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BookOpen, ClipboardCheck, Layers, Network, Search } from 'lucide-react';
 import rawStudyData from './data/studyData.json';
 import type {
+  ContextDrawerTarget,
   CorpusRecord,
   MaterialsManifest,
   MockAttemptRecord,
@@ -10,6 +11,7 @@ import type {
   MockPracticeState,
   MockQuestion,
   PptCorpusRecord,
+  ProblemAttemptRecord,
   StudyData,
   UserAnnotationState,
 } from './types';
@@ -40,25 +42,37 @@ function readUrlParams() {
   const chapter = params.get('chapter') || 'all';
   const card = params.get('card') || studyData.knowledgeCards[0]?.id || '';
   const problem = params.get('problem') || studyData.problems[0]?.id || '';
-  const mode: 'guided' | 'blind' =
-    params.get('mode') === 'blind' ? 'blind' : 'guided';
+  const rawMode = params.get('mode');
+  const mode: 'practice' | 'guided' | 'blind' =
+    rawMode === 'practice' || rawMode === 'blind' ? rawMode : 'guided';
   return { view, chapter, card, problem, mode };
 }
 
 function loadUserState(): UserAnnotationState {
+  const empty: UserAnnotationState = {
+    checkedIds: {},
+    customNotes: {},
+    solvedProblems: {},
+    problemDrafts: {},
+    problemMcqPicks: {},
+    problemRatings: {},
+    problemAttempts: {},
+  };
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return { checkedIds: {}, customNotes: {}, solvedProblems: {} };
-    }
+    if (!raw) return empty;
     const parsed = JSON.parse(raw) as Partial<UserAnnotationState>;
     return {
       checkedIds: parsed.checkedIds ?? {},
       customNotes: parsed.customNotes ?? {},
       solvedProblems: parsed.solvedProblems ?? {},
+      problemDrafts: parsed.problemDrafts ?? {},
+      problemMcqPicks: parsed.problemMcqPicks ?? {},
+      problemRatings: parsed.problemRatings ?? {},
+      problemAttempts: parsed.problemAttempts ?? {},
     };
   } catch {
-    return { checkedIds: {}, customNotes: {}, solvedProblems: {} };
+    return empty;
   }
 }
 
@@ -100,7 +114,7 @@ export default function App() {
   const [selectedChapter, setSelectedChapter] = useState<string>(initial.chapter);
   const [selectedCardId, setSelectedCardId] = useState<string>(initial.card);
   const [selectedProblemId, setSelectedProblemId] = useState<string>(initial.problem);
-  const [studyMode, setStudyMode] = useState<'guided' | 'blind'>(initial.mode);
+  const [studyMode, setStudyMode] = useState<'practice' | 'guided' | 'blind'>(initial.mode);
   const [userState, setUserState] = useState<UserAnnotationState>(() => loadUserState());
   const [mockPractice, setMockPractice] = useState<MockPracticeState>(() =>
     loadMockPracticeState()
@@ -129,11 +143,8 @@ export default function App() {
   const [mockLoading, setMockLoading] = useState<boolean>(false);
   const [mockError, setMockError] = useState<string | null>(null);
 
-  // Context drawer state
-  const [drawerTarget, setDrawerTarget] = useState<{
-    corpusId: string;
-    highlight?: string;
-  } | null>(null);
+  // Unified Context Drawer state (Textbook Word OR PPT Slide)
+  const [drawerTarget, setDrawerTarget] = useState<ContextDrawerTarget | null>(null);
 
   // Sync URL query params
   useEffect(() => {
@@ -226,16 +237,26 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if ((activeView === 'reader' || drawerTarget) && !corpus && !corpusLoading && !corpusError) {
+    if (
+      (activeView === 'reader' || drawerTarget?.kind === 'textbook') &&
+      !corpus &&
+      !corpusLoading &&
+      !corpusError
+    ) {
       void fetchCorpus();
     }
   }, [activeView, drawerTarget, corpus, corpusLoading, corpusError, fetchCorpus]);
 
   useEffect(() => {
-    if (activeView === 'reader' && !pptCorpus && !pptLoading && !pptError) {
+    if (
+      (activeView === 'reader' || drawerTarget?.kind === 'ppt') &&
+      !pptCorpus &&
+      !pptLoading &&
+      !pptError
+    ) {
       void fetchPptCorpus();
     }
-  }, [activeView, pptCorpus, pptLoading, pptError, fetchPptCorpus]);
+  }, [activeView, drawerTarget, pptCorpus, pptLoading, pptError, fetchPptCorpus]);
 
   useEffect(() => {
     if (activeView === 'framework' && !manifest && !manifestLoading && !manifestError) {
@@ -268,6 +289,62 @@ export default function App() {
       ...prev,
       solvedProblems: { ...prev.solvedProblems, [pid]: !prev.solvedProblems[pid] },
     }));
+  }, []);
+
+  const handlePracticeMcqPick = useCallback((pid: string, label: string, isCorrect: boolean) => {
+    setUserState((prev) => {
+      const rec: ProblemAttemptRecord = { ts: Date.now(), selected: label, isCorrect };
+      const prevHist = prev.problemAttempts[pid] ?? [];
+      return {
+        ...prev,
+        problemMcqPicks: { ...prev.problemMcqPicks, [pid]: label },
+        solvedProblems: isCorrect ? { ...prev.solvedProblems, [pid]: true } : prev.solvedProblems,
+        problemAttempts: { ...prev.problemAttempts, [pid]: [rec, ...prevHist].slice(0, 20) },
+      };
+    });
+  }, []);
+
+  const handlePracticeDraftChange = useCallback((pid: string, draft: string) => {
+    setUserState((prev) => ({
+      ...prev,
+      problemDrafts: { ...prev.problemDrafts, [pid]: draft },
+    }));
+  }, []);
+
+  const handlePracticeRate = useCallback((pid: string, rating: 'mastered' | 'fuzzy' | 'missed') => {
+    setUserState((prev) => {
+      const draft = prev.problemDrafts[pid]?.trim();
+      const rec: ProblemAttemptRecord = {
+        ts: Date.now(),
+        selfRating: rating,
+        draft: draft ? draft.slice(0, 100) : undefined,
+      };
+      const prevHist = prev.problemAttempts[pid] ?? [];
+      return {
+        ...prev,
+        problemRatings: { ...prev.problemRatings, [pid]: rating },
+        solvedProblems:
+          rating === 'mastered' ? { ...prev.solvedProblems, [pid]: true } : prev.solvedProblems,
+        problemAttempts: { ...prev.problemAttempts, [pid]: [rec, ...prevHist].slice(0, 20) },
+      };
+    });
+  }, []);
+
+  const handlePracticeReset = useCallback((pid: string) => {
+    setUserState((prev) => {
+      const nextPicks = { ...prev.problemMcqPicks };
+      const nextRatings = { ...prev.problemRatings };
+      const nextDrafts = { ...prev.problemDrafts };
+      delete nextPicks[pid];
+      delete nextRatings[pid];
+      delete nextDrafts[pid];
+      return {
+        ...prev,
+        problemMcqPicks: nextPicks,
+        problemRatings: nextRatings,
+        problemDrafts: nextDrafts,
+      };
+    });
   }, []);
 
   const handleToggleMockDone = useCallback((dedupeKey: string) => {
@@ -551,8 +628,19 @@ export default function App() {
   }, []);
 
   const handleOpenContext = useCallback((corpusId: string, highlight?: string) => {
-    setDrawerTarget({ corpusId, highlight });
+    setDrawerTarget({ kind: 'textbook', corpusId, highlight });
   }, []);
+
+  const handleOpenPpt = useCallback((pptId: string, highlight?: string) => {
+    setDrawerTarget({ kind: 'ppt', pptId, highlight });
+  }, []);
+
+  const handleOpenPptRef = useCallback(
+    (docFile: string, slideNum: number, highlight?: string) => {
+      setDrawerTarget({ kind: 'ppt', docFile, slideNum, highlight });
+    },
+    [],
+  );
 
   const handleJumpToProblem = useCallback((problemId: string) => {
     setSelectedChapter('all');
@@ -771,6 +859,7 @@ export default function App() {
             onToggleChecked={handleToggleChecked}
             onUpdateCustomNote={handleUpdateCustomNote}
             onOpenContext={handleOpenContext}
+            onOpenPptRef={handleOpenPptRef}
             onJumpToProblem={handleJumpToProblem}
           />
         )}
@@ -788,7 +877,12 @@ export default function App() {
             onChangeStudyMode={setStudyMode}
             onToggleChecked={handleToggleChecked}
             onToggleSolved={handleToggleSolved}
+            onPracticeMcqPick={handlePracticeMcqPick}
+            onPracticeDraftChange={handlePracticeDraftChange}
+            onPracticeRate={handlePracticeRate}
+            onPracticeReset={handlePracticeReset}
             onOpenContext={handleOpenContext}
+            onOpenPptRef={handleOpenPptRef}
           />
         )}
 
@@ -812,6 +906,7 @@ export default function App() {
             onStartNewRound={handleStartNewRound}
             onUpdateSelfNote={handleUpdateMockSelfNote}
             onOpenContext={handleOpenContext}
+            onOpenPpt={handleOpenPpt}
             onJumpToReaderSearch={handleJumpToReaderSearch}
             onJumpToDeepProblem={handleJumpToProblem}
           />
@@ -840,12 +935,15 @@ export default function App() {
       </main>
 
       <ContextDrawer
-        targetCorpusId={drawerTarget?.corpusId ?? null}
-        highlightQuote={drawerTarget?.highlight}
+        target={drawerTarget}
         corpus={corpus}
-        loading={corpusLoading}
-        error={corpusError}
-        onRetryLoad={fetchCorpus}
+        corpusLoading={corpusLoading}
+        corpusError={corpusError}
+        onRetryCorpus={fetchCorpus}
+        pptCorpus={pptCorpus}
+        pptLoading={pptLoading}
+        pptError={pptError}
+        onRetryPpt={fetchPptCorpus}
         onClose={() => setDrawerTarget(null)}
       />
     </div>

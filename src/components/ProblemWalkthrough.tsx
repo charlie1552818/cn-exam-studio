@@ -1,22 +1,58 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Copy, Eye, EyeOff, StepForward } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Check,
+  CheckCircle2,
+  Copy,
+  Eye,
+  EyeOff,
+  History,
+  Presentation,
+  RotateCcw,
+  StepForward,
+  XCircle,
+} from 'lucide-react';
 import type { Chapter, Problem, UserAnnotationState } from '../types';
 import { CwndChart, ManchesterDiagram, TopologyDiagram } from './InteractiveDiagrams';
 import { LocatorBar, VerbatimCitationBlock } from './VerbatimLocatorBar';
+import { parsePptRefChips } from '../utils/pptRefParser';
+
+type SelfRating = 'mastered' | 'fuzzy' | 'missed';
+const RATING_LABELS: Record<SelfRating, string> = {
+  mastered: '已掌握',
+  fuzzy: '有点模糊',
+  missed: '不会（需重刷）',
+};
+
+function formatTime(ts: number): string {
+  const d = new Date(ts);
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mi = String(d.getMinutes()).padStart(2, '0');
+  return `${mm}/${dd} ${hh}:${mi}`;
+}
 
 interface Props {
   chapters: Chapter[];
   problems: Problem[];
   selectedChapter: string;
   selectedProblemId: string;
-  studyMode: 'guided' | 'blind';
+  studyMode: 'practice' | 'guided' | 'blind';
   userState: UserAnnotationState;
   onSelectChapter: (chId: string) => void;
   onSelectProblem: (pid: string) => void;
-  onChangeStudyMode: (mode: 'guided' | 'blind') => void;
+  onChangeStudyMode: (mode: 'practice' | 'guided' | 'blind') => void;
   onToggleChecked: (key: string) => void;
   onToggleSolved: (pid: string) => void;
+  onPracticeMcqPick: (pid: string, label: string, isCorrect: boolean) => void;
+  onPracticeDraftChange: (pid: string, draft: string) => void;
+  onPracticeRate: (pid: string, rating: SelfRating) => void;
+  onPracticeReset: (pid: string) => void;
   onOpenContext: (corpusId: string, highlight?: string) => void;
+  onOpenPptRef: (docFile: string, slideNum: number, highlight?: string) => void;
 }
 
 type SourceCategory = 'all' | 'exam_a' | 'ppt_mcq' | 'tb_calc';
@@ -48,12 +84,20 @@ export function ProblemWalkthrough({
   onChangeStudyMode,
   onToggleChecked,
   onToggleSolved,
+  onPracticeMcqPick,
+  onPracticeDraftChange,
+  onPracticeRate,
+  onPracticeReset,
   onOpenContext,
+  onOpenPptRef,
 }: Props) {
   const [sourceCat, setSourceCat] = useState<SourceCategory>('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [revealedCount, setRevealedCount] = useState<number>(99);
   const [showAnswerInBlind, setShowAnswerInBlind] = useState(false);
+  const [practiceSubmittedMap, setPracticeSubmittedMap] = useState<Record<string, boolean>>({});
+  const [practiceShowFullMap, setPracticeShowFullMap] = useState<Record<string, boolean>>({});
+  const [historyOpenMap, setHistoryOpenMap] = useState<Record<string, boolean>>({});
   const [selectedMcqGuess, setSelectedMcqGuess] = useState<string | null>(null);
   const [copiedWhich, setCopiedWhich] = useState<string | null>(null);
 
@@ -73,8 +117,12 @@ export function ProblemWalkthrough({
     });
   }, [problems, selectedChapter, sourceCat, searchTerm]);
 
-  const activeProblem =
-    visibleProblems.find((p) => p.id === selectedProblemId) ?? visibleProblems[0] ?? null;
+  const activeIndex = useMemo(() => {
+    const idx = visibleProblems.findIndex((p) => p.id === selectedProblemId);
+    return idx >= 0 ? idx : 0;
+  }, [visibleProblems, selectedProblemId]);
+
+  const activeProblem = visibleProblems[activeIndex] ?? null;
 
   const totalUnits = activeProblem
     ? activeProblem.type === 'mcq'
@@ -82,13 +130,15 @@ export function ProblemWalkthrough({
       : activeProblem.steps.length
     : 0;
 
-  // Reset reveal progression when switching problem or mode
   useEffect(() => {
     setSelectedMcqGuess(null);
     setCopiedWhich(null);
     if (studyMode === 'blind') {
       setRevealedCount(0);
       setShowAnswerInBlind(false);
+    } else if (studyMode === 'guided') {
+      setRevealedCount(99);
+      setShowAnswerInBlind(true);
     } else {
       setRevealedCount(99);
       setShowAnswerInBlind(true);
@@ -106,6 +156,103 @@ export function ProblemWalkthrough({
     if (prob.diagramType === 'topology') return <TopologyDiagram />;
     if (prob.diagramType === 'cwnd') return <CwndChart />;
     return null;
+  };
+
+  const renderDirectLocateBar = (prob: Problem) => {
+    const pptChips = parsePptRefChips(prob.pptRef, prob.chapterId);
+    const tbLocators = prob.triggers.slice(0, 2).map((t) => t.locator);
+
+    return (
+      <div className="direct-locate-bar" aria-label="本题直达 PPT 与教材定位">
+        <span className="direct-locate-bar__label">一键打开原件定位：</span>
+        <div className="mock-q__anchors">
+          {pptChips.map((chip) => (
+            <button
+              key={`${chip.docFile}-${chip.slideNum}`}
+              type="button"
+              className="btn btn--accent-outline btn--sm mock-anchor-btn"
+              onClick={() => onOpenPptRef(chip.docFile, chip.slideNum)}
+            >
+              <Presentation size={13} aria-hidden="true" />
+              <span>直达 PPT：{chip.label}</span>
+            </button>
+          ))}
+          {tbLocators.map((loc, idx) => (
+            <button
+              key={`${loc.corpusId}-${idx}`}
+              type="button"
+              className="btn btn--quiet btn--sm mock-anchor-btn"
+              onClick={() => onOpenContext(loc.corpusId)}
+            >
+              <BookOpen size={13} aria-hidden="true" />
+              <span>
+                直达教材：{loc.section || loc.chapter} {loc.page}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  const renderProblemHistory = (prob: Problem) => {
+    const attempts = userState.problemAttempts[prob.id] ?? [];
+    const isOpen = Boolean(historyOpenMap[prob.id]);
+    return (
+      <div className="history-strip">
+        <button
+          type="button"
+          className="history-strip__toggle"
+          aria-expanded={isOpen}
+          onClick={() => setHistoryOpenMap((prev) => ({ ...prev, [prob.id]: !isOpen }))}
+        >
+          <span className="history-strip__left">
+            <History size={14} aria-hidden="true" />
+            <span>
+              本题历史刷题记录（共 <strong>{attempts.length}</strong> 次
+              {attempts.length > 0 && !isOpen ? '，默认折叠防剧透' : ''}）
+            </span>
+          </span>
+          <span className="history-strip__hint">{isOpen ? '收起历史' : '查看历次作答'}</span>
+        </button>
+
+        {isOpen && (
+          <div className="history-strip__body">
+            {attempts.length === 0 ? (
+              <p className="history-empty">本题尚无历史刷题记录，提交作答或自评后将自动保存。</p>
+            ) : (
+              <ol className="history-list">
+                {attempts.map((rec, idx) => (
+                  <li key={`${rec.ts}-${idx}`} className="history-item">
+                    <span className="history-item__seq">第 {attempts.length - idx} 次</span>
+                    <span className="history-item__time">{formatTime(rec.ts)}</span>
+                    {rec.selected && (
+                      <span className={rec.isCorrect ? 'tag tag--ok' : 'tag tag--warn'}>
+                        选 {rec.selected}（{rec.isCorrect ? '正确' : `错，正解 ${prob.correctOption}`}）
+                      </span>
+                    )}
+                    {rec.selfRating && (
+                      <span
+                        className={
+                          rec.selfRating === 'mastered'
+                            ? 'tag tag--ok'
+                            : rec.selfRating === 'missed'
+                              ? 'tag tag--warn'
+                              : 'tag tag--accent'
+                        }
+                      >
+                        自评：{RATING_LABELS[rec.selfRating]}
+                      </span>
+                    )}
+                    {rec.draft && <span className="history-item__note">我的作答：{rec.draft}</span>}
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        )}
+      </div>
+    );
   };
 
   const renderTriggersSection = (prob: Problem, isAtBottom: boolean) => (
@@ -141,6 +288,503 @@ export function ProblemWalkthrough({
     </div>
   );
 
+  const renderFullWalkthroughSections = (prob: Problem) => (
+    <>
+      {studyMode === 'guided' && renderTriggersSection(prob, false)}
+
+      <div className="study-block">
+        <div className="study-block__head">
+          <h3 className="study-block__title">
+            {prob.type === 'mcq'
+              ? '二、逐选项查教材 Word 正文核对与分步推导（A / B / C / D 全覆）'
+              : '二、老师一步步带做（先粗体逐字引书，再清晰标注推导起点）'}
+          </h3>
+          <div className="source-row">
+            {revealedCount < totalUnits && (
+              <button
+                type="button"
+                className="btn btn--primary btn--sm"
+                onClick={() => setRevealedCount((c) => Math.min(totalUnits, c + 1))}
+              >
+                <StepForward size={14} aria-hidden="true" />
+                <span>
+                  下一步（已展开 {revealedCount}/{totalUnits}）
+                </span>
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn--quiet btn--sm"
+              onClick={() => setRevealedCount((c) => (c >= totalUnits ? 1 : totalUnits))}
+            >
+              {revealedCount >= totalUnits ? (
+                <>
+                  <EyeOff size={14} aria-hidden="true" />
+                  <span>收起为一步步看</span>
+                </>
+              ) : (
+                <>
+                  <Eye size={14} aria-hidden="true" />
+                  <span>展开全部步骤</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {revealedCount === 0 ? (
+          <div className="state-panel">
+            <p>
+              自测步进模式已就绪：先独立思考，再点击上方「下一步」逐项对照教材原文与推导过程。
+            </p>
+            <button
+              type="button"
+              className="btn btn--primary btn--sm"
+              onClick={() => setRevealedCount(1)}
+            >
+              开始第 1 步精讲
+            </button>
+          </div>
+        ) : prob.type === 'mcq' && prob.options ? (
+          <div>
+            {prob.options.slice(0, revealedCount).map((opt) => (
+              <article key={opt.label} className="step-item">
+                <div className="step-head">
+                  <span className="step-title">
+                    选项 {opt.label}：{opt.optionText}
+                  </span>
+                  <div className="source-row">
+                    <span className={opt.isCorrect ? 'tag tag--success' : 'tag tag--error'}>
+                      {opt.isCorrect ? '正确选项' : '错误干扰项'}
+                    </span>
+                    {opt.kind === 'derivation' && (
+                      <span className="tag tag--derive">含定义推导步骤</span>
+                    )}
+                    {opt.kind === 'ppt_priority' && (
+                      <span className="tag tag--accent">PPT 优先补充</span>
+                    )}
+                  </div>
+                </div>
+
+                {opt.citations.map((c, ci) => (
+                  <VerbatimCitationBlock
+                    key={ci}
+                    citation={c}
+                    onOpenContext={onOpenContext}
+                  />
+                ))}
+
+                {opt.kind === 'derivation' && opt.derivedFromDefinition && (
+                  <div className="derive-banner">
+                    <strong>【从此步开始是推导】</strong> 推导依据定义：
+                    {opt.derivedFromDefinition}
+                  </div>
+                )}
+
+                <p className="walkthrough-prose">{opt.teacherWalkthrough}</p>
+
+                <div className="step-margin-strip">
+                  <strong>对应教材旁批注：</strong>
+                  {opt.marginNote}
+                </div>
+
+                <div className="option-verdict">
+                  <strong>本选项考试直接写法：</strong>
+                  {opt.examReadyVerdict}
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div>
+            {prob.steps.slice(0, revealedCount).map((st, idx) => (
+              <article key={idx} className="step-item">
+                <div className="step-head">
+                  <span className="step-title">{st.title}</span>
+                  <span
+                    className={
+                      st.kind === 'derivation'
+                        ? 'tag tag--derive'
+                        : st.kind === 'ppt_priority'
+                          ? 'tag tag--accent'
+                          : 'tag'
+                    }
+                  >
+                    {st.kind === 'derivation'
+                      ? '从此步开始是推导'
+                      : st.kind === 'ppt_priority'
+                        ? 'PPT 优先要点'
+                        : '教材原文直接依据'}
+                  </span>
+                </div>
+
+                {st.citations.map((c, ci) => (
+                  <VerbatimCitationBlock
+                    key={ci}
+                    citation={c}
+                    onOpenContext={onOpenContext}
+                  />
+                ))}
+
+                {st.kind === 'derivation' && st.derivedFromDefinition && (
+                  <div className="derive-banner">
+                    <strong>【从此步开始是推导】</strong> 推导依据定义：
+                    {st.derivedFromDefinition}
+                  </div>
+                )}
+
+                <p className="walkthrough-prose">{st.teacherWalkthrough}</p>
+
+                <div className="step-margin-strip">
+                  <strong>写到教材对应处的旁批注：</strong>
+                  {st.marginNote}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {prob.annotationBundle.length > 0 &&
+        (studyMode !== 'blind' || revealedCount >= totalUnits) && (
+          <div className="study-block">
+            <div className="study-block__head">
+              <h3 className="study-block__title">
+                三、本题全套教材旁批注合集（集齐这些批注即可独立解出整道题）
+              </h3>
+              <button
+                type="button"
+                className="btn btn--quiet btn--sm"
+                onClick={() =>
+                  handleCopyBlock(
+                    'bundle',
+                    prob.annotationBundle
+                      .map(
+                        (b, i) =>
+                          `${i + 1}. [${b.locationLabel}] ${b.note}${
+                            b.searchPrefix ? `（Word搜索：${b.searchPrefix}）` : ''
+                          }`,
+                      )
+                      .join('\n'),
+                  )
+                }
+              >
+                {copiedWhich === 'bundle' ? (
+                  <Check size={14} aria-hidden="true" />
+                ) : (
+                  <Copy size={14} aria-hidden="true" />
+                )}
+                <span>{copiedWhich === 'bundle' ? '已复制全套批注' : '复制全套批注'}</span>
+              </button>
+            </div>
+
+            <table className="bundle-table">
+              <thead>
+                <tr>
+                  <th>已抄录</th>
+                  <th>步骤归属与书本位置</th>
+                  <th>抄在书旁的批注内容</th>
+                </tr>
+              </thead>
+              <tbody>
+                {prob.annotationBundle.map((item) => {
+                  const checked = !!userState.checkedIds[item.id];
+                  return (
+                    <tr key={item.id}>
+                      <td>
+                        <label className="check-toggle">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => onToggleChecked(item.id)}
+                          />
+                          <span>{checked ? '已抄' : '未抄'}</span>
+                        </label>
+                      </td>
+                      <td>
+                        <div>
+                          <strong>{item.sourceTag}</strong>
+                        </div>
+                        <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-muted)' }}>
+                          {item.locationLabel}
+                        </div>
+                        {item.corpusId && (
+                          <button
+                            type="button"
+                            className="btn btn--quiet btn--sm"
+                            style={{ marginTop: 'var(--space-2xs)' }}
+                            onClick={() => onOpenContext(item.corpusId!)}
+                          >
+                            定位书本该段
+                          </button>
+                        )}
+                      </td>
+                      <td>{item.note}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+      <div className="study-block">
+        <div className="study-block__head">
+          <h3 className="study-block__title">四、考试时可以直接照写的标准答案</h3>
+          <div className="source-row">
+            {studyMode === 'blind' && !showAnswerInBlind && (
+              <button
+                type="button"
+                className="btn btn--primary btn--sm"
+                onClick={() => setShowAnswerInBlind(true)}
+              >
+                揭晓考场标准答案与收尾复盘
+              </button>
+            )}
+            {(studyMode !== 'blind' || showAnswerInBlind) && (
+              <button
+                type="button"
+                className="btn btn--quiet btn--sm"
+                onClick={() => handleCopyBlock('answer', prob.examReadyAnswer)}
+              >
+                {copiedWhich === 'answer' ? (
+                  <Check size={14} aria-hidden="true" />
+                ) : (
+                  <Copy size={14} aria-hidden="true" />
+                )}
+                <span>{copiedWhich === 'answer' ? '已复制答案' : '复制标准答案'}</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {studyMode === 'blind' && !showAnswerInBlind ? (
+          <div className="state-panel">
+            <p>答案已折叠，点击上方「揭晓考场标准答案与收尾复盘」核对得分点。</p>
+          </div>
+        ) : (
+          <div className="answer-sheet">{prob.examReadyAnswer}</div>
+        )}
+      </div>
+
+      {studyMode !== 'guided' && (studyMode === 'practice' || showAnswerInBlind) &&
+        renderTriggersSection(prob, true)}
+
+      {(studyMode !== 'blind' || showAnswerInBlind) && (
+        <div className="study-block">
+          <div className="study-block__head">
+            <h3 className="study-block__title">
+              五、收尾复盘（放到最后：考什么、看哪个条件、为什么想到）
+            </h3>
+          </div>
+          <div className="recap-grid">
+            <div className="recap-cell">
+              <div className="recap-cell__label">一句话说这题在考什么</div>
+              <p className="recap-cell__text">{prob.closingRecap.oneSentenceCore}</p>
+            </div>
+            <div className="recap-cell">
+              <div className="recap-cell__label">看到题目里的哪个条件</div>
+              <p className="recap-cell__text">{prob.closingRecap.keyConditions}</p>
+            </div>
+            <div className="recap-cell">
+              <div className="recap-cell__label">为什么会想到这个知识点</div>
+              <p className="recap-cell__text">{prob.closingRecap.whyTriggered}</p>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+
+  const renderPracticeStage = (prob: Problem) => {
+    const picked = userState.problemMcqPicks[prob.id] ?? '';
+    const draft = userState.problemDrafts[prob.id] ?? '';
+    const rating = userState.problemRatings[prob.id];
+    const isMcq = prob.type === 'mcq' && Boolean(prob.options && prob.options.length > 0);
+    const hasSubmitted = isMcq
+      ? Boolean(picked)
+      : Boolean(practiceSubmittedMap[prob.id] || rating);
+    const showFullWalkthrough = Boolean(practiceShowFullMap[prob.id]);
+    const isCorrect = isMcq && picked === prob.correctOption;
+
+    return (
+      <div className="problem-practice-card">
+        {isMcq && prob.options ? (
+          <div className="mock-options" role="group" aria-label="真题选择题自测选项">
+            {prob.options.map((opt) => {
+              const isSelected = picked === opt.label;
+              let cls = 'mock-opt';
+              let badge = '';
+              if (hasSubmitted) {
+                if (isSelected && opt.isCorrect) {
+                  cls = 'mock-opt mock-opt--correct';
+                  badge = '正确';
+                } else if (isSelected && !opt.isCorrect) {
+                  cls = 'mock-opt mock-opt--wrong';
+                  badge = '误选';
+                } else if (!isSelected && opt.isCorrect) {
+                  cls = 'mock-opt mock-opt--correct-hint';
+                  badge = '正解';
+                }
+              }
+              return (
+                <button
+                  key={opt.label}
+                  type="button"
+                  className={cls}
+                  aria-pressed={isSelected}
+                  onClick={() => onPracticeMcqPick(prob.id, opt.label, opt.isCorrect)}
+                >
+                  <span className="mock-opt__key">{opt.label}</span>
+                  <span className="mock-opt__text">{opt.optionText}</span>
+                  {badge && <span className="mock-opt__badge">{badge}</span>}
+                </button>
+              );
+            })}
+
+            {hasSubmitted && (
+              <div
+                className={
+                  isCorrect
+                    ? 'mock-grade-bar mock-grade-bar--ok'
+                    : 'mock-grade-bar mock-grade-bar--bad'
+                }
+                role="status"
+              >
+                <span className="mock-grade-bar__msg">
+                  {isCorrect ? (
+                    <>
+                      <CheckCircle2 size={15} aria-hidden="true" />
+                      <span>
+                        回答正确（正确答案：<strong>{prob.correctOption}</strong>，已自动计入历史记录）
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <XCircle size={15} aria-hidden="true" />
+                      <span>
+                        回答有误（你选了 {picked}，正确答案：<strong>{prob.correctOption}</strong>，已计入历史记录）
+                      </span>
+                    </>
+                  )}
+                </span>
+                <button
+                  type="button"
+                  className="btn btn--quiet btn--sm"
+                  onClick={() => {
+                    onPracticeReset(prob.id);
+                    setPracticeShowFullMap((prev) => ({ ...prev, [prob.id]: false }));
+                  }}
+                >
+                  <RotateCcw size={12} aria-hidden="true" />
+                  再刷一遍
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="subjective-box">
+            <label className="subjective-box__label" htmlFor={`exam-draft-${prob.id}`}>
+              真题手写自测区（先独立写出核心公式、推导过程或答题要点，再提交核对考场标准答案）
+            </label>
+            <textarea
+              id={`exam-draft-${prob.id}`}
+              className="subjective-textarea"
+              placeholder="在此输入你的完整解答或关键得分点（自动保存在本机）…"
+              value={draft}
+              onChange={(e) => onPracticeDraftChange(prob.id, e.target.value)}
+            />
+            <div className="subjective-box__actions">
+              {!hasSubmitted ? (
+                <button
+                  type="button"
+                  className="btn btn--primary btn--sm"
+                  onClick={() =>
+                    setPracticeSubmittedMap((prev) => ({ ...prev, [prob.id]: true }))
+                  }
+                >
+                  <Eye size={13} aria-hidden="true" />
+                  提交作答并核对考场标准答案
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn--quiet btn--sm"
+                  onClick={() => {
+                    onPracticeReset(prob.id);
+                    setPracticeSubmittedMap((prev) => ({ ...prev, [prob.id]: false }));
+                    setPracticeShowFullMap((prev) => ({ ...prev, [prob.id]: false }));
+                  }}
+                >
+                  <RotateCcw size={13} aria-hidden="true" />
+                  再刷一遍本题（保留历史）
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {hasSubmitted && (
+          <div className="mock-answer-panel">
+            <div className="mock-answer-panel__head">
+              <span className="mock-answer-panel__title">考场标准答案核对</span>
+              <div className="mock-pager">
+                <button
+                  type="button"
+                  className="btn btn--quiet btn--sm"
+                  onClick={() => handleCopyBlock('answer', prob.examReadyAnswer)}
+                >
+                  {copiedWhich === 'answer' ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+                  <span>{copiedWhich === 'answer' ? '已复制' : '复制答案'}</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--accent-outline btn--sm"
+                  onClick={() =>
+                    setPracticeShowFullMap((prev) => ({ ...prev, [prob.id]: !showFullWalkthrough }))
+                  }
+                >
+                  {showFullWalkthrough ? '收起完整教材逐字精讲' : '展开完整教材逐字精讲与批注'}
+                </button>
+              </div>
+            </div>
+
+            <div className="answer-sheet">{prob.examReadyAnswer}</div>
+
+            {!isMcq && (
+              <div className="self-rate-row">
+                <span className="self-rate-row__label">对照评分点自评（自动记入本题刷题历史）：</span>
+                <div className="mock-pager">
+                  {(['mastered', 'fuzzy', 'missed'] as SelfRating[]).map((rt) => (
+                    <button
+                      key={rt}
+                      type="button"
+                      className={
+                        rating === rt
+                          ? rt === 'mastered'
+                            ? 'btn btn--primary btn--sm'
+                            : 'btn btn--accent-outline btn--sm'
+                          : 'btn btn--quiet btn--sm'
+                      }
+                      aria-pressed={rating === rt}
+                      onClick={() => onPracticeRate(prob.id, rt)}
+                    >
+                      {RATING_LABELS[rt]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {renderProblemHistory(prob)}
+
+        {hasSubmitted && showFullWalkthrough && renderFullWalkthroughSections(prob)}
+      </div>
+    );
+  };
+
   return (
     <div>
       {/* Filter & Teaching Mode Bar */}
@@ -168,7 +812,7 @@ export function ProblemWalkthrough({
             aria-pressed={sourceCat === 'ppt_mcq'}
             onClick={() => setSourceCat('ppt_mcq')}
           >
-            PPT 选择题逐项核对（6）
+            PPT 选择题（6）
           </button>
           <button
             type="button"
@@ -176,18 +820,26 @@ export function ProblemWalkthrough({
             aria-pressed={sourceCat === 'tb_calc'}
             onClick={() => setSourceCat('tb_calc')}
           >
-            大纲与教材必做题（8）
+            大纲与教材必做（8）
           </button>
         </div>
 
-        <div className="seg-group" role="group" aria-label="讲解节奏模式">
+        <div className="seg-group" role="group" aria-label="真题学习与刷题模式">
+          <button
+            type="button"
+            className="seg-btn"
+            aria-pressed={studyMode === 'practice'}
+            onClick={() => onChangeStudyMode('practice')}
+          >
+            沉浸刷题（自测+历史）
+          </button>
           <button
             type="button"
             className="seg-btn"
             aria-pressed={studyMode === 'guided'}
             onClick={() => onChangeStudyMode('guided')}
           >
-            老师带做（先看读题触发）
+            老师带做（先看触发）
           </button>
           <button
             type="button"
@@ -195,7 +847,7 @@ export function ProblemWalkthrough({
             aria-pressed={studyMode === 'blind'}
             onClick={() => onChangeStudyMode('blind')}
           >
-            自测步进（触发与考点放最后）
+            自测步进（触发放最后）
           </button>
         </div>
       </div>
@@ -261,6 +913,7 @@ export function ProblemWalkthrough({
             <ul className="rail-list">
               {visibleProblems.map((prob, idx) => {
                 const isSolved = !!userState.solvedProblems[prob.id];
+                const histLen = (userState.problemAttempts[prob.id] ?? []).length;
                 return (
                   <li key={prob.id} className="rail-item">
                     <button
@@ -273,7 +926,10 @@ export function ProblemWalkthrough({
                         <span className="num">
                           #{String(idx + 1).padStart(2, '0')} {prob.typeLabel}
                         </span>
-                        {isSolved && <span className="rail-item__done">已掌握</span>}
+                        <span>
+                          {histLen > 0 ? `刷${histLen}次 ` : ''}
+                          {isSolved && <span className="rail-item__done">已掌握</span>}
+                        </span>
                       </span>
                       <span className="rail-item__title">{prob.title}</span>
                     </button>
@@ -284,18 +940,21 @@ export function ProblemWalkthrough({
           )}
         </aside>
 
-        <section className="desk" aria-label="分步精讲与答题区">
+        <section className="desk" aria-label="真题刷题与分步精讲区">
           {!activeProblem ? (
             <div className="state-panel">
-              <p>请从左侧列表选择一道题目开始分步精讲。</p>
+              <p>请从左侧列表选择一道题目开始刷题或精讲。</p>
             </div>
           ) : (
             <>
               <header className="desk-header">
                 <div className="desk-header__top">
                   <div className="source-row">
+                    <span className="tag tag--ink">
+                      第 {activeIndex + 1} / {visibleProblems.length} 题
+                    </span>
                     <span className="tag tag--accent">{activeProblem.sourceBadge}</span>
-                    <span className="tag">PPT 对应：{activeProblem.pptRef}</span>
+                    <span className="tag">PPT：{activeProblem.pptRef}</span>
                   </div>
                   <button
                     type="button"
@@ -315,6 +974,7 @@ export function ProblemWalkthrough({
                   </button>
                 </div>
                 <h2 className="desk-title">{activeProblem.title}</h2>
+                {renderDirectLocateBar(activeProblem)}
               </header>
 
               {/* Problem Stem */}
@@ -322,8 +982,8 @@ export function ProblemWalkthrough({
                 <div className="stem-well">{activeProblem.stem}</div>
                 {renderDiagram(activeProblem)}
 
-                {/* Quick self-check for MCQs */}
-                {activeProblem.type === 'mcq' && activeProblem.options && (
+                {/* Quick self-check for MCQs in guided/blind mode */}
+                {studyMode !== 'practice' && activeProblem.type === 'mcq' && activeProblem.options && (
                   <div style={{ marginTop: 'var(--space-md)' }}>
                     <div className="source-row">
                       <span className="margin-label">先试选一项检验直觉：</span>
@@ -358,332 +1018,44 @@ export function ProblemWalkthrough({
                 )}
               </div>
 
-              {/* Guided mode shows triggers UP FRONT per user's instruction "先告诉我，读到题干哪一句..." */}
-              {studyMode === 'guided' && renderTriggersSection(activeProblem, false)}
+              {studyMode === 'practice'
+                ? renderPracticeStage(activeProblem)
+                : renderFullWalkthroughSections(activeProblem)}
 
-              {/* Step-by-Step Walkthrough (MCQ option-by-option OR Non-MCQ scoring points) */}
-              <div className="study-block">
-                <div className="study-block__head">
-                  <h3 className="study-block__title">
-                    {activeProblem.type === 'mcq'
-                      ? '二、逐选项查教材 Word 正文核对与分步推导（A / B / C / D 全覆）'
-                      : '二、老师一步步带做（先粗体逐字引书，再清晰标注推导起点）'}
-                  </h3>
-                  <div className="source-row">
-                    {revealedCount < totalUnits && (
-                      <button
-                        type="button"
-                        className="btn btn--primary btn--sm"
-                        onClick={() => setRevealedCount((c) => Math.min(totalUnits, c + 1))}
-                      >
-                        <StepForward size={14} aria-hidden="true" />
-                        <span>
-                          下一步（已展开 {revealedCount}/{totalUnits}）
-                        </span>
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      className="btn btn--quiet btn--sm"
-                      onClick={() =>
-                        setRevealedCount((c) => (c >= totalUnits ? 1 : totalUnits))
-                      }
-                    >
-                      {revealedCount >= totalUnits ? (
-                        <>
-                          <EyeOff size={14} aria-hidden="true" />
-                          <span>收起为一步步看</span>
-                        </>
-                      ) : (
-                        <>
-                          <Eye size={14} aria-hidden="true" />
-                          <span>展开全部步骤</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                {revealedCount === 0 ? (
-                  <div className="state-panel">
-                    <p>
-                      自测模式已就绪：先在草稿纸上独立审题作答，再点击上方「下一步」逐项对照教材原文与推导过程。
-                    </p>
-                    <button
-                      type="button"
-                      className="btn btn--primary btn--sm"
-                      onClick={() => setRevealedCount(1)}
-                    >
-                      开始第 1 步精讲
-                    </button>
-                  </div>
-                ) : activeProblem.type === 'mcq' && activeProblem.options ? (
-                  <div>
-                    {activeProblem.options.slice(0, revealedCount).map((opt) => (
-                      <article key={opt.label} className="step-item">
-                        <div className="step-head">
-                          <span className="step-title">
-                            选项 {opt.label}：{opt.optionText}
-                          </span>
-                          <div className="source-row">
-                            <span
-                              className={
-                                opt.isCorrect ? 'tag tag--success' : 'tag tag--error'
-                              }
-                            >
-                              {opt.isCorrect ? '正确选项' : '错误干扰项'}
-                            </span>
-                            {opt.kind === 'derivation' && (
-                              <span className="tag tag--derive">含定义推导步骤</span>
-                            )}
-                            {opt.kind === 'ppt_priority' && (
-                              <span className="tag tag--accent">PPT 优先补充</span>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Verbatim textbook citations FIRST, bold on own line */}
-                        {opt.citations.map((c, ci) => (
-                          <VerbatimCitationBlock
-                            key={ci}
-                            citation={c}
-                            onOpenContext={onOpenContext}
-                          />
-                        ))}
-
-                        {opt.kind === 'derivation' && opt.derivedFromDefinition && (
-                          <div className="derive-banner">
-                            <strong>【从此步开始是推导】</strong> 推导依据定义：
-                            {opt.derivedFromDefinition}
-                          </div>
-                        )}
-
-                        <p className="walkthrough-prose">{opt.teacherWalkthrough}</p>
-
-                        <div className="step-margin-strip">
-                          <strong>对应教材旁批注：</strong>
-                          {opt.marginNote}
-                        </div>
-
-                        <div className="option-verdict">
-                          <strong>本选项考试直接写法：</strong>
-                          {opt.examReadyVerdict}
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                ) : (
-                  <div>
-                    {activeProblem.steps.slice(0, revealedCount).map((st, idx) => (
-                      <article key={idx} className="step-item">
-                        <div className="step-head">
-                          <span className="step-title">{st.title}</span>
-                          <span
-                            className={
-                              st.kind === 'derivation'
-                                ? 'tag tag--derive'
-                                : st.kind === 'ppt_priority'
-                                ? 'tag tag--accent'
-                                : 'tag'
-                            }
-                          >
-                            {st.kind === 'derivation'
-                              ? '从此步开始是推导'
-                              : st.kind === 'ppt_priority'
-                              ? 'PPT 优先要点'
-                              : '教材原文直接依据'}
-                          </span>
-                        </div>
-
-                        {/* Verbatim textbook citations FIRST, bold on own line */}
-                        {st.citations.map((c, ci) => (
-                          <VerbatimCitationBlock
-                            key={ci}
-                            citation={c}
-                            onOpenContext={onOpenContext}
-                          />
-                        ))}
-
-                        {st.kind === 'derivation' && st.derivedFromDefinition && (
-                          <div className="derive-banner">
-                            <strong>【从此步开始是推导】</strong> 推导依据定义：
-                            {st.derivedFromDefinition}
-                          </div>
-                        )}
-
-                        <p className="walkthrough-prose">{st.teacherWalkthrough}</p>
-
-                        <div className="step-margin-strip">
-                          <strong>写到教材对应处的旁批注：</strong>
-                          {st.marginNote}
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Complete Margin Annotation Bundle ("所有批注集合在一起应当能够解出整道题目") */}
-              {activeProblem.annotationBundle.length > 0 &&
-                (studyMode === 'guided' || revealedCount >= totalUnits) && (
-                  <div className="study-block">
-                    <div className="study-block__head">
-                      <h3 className="study-block__title">
-                        三、本题全套教材旁批注合集（集齐这些批注即可独立解出整道题）
-                      </h3>
-                      <button
-                        type="button"
-                        className="btn btn--quiet btn--sm"
-                        onClick={() =>
-                          handleCopyBlock(
-                            'bundle',
-                            activeProblem.annotationBundle
-                              .map(
-                                (b, i) =>
-                                  `${i + 1}. [${b.locationLabel}] ${b.note}${
-                                    b.searchPrefix ? `（Word搜索：${b.searchPrefix}）` : ''
-                                  }`
-                              )
-                              .join('\n')
-                          )
-                        }
-                      >
-                        {copiedWhich === 'bundle' ? (
-                          <Check size={14} aria-hidden="true" />
-                        ) : (
-                          <Copy size={14} aria-hidden="true" />
-                        )}
-                        <span>
-                          {copiedWhich === 'bundle' ? '已复制全套批注' : '复制全套批注'}
-                        </span>
-                      </button>
-                    </div>
-
-                    <table className="bundle-table">
-                      <thead>
-                        <tr>
-                          <th>已抄录</th>
-                          <th>步骤归属与书本位置</th>
-                          <th>抄在书旁的批注内容</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {activeProblem.annotationBundle.map((item) => {
-                          const checked = !!userState.checkedIds[item.id];
-                          return (
-                            <tr key={item.id}>
-                              <td>
-                                <label className="check-toggle">
-                                  <input
-                                    type="checkbox"
-                                    checked={checked}
-                                    onChange={() => onToggleChecked(item.id)}
-                                  />
-                                  <span>{checked ? '已抄' : '未抄'}</span>
-                                </label>
-                              </td>
-                              <td>
-                                <div>
-                                  <strong>{item.sourceTag}</strong>
-                                </div>
-                                <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-muted)' }}>
-                                  {item.locationLabel}
-                                </div>
-                                {item.corpusId && (
-                                  <button
-                                    type="button"
-                                    className="btn btn--quiet btn--sm"
-                                    style={{ marginTop: 'var(--space-2xs)' }}
-                                    onClick={() => onOpenContext(item.corpusId!)}
-                                  >
-                                    定位书本该段
-                                  </button>
-                                )}
-                              </td>
-                              <td>{item.note}</td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-
-              {/* Exam-Ready Standard Answer */}
-              <div className="study-block">
-                <div className="study-block__head">
-                  <h3 className="study-block__title">四、考试时可以直接照写的标准答案</h3>
-                  <div className="source-row">
-                    {studyMode === 'blind' && !showAnswerInBlind && (
-                      <button
-                        type="button"
-                        className="btn btn--primary btn--sm"
-                        onClick={() => setShowAnswerInBlind(true)}
-                      >
-                        揭晓考场标准答案与收尾复盘
-                      </button>
-                    )}
-                    {(studyMode === 'guided' || showAnswerInBlind) && (
-                      <button
-                        type="button"
-                        className="btn btn--quiet btn--sm"
-                        onClick={() =>
-                          handleCopyBlock('answer', activeProblem.examReadyAnswer)
-                        }
-                      >
-                        {copiedWhich === 'answer' ? (
-                          <Check size={14} aria-hidden="true" />
-                        ) : (
-                          <Copy size={14} aria-hidden="true" />
-                        )}
-                        <span>
-                          {copiedWhich === 'answer' ? '已复制答案' : '复制标准答案'}
-                        </span>
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {studyMode === 'blind' && !showAnswerInBlind ? (
-                  <div className="state-panel">
-                    <p>答案已折叠，点击上方「揭晓考场标准答案与收尾复盘」核对得分点。</p>
-                  </div>
-                ) : (
-                  <div className="answer-sheet">{activeProblem.examReadyAnswer}</div>
-                )}
-              </div>
-
-              {/* In blind mode, show triggers at bottom right before closing recap */}
-              {studyMode === 'blind' && showAnswerInBlind && renderTriggersSection(activeProblem, true)}
-
-              {/* Closing Recap placed AT THE VERY END ("放到最后") */}
-              {(studyMode === 'guided' || showAnswerInBlind) && (
-                <div className="study-block">
-                  <div className="study-block__head">
-                    <h3 className="study-block__title">五、收尾复盘（放到最后：考什么、看哪个条件、为什么想到）</h3>
-                  </div>
-                  <div className="recap-grid">
-                    <div className="recap-cell">
-                      <div className="recap-cell__label">一句话说这题在考什么</div>
-                      <p className="recap-cell__text">
-                        {activeProblem.closingRecap.oneSentenceCore}
-                      </p>
-                    </div>
-                    <div className="recap-cell">
-                      <div className="recap-cell__label">看到题目里的哪个条件</div>
-                      <p className="recap-cell__text">
-                        {activeProblem.closingRecap.keyConditions}
-                      </p>
-                    </div>
-                    <div className="recap-cell">
-                      <div className="recap-cell__label">为什么会想到这个知识点</div>
-                      <p className="recap-cell__text">
-                        {activeProblem.closingRecap.whyTriggered}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
+              {/* Bottom Prev / Next Exam Navigation */}
+              <footer className="focus-nav-bar">
+                <button
+                  type="button"
+                  className="btn btn--quiet"
+                  disabled={activeIndex <= 0}
+                  onClick={() => {
+                    if (activeIndex > 0) {
+                      onSelectProblem(visibleProblems[activeIndex - 1].id);
+                      window.scrollTo({ top: 0, behavior: 'auto' });
+                    }
+                  }}
+                >
+                  <ArrowLeft size={15} aria-hidden="true" />
+                  上一道真题
+                </button>
+                <span className="focus-nav-bar__hint">
+                  当前第 {activeIndex + 1} / {visibleProblems.length} 题
+                </span>
+                <button
+                  type="button"
+                  className="btn btn--primary"
+                  disabled={activeIndex >= visibleProblems.length - 1}
+                  onClick={() => {
+                    if (activeIndex < visibleProblems.length - 1) {
+                      onSelectProblem(visibleProblems[activeIndex + 1].id);
+                      window.scrollTo({ top: 0, behavior: 'auto' });
+                    }
+                  }}
+                >
+                  下一道真题
+                  <ArrowRight size={15} aria-hidden="true" />
+                </button>
+              </footer>
             </>
           )}
         </section>

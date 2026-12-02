@@ -17,6 +17,7 @@ import {
   History,
   List,
   Play,
+  Presentation,
   RotateCcw,
   Search,
   Send,
@@ -139,6 +140,7 @@ interface MockExamBankProps {
   onStartNewRound: (paperId: number, dedupeKeys: string[]) => void;
   onUpdateSelfNote: (dedupeKey: string, note: string) => void;
   onOpenContext: (corpusId: string, highlight?: string) => void;
+  onOpenPpt: (pptId: string, highlight?: string) => void;
   onJumpToReaderSearch: (keyword: string) => void;
   onJumpToDeepProblem: (problemId: string) => void;
 }
@@ -162,6 +164,7 @@ export function MockExamBank({
   onStartNewRound,
   onUpdateSelfNote,
   onOpenContext,
+  onOpenPpt,
   onJumpToReaderSearch,
   onJumpToDeepProblem,
 }: MockExamBankProps) {
@@ -1118,7 +1121,7 @@ export function MockExamBank({
           {/* Collapsible Attempt History Panel (防剧透，随时查看历史选择!) */}
           {renderAttemptHistoryPanel(q)}
 
-          {/* Textbook Provenance Bridge */}
+          {/* Direct PPT & Textbook Provenance Bridge */}
           <div className="mock-q__bridge">
             <div className="mock-q__anchors">
               {allowShowAnswer && !showAnswerPanel && isObjective && grade === 'ungraded' && (
@@ -1131,6 +1134,20 @@ export function MockExamBank({
                   先看答案
                 </button>
               )}
+              {(q.pptAnchors ?? []).map((pa, idx) => (
+                <button
+                  key={`${pa.pptId}-${idx}`}
+                  type="button"
+                  className="btn btn--accent-outline btn--sm mock-anchor-btn"
+                  onClick={() => onOpenPpt(pa.pptId, q.searchKeyword)}
+                  title={`${pa.docFile} 第${pa.slideNum}页：${pa.title}`}
+                >
+                  <Presentation size={13} aria-hidden="true" />
+                  <span>
+                    直达 PPT：{pa.docFile} 第{pa.slideNum}页
+                  </span>
+                </button>
+              ))}
               {q.anchors.map((anc, idx) => (
                 <button
                   key={`${anc.corpusId}-${idx}`}
@@ -1140,7 +1157,7 @@ export function MockExamBank({
                 >
                   <BookOpen size={13} aria-hidden="true" />
                   <span>
-                    教材核对：{anc.section || anc.chapter} {anc.page}
+                    直达教材：{anc.section || anc.chapter} {anc.page}
                   </span>
                 </button>
               ))}
@@ -1721,7 +1738,7 @@ export function MockExamBank({
                           setListPage(1);
                         }}
                       />
-                      <span>勘误核对（{dataset.summary.errataCount ?? 49}）</span>
+                      <span>勘误核对（{dataset.summary.errataCount ?? 51}）</span>
                     </label>
                     <label className="check-toggle">
                       <input
@@ -1911,6 +1928,19 @@ export function MockExamBank({
 
                         <div className="mock-q__bridge">
                           <div className="mock-q__anchors">
+                            {(q.pptAnchors ?? []).slice(0, 1).map((pa, idx) => (
+                              <button
+                                key={`${pa.pptId}-${idx}`}
+                                type="button"
+                                className="btn btn--accent-outline btn--sm mock-anchor-btn"
+                                onClick={() => onOpenPpt(pa.pptId, q.searchKeyword)}
+                              >
+                                <Presentation size={13} aria-hidden="true" />
+                                <span>
+                                  直达 PPT：{pa.docFile} 第{pa.slideNum}页
+                                </span>
+                              </button>
+                            ))}
                             {q.anchors.map((anc, idx) => (
                               <button
                                 key={`${anc.corpusId}-${idx}`}
@@ -1920,7 +1950,7 @@ export function MockExamBank({
                               >
                                 <BookOpen size={13} aria-hidden="true" />
                                 <span>
-                                  教材核对：{anc.section || anc.chapter} {anc.page}
+                                  直达教材：{anc.section || anc.chapter} {anc.page}
                                 </span>
                               </button>
                             ))}

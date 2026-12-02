@@ -134,10 +134,22 @@ export interface CorpusRecord {
   text: string;
 }
 
+export interface ProblemAttemptRecord {
+  ts: number;
+  selected?: string;
+  isCorrect?: boolean;
+  selfRating?: 'mastered' | 'fuzzy' | 'missed';
+  draft?: string;
+}
+
 export interface UserAnnotationState {
   checkedIds: Record<string, boolean>;
   customNotes: Record<string, string>;
   solvedProblems: Record<string, boolean>;
+  problemDrafts: Record<string, string>;
+  problemMcqPicks: Record<string, string>;
+  problemRatings: Record<string, 'mastered' | 'fuzzy' | 'missed'>;
+  problemAttempts: Record<string, ProblemAttemptRecord[]>;
 }
 
 export type MockQuestionType = '单选题' | '多选题' | '判断题' | '填空题' | '问答题';
@@ -149,6 +161,15 @@ export interface MockQuestionAnchor {
   section: string;
   page: string;
   searchPrefix: string;
+}
+
+export interface MockQuestionPptAnchor {
+  pptId: string;
+  docFile: string;
+  slideNum: number;
+  chapter: string;
+  title: string;
+  materialUrl: string;
 }
 
 export interface MockQuestionOption {
@@ -181,10 +202,15 @@ export interface MockQuestion {
   chapterId: string;
   searchKeyword: string;
   anchors: MockQuestionAnchor[];
+  pptAnchors?: MockQuestionPptAnchor[];
   relatedProblemId?: string;
   freq: number;
   appearsInPapers: number[];
 }
+
+export type ContextDrawerTarget =
+  | { kind: 'textbook'; corpusId: string; highlight?: string }
+  | { kind: 'ppt'; pptId?: string; docFile?: string; slideNum?: number; highlight?: string };
 
 export interface MockPaper {
   id: number;

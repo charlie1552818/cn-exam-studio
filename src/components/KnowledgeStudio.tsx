@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, BookMarked, Check } from 'lucide-react';
+import { ArrowUpRight, BookMarked, Check, Presentation } from 'lucide-react';
 import type { Chapter, KnowledgeCard, Problem, UserAnnotationState } from '../types';
 import { HighlightedText, LocatorBar } from './VerbatimLocatorBar';
+import { parsePptRefChips } from '../utils/pptRefParser';
 
 interface Props {
   chapters: Chapter[];
@@ -15,6 +16,7 @@ interface Props {
   onToggleChecked: (key: string) => void;
   onUpdateCustomNote: (key: string, note: string) => void;
   onOpenContext: (corpusId: string, highlight?: string) => void;
+  onOpenPptRef: (docFile: string, slideNum: number, highlight?: string) => void;
   onJumpToProblem: (problemId: string) => void;
 }
 
@@ -30,6 +32,7 @@ export function KnowledgeStudio({
   onToggleChecked,
   onUpdateCustomNote,
   onOpenContext,
+  onOpenPptRef,
   onJumpToProblem,
 }: Props) {
   const [filterText, setFilterText] = useState('');
@@ -178,7 +181,19 @@ export function KnowledgeStudio({
               <div className="study-block">
                 <div className="study-block__head">
                   <h3 className="study-block__title">一、PPT 优先考纲要点（以赖粤老师课件口径为准）</h3>
-                  <span className="tag">{activeCard.pptPriority.source}</span>
+                  <div className="mock-q__anchors">
+                    {parsePptRefChips(activeCard.pptPriority.source, activeCard.chapterId).map((chip) => (
+                      <button
+                        key={`${chip.docFile}-${chip.slideNum}`}
+                        type="button"
+                        className="btn btn--accent-outline btn--sm mock-anchor-btn"
+                        onClick={() => onOpenPptRef(chip.docFile, chip.slideNum)}
+                      >
+                        <Presentation size={13} aria-hidden="true" />
+                        <span>直达 PPT：{chip.label}</span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
                 <div className="ppt-well">
                   <div className="ppt-well__source">课件核心提炼</div>

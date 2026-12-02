@@ -1,0 +1,154 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='1123.20pt' height='712.08pt' viewBox='0 0 1123.20 712.08'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: #F8F6F1;'/>
+<defs>
+  <clipPath id='cpMC4wMHwxMTIzLjIwfDAuMDB8NzEyLjA4'>
+    <rect x='0.00' y='0.00' width='1123.20' height='712.08' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHwxMTIzLjIwfDAuMDB8NzEyLjA4)'>
+<rect x='0.00' y='0.00' width='1123.20' height='712.08' style='stroke-width: 0.75; stroke: none; fill: #F8F6F1;' />
+<polyline points='30.24,61.92 1092.96,61.92 ' style='stroke-width: 1.05; stroke: #161614;' />
+<polyline points='30.24,65.16 1092.96,65.16 ' style='stroke-width: 0.45; stroke: #A79F8F;' />
+<text x='31.68' y='30.39' style='font-size: 16.50px; font-weight: bold;fill: #161614; font-family: "Arial";' textLength='279.56px' lengthAdjust='spacingAndGlyphs'>第 6 章 应用层 — 思维导图与考点定位</text>
+<text x='31.68' y='49.56' style='font-size: 9.20px;fill: #66635B; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='328.47px' lengthAdjust='spacingAndGlyphs'>来源：06.pptx、复习(2).pptx、复习大纲第6章（无第6章 Word，以 PPT 为准）</text>
+<rect x='992.16' y='24.48' width='99.36' height='20.16' style='stroke-width: 0.67; stroke: #A79F8F; fill: #EFECE4;' />
+<text x='1041.84' y='37.74' text-anchor='middle' style='font-size: 8.40px; font-weight: bold;fill: #373632; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='50.34px' lengthAdjust='spacingAndGlyphs'>教材核心定义</text>
+<rect x='884.16' y='24.48' width='99.36' height='20.16' style='stroke-width: 0.67; stroke: #A83324; fill: #F9EAE7;' />
+<text x='933.84' y='37.74' text-anchor='middle' style='font-size: 8.40px; font-weight: bold;fill: #A83324; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='59.31px' lengthAdjust='spacingAndGlyphs'>公式 / 必考计算</text>
+<rect x='776.16' y='24.48' width='99.36' height='20.16' style='stroke-width: 0.67; stroke: #1E4DB7; fill: #E9EFFB;' />
+<text x='825.84' y='37.74' text-anchor='middle' style='font-size: 8.40px; font-weight: bold;fill: #1E4DB7; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='52.34px' lengthAdjust='spacingAndGlyphs'>PPT 优先高频</text>
+<polyline points='188.64,375.72 190.60,375.10 192.45,373.28 194.21,370.31 195.87,366.23 197.46,361.12 198.98,355.00 200.45,347.96 201.85,340.04 203.21,331.32 204.52,321.89 205.80,311.83 207.05,301.24 208.27,290.21 209.48,278.86 210.66,267.30 211.84,255.65 213.01,244.02 214.18,232.53 215.36,221.30 216.55,210.43 217.76,200.04 218.99,190.21 220.25,181.06 221.54,172.65 222.88,165.07 224.26,158.39 225.70,152.67 227.20,147.96 228.78,144.32 230.43,141.80 232.18,140.45 233.28,140.23 ' style='stroke-width: 1.42; stroke: #1E4DB7;' />
+<polyline points='424.80,140.23 428.60,139.81 432.02,138.61 435.13,136.69 437.99,134.14 440.66,131.04 443.18,127.51 445.60,123.68 447.96,119.71 450.30,115.76 452.66,111.97 455.09,108.51 457.64,105.49 460.34,103.03 463.27,101.23 466.48,100.15 469.44,99.86 ' style='stroke-width: 0.86; stroke: #1E4DB7;' />
+<polyline points='424.80,140.23 429.18,140.23 433.05,140.23 436.54,140.23 439.73,140.23 442.70,140.23 445.52,140.23 448.26,140.23 450.98,140.23 453.74,140.23 456.63,140.23 459.71,140.23 463.07,140.23 466.80,140.23 469.44,140.23 ' style='stroke-width: 0.86; stroke: #1E4DB7;' />
+<polyline points='424.80,140.23 428.60,140.64 432.02,141.84 435.13,143.76 437.99,146.32 440.66,149.42 443.18,152.94 445.60,156.77 447.96,160.74 450.30,164.69 452.66,168.48 455.09,171.95 457.64,174.96 460.34,177.42 463.27,179.23 466.48,180.30 469.44,180.60 ' style='stroke-width: 0.86; stroke: #1E4DB7;' />
+<polyline points='188.64,375.72 191.86,375.18 194.80,373.64 197.50,371.16 200.01,367.81 202.36,363.69 204.59,358.91 206.71,353.59 208.75,347.87 210.75,341.90 212.71,335.87 214.68,329.92 216.67,324.24 218.71,318.98 220.82,314.28 223.04,310.26 225.40,307.02 227.93,304.65 230.67,303.23 233.28,302.83 ' style='stroke-width: 1.42; stroke: #2B6B46;' />
+<polyline points='424.80,302.83 428.06,302.30 431.02,300.77 433.75,298.31 436.28,295.00 438.65,290.93 440.89,286.20 443.03,280.95 445.10,275.32 447.11,269.46 449.10,263.54 451.08,257.74 453.10,252.22 455.17,247.13 457.33,242.61 459.59,238.79 462.00,235.76 464.60,233.61 467.42,232.41 469.44,232.18 ' style='stroke-width: 0.86; stroke: #2B6B46;' />
+<polyline points='424.80,302.83 428.93,302.54 432.61,301.71 435.94,300.39 438.99,298.64 441.83,296.55 444.52,294.19 447.12,291.69 449.68,289.16 452.25,286.71 454.89,284.48 457.67,282.54 460.64,281.00 463.87,279.92 467.47,279.35 469.44,279.28 ' style='stroke-width: 0.86; stroke: #2B6B46;' />
+<polyline points='424.80,302.83 428.93,303.12 432.61,303.95 435.94,305.27 438.99,307.01 441.83,309.11 444.52,311.46 447.12,313.96 449.68,316.50 452.25,318.94 454.89,321.18 457.67,323.11 460.64,324.65 463.87,325.73 467.47,326.30 469.44,326.38 ' style='stroke-width: 0.86; stroke: #2B6B46;' />
+<polyline points='424.80,302.83 428.06,303.35 431.02,304.88 433.75,307.34 436.28,310.65 438.65,314.72 440.89,319.45 443.03,324.70 445.10,330.33 447.11,336.19 449.10,342.11 451.08,347.91 453.10,353.43 455.17,358.52 457.33,363.04 459.59,366.86 462.00,369.89 464.60,372.04 467.42,373.24 469.44,373.47 ' style='stroke-width: 0.86; stroke: #2B6B46;' />
+<polyline points='188.64,375.72 191.54,376.28 194.21,377.94 196.69,380.61 199.00,384.22 201.17,388.69 203.22,393.94 205.18,399.84 207.07,406.28 208.90,413.12 210.68,420.20 212.45,427.37 214.21,434.46 215.98,441.31 217.79,447.77 219.65,453.70 221.58,458.97 223.61,463.48 225.75,467.13 228.03,469.84 230.49,471.54 233.16,472.15 233.28,472.15 ' style='stroke-width: 1.42; stroke: #8B5A12;' />
+<polyline points='424.80,472.15 428.60,471.74 432.02,470.54 435.13,468.62 437.99,466.06 440.66,462.96 443.18,459.44 445.60,455.61 447.96,451.64 450.30,447.69 452.66,443.90 455.09,440.43 457.64,437.42 460.34,434.96 463.27,433.16 466.48,432.08 469.44,431.78 ' style='stroke-width: 0.86; stroke: #8B5A12;' />
+<polyline points='424.80,472.15 429.18,472.15 433.05,472.15 436.54,472.15 439.73,472.15 442.70,472.15 445.52,472.15 448.26,472.15 450.98,472.15 453.74,472.15 456.63,472.15 459.71,472.15 463.07,472.15 466.80,472.15 469.44,472.15 ' style='stroke-width: 0.86; stroke: #8B5A12;' />
+<polyline points='424.80,472.15 428.60,472.57 432.02,473.77 435.13,475.69 437.99,478.25 440.66,481.34 443.18,484.87 445.60,488.70 447.96,492.67 450.30,496.62 452.66,500.41 455.09,503.88 457.64,506.89 460.34,509.35 463.27,511.15 466.48,512.23 469.44,512.52 ' style='stroke-width: 0.86; stroke: #8B5A12;' />
+<polyline points='188.64,375.72 190.60,376.34 192.45,378.16 194.21,381.13 195.87,385.20 197.46,390.32 198.98,396.43 200.45,403.48 201.85,411.39 203.21,420.11 204.52,429.54 205.80,439.60 207.05,450.19 208.27,461.22 209.48,472.57 210.66,484.13 211.84,495.78 213.01,507.41 214.18,518.90 215.36,530.14 216.55,541.00 217.76,551.40 218.99,561.22 220.25,570.37 221.54,578.78 222.88,586.36 224.26,593.04 225.70,598.77 227.20,603.47 228.78,607.11 230.43,609.63 232.18,610.98 233.28,611.21 ' style='stroke-width: 1.42; stroke: #A83324;' />
+<polyline points='424.80,611.21 428.60,610.79 432.02,609.59 435.13,607.67 437.99,605.11 440.66,602.02 443.18,598.49 445.60,594.66 447.96,590.69 450.30,586.74 452.66,582.95 455.09,579.48 457.64,576.47 460.34,574.01 463.27,572.21 466.48,571.13 469.44,570.84 ' style='stroke-width: 0.86; stroke: #A83324;' />
+<polyline points='424.80,611.21 429.18,611.21 433.05,611.21 436.54,611.21 439.73,611.21 442.70,611.21 445.52,611.21 448.26,611.21 450.98,611.21 453.74,611.21 456.63,611.21 459.71,611.21 463.07,611.21 466.80,611.21 469.44,611.21 ' style='stroke-width: 0.86; stroke: #A83324;' />
+<polyline points='424.80,611.21 428.60,611.62 432.02,612.82 435.13,614.74 437.99,617.30 440.66,620.40 443.18,623.92 445.60,627.75 447.96,631.72 450.30,635.67 452.66,639.46 455.09,642.93 457.64,645.94 460.34,648.40 463.27,650.20 466.48,651.28 469.44,651.58 ' style='stroke-width: 0.86; stroke: #A83324;' />
+<rect x='31.68' y='335.40' width='156.96' height='80.64' style='stroke-width: 1.05; stroke: #161614; fill: #161614;' />
+<text x='110.16' y='368.56' text-anchor='middle' style='font-size: 12.20px; font-weight: bold;fill: #F8F6F1; font-family: "Arial";' textLength='71.11px' lengthAdjust='spacingAndGlyphs'>第6章 应用层</text>
+<text x='110.16' y='391.85' text-anchor='middle' style='font-size: 8.40px;fill: #D4CFC4; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='115.45px' lengthAdjust='spacingAndGlyphs'>DNS · HTTP · FTP · 邮件 · 管理</text>
+<rect x='233.28' y='120.07' width='191.52' height='40.32' style='stroke-width: 0.67; stroke: #A79F8F; fill: #EFECE4;' />
+<polyline points='233.28,120.07 424.80,120.07 ' style='stroke-width: 1.80; stroke: #1E4DB7;' />
+<text x='241.92' y='137.53' style='font-size: 10.00px; font-weight: bold;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='83.59px' lengthAdjust='spacingAndGlyphs'>6.1 域名系统 DNS</text>
+<text x='241.92' y='151.85' style='font-size: 7.90px;fill: #1E4DB7; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='82.22px' lengthAdjust='spacingAndGlyphs'>层次域名空间 · UDP 53</text>
+<rect x='469.44' y='86.40' width='622.08' height='26.91' style='stroke-width: 0.64; stroke: #CFC8BA; fill: #F8F6F1;' />
+<polyline points='469.44,113.31 469.44,86.40 ' style='stroke-width: 1.65; stroke: #1E4DB7;' />
+<text x='478.80' y='103.19' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='360.20px' lengthAdjust='spacingAndGlyphs'>层次树状结构：根域名 → 顶级域名(.com/.edu/.cn) → 权限域名；将主机域名解析为 IP 地址</text>
+<rect x='1023.84' y='91.22' width='60.48' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #EFECE4;' />
+<text x='1054.08' y='102.65' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #66635B; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='28.58px' lengthAdjust='spacingAndGlyphs'>06.pptx</text>
+<rect x='469.44' y='120.04' width='622.08' height='40.37' style='stroke-width: 0.64; stroke: #1E4DB7; fill: #E9EFFB;' />
+<polyline points='469.44,160.41 469.44,120.04 ' style='stroke-width: 1.65; stroke: #1E4DB7;' />
+<text x='478.80' y='137.33' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='394.59px' lengthAdjust='spacingAndGlyphs'>主机向本地域名服务器一般采用“递归查询”；本地域名服务器向根/顶级/权限服务器一般采用“迭代</text>
+<text x='478.80' y='149.79' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='26.39px' lengthAdjust='spacingAndGlyphs'>查询”</text>
+<rect x='1023.84' y='131.59' width='60.48' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #1E4DB7;' />
+<text x='1054.08' y='143.02' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #F8F6F1; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='29.56px' lengthAdjust='spacingAndGlyphs'>高频考点</text>
+<rect x='469.44' y='167.14' width='622.08' height='26.91' style='stroke-width: 0.64; stroke: #CFC8BA; fill: #F8F6F1;' />
+<polyline points='469.44,194.05 469.44,167.14 ' style='stroke-width: 1.65; stroke: #1E4DB7;' />
+<text x='478.80' y='183.93' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='335.62px' lengthAdjust='spacingAndGlyphs'>DNS 高速缓存：大幅减少根/顶级服务器查询流量与时延，记录带 TTL 生存期定期失效</text>
+<rect x='1023.84' y='171.96' width='60.48' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #EFECE4;' />
+<text x='1054.08' y='183.39' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #66635B; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='28.58px' lengthAdjust='spacingAndGlyphs'>06.pptx</text>
+<rect x='233.28' y='282.67' width='191.52' height='40.32' style='stroke-width: 0.67; stroke: #A79F8F; fill: #EFECE4;' />
+<polyline points='233.28,282.67 424.80,282.67 ' style='stroke-width: 1.80; stroke: #2B6B46;' />
+<text x='241.92' y='300.13' style='font-size: 10.00px; font-weight: bold;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='126.94px' lengthAdjust='spacingAndGlyphs'>6.3 万维网 WWW 与 HTTP</text>
+<text x='241.92' y='314.45' style='font-size: 7.90px;fill: #2B6B46; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='73.48px' lengthAdjust='spacingAndGlyphs'>TCP 80 · URL 全链路</text>
+<rect x='469.44' y='211.99' width='622.08' height='40.37' style='stroke-width: 0.64; stroke: #1E4DB7; fill: #E9EFFB;' />
+<polyline points='469.44,252.36 469.44,211.99 ' style='stroke-width: 1.65; stroke: #2B6B46;' />
+<text x='478.80' y='229.28' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='393.73px' lengthAdjust='spacingAndGlyphs'>URL 格式：&lt;协议&gt;://&lt;主机&gt;:&lt;端口&gt;/&lt;路径&gt;；HTTP 基于 TCP(80)，本身是无状态协议，用 Cooki</text>
+<text x='478.80' y='241.74' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='78.12px' lengthAdjust='spacingAndGlyphs'>e/Session 跟踪状态</text>
+<rect x='1023.84' y='223.54' width='60.48' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #1E4DB7;' />
+<text x='1054.08' y='234.98' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #F8F6F1; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='28.58px' lengthAdjust='spacingAndGlyphs'>06.pptx</text>
+<rect x='469.44' y='259.09' width='622.08' height='40.37' style='stroke-width: 0.64; stroke: #A83324; fill: #F9EAE7;' />
+<polyline points='469.44,299.46 469.44,259.09 ' style='stroke-width: 1.65; stroke: #2B6B46;' />
+<text x='478.80' y='276.38' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='367.94px' lengthAdjust='spacingAndGlyphs'>HTTP/1.0 非持续连接（每对象 2 RTT：1 TCP + 1 HTTP）vs HTTP/1.1 持续连接（非流水线 /</text>
+<text x='478.80' y='288.84' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='79.17px' lengthAdjust='spacingAndGlyphs'>流水线大幅降时延）</text>
+<rect x='1023.84' y='270.64' width='60.48' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #A83324;' />
+<text x='1054.08' y='282.07' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #F8F6F1; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='29.56px' lengthAdjust='spacingAndGlyphs'>时延对比</text>
+<rect x='469.44' y='306.19' width='622.08' height='40.37' style='stroke-width: 0.64; stroke: #1E4DB7; fill: #E9EFFB;' />
+<polyline points='469.44,346.56 469.44,306.19 ' style='stroke-width: 1.65; stroke: #2B6B46;' />
+<text x='478.80' y='323.47' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='396.19px' lengthAdjust='spacingAndGlyphs'>浏览器输入 URL 全过程：DHCP获IP(若无) → ARP查网关MAC → DNS解Web服务器IP → TCP三次握</text>
+<text x='478.80' y='335.94' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='84.22px' lengthAdjust='spacingAndGlyphs'>手 → HTTP请求/响应</text>
+<rect x='1023.84' y='317.74' width='60.48' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #1E4DB7;' />
+<text x='1054.08' y='329.17' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #F8F6F1; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='29.56px' lengthAdjust='spacingAndGlyphs'>综合必背</text>
+<rect x='469.44' y='353.29' width='622.08' height='40.37' style='stroke-width: 0.64; stroke: #CFC8BA; fill: #F8F6F1;' />
+<polyline points='469.44,393.66 469.44,353.29 ' style='stroke-width: 1.65; stroke: #2B6B46;' />
+<text x='478.80' y='370.57' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='400.20px' lengthAdjust='spacingAndGlyphs'>代理服务器（Web 缓存）：既充当客户又充当服务器，命中缓存可直接返回减少外网接入链路流量与响</text>
+<text x='478.80' y='383.03' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='26.39px' lengthAdjust='spacingAndGlyphs'>应时延</text>
+<rect x='1023.84' y='364.83' width='60.48' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #EFECE4;' />
+<text x='1054.08' y='376.27' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #66635B; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='28.58px' lengthAdjust='spacingAndGlyphs'>06.pptx</text>
+<rect x='233.28' y='451.99' width='191.52' height='40.32' style='stroke-width: 0.67; stroke: #A79F8F; fill: #EFECE4;' />
+<polyline points='233.28,451.99 424.80,451.99 ' style='stroke-width: 1.80; stroke: #8B5A12;' />
+<text x='241.92' y='469.46' style='font-size: 10.00px; font-weight: bold;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='119.98px' lengthAdjust='spacingAndGlyphs'>6.2 &amp; 6.4 FTP 与电子邮件</text>
+<text x='241.92' y='483.78' style='font-size: 7.90px;fill: #8B5A12; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='107.25px' lengthAdjust='spacingAndGlyphs'>双连接 vs SMTP/POP3/MIME</text>
+<rect x='469.44' y='411.60' width='622.08' height='40.37' style='stroke-width: 0.64; stroke: #1E4DB7; fill: #E9EFFB;' />
+<polyline points='469.44,451.97 469.44,411.60 ' style='stroke-width: 1.65; stroke: #8B5A12;' />
+<text x='478.80' y='428.88' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='390.55px' lengthAdjust='spacingAndGlyphs'>FTP 使用两条独立 TCP 连接：控制连接（端口 21，全程保持传命令）+ 数据连接（端口 20，传文件</text>
+<text x='478.80' y='441.35' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='87.97px' lengthAdjust='spacingAndGlyphs'>临时建立，带外控制）</text>
+<rect x='1023.84' y='423.14' width='60.48' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #1E4DB7;' />
+<text x='1054.08' y='434.58' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #F8F6F1; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='29.56px' lengthAdjust='spacingAndGlyphs'>高频辨析</text>
+<rect x='469.44' y='458.70' width='622.08' height='26.91' style='stroke-width: 0.64; stroke: #1E4DB7; fill: #E9EFFB;' />
+<polyline points='469.44,485.61 469.44,458.70 ' style='stroke-width: 1.65; stroke: #8B5A12;' />
+<text x='478.80' y='475.48' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='375.69px' lengthAdjust='spacingAndGlyphs'>FTP 服务器架构：1 个主进程监听端口 21，每来一个客户派生控制进程 + 数据传送进程并发服务</text>
+<rect x='1016.84' y='463.51' width='67.48' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #1E4DB7;' />
+<text x='1050.58' y='474.95' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #F8F6F1; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='44.55px' lengthAdjust='spacingAndGlyphs'>复习(2).pptx</text>
+<rect x='469.44' y='492.34' width='622.08' height='40.37' style='stroke-width: 0.64; stroke: #1E4DB7; fill: #E9EFFB;' />
+<polyline points='469.44,532.71 469.44,492.34 ' style='stroke-width: 1.65; stroke: #8B5A12;' />
+<text x='478.80' y='509.62' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='383.14px' lengthAdjust='spacingAndGlyphs'>电子邮件三协议：SMTP（TCP 25，推送发信，仅 7 位 ASCII）+ POP3(110)/IMAP(143)（拉取收</text>
+<text x='478.80' y='522.08' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='140.45px' lengthAdjust='spacingAndGlyphs'>信）+ MIME（支持非 ASCII 附件）</text>
+<rect x='1023.84' y='503.88' width='60.48' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #1E4DB7;' />
+<text x='1054.08' y='515.32' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #F8F6F1; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='28.58px' lengthAdjust='spacingAndGlyphs'>06.pptx</text>
+<rect x='233.28' y='591.05' width='191.52' height='40.32' style='stroke-width: 0.67; stroke: #A79F8F; fill: #EFECE4;' />
+<polyline points='233.28,591.05 424.80,591.05 ' style='stroke-width: 1.80; stroke: #A83324;' />
+<text x='241.92' y='608.51' style='font-size: 10.00px; font-weight: bold;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='159.12px' lengthAdjust='spacingAndGlyphs'>6.5–6.7 DHCP、SNMP 与 Socket</text>
+<text x='241.92' y='622.83' style='font-size: 7.90px;fill: #A83324; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='71.02px' lengthAdjust='spacingAndGlyphs'>动态配置与网络编程</text>
+<rect x='469.44' y='550.65' width='622.08' height='40.37' style='stroke-width: 0.64; stroke: #CFC8BA; fill: #F8F6F1;' />
+<polyline points='469.44,591.02 469.44,550.65 ' style='stroke-width: 1.65; stroke: #A83324;' />
+<text x='478.80' y='567.94' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='395.42px' lengthAdjust='spacingAndGlyphs'>DHCP（基于 UDP 67/68，广播发现）：自动分配 IP、子网掩码、默认网关、DNS 服务器，采用“租</text>
+<text x='478.80' y='580.40' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='87.97px' lengthAdjust='spacingAndGlyphs'>用期”机制防地址浪费</text>
+<rect x='1023.84' y='562.20' width='60.48' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #EFECE4;' />
+<text x='1054.08' y='573.63' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #66635B; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='28.58px' lengthAdjust='spacingAndGlyphs'>06.pptx</text>
+<rect x='469.44' y='597.75' width='622.08' height='26.91' style='stroke-width: 0.64; stroke: #CFC8BA; fill: #F8F6F1;' />
+<polyline points='469.44,624.66 469.44,597.75 ' style='stroke-width: 1.65; stroke: #A83324;' />
+<text x='478.80' y='614.54' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='378.09px' lengthAdjust='spacingAndGlyphs'>SNMP 简单网络管理协议（UDP 161/162）：管理站 + 代理 + MIB 管理信息库 + SMI 信息结构</text>
+<rect x='1023.84' y='602.57' width='60.48' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #EFECE4;' />
+<text x='1054.08' y='614.00' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #66635B; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='28.58px' lengthAdjust='spacingAndGlyphs'>06.pptx</text>
+<rect x='469.44' y='631.39' width='622.08' height='40.37' style='stroke-width: 0.64; stroke: #1E4DB7; fill: #E9EFFB;' />
+<polyline points='469.44,671.76 469.44,631.39 ' style='stroke-width: 1.65; stroke: #A83324;' />
+<text x='478.80' y='648.67' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='361.84px' lengthAdjust='spacingAndGlyphs'>TCP Socket 系统调用流程：服务端 socket→bind→listen→accept→read/write→close；客</text>
+<text x='478.80' y='661.14' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='171.78px' lengthAdjust='spacingAndGlyphs'>户端 socket→connect→write/read→close</text>
+<rect x='1016.84' y='642.94' width='67.48' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #1E4DB7;' />
+<text x='1050.58' y='654.37' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #F8F6F1; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='44.55px' lengthAdjust='spacingAndGlyphs'>复习(2).pptx</text>
+<polyline points='30.24,686.16 1092.96,686.16 ' style='stroke-width: 0.60; stroke: #CFC8BA;' />
+<text x='31.68' y='700.63' style='font-size: 7.80px;fill: #66635B; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='697.14px' lengthAdjust='spacingAndGlyphs'>R 4.6.1 矢量绘制（svglite + grid） | 数据依据：赖粤老师 PPT 考纲与谢希仁《计算机网络（第9版）》 | 必做题：浏览器访问 URL 全链路协议过程、DNS 迭代/递归查询、FTP 双连接、Socket 建连流程</text>
+</g>
+</g>
+</svg>

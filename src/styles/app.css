@@ -1184,3 +1184,38 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+@media (max-width: 40rem) {
+  .workspace {
+    padding-inline: var(--space-md);
+  }
+  .primary-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow-x: visible;
+    gap: 0;
+  }
+  .primary-tab {
+    justify-content: center;
+    padding-inline: var(--space-3xs);
+    font-size: var(--text-xs);
+  }
+  .primary-tab svg {
+    display: none;
+  }
+  .seg-group {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+  .seg-btn {
+    width: 100%;
+    text-align: left;
+    white-space: normal;
+    border-right: 0;
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+  }
+  .seg-btn:last-child {
+    border-bottom: 0;
+  }
+}

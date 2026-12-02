@@ -723,7 +723,7 @@ export default function App() {
             >
               计网精读工作台
             </a>
-            <span className="brand__sub">框架导图、教材第9版与60套刷题</span>
+            <span className="brand__sub">框架导图、原版PPT与真题题库</span>
           </div>
 
           <nav className="primary-tabs" role="tablist" aria-label="复习工作台主视图">
@@ -765,7 +765,7 @@ export default function App() {
               onClick={() => setActiveView('mockbank')}
             >
               <Layers size={15} aria-hidden="true" />
-              <span>60套刷题</span>
+              <span>题库刷题</span>
             </button>
             <button
               type="button"
@@ -818,8 +818,8 @@ export default function App() {
                 <span className="exam-stat__label">真题与随堂全解题</span>
               </div>
               <div className="exam-stat">
-                <span className="exam-stat__val">2,165</span>
-                <span className="exam-stat__label">60套含答案刷题库</span>
+                <span className="exam-stat__val">2,189</span>
+                <span className="exam-stat__label">真题+60套刷题库</span>
               </div>
               <div className="exam-stat">
                 <span className="exam-stat__val">6,179</span>
@@ -907,6 +907,7 @@ export default function App() {
             onUpdateSelfNote={handleUpdateMockSelfNote}
             onOpenContext={handleOpenContext}
             onOpenPpt={handleOpenPpt}
+            onOpenPptRef={handleOpenPptRef}
             onJumpToReaderSearch={handleJumpToReaderSearch}
             onJumpToDeepProblem={handleJumpToProblem}
           />
@@ -930,6 +931,7 @@ export default function App() {
             onRetryPptLoad={fetchPptCorpus}
             onToggleChecked={handleToggleChecked}
             onOpenContext={handleOpenContext}
+            onOpenPptRef={handleOpenPptRef}
           />
         )}
       </main>

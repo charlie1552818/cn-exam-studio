@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Check, Copy, Download } from 'lucide-react';
+import { BookOpen, Check, Copy, Download, Presentation } from 'lucide-react';
 import type {
   CorpusRecord,
   KnowledgeCard,
@@ -27,6 +27,7 @@ interface Props {
   onRetryPptLoad: () => void;
   onToggleChecked: (key: string) => void;
   onOpenContext: (corpusId: string, highlight?: string) => void;
+  onOpenPptRef: (docFile: string, slideNum: number, highlight?: string) => void;
 }
 
 interface UnifiedNote {
@@ -70,6 +71,7 @@ export function TextbookReader({
   onRetryPptLoad,
   onToggleChecked,
   onOpenContext,
+  onOpenPptRef,
 }: Props) {
   const [subTab, setSubTab] = useState<ReaderSubTab>(initialSubTab ?? 'search');
   const [query, setQuery] = useState(initialQuery ?? '');
@@ -470,6 +472,18 @@ export function TextbookReader({
                       {rec.sourceKind === 'syllabus' ? `大纲第 ${rec.slideNum} 条` : `第 ${rec.slideNum} 页`}
                     </span>
                     <span className="tag">{rec.chapter}</span>
+                    {rec.sourceKind === 'ppt' && (
+                      <button
+                        type="button"
+                        className="btn btn--accent-outline btn--sm"
+                        onClick={() =>
+                          onOpenPptRef(rec.docFile, rec.slideNum, pptQuery.trim() || undefined)
+                        }
+                      >
+                        <Presentation size={12} aria-hidden="true" />
+                        查看原版幻灯片
+                      </button>
+                    )}
                     <a
                       className="btn btn--quiet btn--sm"
                       href={`${baseUrl}${rec.materialUrl}`}

@@ -204,6 +204,9 @@ export interface MockQuestion {
   anchors: MockQuestionAnchor[];
   pptAnchors?: MockQuestionPptAnchor[];
   relatedProblemId?: string;
+  diagramType?: 'manchester' | 'topology' | 'cwnd';
+  sourceLabel?: string;
+  isRealExam?: boolean;
   freq: number;
   appearsInPapers: number[];
 }

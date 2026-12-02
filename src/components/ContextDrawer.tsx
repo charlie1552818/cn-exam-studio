@@ -6,11 +6,13 @@ import {
   Check,
   Copy,
   Download,
+  ExternalLink,
   Presentation,
   X,
 } from 'lucide-react';
 import type { ContextDrawerTarget, CorpusRecord, PptCorpusRecord } from '../types';
 import { HighlightedText } from './VerbatimLocatorBar';
+import { PdfSlideCanvas } from './PdfSlideCanvas';
 
 interface Props {
   target: ContextDrawerTarget | null;
@@ -24,6 +26,16 @@ interface Props {
   onRetryPpt: () => void;
   onClose: () => void;
 }
+
+const PPT_PDF_MAP: Record<string, { pdfUrl: string; totalSlides: number }> = {
+  '01.pptx': { pdfUrl: 'materials/ppt-pdf/01.pdf', totalSlides: 188 },
+  '02.pptx': { pdfUrl: 'materials/ppt-pdf/02.pdf', totalSlides: 99 },
+  '03.pptx': { pdfUrl: 'materials/ppt-pdf/03.pdf', totalSlides: 196 },
+  '04.pptx': { pdfUrl: 'materials/ppt-pdf/04.pdf', totalSlides: 413 },
+  '05.pptx': { pdfUrl: 'materials/ppt-pdf/05.pdf', totalSlides: 199 },
+  '06.pptx': { pdfUrl: 'materials/ppt-pdf/06.pdf', totalSlides: 309 },
+  '复习(2).pptx': { pdfUrl: 'materials/ppt-pdf/review.pdf', totalSlides: 282 },
+};
 
 function resolveTextbookDownloadUrl(docFile: string, baseUrl: string): string {
   if (docFile.endsWith('.pptx') || docFile.endsWith('.doc')) {
@@ -46,13 +58,51 @@ export function ContextDrawer({
 }: Props) {
   const [copied, setCopied] = useState(false);
   const [stepOffset, setStepOffset] = useState(0);
+  const [activeSlideNum, setActiveSlideNum] = useState<number>(1);
+  const [loadedPdfPages, setLoadedPdfPages] = useState<number | null>(null);
+  const [slideJumpInput, setSlideJumpInput] = useState<string>('1');
   const baseUrl = import.meta.env.BASE_URL;
 
-  // Reset manual stepping whenever target changes
+  // Resolve initial PPT deck & exact slide number (1-to-1 with PDF page)
+  const resolvedPptBase = useMemo(() => {
+    if (!target || target.kind !== 'ppt') return null;
+    if (target.docFile && target.slideNum !== undefined) {
+      return {
+        docFile: target.docFile,
+        slideNum: target.slideNum,
+        materialUrl: `materials/ppt/${target.docFile}`,
+      };
+    }
+    if (target.pptId && pptCorpus) {
+      const rec = pptCorpus.find((r) => r.id === target.pptId);
+      if (rec) {
+        return {
+          docFile: rec.docFile,
+          slideNum: rec.slideNum,
+          materialUrl: rec.materialUrl,
+        };
+      }
+    }
+    if (target.docFile) {
+      return {
+        docFile: target.docFile,
+        slideNum: target.slideNum ?? 1,
+        materialUrl: `materials/ppt/${target.docFile}`,
+      };
+    }
+    return null;
+  }, [target, pptCorpus]);
+
+  // Reset stepping whenever target changes
   useEffect(() => {
     setStepOffset(0);
     setCopied(false);
-  }, [target]);
+    setLoadedPdfPages(null);
+    if (resolvedPptBase) {
+      setActiveSlideNum(resolvedPptBase.slideNum);
+      setSlideJumpInput(String(resolvedPptBase.slideNum));
+    }
+  }, [target, resolvedPptBase?.docFile, resolvedPptBase?.slideNum]);
 
   useEffect(() => {
     if (!target) return;
@@ -82,59 +132,30 @@ export function ContextDrawer({
       neighbors: docRecords.slice(start, end),
       canPrev: curIdx > 0,
       canNext: curIdx < docRecords.length - 1,
-      posLabel: `${curIdx + 1} / ${docRecords.length}`,
     };
   }, [target, corpus, stepOffset]);
 
-  // PPT slide context slice with slide-by-slide flipping
-  const pptSlice = useMemo(() => {
-    if (!target || target.kind !== 'ppt' || !pptCorpus) return null;
-    let baseRec: PptCorpusRecord | undefined;
-    if (target.pptId) {
-      baseRec = pptCorpus.find((r) => r.id === target.pptId);
-    }
-    if (!baseRec && target.docFile) {
-      const sameDeck = pptCorpus.filter((r) => r.docFile === target.docFile);
-      if (sameDeck.length > 0) {
-        if (target.slideNum !== undefined) {
-          // Exact slide or nearest slide in deck
-          baseRec =
-            sameDeck.find((r) => r.slideNum === target.slideNum) ??
-            sameDeck.reduce((best, cur) =>
-              Math.abs(cur.slideNum - target.slideNum!) < Math.abs(best.slideNum - target.slideNum!)
-                ? cur
-                : best,
-            );
-        } else {
-          baseRec = sameDeck[0];
-        }
-      }
-    }
-    if (!baseRec) return null;
-
-    const deckRecords = pptCorpus.filter((r) => r.docFile === baseRec!.docFile);
-    const baseLocalIdx = deckRecords.findIndex((r) => r.id === baseRec!.id);
-    if (baseLocalIdx === -1) return null;
-
-    const curIdx = Math.max(0, Math.min(deckRecords.length - 1, baseLocalIdx + stepOffset));
-    const current = deckRecords[curIdx];
-    const start = Math.max(0, curIdx - 2);
-    const end = Math.min(deckRecords.length, curIdx + 3);
-    return {
-      current,
-      neighbors: deckRecords.slice(start, end),
-      canPrev: curIdx > 0,
-      canNext: curIdx < deckRecords.length - 1,
-      posLabel: `${curIdx + 1} / ${deckRecords.length}`,
-    };
-  }, [target, pptCorpus, stepOffset]);
+  // Extracted text for the active PPT slide (for copy & search context below the visual slide)
+  const activeSlideTextRec = useMemo(() => {
+    if (!resolvedPptBase || !pptCorpus) return null;
+    return (
+      pptCorpus.find(
+        (r) => r.docFile === resolvedPptBase.docFile && r.slideNum === activeSlideNum,
+      ) ?? null
+    );
+  }, [resolvedPptBase, pptCorpus, activeSlideNum]);
 
   if (!target) return null;
 
   const isPpt = target.kind === 'ppt';
-  const loading = isPpt ? pptLoading : corpusLoading;
-  const error = isPpt ? pptError : corpusError;
-  const onRetry = isPpt ? onRetryPpt : onRetryCorpus;
+  const pptPdfInfo = resolvedPptBase ? PPT_PDF_MAP[resolvedPptBase.docFile] : undefined;
+  const totalSlides = loadedPdfPages ?? pptPdfInfo?.totalSlides ?? 1;
+
+  const setSlideSafe = (nextPage: number) => {
+    const clamped = Math.max(1, Math.min(totalSlides, nextPage));
+    setActiveSlideNum(clamped);
+    setSlideJumpInput(String(clamped));
+  };
 
   const handleCopy = async (text: string) => {
     try {
@@ -151,24 +172,28 @@ export function ContextDrawer({
     window.setTimeout(() => setCopied(false), 1800);
   };
 
+  // For Ch6 citations inside textbook-corpus.json that come from 06.pptx, allow viewing the visual slide too!
+  const tbIsCh6Ppt =
+    !isPpt && textbookSlice?.current.docFile === '06.pptx' ? textbookSlice.current : null;
+
   return (
     <div
       className="drawer-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label={isPpt ? 'PPT 课件逐页定位与翻阅' : '教材 Word 原文上下文定位'}
+      aria-label={isPpt ? 'PPT 原版幻灯片直达与翻页' : '教材 Word 原文上下文定位'}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="drawer-panel">
+      <div className="drawer-panel drawer-panel--wide">
         <header className="drawer-header">
           <div>
             <h2 className="study-block__title drawer-title-row">
               {isPpt ? (
                 <>
                   <Presentation size={16} aria-hidden="true" />
-                  <span>PPT 课件逐页定位与翻阅</span>
+                  <span>PPT 原版幻灯片定位</span>
                 </>
               ) : (
                 <>
@@ -187,15 +212,13 @@ export function ContextDrawer({
               </div>
             )}
 
-            {isPpt && pptSlice && (
+            {isPpt && resolvedPptBase && (
               <div className="drawer-submeta">
-                <span>{pptSlice.current.docFile}</span>
+                <span>{resolvedPptBase.docFile}</span>
                 <span>
-                  {pptSlice.current.sourceKind === 'syllabus'
-                    ? `大纲第 ${pptSlice.current.slideNum} 条`
-                    : `第 ${pptSlice.current.slideNum} 页`}
+                  第 {activeSlideNum} / {totalSlides} 页
                 </span>
-                <span>{pptSlice.current.chapter}</span>
+                {activeSlideTextRec && <span>{activeSlideTextRec.chapter}</span>}
               </div>
             )}
           </div>
@@ -212,32 +235,31 @@ export function ContextDrawer({
         </header>
 
         <div className="drawer-body">
-          {loading && (
+          {/* Mode A: Textbook Word Context */}
+          {!isPpt && corpusLoading && (
             <div className="skeleton-stack" aria-busy="true">
               <div className="skeleton-line" style={{ width: '48%' }} />
               <div className="skeleton-line" style={{ width: '92%' }} />
               <div className="skeleton-line" style={{ width: '84%' }} />
-              <div className="skeleton-line" style={{ width: '78%' }} />
             </div>
           )}
 
-          {!loading && error && (
+          {!isPpt && !corpusLoading && corpusError && (
             <div className="state-panel state-panel--error">
-              <p>无法加载{isPpt ? ' PPT 课件' : '教材原文'}语料：{error}</p>
-              <button type="button" className="btn btn--quiet btn--sm" onClick={onRetry}>
+              <p>无法加载教材原文语料：{corpusError}</p>
+              <button type="button" className="btn btn--quiet btn--sm" onClick={onRetryCorpus}>
                 重新加载
               </button>
             </div>
           )}
 
-          {/* Mode A: Textbook Word Context */}
-          {!isPpt && !loading && !error && !textbookSlice && (
+          {!isPpt && !corpusLoading && !corpusError && !textbookSlice && (
             <div className="state-panel">
               <p>未在教材语料库中找到定位标识 {target.corpusId}。</p>
             </div>
           )}
 
-          {!isPpt && !loading && !error && textbookSlice && (
+          {!isPpt && !corpusLoading && !corpusError && textbookSlice && (
             <>
               <div className="drawer-action-strip">
                 <div className="mock-pager">
@@ -271,14 +293,23 @@ export function ContextDrawer({
                 </div>
 
                 <a
-                  className="btn btn--quiet btn--sm"
+                  className="btn btn--primary btn--sm"
                   href={resolveTextbookDownloadUrl(textbookSlice.current.docFile, baseUrl)}
                   download={textbookSlice.current.docFile}
                 >
                   <Download size={13} aria-hidden="true" />
-                  下载原件
+                  下载 {textbookSlice.current.docFile}
                 </a>
               </div>
+
+              {tbIsCh6Ppt && (
+                <div className="drawer-visual-slide">
+                  <PdfSlideCanvas
+                    pdfUrl={`${baseUrl}materials/ppt-pdf/06.pdf`}
+                    pageNum={tbIsCh6Ppt.paraIndex}
+                  />
+                </div>
+              )}
 
               <div
                 className="locator-bar"
@@ -333,93 +364,134 @@ export function ContextDrawer({
             </>
           )}
 
-          {/* Mode B: PPT Slide Context */}
-          {isPpt && !loading && !error && !pptSlice && (
-            <div className="state-panel">
-              <p>未在 PPT 语料库中找到对应幻灯片。</p>
+          {/* Mode B: Real Visual PPT Slide Viewer (PDF page === PPT slide 1-to-1) */}
+          {isPpt && pptLoading && !resolvedPptBase && (
+            <div className="skeleton-stack" aria-busy="true">
+              <div className="skeleton-line" style={{ width: '48%' }} />
+              <div className="skeleton-line" style={{ width: '92%' }} />
             </div>
           )}
 
-          {isPpt && !loading && !error && pptSlice && (
+          {isPpt && !pptLoading && pptError && !resolvedPptBase && (
+            <div className="state-panel state-panel--error">
+              <p>无法加载 PPT 定位索引：{pptError}</p>
+              <button type="button" className="btn btn--quiet btn--sm" onClick={onRetryPpt}>
+                重新加载
+              </button>
+            </div>
+          )}
+
+          {isPpt && resolvedPptBase && (
             <>
               <div className="drawer-action-strip">
                 <div className="mock-pager">
                   <button
                     type="button"
                     className="btn btn--quiet btn--sm"
-                    disabled={!pptSlice.canPrev}
-                    onClick={() => setStepOffset((s) => s - 1)}
+                    disabled={activeSlideNum <= 1}
+                    onClick={() => setSlideSafe(activeSlideNum - 1)}
                   >
                     <ArrowLeft size={13} aria-hidden="true" />
                     上一页
                   </button>
+                  <form
+                    className="slide-jump-form"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const n = parseInt(slideJumpInput, 10);
+                      if (!Number.isNaN(n)) setSlideSafe(n);
+                    }}
+                  >
+                    <input
+                      type="number"
+                      min={1}
+                      max={totalSlides}
+                      className="slide-jump-input"
+                      aria-label="输入 PPT 页码跳转"
+                      value={slideJumpInput}
+                      onChange={(e) => setSlideJumpInput(e.target.value)}
+                    />
+                    <span className="slide-jump-total">/ {totalSlides} 页</span>
+                  </form>
                   <button
                     type="button"
                     className="btn btn--quiet btn--sm"
-                    disabled={!pptSlice.canNext}
-                    onClick={() => setStepOffset((s) => s + 1)}
+                    disabled={activeSlideNum >= totalSlides}
+                    onClick={() => setSlideSafe(activeSlideNum + 1)}
                   >
                     下一页
                     <ArrowRight size={13} aria-hidden="true" />
                   </button>
-                  {stepOffset !== 0 && (
+                  {activeSlideNum !== resolvedPptBase.slideNum && (
                     <button
                       type="button"
                       className="btn btn--quiet btn--sm"
-                      onClick={() => setStepOffset(0)}
+                      onClick={() => setSlideSafe(resolvedPptBase.slideNum)}
                     >
-                      回原定位页
+                      回第 {resolvedPptBase.slideNum} 页
                     </button>
                   )}
                 </div>
 
                 <div className="mock-pager">
-                  <button
-                    type="button"
-                    className="btn btn--quiet btn--sm"
-                    onClick={() => handleCopy(pptSlice.current.title)}
-                  >
-                    {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
-                    <span>{copied ? '已复制页题' : '复制页标题'}</span>
-                  </button>
+                  {pptPdfInfo && (
+                    <a
+                      className="btn btn--quiet btn--sm"
+                      href={`${baseUrl}${pptPdfInfo.pdfUrl}#page=${activeSlideNum}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <ExternalLink size={13} aria-hidden="true" />
+                      新窗口看 PDF 该页
+                    </a>
+                  )}
                   <a
                     className="btn btn--primary btn--sm"
-                    href={`${baseUrl}${pptSlice.current.materialUrl}`}
-                    download={pptSlice.current.docFile}
+                    href={`${baseUrl}${resolvedPptBase.materialUrl}`}
+                    download={resolvedPptBase.docFile}
                   >
                     <Download size={13} aria-hidden="true" />
-                    下载 {pptSlice.current.docFile}
+                    下载 {resolvedPptBase.docFile}
                   </a>
                 </div>
               </div>
 
-              {pptSlice.neighbors.map((rec) => {
-                const isTarget = rec.id === pptSlice.current.id;
-                return (
-                  <div
-                    key={rec.id}
-                    className={
-                      isTarget ? 'context-para context-para--target' : 'context-para'
-                    }
-                  >
-                    <div className="context-para__meta">
-                      {rec.docFile} |{' '}
-                      {rec.sourceKind === 'syllabus'
-                        ? `大纲第 ${rec.slideNum} 条`
-                        : `第 ${rec.slideNum} 页`}{' '}
-                      | {rec.chapter}
-                      {isTarget ? ' [当前定位幻灯片]' : ''}
-                    </div>
-                    <p className="drawer-slide-text">
-                      {isTarget ? (
-                        <HighlightedText text={rec.text} highlight={target.highlight} />
-                      ) : (
-                        rec.text
-                      )}
-                    </p>
+              {/* REAL VISUAL POWERPOINT SLIDE CANVAS */}
+              {pptPdfInfo ? (
+                <div className="drawer-visual-slide">
+                  <PdfSlideCanvas
+                    pdfUrl={`${baseUrl}${pptPdfInfo.pdfUrl}`}
+                    pageNum={activeSlideNum}
+                    onLoadedPageCount={setLoadedPdfPages}
+                  />
+                </div>
+              ) : (
+                <div className="state-panel">
+                  <p>当前文件（{resolvedPptBase.docFile}）为文本文档，直接查看下方提取原文或下载原件。</p>
+                </div>
+              )}
+
+              {/* Copyable extracted text of this exact slide right underneath */}
+              {activeSlideTextRec && (
+                <div className="context-para context-para--target" style={{ marginTop: 'var(--space-md)' }}>
+                  <div className="context-para__meta drawer-text-head">
+                    <span>
+                      本页可复制文字（{activeSlideTextRec.docFile} 第 {activeSlideTextRec.slideNum} 页）
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn--quiet btn--sm"
+                      onClick={() => handleCopy(activeSlideTextRec.text)}
+                    >
+                      {copied ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
+                      <span>{copied ? '已复制本页文字' : '复制本页文字'}</span>
+                    </button>
                   </div>
-                );
-              })}
+                  <p className="drawer-slide-text">
+                    <HighlightedText text={activeSlideTextRec.text} highlight={target.highlight} />
+                  </p>
+                </div>
+              )}
             </>
           )}
         </div>

@@ -27,18 +27,23 @@ import type {
   Chapter,
   MockAttemptRecord,
   MockExamDataset,
+  MockPaper,
   MockPaperSubmission,
   MockPracticeState,
   MockQuestion,
+  MockQuestionAnchor,
+  MockQuestionPptAnchor,
   MockQuestionType,
   Problem,
 } from '../types';
 import { RichExamContent, RichInline } from './RichExamContent';
+import { CwndChart, ManchesterDiagram, TopologyDiagram } from './InteractiveDiagrams';
+import { parsePptRefChips } from '../utils/pptRefParser';
 
 type WorkspaceMode = 'focus' | 'list';
-type FocusDeck = 'paper' | 'highfreq' | 'wrong' | 'bookmark' | 'chapter';
+type FocusDeck = 'real' | 'paper' | 'highfreq' | 'wrong' | 'bookmark' | 'chapter';
 type QuizRuleMode = 'instant' | 'exam';
-type ListMode = 'papers' | 'highfreq' | 'search';
+type ListMode = 'real' | 'highfreq' | 'search' | 'papers';
 type SelfRating = 'mastered' | 'fuzzy' | 'missed';
 
 const ALL_TYPES: Array<{ id: 'all' | 'objective' | MockQuestionType; label: string }> = [
@@ -101,6 +106,150 @@ function hasEverBeenWrong(q: MockQuestion, practiceState: MockPracticeState): bo
   return latest.isCorrect === false || latest.selfRating === 'missed';
 }
 
+function extractRealScoreLabel(p: Problem): string {
+  const m = p.sourceBadge.match(/（(\d+\s*分)）/);
+  if (m) return m[1];
+  if (p.type === 'mcq') return '随堂单选';
+  return '大纲必做';
+}
+
+function buildRealExamBank(problems: Problem[]): {
+  realQuestions: MockQuestion[];
+  realPapers: MockPaper[];
+} {
+  const examAIds: string[] = [];
+  const mustDoIds: string[] = [];
+  let examANum = 0;
+  let mustDoNum = 0;
+
+  const realQuestions: MockQuestion[] = problems.map((p) => {
+    const isExamA = p.id.startsWith('exam-a-');
+    const paperId = isExamA ? -1 : -2;
+    const num = isExamA ? ++examANum : ++mustDoNum;
+    const id = `REAL-${p.id}`;
+    if (isExamA) examAIds.push(id);
+    else mustDoIds.push(id);
+
+    const anchors: MockQuestionAnchor[] = [];
+    const seenCorpus = new Set<string>();
+    for (const trig of p.triggers) {
+      if (trig.locator?.corpusId && !seenCorpus.has(trig.locator.corpusId)) {
+        seenCorpus.add(trig.locator.corpusId);
+        anchors.push({
+          corpusId: trig.locator.corpusId,
+          sourceKind: trig.locator.sourceKind,
+          chapter: trig.locator.chapter,
+          section: trig.locator.section,
+          page: trig.locator.page,
+          searchPrefix: trig.locator.searchPrefix,
+        });
+      }
+      if (anchors.length >= 2) break;
+    }
+    if (anchors.length === 0) {
+      for (const step of p.steps) {
+        for (const c of step.citations) {
+          if (c.corpusId && !seenCorpus.has(c.corpusId)) {
+            seenCorpus.add(c.corpusId);
+            anchors.push({
+              corpusId: c.corpusId,
+              sourceKind: c.sourceKind,
+              chapter: c.chapter,
+              section: c.section,
+              page: c.page,
+              searchPrefix: c.searchPrefix,
+            });
+          }
+          if (anchors.length >= 2) break;
+        }
+        if (anchors.length >= 2) break;
+      }
+    }
+
+    const pptAnchors: MockQuestionPptAnchor[] = parsePptRefChips(p.pptRef, p.chapterId).map(
+      (chip) => ({
+        pptId: `${chip.docFile}-${chip.slideNum}`,
+        docFile: chip.docFile,
+        slideNum: chip.slideNum,
+        chapter: p.chapterId,
+        title: chip.label,
+        materialUrl: `materials/ppt/${chip.docFile}`,
+      }),
+    );
+
+    const options =
+      p.options && p.options.length > 0
+        ? p.options.map((o) => ({ key: o.label, text: o.optionText }))
+        : [];
+    const answerKeys = p.correctOption ? [p.correctOption] : undefined;
+    const qType: MockQuestionType = p.type === 'mcq' ? '单选题' : '问答题';
+    const rawKw = p.triggers[0]?.knowledgePoint || p.title;
+    const searchKeyword = rawKw.replace(/[（(].*?[）)]/g, '').trim().slice(0, 14) || p.title.slice(0, 12);
+
+    return {
+      id,
+      paperId,
+      num,
+      type: qType,
+      score: extractRealScoreLabel(p),
+      stemMarkdown: `**${p.title}**\n\n${p.stem}`,
+      options,
+      answerMarkdown: `${p.examReadyAnswer}\n\n> **一句话核心考点**：${p.closingRecap.oneSentenceCore}`,
+      answerKeys,
+      hasMermaid: false,
+      hasDiagram: Boolean(p.diagramType),
+      hasTable: false,
+      hasMath: /\$/.test(p.stem) || /\$/.test(p.examReadyAnswer),
+      dedupeKey: `real-${p.id}`,
+      chapterId: p.chapterId,
+      searchKeyword,
+      anchors,
+      pptAnchors,
+      relatedProblemId: p.id,
+      diagramType: p.diagramType,
+      sourceLabel: isExamA ? '广工 A卷真题' : p.type === 'mcq' ? 'PPT 随堂选择' : '大纲点名必做',
+      isRealExam: true,
+      freq: 1,
+      appearsInPapers: [paperId],
+    };
+  });
+
+  const realPapers: MockPaper[] = [
+    {
+      id: -1,
+      title: '广工 2022~2023 A 卷真题原卷',
+      questionCount: examAIds.length,
+      totalScore: 100,
+      typeSummary: '简答 5 + 计算 4 + 综合 1',
+      diagramCount: 2,
+      questionIds: examAIds,
+    },
+    {
+      id: -2,
+      title: 'PPT 随堂选择与大纲必做专卷',
+      questionCount: mustDoIds.length,
+      totalScore: 100,
+      typeSummary: '单选 6 + 计算/综合 8',
+      diagramCount: 1,
+      questionIds: mustDoIds,
+    },
+  ];
+
+  return { realQuestions, realPapers };
+}
+
+function formatPaperShortLabel(q: MockQuestion): string {
+  if (q.paperId === -1) return `真题 A卷 第${q.num}题`;
+  if (q.paperId === -2) return `PPT/大纲必做 第${q.num}题`;
+  return `试卷${String(q.paperId).padStart(2, '0')} 第${q.num}题`;
+}
+
+function formatPaperOptionLabel(p: MockPaper): string {
+  if (p.id === -1) return `【真题】${p.title}（${p.questionCount}题 / ${p.totalScore}分）`;
+  if (p.id === -2) return `【必做】${p.title}（${p.questionCount}题）`;
+  return `第 ${String(p.id).padStart(2, '0')} 套：${p.title}（${p.questionCount}题 / ${p.totalScore}分）`;
+}
+
 interface MockExamBankProps {
   dataset: MockExamDataset | null;
   loading: boolean;
@@ -141,6 +290,7 @@ interface MockExamBankProps {
   onUpdateSelfNote: (dedupeKey: string, note: string) => void;
   onOpenContext: (corpusId: string, highlight?: string) => void;
   onOpenPpt: (pptId: string, highlight?: string) => void;
+  onOpenPptRef: (docFile: string, slideNum: number, highlight?: string) => void;
   onJumpToReaderSearch: (keyword: string) => void;
   onJumpToDeepProblem: (problemId: string) => void;
 }
@@ -164,17 +314,18 @@ export function MockExamBank({
   onStartNewRound,
   onUpdateSelfNote,
   onOpenContext,
-  onOpenPpt,
+  onOpenPpt: _onOpenPpt,
+  onOpenPptRef,
   onJumpToReaderSearch,
   onJumpToDeepProblem,
 }: MockExamBankProps) {
   // Top workspace mode: default = single-question focus brush!
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>('focus');
   const [focusDeck, setFocusDeck] = useState<FocusDeck>(
-    initialChapterFilter && initialChapterFilter !== 'all' ? 'chapter' : 'paper',
+    initialChapterFilter && initialChapterFilter !== 'all' ? 'chapter' : 'real',
   );
   const [quizRuleMode, setQuizRuleMode] = useState<QuizRuleMode>('instant');
-  const [selectedPaperId, setSelectedPaperId] = useState<number>(1);
+  const [selectedPaperId, setSelectedPaperId] = useState<number>(-1);
   const [chapterFilter, setChapterFilter] = useState<string>(
     initialChapterFilter && initialChapterFilter !== 'all' ? initialChapterFilter : 'ch1',
   );
@@ -190,7 +341,7 @@ export function MockExamBank({
   const [showPaletteMobile, setShowPaletteMobile] = useState(false);
 
   // List-view states
-  const [listMode, setListMode] = useState<ListMode>('highfreq');
+  const [listMode, setListMode] = useState<ListMode>('real');
   const [listChapter, setListChapter] = useState<string>('all');
   const [query, setQuery] = useState('');
   const [dedupeOnly, setDedupeOnly] = useState(true);
@@ -227,28 +378,35 @@ export function MockExamBank({
     return m;
   }, [problems]);
 
+  const { realQuestions, realPapers } = useMemo(() => buildRealExamBank(problems), [problems]);
+
+  const allPapers = useMemo<MockPaper[]>(() => {
+    return [...realPapers, ...(dataset?.papers ?? [])];
+  }, [realPapers, dataset]);
+
+  const allQuestions = useMemo<MockQuestion[]>(() => {
+    return [...realQuestions, ...(dataset?.questions ?? [])];
+  }, [realQuestions, dataset]);
+
   const questionById = useMemo(() => {
     const m = new Map<string, MockQuestion>();
-    if (dataset) {
-      for (const q of dataset.questions) {
-        m.set(q.id, q);
-      }
+    for (const q of allQuestions) {
+      m.set(q.id, q);
     }
     return m;
-  }, [dataset]);
+  }, [allQuestions]);
 
   const uniqueQuestions = useMemo(() => {
-    if (!dataset) return [];
     const seen = new Set<string>();
     const list: MockQuestion[] = [];
-    for (const q of dataset.questions) {
+    for (const q of allQuestions) {
       if (!seen.has(q.dedupeKey)) {
         seen.add(q.dedupeKey);
         list.push(q);
       }
     }
     return list;
-  }, [dataset]);
+  }, [allQuestions]);
 
   const doneUniqueCount = useMemo(
     () => uniqueQuestions.filter((q) => practiceState.doneKeys[q.dedupeKey]).length,
@@ -271,24 +429,28 @@ export function MockExamBank({
     [practiceState.attemptHistory],
   );
 
-  const activePaper = useMemo(() => {
-    if (!dataset) return null;
-    return dataset.papers.find((p) => p.id === selectedPaperId) ?? dataset.papers[0] ?? null;
-  }, [dataset, selectedPaperId]);
+  const activePaperIndex = useMemo(() => {
+    const idx = allPapers.findIndex((p) => p.id === selectedPaperId);
+    return idx >= 0 ? idx : 0;
+  }, [allPapers, selectedPaperId]);
+
+  const activePaper = allPapers[activePaperIndex] ?? null;
+
+  const deckPaperKey = focusDeck === 'paper' ? selectedPaperId : focusDeck === 'real' ? -100 : 0;
 
   const currentRound = useMemo(() => {
-    const keyPaper = focusDeck === 'paper' ? selectedPaperId : 0;
-    return practiceState.paperRounds[keyPaper] ?? 1;
-  }, [focusDeck, selectedPaperId, practiceState.paperRounds]);
+    return practiceState.paperRounds[deckPaperKey] ?? 1;
+  }, [deckPaperKey, practiceState.paperRounds]);
 
   const examRoundKey = `${focusDeck}-${focusDeck === 'paper' ? selectedPaperId : chapterFilter}-r${currentRound}`;
   const isExamHandedIn = Boolean(examHandedInMap[examRoundKey]);
 
-  // Build focused single-question deck
+  // Build focused single-question deck (Real Exam 24 + 60 Mock Papers)
   const focusQuestions = useMemo(() => {
-    if (!dataset) return [];
     let pool: MockQuestion[];
-    if (focusDeck === 'paper') {
+    if (focusDeck === 'real') {
+      pool = realQuestions;
+    } else if (focusDeck === 'paper') {
       if (!activePaper) return [];
       pool = activePaper.questionIds
         .map((id) => questionById.get(id))
@@ -311,7 +473,7 @@ export function MockExamBank({
       return item.type === typeFilter;
     });
   }, [
-    dataset,
+    realQuestions,
     focusDeck,
     activePaper,
     questionById,
@@ -347,9 +509,8 @@ export function MockExamBank({
   }, [focusQuestions, practiceState]);
 
   const paperSubmissionsForDeck = useMemo(() => {
-    const pid = focusDeck === 'paper' ? selectedPaperId : 0;
-    return practiceState.paperSubmissions.filter((s) => s.paperId === pid).slice(0, 8);
-  }, [focusDeck, selectedPaperId, practiceState.paperSubmissions]);
+    return practiceState.paperSubmissions.filter((s) => s.paperId === deckPaperKey).slice(0, 8);
+  }, [deckPaperKey, practiceState.paperSubmissions]);
 
   // Keyboard shortcuts for single-question focus mode (← / → / A-E / 1-5 / Enter)
   const goPrev = useCallback(() => {
@@ -450,9 +611,10 @@ export function MockExamBank({
 
   // List-view filtered pool
   const listQuestions = useMemo(() => {
-    if (!dataset) return [];
     let pool: MockQuestion[];
-    if (listMode === 'papers') {
+    if (listMode === 'real') {
+      pool = realQuestions;
+    } else if (listMode === 'papers') {
       if (!activePaper) return [];
       pool = activePaper.questionIds
         .map((id) => questionById.get(id))
@@ -462,7 +624,7 @@ export function MockExamBank({
         .filter((q) => q.freq >= 2)
         .sort((a, b) => b.freq - a.freq || a.paperId - b.paperId || a.num - b.num);
     } else {
-      pool = dedupeOnly ? uniqueQuestions : dataset.questions;
+      pool = dedupeOnly ? uniqueQuestions : allQuestions;
     }
 
     const qStr = query.trim().toLowerCase();
@@ -487,7 +649,8 @@ export function MockExamBank({
       return true;
     });
   }, [
-    dataset,
+    realQuestions,
+    allQuestions,
     listMode,
     activePaper,
     questionById,
@@ -513,17 +676,15 @@ export function MockExamBank({
 
   const handleHandInExam = () => {
     if (focusQuestions.length === 0) return;
-    const pid = focusDeck === 'paper' ? selectedPaperId : 0;
-    const sub = onSubmitExamRound(pid, currentRound, focusQuestions);
+    const sub = onSubmitExamRound(deckPaperKey, currentRound, focusQuestions);
     setExamHandedInMap((prev) => ({ ...prev, [examRoundKey]: true }));
     setLastSubmission(sub);
   };
 
   const handleBeginFreshRound = () => {
     if (focusQuestions.length === 0) return;
-    const pid = focusDeck === 'paper' ? selectedPaperId : 0;
     onStartNewRound(
-      pid,
+      deckPaperKey,
       focusQuestions.map((q) => q.dedupeKey),
     );
     setRevealedMap({});
@@ -533,12 +694,18 @@ export function MockExamBank({
   };
 
   const handleJumpIntoFocus = (q: MockQuestion) => {
-    setSelectedPaperId(q.paperId);
-    setFocusDeck('paper');
     setTypeFilter('all');
-    const paper = dataset?.papers.find((p) => p.id === q.paperId);
-    const idx = paper ? paper.questionIds.indexOf(q.id) : 0;
-    setFocusIndex(Math.max(0, idx));
+    if (q.isRealExam) {
+      setFocusDeck('real');
+      const idx = realQuestions.findIndex((item) => item.id === q.id);
+      setFocusIndex(Math.max(0, idx));
+    } else {
+      setSelectedPaperId(q.paperId);
+      setFocusDeck('paper');
+      const paper = allPapers.find((p) => p.id === q.paperId);
+      const idx = paper ? paper.questionIds.indexOf(q.id) : 0;
+      setFocusIndex(Math.max(0, idx));
+    }
     setWorkspaceMode('focus');
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
@@ -552,7 +719,7 @@ export function MockExamBank({
       ? `\n\n【平台官方参考答案】\n${q.answerMarkdown.slice(0, 600)}`
       : '';
     const prompt = [
-      `请按「教材 Word 原文逐字核对 + PPT 优先 + 区分原文定义与推导起点 + 旁批注集合」的方式带我精讲并核验下面这道模拟题（计算机网络试卷${q.paperId} 第 ${q.num} 题 [${q.type} | ${q.score}]）：`,
+      `请按「教材 Word 原文逐字核对 + PPT 优先 + 区分原文定义与推导起点 + 旁批注集合」的方式带我精讲并核验下面这道题（${formatPaperShortLabel(q)} [${q.type} | ${q.score}]）：`,
       '',
       q.stemMarkdown + optsBlock + ansSummary,
       '',
@@ -590,7 +757,7 @@ export function MockExamBank({
       const hist = practiceState.attemptHistory[q.dedupeKey] ?? [];
       const note = practiceState.selfNotes[q.dedupeKey]?.trim() || '';
       lines.push(
-        `## 试卷${q.paperId} 第${q.num}题 [${q.type} | ${chapterTitleMap[q.chapterId] ?? q.chapterId} | 出现${q.freq}次]`,
+        `## ${formatPaperShortLabel(q)} [${q.type} | ${chapterTitleMap[q.chapterId] ?? q.chapterId}${q.freq >= 2 ? ` | 出现${q.freq}次` : ''}]`,
       );
       lines.push('');
       lines.push(q.stemMarkdown);
@@ -728,12 +895,12 @@ export function MockExamBank({
               type="button"
               className="btn btn--primary btn--sm"
               onClick={() => {
-                setFocusDeck('paper');
+                setFocusDeck('real');
                 setTypeFilter('all');
                 setFocusIndex(0);
               }}
             >
-              回到试卷 01 开始刷题
+              回到广工真题与必做（24题）开始刷题
             </button>
           </div>
         </div>
@@ -801,9 +968,8 @@ export function MockExamBank({
               <span className="focus-card__num">
                 第 <strong>{safeFocusIndex + 1}</strong> / {focusQuestions.length} 题
               </span>
-              <span className="tag tag--ink">
-                试卷{String(q.paperId).padStart(2, '0')} 第{q.num}题
-              </span>
+              <span className="tag tag--ink">{formatPaperShortLabel(q)}</span>
+              {q.sourceLabel && <span className="tag tag--accent">{q.sourceLabel}</span>}
               <span className="tag">
                 {q.type}（{q.score}）
               </span>
@@ -860,6 +1026,9 @@ export function MockExamBank({
           {/* Stem */}
           <div className="focus-card__body">
             <RichExamContent markdown={q.stemMarkdown} />
+            {q.diagramType === 'manchester' && <ManchesterDiagram />}
+            {q.diagramType === 'topology' && <TopologyDiagram />}
+            {q.diagramType === 'cwnd' && <CwndChart />}
           </div>
 
           {/* Interactive Objective Options OR Subjective Answer Workspace */}
@@ -1040,9 +1209,12 @@ export function MockExamBank({
               </div>
               <div className="mock-answer-panel__body">
                 {isObjective ? (
-                  <p className="rich-exam__para">
-                    标准答案：<strong>{formatAnswerKeysLabel(q)}</strong>
-                  </p>
+                  <>
+                    <p className="rich-exam__para">
+                      标准答案：<strong>{formatAnswerKeysLabel(q)}</strong>
+                    </p>
+                    {q.isRealExam && <RichExamContent markdown={q.answerMarkdown} />}
+                  </>
                 ) : (
                   <RichExamContent markdown={q.answerMarkdown} />
                 )}
@@ -1139,7 +1311,7 @@ export function MockExamBank({
                   key={`${pa.pptId}-${idx}`}
                   type="button"
                   className="btn btn--accent-outline btn--sm mock-anchor-btn"
-                  onClick={() => onOpenPpt(pa.pptId, q.searchKeyword)}
+                  onClick={() => onOpenPptRef(pa.docFile, pa.slideNum, q.searchKeyword)}
                   title={`${pa.docFile} 第${pa.slideNum}页：${pa.title}`}
                 >
                   <Presentation size={13} aria-hidden="true" />
@@ -1239,15 +1411,17 @@ export function MockExamBank({
           <div className="focus-rail__summary">
             <div className="focus-rail__head">
               <strong>
-                {focusDeck === 'paper' && activePaper
-                  ? `${activePaper.title}（第 ${currentRound} 轮）`
-                  : focusDeck === 'highfreq'
-                    ? '高频母题专练'
-                    : focusDeck === 'wrong'
-                      ? '错题重刷队列'
-                      : focusDeck === 'bookmark'
-                        ? '收藏夹专练'
-                        : `${chapterTitleMap[chapterFilter] ?? chapterFilter} 专练`}
+                {focusDeck === 'real'
+                  ? `广工真题与必做专练（第 ${currentRound} 轮）`
+                  : focusDeck === 'paper' && activePaper
+                    ? `${activePaper.title}（第 ${currentRound} 轮）`
+                    : focusDeck === 'highfreq'
+                      ? '高频母题专练'
+                      : focusDeck === 'wrong'
+                        ? '错题重刷队列'
+                        : focusDeck === 'bookmark'
+                          ? '收藏夹专练'
+                          : `${chapterTitleMap[chapterFilter] ?? chapterFilter} 专练`}
               </strong>
               <button
                 type="button"
@@ -1374,18 +1548,18 @@ export function MockExamBank({
   };
 
   return (
-    <section aria-label="60套模拟试卷单题刷题与全库检索">
+    <section aria-label="真题与60套模拟试卷单题刷题与全库检索">
       <div className="ledger-strip">
         <div>
-          <h1 className="ledger-strip__title">60 套模拟卷沉浸式单题刷题台</h1>
+          <h1 className="ledger-strip__title">广工真题 + 60 套模拟卷单题刷题台</h1>
           <p className="ledger-strip__desc">
-            默认采用 <strong>每次仅呈 1 题的沉浸刷题界面</strong>，同时支持 <strong>「模拟交卷（纯题无答案体验，交卷统一批改）」</strong> 与 <strong>「即时判分（含答案逐题解析）」</strong> 双模式。随时可开启新一轮干净刷题，每题历次作答选择与笔记自动归档且默认折叠防剧透。
+            已将 <strong>24 道广工真题与随堂/大纲必做题</strong> 与 <strong>60 套 2,165 道模拟题</strong> 合并为统一单题刷题库（共 2,189 题）。支持即时判分与模拟交卷双模式、多轮干净重刷、历次历史防剧透折叠，且每题一键直达原版 PPT 幻灯片与教材 Word 段落。
           </p>
         </div>
-        <div className="exam-stats" aria-label="60套刷题统计">
+        <div className="exam-stats" aria-label="统一题库刷题统计">
           <div className="exam-stat">
-            <span className="exam-stat__val">{dataset ? dataset.summary.totalQuestions : 2165}</span>
-            <span className="exam-stat__label">60套全库含答案题</span>
+            <span className="exam-stat__val">{allQuestions.length.toLocaleString()}</span>
+            <span className="exam-stat__label">真题+60套总题量</span>
           </div>
           <div className="exam-stat">
             <span className="exam-stat__val">{totalHistoryAttempts}</span>
@@ -1397,7 +1571,7 @@ export function MockExamBank({
           </div>
           <div className="exam-stat">
             <span className="exam-stat__val">
-              {doneUniqueCount}/{dataset ? dataset.summary.uniqueQuestions : 1784}
+              {doneUniqueCount}/{uniqueQuestions.length}
             </span>
             <span className="exam-stat__label">去重已刷覆盖</span>
           </div>
@@ -1487,13 +1661,24 @@ export function MockExamBank({
                   <button
                     type="button"
                     className="chapter-chip"
+                    aria-pressed={focusDeck === 'real'}
+                    onClick={() => {
+                      setFocusDeck('real');
+                      setFocusIndex(0);
+                    }}
+                  >
+                    广工真题与必做（{realQuestions.length}）
+                  </button>
+                  <button
+                    type="button"
+                    className="chapter-chip"
                     aria-pressed={focusDeck === 'paper'}
                     onClick={() => {
                       setFocusDeck('paper');
                       setFocusIndex(0);
                     }}
                   >
-                    按套卷刷（60套）
+                    按套卷刷（真题2套+60套）
                   </button>
                   <button
                     type="button"
@@ -1547,9 +1732,10 @@ export function MockExamBank({
                       <button
                         type="button"
                         className="btn btn--quiet btn--sm"
-                        disabled={selectedPaperId <= 1}
+                        disabled={activePaperIndex <= 0}
                         onClick={() => {
-                          setSelectedPaperId((p) => Math.max(1, p - 1));
+                          const prevPaper = allPapers[Math.max(0, activePaperIndex - 1)];
+                          if (prevPaper) setSelectedPaperId(prevPaper.id);
                           setFocusIndex(0);
                         }}
                       >
@@ -1557,25 +1743,26 @@ export function MockExamBank({
                       </button>
                       <select
                         className="select-input"
-                        aria-label="选择模拟试卷"
-                        value={selectedPaperId}
+                        aria-label="选择真题或模拟试卷"
+                        value={activePaper?.id ?? -1}
                         onChange={(e) => {
                           setSelectedPaperId(Number(e.target.value));
                           setFocusIndex(0);
                         }}
                       >
-                        {dataset.papers.map((p) => (
+                        {allPapers.map((p) => (
                           <option key={p.id} value={p.id}>
-                            第 {String(p.id).padStart(2, '0')} 套：{p.title}（{p.questionCount}题 / {p.totalScore}分）
+                            {formatPaperOptionLabel(p)}
                           </option>
                         ))}
                       </select>
                       <button
                         type="button"
                         className="btn btn--quiet btn--sm"
-                        disabled={selectedPaperId >= dataset.papers.length}
+                        disabled={activePaperIndex >= allPapers.length - 1}
                         onClick={() => {
-                          setSelectedPaperId((p) => Math.min(dataset.papers.length, p + 1));
+                          const nextPaper = allPapers[Math.min(allPapers.length - 1, activePaperIndex + 1)];
+                          if (nextPaper) setSelectedPaperId(nextPaper.id);
                           setFocusIndex(0);
                         }}
                       >
@@ -1630,6 +1817,17 @@ export function MockExamBank({
                   <button
                     type="button"
                     className="chapter-chip"
+                    aria-pressed={listMode === 'real'}
+                    onClick={() => {
+                      setListMode('real');
+                      setListPage(1);
+                    }}
+                  >
+                    广工真题与必做（{realQuestions.length}）
+                  </button>
+                  <button
+                    type="button"
+                    className="chapter-chip"
                     aria-pressed={listMode === 'highfreq'}
                     onClick={() => {
                       setListMode('highfreq');
@@ -1647,7 +1845,7 @@ export function MockExamBank({
                       setListPage(1);
                     }}
                   >
-                    全库检索（2,165 题）
+                    全库检索（{allQuestions.length.toLocaleString()} 题）
                   </button>
                   <button
                     type="button"
@@ -1658,7 +1856,7 @@ export function MockExamBank({
                       setListPage(1);
                     }}
                   >
-                    当前套卷列表（试卷{String(selectedPaperId).padStart(2, '0')}）
+                    当前套卷列表（{activePaper ? activePaper.title.slice(0, 12) : '套卷'}）
                   </button>
                 </div>
 
@@ -1715,7 +1913,7 @@ export function MockExamBank({
                             setListPage(1);
                           }}
                         />
-                        <span>去重（1,784）</span>
+                        <span>去重（{uniqueQuestions.length.toLocaleString()}）</span>
                       </label>
                     )}
                     <label className="check-toggle">
@@ -1834,9 +2032,8 @@ export function MockExamBank({
                       <article key={q.id} className="mock-q">
                         <header className="mock-q__head">
                           <div className="mock-q__meta">
-                            <span className="tag tag--ink">
-                              试卷{String(q.paperId).padStart(2, '0')} 第{q.num}题
-                            </span>
+                            <span className="tag tag--ink">{formatPaperShortLabel(q)}</span>
+                            {q.sourceLabel && <span className="tag tag--accent">{q.sourceLabel}</span>}
                             <span className="tag">
                               {q.type}（{q.score}）
                             </span>
@@ -1886,6 +2083,9 @@ export function MockExamBank({
 
                         <div className="mock-q__body">
                           <RichExamContent markdown={q.stemMarkdown} />
+                          {q.diagramType === 'manchester' && <ManchesterDiagram />}
+                          {q.diagramType === 'topology' && <TopologyDiagram />}
+                          {q.diagramType === 'cwnd' && <CwndChart />}
                         </div>
 
                         {q.options.length > 0 && (
@@ -1933,7 +2133,7 @@ export function MockExamBank({
                                 key={`${pa.pptId}-${idx}`}
                                 type="button"
                                 className="btn btn--accent-outline btn--sm mock-anchor-btn"
-                                onClick={() => onOpenPpt(pa.pptId, q.searchKeyword)}
+                                onClick={() => onOpenPptRef(pa.docFile, pa.slideNum, q.searchKeyword)}
                               >
                                 <Presentation size={13} aria-hidden="true" />
                                 <span>

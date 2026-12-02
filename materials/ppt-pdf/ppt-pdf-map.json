@@ -1,0 +1,44 @@
+{
+  "03.pptx": {
+    "pdfFile": "03.pdf",
+    "pdfUrl": "materials/ppt-pdf/03.pdf",
+    "slideCount": 196,
+    "sizeMB": 3.98
+  },
+  "02.pptx": {
+    "pdfFile": "02.pdf",
+    "pdfUrl": "materials/ppt-pdf/02.pdf",
+    "slideCount": 99,
+    "sizeMB": 1.03
+  },
+  "05.pptx": {
+    "pdfFile": "05.pdf",
+    "pdfUrl": "materials/ppt-pdf/05.pdf",
+    "slideCount": 199,
+    "sizeMB": 2.26
+  },
+  "06.pptx": {
+    "pdfFile": "06.pdf",
+    "pdfUrl": "materials/ppt-pdf/06.pdf",
+    "slideCount": 309,
+    "sizeMB": 3.74
+  },
+  "01.pptx": {
+    "pdfFile": "01.pdf",
+    "pdfUrl": "materials/ppt-pdf/01.pdf",
+    "slideCount": 188,
+    "sizeMB": 2.47
+  },
+  "04.pptx": {
+    "pdfFile": "04.pdf",
+    "pdfUrl": "materials/ppt-pdf/04.pdf",
+    "slideCount": 413,
+    "sizeMB": 4.68
+  },
+  "复习(2).pptx": {
+    "pdfFile": "review.pdf",
+    "pdfUrl": "materials/ppt-pdf/review.pdf",
+    "slideCount": 282,
+    "sizeMB": 2.13
+  }
+}

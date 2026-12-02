@@ -139,3 +139,76 @@ export interface UserAnnotationState {
   customNotes: Record<string, string>;
   solvedProblems: Record<string, boolean>;
 }
+
+export type MockQuestionType = '单选题' | '多选题' | '判断题' | '填空题' | '问答题';
+
+export interface MockQuestionAnchor {
+  corpusId: string;
+  sourceKind: SourceKind;
+  chapter: string;
+  section: string;
+  page: string;
+  searchPrefix: string;
+}
+
+export interface MockQuestionOption {
+  key: string;
+  text: string;
+}
+
+export interface MockQuestion {
+  id: string;
+  paperId: number;
+  num: number;
+  type: MockQuestionType;
+  score: string;
+  stemMarkdown: string;
+  options: MockQuestionOption[];
+  hasMermaid: boolean;
+  hasDiagram: boolean;
+  hasTable: boolean;
+  hasMath: boolean;
+  dedupeKey: string;
+  chapterId: string;
+  searchKeyword: string;
+  anchors: MockQuestionAnchor[];
+  relatedProblemId?: string;
+  freq: number;
+  appearsInPapers: number[];
+}
+
+export interface MockPaper {
+  id: number;
+  title: string;
+  questionCount: number;
+  totalScore: number;
+  typeSummary: string;
+  diagramCount: number;
+  questionIds: string[];
+}
+
+export interface MockExamDataset {
+  summary: {
+    sourceTitle: string;
+    answerNotice: string;
+    totalPapers: number;
+    totalQuestions: number;
+    uniqueQuestions: number;
+    repeatedUnique: number;
+    diagramQuestions: number;
+    mermaidCount: number;
+    tableCount: number;
+    mathCount: number;
+    typeCounts: Record<string, number>;
+    chapterCounts: Record<string, number>;
+  };
+  papers: MockPaper[];
+  questions: MockQuestion[];
+}
+
+export interface MockPracticeState {
+  doneKeys: Record<string, boolean>;
+  bookmarkedKeys: Record<string, boolean>;
+  selectedOptions: Record<string, string[]>;
+  selfNotes: Record<string, string>;
+}

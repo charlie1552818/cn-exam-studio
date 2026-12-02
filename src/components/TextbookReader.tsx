@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BookOpen, Check, Copy, Download } from 'lucide-react';
 import type {
   CorpusRecord,
@@ -14,6 +14,7 @@ interface Props {
   cards: KnowledgeCard[];
   problems: Problem[];
   userState: UserAnnotationState;
+  initialQuery?: string;
   onRetryLoad: () => void;
   onToggleChecked: (key: string) => void;
   onOpenContext: (corpusId: string, highlight?: string) => void;
@@ -38,15 +39,23 @@ export function TextbookReader({
   cards,
   problems,
   userState,
+  initialQuery,
   onRetryLoad,
   onToggleChecked,
   onOpenContext,
 }: Props) {
   const [subTab, setSubTab] = useState<'search' | 'notes'>('search');
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery ?? '');
   const [docFilter, setDocFilter] = useState<string>('all');
   const [noteStatusFilter, setNoteStatusFilter] = useState<'all' | 'todo' | 'done'>('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (initialQuery && initialQuery.trim()) {
+      setSubTab('search');
+      setQuery(initialQuery);
+    }
+  }, [initialQuery]);
 
   // Assemble all teacher & personal annotations across cards + problems
   const allNotes = useMemo<UnifiedNote[]>(() => {

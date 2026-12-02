@@ -1185,13 +1185,344 @@
   }
 }
 
+/* 60-Exam Bank & Rich Markdown / KaTeX / Mermaid */
+.mock-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+
+.mock-search-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-md);
+  align-items: center;
+}
+
+.mock-toggle-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.mock-paper-rail {
+  max-height: calc(100dvh - 220px);
+  overflow-y: auto;
+}
+
+.mock-paper-sub {
+  margin-top: var(--space-xs);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.mock-list-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-xs) 0 var(--space-sm);
+  border-bottom: var(--rule-hair) solid var(--color-rule-2);
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+}
+
+.mock-list-meta--bottom {
+  border-bottom: 0;
+  border-top: var(--rule-hair) solid var(--color-rule-2);
+  padding-top: var(--space-md);
+  margin-top: var(--space-md);
+}
+
+.mock-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.mock-q-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.mock-q {
+  padding: var(--space-lg) 0;
+  border-bottom: var(--rule-hair) solid var(--color-rule-2);
+}
+
+.mock-q:last-child {
+  border-bottom: 0;
+}
+
+.mock-q__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+
+.mock-q__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.mock-q__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.mock-q__papers-note {
+  margin-bottom: var(--space-xs);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.mock-q__body {
+  margin-bottom: var(--space-md);
+}
+
+.mock-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+}
+
+.mock-opt {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-xs);
+  width: 100%;
+  text-align: left;
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+
+.mock-opt:hover {
+  background: var(--color-paper-2);
+  border-color: var(--color-rule-2);
+}
+
+.mock-opt--selected {
+  background: var(--color-accent-well);
+  border-color: var(--color-accent);
+}
+
+.mock-opt__key {
+  font-family: var(--font-outlier);
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.mock-opt__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mock-options__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  padding-top: var(--space-2xs);
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+}
+
+.mock-options__picked strong {
+  color: var(--color-accent);
+}
+
+.mock-q__bridge {
+  padding-top: var(--space-sm);
+  border-top: var(--rule-hair) dashed var(--color-rule);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.mock-q__anchors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.mock-anchor-btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+}
+
+.mock-note-box {
+  width: 100%;
+}
+
+/* Rich Markdown + KaTeX + Mermaid Content */
+.rich-exam {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  font-size: var(--text-md);
+  line-height: 1.75;
+  color: var(--color-ink);
+}
+
+.rich-exam__para {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.rich-exam__subhead {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-ink);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  padding-bottom: var(--space-3xs);
+}
+
+.rich-exam__list {
+  margin: 0;
+  padding-left: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  color: var(--color-ink-2);
+}
+
+.rich-exam__li--nested {
+  margin-left: var(--space-md);
+  list-style-type: circle;
+}
+
+.rich-exam__quote {
+  margin: 0;
+  padding: var(--space-xs) var(--space-md);
+  background: var(--color-paper-2);
+  border-top: 2px solid var(--color-rule-2);
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+}
+
+.inline-code {
+  font-family: var(--font-outlier);
+  font-size: 0.9em;
+  background: var(--color-paper-2);
+  padding: 0 var(--space-3xs);
+  border: var(--rule-hair) solid var(--color-rule);
+}
+
+.exam-code-block {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  line-height: 1.55;
+  color: var(--color-ink);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.exam-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.exam-md-table {
+  display: table;
+  min-width: 100%;
+}
+
+.mermaid-box {
+  border: var(--rule-hair) solid var(--color-rule-2);
+  background: var(--color-paper-2);
+  padding: var(--space-sm);
+}
+
+.mermaid-box__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xs);
+  padding-bottom: var(--space-2xs);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.mermaid-box__label {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.mermaid-box__svg {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--color-paper);
+  padding: var(--space-sm);
+}
+
+.mermaid-box__svg svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin-inline: auto;
+}
+
+.mermaid-box__loading {
+  padding: var(--space-md);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.katex-inline-wrap {
+  display: inline-block;
+  vertical-align: baseline;
+}
+
+.katex-display-wrap {
+  display: block;
+  overflow-x: auto;
+  padding-block: var(--space-xs);
+}
+
+@media (max-width: 60rem) {
+  .mock-search-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mock-paper-rail {
+    max-height: 240px;
+  }
+}
+
 @media (max-width: 40rem) {
   .workspace {
     padding-inline: var(--space-md);
   }
   .primary-tabs {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     overflow-x: visible;
     gap: 0;
   }

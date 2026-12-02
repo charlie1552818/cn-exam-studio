@@ -3,19 +3,28 @@ import { BookOpen, Check, Copy, Download } from 'lucide-react';
 import type {
   CorpusRecord,
   KnowledgeCard,
+  PptCorpusRecord,
   Problem,
   UserAnnotationState,
 } from '../types';
+
+type ReaderSubTab = 'search' | 'ppt' | 'notes';
 
 interface Props {
   corpus: CorpusRecord[] | null;
   loading: boolean;
   error: string | null;
+  pptCorpus: PptCorpusRecord[] | null;
+  pptLoading: boolean;
+  pptError: string | null;
   cards: KnowledgeCard[];
   problems: Problem[];
   userState: UserAnnotationState;
   initialQuery?: string;
+  initialSubTab?: ReaderSubTab;
+  initialDocFilter?: string;
   onRetryLoad: () => void;
+  onRetryPptLoad: () => void;
   onToggleChecked: (key: string) => void;
   onOpenContext: (corpusId: string, highlight?: string) => void;
 }
@@ -32,23 +41,49 @@ interface UnifiedNote {
   checked: boolean;
 }
 
+const PPT_DECK_FILTERS = [
+  { key: 'all', label: '全部课件与大纲' },
+  { key: '复习大纲.doc', label: '复习大纲' },
+  { key: '复习(2).pptx', label: '期末总复习 PPT' },
+  { key: '01.pptx', label: '01.pptx' },
+  { key: '02.pptx', label: '02.pptx' },
+  { key: '03.pptx', label: '03.pptx' },
+  { key: '04.pptx', label: '04.pptx' },
+  { key: '05.pptx', label: '05.pptx' },
+  { key: '06.pptx', label: '06.pptx' },
+];
+
 export function TextbookReader({
   corpus,
   loading,
   error,
+  pptCorpus,
+  pptLoading,
+  pptError,
   cards,
   problems,
   userState,
   initialQuery,
+  initialSubTab,
+  initialDocFilter,
   onRetryLoad,
+  onRetryPptLoad,
   onToggleChecked,
   onOpenContext,
 }: Props) {
-  const [subTab, setSubTab] = useState<'search' | 'notes'>('search');
+  const [subTab, setSubTab] = useState<ReaderSubTab>(initialSubTab ?? 'search');
   const [query, setQuery] = useState(initialQuery ?? '');
-  const [docFilter, setDocFilter] = useState<string>('all');
+  const [docFilter, setDocFilter] = useState<string>(
+    initialSubTab === 'search' && initialDocFilter ? initialDocFilter : 'all',
+  );
+  const [pptQuery, setPptQuery] = useState('');
+  const [pptDocFilter, setPptDocFilter] = useState<string>(
+    initialSubTab === 'ppt' && initialDocFilter ? initialDocFilter : 'all',
+  );
   const [noteStatusFilter, setNoteStatusFilter] = useState<'all' | 'todo' | 'done'>('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const baseUrl = import.meta.env.BASE_URL;
 
   useEffect(() => {
     if (initialQuery && initialQuery.trim()) {
@@ -57,7 +92,17 @@ export function TextbookReader({
     }
   }, [initialQuery]);
 
-  // Assemble all teacher & personal annotations across cards + problems
+  useEffect(() => {
+    if (initialSubTab) {
+      setSubTab(initialSubTab);
+      if (initialSubTab === 'ppt' && initialDocFilter) {
+        setPptDocFilter(initialDocFilter);
+      } else if (initialSubTab === 'search' && initialDocFilter) {
+        setDocFilter(initialDocFilter);
+      }
+    }
+  }, [initialSubTab, initialDocFilter]);
+
   const allNotes = useMemo<UnifiedNote[]>(() => {
     const list: UnifiedNote[] = [];
     cards.forEach((c) => {
@@ -117,6 +162,21 @@ export function TextbookReader({
     return filtered.slice(0, 60);
   }, [corpus, query, docFilter]);
 
+  const pptResults = useMemo(() => {
+    if (!pptCorpus) return [];
+    const q = pptQuery.trim().toLowerCase();
+    const filtered = pptCorpus.filter((r) => {
+      if (pptDocFilter !== 'all' && r.docFile !== pptDocFilter) return false;
+      if (!q) return true;
+      return (
+        r.text.toLowerCase().includes(q) ||
+        r.title.toLowerCase().includes(q) ||
+        r.chapter.toLowerCase().includes(q)
+      );
+    });
+    return filtered.slice(0, 60);
+  }, [pptCorpus, pptQuery, pptDocFilter]);
+
   const handleCopyPrefix = async (id: string, prefix: string) => {
     try {
       await navigator.clipboard.writeText(prefix);
@@ -165,14 +225,22 @@ export function TextbookReader({
   return (
     <div>
       <div className="filter-bar">
-        <div className="seg-group" role="group" aria-label="教材原文与批注本切换">
+        <div className="seg-group" role="group" aria-label="教材、PPT 与批注本切换">
           <button
             type="button"
             className="seg-btn"
             aria-pressed={subTab === 'search'}
             onClick={() => setSubTab('search')}
           >
-            教材 Word 全文检索（4,775 段）
+            教材 Word 检索（4,775 段）
+          </button>
+          <button
+            type="button"
+            className="seg-btn"
+            aria-pressed={subTab === 'ppt'}
+            onClick={() => setSubTab('ppt')}
+          >
+            全套 PPT 与大纲检索（{pptCorpus ? pptCorpus.length : 1708} 页）
           </button>
           <button
             type="button"
@@ -180,7 +248,7 @@ export function TextbookReader({
             aria-pressed={subTab === 'notes'}
             onClick={() => setSubTab('notes')}
           >
-            我的全书旁批注汇总本（{allNotes.length} 条）
+            我的全书旁批注本（{allNotes.length} 条）
           </button>
         </div>
 
@@ -192,7 +260,7 @@ export function TextbookReader({
         )}
       </div>
 
-      {subTab === 'search' ? (
+      {subTab === 'search' && (
         <div>
           <div className="reader-toolbar">
             <div>
@@ -319,7 +387,107 @@ export function TextbookReader({
             </div>
           )}
         </div>
-      ) : (
+      )}
+
+      {subTab === 'ppt' && (
+        <div>
+          <div className="reader-toolbar">
+            <div>
+              <label htmlFor="ppt-search-input" className="visually-hidden">
+                在 01–06.pptx、复习(2).pptx 与复习大纲中全文搜索
+              </label>
+              <input
+                id="ppt-search-input"
+                type="search"
+                className="text-input"
+                placeholder="搜 PPT 或考纲（如：快恢复、STDM、ARP）"
+                value={pptQuery}
+                onChange={(e) => setPptQuery(e.target.value)}
+              />
+            </div>
+
+            <div className="chapter-tabs" role="group" aria-label="按 PPT 课件筛选">
+              {PPT_DECK_FILTERS.map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  className="chapter-chip"
+                  aria-pressed={pptDocFilter === opt.key}
+                  onClick={() => setPptDocFilter(opt.key)}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {pptLoading && (
+            <div className="skeleton-stack" aria-busy="true">
+              <div className="skeleton-line" style={{ width: '48%' }} />
+              <div className="skeleton-line" style={{ width: '86%' }} />
+              <div className="skeleton-line" style={{ width: '72%' }} />
+            </div>
+          )}
+
+          {!pptLoading && pptError && (
+            <div className="state-panel state-panel--error">
+              <p>PPT 全文索引加载失败：{pptError}</p>
+              <button type="button" className="btn btn--quiet btn--sm" onClick={onRetryPptLoad}>
+                重新加载 PPT 索引
+              </button>
+            </div>
+          )}
+
+          {!pptLoading && !pptError && pptResults.length === 0 && (
+            <div className="state-panel">
+              <p>未在当前所选课件中找到包含「{pptQuery}」的幻灯片。</p>
+              <button
+                type="button"
+                className="btn btn--quiet btn--sm"
+                onClick={() => {
+                  setPptQuery('');
+                  setPptDocFilter('all');
+                }}
+              >
+                清空条件查看全部课件
+              </button>
+            </div>
+          )}
+
+          {!pptLoading && !pptError && pptResults.length > 0 && (
+            <div>
+              <p className="diagram-caption" style={{ marginBottom: 'var(--space-sm)' }}>
+                {pptQuery.trim()
+                  ? `在全套 PPT 与大纲中命中相关页（最多显示前 60 条，当前 ${pptResults.length} 条）。可直接下载对应 PPT 原件翻到该页核对。`
+                  : '当前展示前 60 页课件预览，支持按 01–06.pptx、复习(2).pptx 或复习大纲精准检索与下载原件。'}
+              </p>
+
+              {pptResults.map((rec) => (
+                <article key={rec.id} className="reader-result">
+                  <div className="ppt-result__head">
+                    <span className="tag tag--ink">{rec.docFile}</span>
+                    <span className="tag">
+                      {rec.sourceKind === 'syllabus' ? `大纲第 ${rec.slideNum} 条` : `第 ${rec.slideNum} 页`}
+                    </span>
+                    <span className="tag">{rec.chapter}</span>
+                    <a
+                      className="btn btn--quiet btn--sm"
+                      href={`${baseUrl}${rec.materialUrl}`}
+                      download={rec.docFile}
+                    >
+                      <Download size={12} aria-hidden="true" />
+                      下载原件
+                    </a>
+                  </div>
+                  <p className="reader-result__text ppt-result__body">{rec.text}</p>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {subTab === 'notes' && (
         <div>
           <div className="filter-bar" style={{ paddingTop: 0 }}>
             <div className="chapter-tabs" role="group" aria-label="按抄录状态筛选批注">
@@ -385,7 +553,13 @@ export function TextbookReader({
                     </td>
                     <td>
                       <div style={{ fontWeight: 500 }}>{n.origin}</div>
-                      <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-muted)', marginTop: 'var(--space-3xs)' }}>
+                      <div
+                        style={{
+                          fontSize: 'var(--text-xs)',
+                          color: 'var(--color-muted)',
+                          marginTop: 'var(--space-3xs)',
+                        }}
+                      >
                         {n.location}
                       </div>
                       {n.corpusId && (

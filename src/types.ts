@@ -221,10 +221,72 @@ export interface MockExamDataset {
   questions: MockQuestion[];
 }
 
+export interface MockAttemptRecord {
+  ts: number;
+  mode: 'exam' | 'instant';
+  round: number;
+  selected?: string[];
+  isCorrect?: boolean;
+  selfRating?: 'mastered' | 'fuzzy' | 'missed';
+  note?: string;
+}
+
+export interface MockPaperSubmission {
+  id: string;
+  paperId: number;
+  round: number;
+  ts: number;
+  answeredCount: number;
+  totalQuestions: number;
+  objectiveCorrect: number;
+  objectiveTotal: number;
+  wrongQuestionIds: string[];
+  answersSnapshot: Record<string, string[]>;
+}
+
 export interface MockPracticeState {
   doneKeys: Record<string, boolean>;
   bookmarkedKeys: Record<string, boolean>;
   selectedOptions: Record<string, string[]>;
   submittedKeys: Record<string, boolean>;
   selfNotes: Record<string, string>;
+  selfRatings: Record<string, 'mastered' | 'fuzzy' | 'missed'>;
+  attemptHistory: Record<string, MockAttemptRecord[]>;
+  paperRounds: Record<number, number>;
+  paperSubmissions: MockPaperSubmission[];
+}
+
+export interface CourseMaterialFile {
+  id: string;
+  category: string;
+  title: string;
+  fileName: string;
+  urlPath: string;
+  ext: string;
+  sizeBytes: number;
+  sizeLabel: string;
+  chapterId: string;
+  indexed: boolean;
+  note: string;
+}
+
+export interface MaterialsManifest {
+  totalFiles: number;
+  totalSizeMB: number;
+  pptSlidesIndexed: number;
+  syllabusLinesIndexed: number;
+  deckCounts: Record<string, number>;
+  files: CourseMaterialFile[];
+}
+
+export interface PptCorpusRecord {
+  id: string;
+  sourceKind: 'ppt' | 'syllabus';
+  docFile: string;
+  materialUrl: string;
+  slideNum: number;
+  chapterId: string;
+  chapter: string;
+  title: string;
+  text: string;
 }

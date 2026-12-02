@@ -1,13 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BookOpen, ClipboardCheck, Layers, Search } from 'lucide-react';
+import { BookOpen, ClipboardCheck, Layers, Network, Search } from 'lucide-react';
 import rawStudyData from './data/studyData.json';
 import type {
   CorpusRecord,
+  MaterialsManifest,
+  MockAttemptRecord,
   MockExamDataset,
+  MockPaperSubmission,
   MockPracticeState,
+  MockQuestion,
+  PptCorpusRecord,
   StudyData,
   UserAnnotationState,
 } from './types';
+import { KnowledgeFramework } from './components/KnowledgeFramework';
 import { KnowledgeStudio } from './components/KnowledgeStudio';
 import { ProblemWalkthrough } from './components/ProblemWalkthrough';
 import { MockExamBank } from './components/MockExamBank';
@@ -18,15 +24,19 @@ const studyData = rawStudyData as StudyData;
 const STORAGE_KEY = 'cn-exam-studio-annotations-v1';
 const MOCK_STORAGE_KEY = 'cn-exam-studio-mock-v1';
 
-type WorkspaceView = 'knowledge' | 'problems' | 'mockbank' | 'reader';
+type WorkspaceView = 'framework' | 'knowledge' | 'problems' | 'mockbank' | 'reader';
 
 function readUrlParams() {
   const params = new URLSearchParams(window.location.search);
   const rawView = params.get('view');
   const view: WorkspaceView =
-    rawView === 'problems' || rawView === 'reader' || rawView === 'mockbank'
+    rawView === 'framework' ||
+    rawView === 'knowledge' ||
+    rawView === 'problems' ||
+    rawView === 'mockbank' ||
+    rawView === 'reader'
       ? rawView
-      : 'knowledge';
+      : 'framework';
   const chapter = params.get('chapter') || 'all';
   const card = params.get('card') || studyData.knowledgeCards[0]?.id || '';
   const problem = params.get('problem') || studyData.problems[0]?.id || '';
@@ -53,17 +63,20 @@ function loadUserState(): UserAnnotationState {
 }
 
 function loadMockPracticeState(): MockPracticeState {
+  const empty: MockPracticeState = {
+    doneKeys: {},
+    bookmarkedKeys: {},
+    selectedOptions: {},
+    submittedKeys: {},
+    selfNotes: {},
+    selfRatings: {},
+    attemptHistory: {},
+    paperRounds: {},
+    paperSubmissions: [],
+  };
   try {
     const raw = window.localStorage.getItem(MOCK_STORAGE_KEY);
-    if (!raw) {
-      return {
-        doneKeys: {},
-        bookmarkedKeys: {},
-        selectedOptions: {},
-        submittedKeys: {},
-        selfNotes: {},
-      };
-    }
+    if (!raw) return empty;
     const parsed = JSON.parse(raw) as Partial<MockPracticeState>;
     return {
       doneKeys: parsed.doneKeys ?? {},
@@ -71,15 +84,13 @@ function loadMockPracticeState(): MockPracticeState {
       selectedOptions: parsed.selectedOptions ?? {},
       submittedKeys: parsed.submittedKeys ?? {},
       selfNotes: parsed.selfNotes ?? {},
+      selfRatings: parsed.selfRatings ?? {},
+      attemptHistory: parsed.attemptHistory ?? {},
+      paperRounds: parsed.paperRounds ?? {},
+      paperSubmissions: parsed.paperSubmissions ?? [],
     };
   } catch {
-    return {
-      doneKeys: {},
-      bookmarkedKeys: {},
-      selectedOptions: {},
-      submittedKeys: {},
-      selfNotes: {},
-    };
+    return empty;
   }
 }
 
@@ -94,14 +105,26 @@ export default function App() {
   const [mockPractice, setMockPractice] = useState<MockPracticeState>(() =>
     loadMockPracticeState()
   );
-  const [readerSeedQuery, setReaderSeedQuery] = useState<string>('');
 
-  // Full verbatim textbook corpus lazy-loaded from public/textbook-corpus.json
+  // Cross-view deep links
+  const [readerSeedQuery, setReaderSeedQuery] = useState<string>('');
+  const [readerSeedSubTab, setReaderSeedSubTab] = useState<'search' | 'ppt' | 'notes' | undefined>(undefined);
+  const [readerSeedDoc, setReaderSeedDoc] = useState<string | undefined>(undefined);
+  const [mockSeedChapter, setMockSeedChapter] = useState<string | undefined>(undefined);
+
+  // Lazy-loaded datasets
   const [corpus, setCorpus] = useState<CorpusRecord[] | null>(null);
   const [corpusLoading, setCorpusLoading] = useState<boolean>(false);
   const [corpusError, setCorpusError] = useState<string | null>(null);
 
-  // 60-exam bank lazy-loaded from public/mock-exams.json
+  const [pptCorpus, setPptCorpus] = useState<PptCorpusRecord[] | null>(null);
+  const [pptLoading, setPptLoading] = useState<boolean>(false);
+  const [pptError, setPptError] = useState<string | null>(null);
+
+  const [manifest, setManifest] = useState<MaterialsManifest | null>(null);
+  const [manifestLoading, setManifestLoading] = useState<boolean>(false);
+  const [manifestError, setManifestError] = useState<string | null>(null);
+
   const [mockDataset, setMockDataset] = useState<MockExamDataset | null>(null);
   const [mockLoading, setMockLoading] = useState<boolean>(false);
   const [mockError, setMockError] = useState<string | null>(null);
@@ -112,7 +135,7 @@ export default function App() {
     highlight?: string;
   } | null>(null);
 
-  // Sync URL query params for shareable / reload-safe state
+  // Sync URL query params
   useEffect(() => {
     const params = new URLSearchParams();
     params.set('view', activeView);
@@ -126,21 +149,19 @@ export default function App() {
     window.history.replaceState(null, '', nextUrl);
   }, [activeView, selectedChapter, selectedCardId, selectedProblemId, studyMode]);
 
-  // Persist student annotations & progress
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
     } catch {
-      // Ignore storage quota errors
+      // Ignore quota errors
     }
   }, [userState]);
 
-  // Persist 60-exam practice progress
   useEffect(() => {
     try {
       window.localStorage.setItem(MOCK_STORAGE_KEY, JSON.stringify(mockPractice));
     } catch {
-      // Ignore storage quota errors
+      // Ignore quota errors
     }
   }, [mockPractice]);
 
@@ -149,9 +170,7 @@ export default function App() {
     setCorpusError(null);
     try {
       const res = await fetch(`${import.meta.env.BASE_URL}textbook-corpus.json`);
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as CorpusRecord[];
       setCorpus(data);
     } catch (err) {
@@ -161,14 +180,42 @@ export default function App() {
     }
   }, []);
 
+  const fetchPptCorpus = useCallback(async () => {
+    setPptLoading(true);
+    setPptError(null);
+    try {
+      const res = await fetch(`${import.meta.env.BASE_URL}ppt-corpus.json`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = (await res.json()) as PptCorpusRecord[];
+      setPptCorpus(data);
+    } catch (err) {
+      setPptError(err instanceof Error ? err.message : '网络读取失败');
+    } finally {
+      setPptLoading(false);
+    }
+  }, []);
+
+  const fetchManifest = useCallback(async () => {
+    setManifestLoading(true);
+    setManifestError(null);
+    try {
+      const res = await fetch(`${import.meta.env.BASE_URL}materials-manifest.json`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = (await res.json()) as MaterialsManifest;
+      setManifest(data);
+    } catch (err) {
+      setManifestError(err instanceof Error ? err.message : '网络读取失败');
+    } finally {
+      setManifestLoading(false);
+    }
+  }, []);
+
   const fetchMockExams = useCallback(async () => {
     setMockLoading(true);
     setMockError(null);
     try {
       const res = await fetch(`${import.meta.env.BASE_URL}mock-exams.json`);
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as MockExamDataset;
       setMockDataset(data);
     } catch (err) {
@@ -178,14 +225,24 @@ export default function App() {
     }
   }, []);
 
-  // Load corpus automatically when entering Reader or opening Context Drawer
   useEffect(() => {
     if ((activeView === 'reader' || drawerTarget) && !corpus && !corpusLoading && !corpusError) {
       void fetchCorpus();
     }
   }, [activeView, drawerTarget, corpus, corpusLoading, corpusError, fetchCorpus]);
 
-  // Load 60-exam bank automatically when entering Mock Exam Bank
+  useEffect(() => {
+    if (activeView === 'reader' && !pptCorpus && !pptLoading && !pptError) {
+      void fetchPptCorpus();
+    }
+  }, [activeView, pptCorpus, pptLoading, pptError, fetchPptCorpus]);
+
+  useEffect(() => {
+    if (activeView === 'framework' && !manifest && !manifestLoading && !manifestError) {
+      void fetchManifest();
+    }
+  }, [activeView, manifest, manifestLoading, manifestError, fetchManifest]);
+
   useEffect(() => {
     if (activeView === 'mockbank' && !mockDataset && !mockLoading && !mockError) {
       void fetchMockExams();
@@ -227,8 +284,15 @@ export default function App() {
     }));
   }, []);
 
-  const handleSelectMockOption = useCallback(
-    (dedupeKey: string, optionKey: string, isMulti: boolean) => {
+  const handleRecordOptionSelect = useCallback(
+    (
+      dedupeKey: string,
+      optionKey: string,
+      isMulti: boolean,
+      instantGrade: boolean,
+      answerKeys: string[] | undefined,
+      round: number,
+    ) => {
       setMockPractice((prev) => {
         const cur = prev.selectedOptions[dedupeKey] ?? [];
         const next = isMulti
@@ -236,14 +300,32 @@ export default function App() {
             ? cur.filter((k) => k !== optionKey)
             : [...cur, optionKey].sort()
           : [optionKey];
-        if (!isMulti) {
+
+        if (!isMulti && instantGrade) {
+          const ok =
+            answerKeys && answerKeys.length > 0
+              ? [...next].sort().join('') === [...answerKeys].sort().join('')
+              : undefined;
+          const rec: MockAttemptRecord = {
+            ts: Date.now(),
+            mode: 'instant',
+            round,
+            selected: next,
+            isCorrect: ok,
+          };
+          const prevHist = prev.attemptHistory[dedupeKey] ?? [];
           return {
             ...prev,
             selectedOptions: { ...prev.selectedOptions, [dedupeKey]: next },
             submittedKeys: { ...prev.submittedKeys, [dedupeKey]: true },
             doneKeys: { ...prev.doneKeys, [dedupeKey]: true },
+            attemptHistory: {
+              ...prev.attemptHistory,
+              [dedupeKey]: [rec, ...prevHist].slice(0, 20),
+            },
           };
         }
+
         return {
           ...prev,
           selectedOptions: { ...prev.selectedOptions, [dedupeKey]: next },
@@ -251,24 +333,213 @@ export default function App() {
         };
       });
     },
-    []
+    [],
   );
 
-  const handleSubmitMockMulti = useCallback((dedupeKey: string) => {
-    setMockPractice((prev) => ({
-      ...prev,
-      submittedKeys: { ...prev.submittedKeys, [dedupeKey]: true },
-      doneKeys: { ...prev.doneKeys, [dedupeKey]: true },
-    }));
+  const handleSubmitMultiOption = useCallback(
+    (dedupeKey: string, answerKeys: string[] | undefined, round: number) => {
+      setMockPractice((prev) => {
+        const sel = prev.selectedOptions[dedupeKey] ?? [];
+        const ok =
+          answerKeys && answerKeys.length > 0 && sel.length > 0
+            ? [...sel].sort().join('') === [...answerKeys].sort().join('')
+            : undefined;
+        const rec: MockAttemptRecord = {
+          ts: Date.now(),
+          mode: 'instant',
+          round,
+          selected: sel,
+          isCorrect: ok,
+        };
+        const prevHist = prev.attemptHistory[dedupeKey] ?? [];
+        return {
+          ...prev,
+          submittedKeys: { ...prev.submittedKeys, [dedupeKey]: true },
+          doneKeys: { ...prev.doneKeys, [dedupeKey]: true },
+          attemptHistory: {
+            ...prev.attemptHistory,
+            [dedupeKey]: [rec, ...prevHist].slice(0, 20),
+          },
+        };
+      });
+    },
+    [],
+  );
+
+  const handleRecordSubjective = useCallback(
+    (
+      dedupeKey: string,
+      rating: 'mastered' | 'fuzzy' | 'missed',
+      mode: 'exam' | 'instant',
+      round: number,
+    ) => {
+      setMockPractice((prev) => {
+        const noteText = prev.selfNotes[dedupeKey]?.trim();
+        const rec: MockAttemptRecord = {
+          ts: Date.now(),
+          mode,
+          round,
+          selfRating: rating,
+          note: noteText ? noteText.slice(0, 80) : undefined,
+        };
+        const prevHist = prev.attemptHistory[dedupeKey] ?? [];
+        return {
+          ...prev,
+          selfRatings: { ...prev.selfRatings, [dedupeKey]: rating },
+          doneKeys: { ...prev.doneKeys, [dedupeKey]: true },
+          attemptHistory: {
+            ...prev.attemptHistory,
+            [dedupeKey]: [rec, ...prevHist].slice(0, 20),
+          },
+        };
+      });
+    },
+    [],
+  );
+
+  const handleResetQuestionRound = useCallback((dedupeKey: string) => {
+    setMockPractice((prev) => {
+      const nextSel = { ...prev.selectedOptions };
+      const nextSub = { ...prev.submittedKeys };
+      const nextRate = { ...prev.selfRatings };
+      delete nextSel[dedupeKey];
+      delete nextSub[dedupeKey];
+      delete nextRate[dedupeKey];
+      return {
+        ...prev,
+        selectedOptions: nextSel,
+        submittedKeys: nextSub,
+        selfRatings: nextRate,
+      };
+    });
   }, []);
 
-  const handleClearMockOption = useCallback((dedupeKey: string) => {
+  const handleSubmitExamRound = useCallback(
+    (paperId: number, round: number, questions: MockQuestion[]): MockPaperSubmission => {
+      const now = Date.now();
+
+      setMockPractice((prev) => {
+        let answeredCount = 0;
+        let objectiveCorrect = 0;
+        let objectiveTotal = 0;
+        const wrongQuestionIds: string[] = [];
+        const answersSnapshot: Record<string, string[]> = {};
+        const nextSubmitted = { ...prev.submittedKeys };
+        const nextDone = { ...prev.doneKeys };
+        const nextHistory = { ...prev.attemptHistory };
+
+        for (const q of questions) {
+          const sel = prev.selectedOptions[q.dedupeKey] ?? [];
+          const note = prev.selfNotes[q.dedupeKey]?.trim() ?? '';
+          const hasObj = Boolean(q.answerKeys && q.answerKeys.length > 0);
+          if (hasObj) objectiveTotal += 1;
+
+          if (sel.length > 0 || note.length > 0) {
+            answeredCount += 1;
+            nextDone[q.dedupeKey] = true;
+          }
+
+          if (hasObj && sel.length > 0) {
+            nextSubmitted[q.dedupeKey] = true;
+            answersSnapshot[q.id] = sel;
+            const ok = [...sel].sort().join('') === [...(q.answerKeys ?? [])].sort().join('');
+            if (ok) objectiveCorrect += 1;
+            else wrongQuestionIds.push(q.id);
+
+            const rec: MockAttemptRecord = {
+              ts: now,
+              mode: 'exam',
+              round,
+              selected: sel,
+              isCorrect: ok,
+            };
+            nextHistory[q.dedupeKey] = [rec, ...(nextHistory[q.dedupeKey] ?? [])].slice(0, 20);
+          } else if (!hasObj && note.length > 0) {
+            const rec: MockAttemptRecord = {
+              ts: now,
+              mode: 'exam',
+              round,
+              note: note.slice(0, 80),
+            };
+            nextHistory[q.dedupeKey] = [rec, ...(nextHistory[q.dedupeKey] ?? [])].slice(0, 20);
+          }
+        }
+
+        const submission: MockPaperSubmission = {
+          id: `sub-${paperId}-r${round}-${now}`,
+          paperId,
+          round,
+          ts: now,
+          answeredCount,
+          totalQuestions: questions.length,
+          objectiveCorrect,
+          objectiveTotal,
+          wrongQuestionIds,
+          answersSnapshot,
+        };
+
+        return {
+          ...prev,
+          submittedKeys: nextSubmitted,
+          doneKeys: nextDone,
+          attemptHistory: nextHistory,
+          paperSubmissions: [submission, ...prev.paperSubmissions].slice(0, 60),
+        };
+      });
+
+      // Compute synchronous return object from current state snapshot
+      let syncAnswered = 0;
+      let syncObjCorrect = 0;
+      let syncObjTotal = 0;
+      const syncWrong: string[] = [];
+      const syncSnap: Record<string, string[]> = {};
+      for (const q of questions) {
+        const sel = mockPractice.selectedOptions[q.dedupeKey] ?? [];
+        const note = mockPractice.selfNotes[q.dedupeKey]?.trim() ?? '';
+        const hasObj = Boolean(q.answerKeys && q.answerKeys.length > 0);
+        if (hasObj) syncObjTotal += 1;
+        if (sel.length > 0 || note.length > 0) syncAnswered += 1;
+        if (hasObj && sel.length > 0) {
+          syncSnap[q.id] = sel;
+          const ok = [...sel].sort().join('') === [...(q.answerKeys ?? [])].sort().join('');
+          if (ok) syncObjCorrect += 1;
+          else syncWrong.push(q.id);
+        }
+      }
+      return {
+        id: `sub-${paperId}-r${round}-${now}`,
+        paperId,
+        round,
+        ts: now,
+        answeredCount: syncAnswered,
+        totalQuestions: questions.length,
+        objectiveCorrect: syncObjCorrect,
+        objectiveTotal: syncObjTotal,
+        wrongQuestionIds: syncWrong,
+        answersSnapshot: syncSnap,
+      };
+    },
+    [mockPractice],
+  );
+
+  const handleStartNewRound = useCallback((paperId: number, dedupeKeys: string[]) => {
     setMockPractice((prev) => {
-      const nextMap = { ...prev.selectedOptions };
+      const nextSel = { ...prev.selectedOptions };
       const nextSub = { ...prev.submittedKeys };
-      delete nextMap[dedupeKey];
-      delete nextSub[dedupeKey];
-      return { ...prev, selectedOptions: nextMap, submittedKeys: nextSub };
+      const nextRate = { ...prev.selfRatings };
+      for (const dk of dedupeKeys) {
+        delete nextSel[dk];
+        delete nextSub[dk];
+        delete nextRate[dk];
+      }
+      const nextRound = (prev.paperRounds[paperId] ?? 1) + 1;
+      return {
+        ...prev,
+        selectedOptions: nextSel,
+        submittedKeys: nextSub,
+        selfRatings: nextRate,
+        paperRounds: { ...prev.paperRounds, [paperId]: nextRound },
+      };
     });
   }, []);
 
@@ -291,12 +562,43 @@ export default function App() {
   }, []);
 
   const handleJumpToReaderSearch = useCallback((keyword: string) => {
+    setReaderSeedSubTab('search');
+    setReaderSeedDoc(undefined);
     setReaderSeedQuery(keyword);
     setActiveView('reader');
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
-  // Compute true counts directly from course data (zero invented numbers!)
+  const handleJumpToReaderDoc = useCallback((docFile: string, isPpt: boolean) => {
+    setReaderSeedQuery('');
+    setReaderSeedSubTab(isPpt ? 'ppt' : 'search');
+    setReaderSeedDoc(docFile);
+    setActiveView('reader');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleJumpToChapterCards = useCallback((chapterId: string) => {
+    setSelectedChapter(chapterId);
+    const first = studyData.knowledgeCards.find((c) => c.chapterId === chapterId);
+    if (first) setSelectedCardId(first.id);
+    setActiveView('knowledge');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleJumpToChapterProblems = useCallback((chapterId: string) => {
+    setSelectedChapter(chapterId);
+    const first = studyData.problems.find((p) => p.chapterId === chapterId);
+    if (first) setSelectedProblemId(first.id);
+    setActiveView('problems');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleJumpToChapterQuiz = useCallback((chapterId: string) => {
+    setMockSeedChapter(chapterId);
+    setActiveView('mockbank');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
   const totalNotesCount = useMemo(() => {
     const cardNotes = studyData.knowledgeCards.reduce((sum, c) => sum + c.anchors.length, 0);
     const probNotes = studyData.problems.reduce((sum, p) => sum + p.annotationBundle.length, 0);
@@ -305,12 +607,12 @@ export default function App() {
 
   const checkedNotesCount = useMemo(
     () => Object.values(userState.checkedIds).filter(Boolean).length,
-    [userState.checkedIds]
+    [userState.checkedIds],
   );
 
   const solvedCount = useMemo(
     () => Object.values(userState.solvedProblems).filter(Boolean).length,
-    [userState.solvedProblems]
+    [userState.solvedProblems],
   );
 
   return (
@@ -319,24 +621,34 @@ export default function App() {
         跳至复习工作区
       </a>
 
-      {/* Single sticky top chrome */}
+      {/* Single sticky top chrome with 5 rhythmic 4-char tabs */}
       <header className="topbar">
         <div className="topbar__inner">
           <div className="brand">
             <a
-              href="?view=knowledge"
+              href="?view=framework"
               className="brand__title"
               onClick={(e) => {
                 e.preventDefault();
-                setActiveView('knowledge');
+                setActiveView('framework');
               }}
             >
               计网精读工作台
             </a>
-            <span className="brand__sub">赖粤班 PPT 考纲、教材 9 版与 60 套题库</span>
+            <span className="brand__sub">框架导图、教材第9版与60套刷题</span>
           </div>
 
           <nav className="primary-tabs" role="tablist" aria-label="复习工作台主视图">
+            <button
+              type="button"
+              role="tab"
+              className="primary-tab"
+              aria-selected={activeView === 'framework'}
+              onClick={() => setActiveView('framework')}
+            >
+              <Network size={15} aria-hidden="true" />
+              <span>知识框架</span>
+            </button>
             <button
               type="button"
               role="tab"
@@ -365,7 +677,7 @@ export default function App() {
               onClick={() => setActiveView('mockbank')}
             >
               <Layers size={15} aria-hidden="true" />
-              <span>60套题库</span>
+              <span>60套刷题</span>
             </button>
             <button
               type="button"
@@ -375,7 +687,7 @@ export default function App() {
               onClick={() => setActiveView('reader')}
             >
               <Search size={15} aria-hidden="true" />
-              <span>教材批注本</span>
+              <span>资料定位</span>
             </button>
           </nav>
 
@@ -397,7 +709,7 @@ export default function App() {
       </header>
 
       <main id="main-workspace" className="workspace">
-        {activeView !== 'mockbank' && (
+        {activeView !== 'framework' && activeView !== 'mockbank' && (
           <section className="ledger-strip" aria-label="课程考试范围与语料统计">
             <div>
               <h1 className="ledger-strip__title">
@@ -419,16 +731,31 @@ export default function App() {
               </div>
               <div className="exam-stat">
                 <span className="exam-stat__val">2,165</span>
-                <span className="exam-stat__label">60套模拟卷题库</span>
+                <span className="exam-stat__label">60套含答案刷题库</span>
               </div>
               <div className="exam-stat">
-                <span className="exam-stat__val">
-                  {studyData.meta.wordParagraphsIndexed + studyData.meta.ch6SlidesIndexed}
-                </span>
-                <span className="exam-stat__label">可检索教材/PPT段</span>
+                <span className="exam-stat__val">6,179</span>
+                <span className="exam-stat__label">可检索教材/PPT页段</span>
               </div>
             </div>
           </section>
+        )}
+
+        {activeView === 'framework' && (
+          <KnowledgeFramework
+            chapters={studyData.chapters}
+            cards={studyData.knowledgeCards}
+            problems={studyData.problems}
+            manifest={manifest}
+            manifestLoading={manifestLoading}
+            manifestError={manifestError}
+            onRetryManifest={fetchManifest}
+            onJumpToChapterCards={handleJumpToChapterCards}
+            onJumpToChapterProblems={handleJumpToChapterProblems}
+            onJumpToChapterQuiz={handleJumpToChapterQuiz}
+            onJumpToReaderDoc={handleJumpToReaderDoc}
+            onOpenContext={handleOpenContext}
+          />
         )}
 
         {activeView === 'knowledge' && (
@@ -473,12 +800,16 @@ export default function App() {
             onRetryLoad={fetchMockExams}
             chapters={studyData.chapters}
             problems={studyData.problems}
+            initialChapterFilter={mockSeedChapter}
             practiceState={mockPractice}
             onToggleDone={handleToggleMockDone}
             onToggleBookmark={handleToggleMockBookmark}
-            onSelectOption={handleSelectMockOption}
-            onSubmitMulti={handleSubmitMockMulti}
-            onClearOption={handleClearMockOption}
+            onRecordOptionSelect={handleRecordOptionSelect}
+            onSubmitMultiOption={handleSubmitMultiOption}
+            onRecordSubjective={handleRecordSubjective}
+            onResetQuestionRound={handleResetQuestionRound}
+            onSubmitExamRound={handleSubmitExamRound}
+            onStartNewRound={handleStartNewRound}
             onUpdateSelfNote={handleUpdateMockSelfNote}
             onOpenContext={handleOpenContext}
             onJumpToReaderSearch={handleJumpToReaderSearch}
@@ -491,11 +822,17 @@ export default function App() {
             corpus={corpus}
             loading={corpusLoading}
             error={corpusError}
+            pptCorpus={pptCorpus}
+            pptLoading={pptLoading}
+            pptError={pptError}
             cards={studyData.knowledgeCards}
             problems={studyData.problems}
             userState={userState}
             initialQuery={readerSeedQuery}
+            initialSubTab={readerSeedSubTab}
+            initialDocFilter={readerSeedDoc}
             onRetryLoad={fetchCorpus}
+            onRetryPptLoad={fetchPptCorpus}
             onToggleChecked={handleToggleChecked}
             onOpenContext={handleOpenContext}
           />

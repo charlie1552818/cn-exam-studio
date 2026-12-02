@@ -156,6 +156,12 @@ export interface MockQuestionOption {
   text: string;
 }
 
+export interface MockQuestionErrata {
+  tag: string;
+  note: string;
+  severity: 'warn' | 'info';
+}
+
 export interface MockQuestion {
   id: string;
   paperId: number;
@@ -164,6 +170,9 @@ export interface MockQuestion {
   score: string;
   stemMarkdown: string;
   options: MockQuestionOption[];
+  answerMarkdown: string;
+  answerKeys?: string[];
+  errata?: MockQuestionErrata;
   hasMermaid: boolean;
   hasDiagram: boolean;
   hasTable: boolean;
@@ -184,18 +193,24 @@ export interface MockPaper {
   totalScore: number;
   typeSummary: string;
   diagramCount: number;
+  answerDiagramCount?: number;
   questionIds: string[];
 }
 
 export interface MockExamDataset {
   summary: {
     sourceTitle: string;
+    hasOfficialAnswers?: boolean;
     answerNotice: string;
     totalPapers: number;
     totalQuestions: number;
     uniqueQuestions: number;
     repeatedUnique: number;
+    gradableCount?: number;
+    errataCount?: number;
+    warnErrataCount?: number;
     diagramQuestions: number;
+    answerDiagramCount?: number;
     mermaidCount: number;
     tableCount: number;
     mathCount: number;
@@ -210,5 +225,6 @@ export interface MockPracticeState {
   doneKeys: Record<string, boolean>;
   bookmarkedKeys: Record<string, boolean>;
   selectedOptions: Record<string, string[]>;
+  submittedKeys: Record<string, boolean>;
   selfNotes: Record<string, string>;
 }

@@ -1,13 +1,19 @@
 import { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowUpRight,
   Bookmark,
   BookOpen,
   Check,
+  CheckCircle2,
   Copy,
   Download,
+  Eye,
+  EyeOff,
   FileText,
+  RotateCcw,
   Search,
+  XCircle,
 } from 'lucide-react';
 import type {
   Chapter,
@@ -20,6 +26,7 @@ import type {
 import { RichExamContent, RichInline } from './RichExamContent';
 
 type BankMode = 'papers' | 'highfreq' | 'search';
+type AnswerViewMode = 'quiz' | 'study';
 
 const ALL_TYPES: Array<{ id: 'all' | MockQuestionType; label: string }> = [
   { id: 'all', label: '全部题型' },
@@ -32,6 +39,27 @@ const ALL_TYPES: Array<{ id: 'all' | MockQuestionType; label: string }> = [
 
 const PAGE_SIZE = 20;
 
+function formatAnswerKeysLabel(q: MockQuestion): string {
+  if (!q.answerKeys || q.answerKeys.length === 0) return '';
+  if (q.type === '判断题') {
+    return q.answerKeys[0] === 'A' ? '正确（A）' : '错误（B）';
+  }
+  return q.answerKeys.join('');
+}
+
+function getGradeResult(
+  q: MockQuestion,
+  practiceState: MockPracticeState,
+): 'ungraded' | 'correct' | 'wrong' {
+  if (!q.answerKeys || q.answerKeys.length === 0) return 'ungraded';
+  const sel = practiceState.selectedOptions[q.dedupeKey] ?? [];
+  const submitted = Boolean(practiceState.submittedKeys[q.dedupeKey]);
+  if (sel.length === 0 || !submitted) return 'ungraded';
+  const normSel = [...sel].sort().join('');
+  const normKey = [...q.answerKeys].sort().join('');
+  return normSel === normKey ? 'correct' : 'wrong';
+}
+
 interface MockExamBankProps {
   dataset: MockExamDataset | null;
   loading: boolean;
@@ -43,6 +71,7 @@ interface MockExamBankProps {
   onToggleDone: (dedupeKey: string) => void;
   onToggleBookmark: (dedupeKey: string) => void;
   onSelectOption: (dedupeKey: string, optionKey: string, isMulti: boolean) => void;
+  onSubmitMulti: (dedupeKey: string) => void;
   onClearOption: (dedupeKey: string) => void;
   onUpdateSelfNote: (dedupeKey: string, note: string) => void;
   onOpenContext: (corpusId: string, highlight?: string) => void;
@@ -61,6 +90,7 @@ export function MockExamBank({
   onToggleDone,
   onToggleBookmark,
   onSelectOption,
+  onSubmitMulti,
   onClearOption,
   onUpdateSelfNote,
   onOpenContext,
@@ -68,6 +98,7 @@ export function MockExamBank({
   onJumpToDeepProblem,
 }: MockExamBankProps) {
   const [mode, setMode] = useState<BankMode>('papers');
+  const [answerViewMode, setAnswerViewMode] = useState<AnswerViewMode>('quiz');
   const [selectedPaperId, setSelectedPaperId] = useState<number>(1);
   const [paperFilter, setPaperFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState<'all' | MockQuestionType>('all');
@@ -76,8 +107,11 @@ export function MockExamBank({
   const [dedupeOnly, setDedupeOnly] = useState(true);
   const [onlyDiagram, setOnlyDiagram] = useState(false);
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
+  const [onlyWrong, setOnlyWrong] = useState(false);
+  const [onlyErrata, setOnlyErrata] = useState(false);
   const [onlyLinkedDeep, setOnlyLinkedDeep] = useState(false);
   const [page, setPage] = useState(1);
+  const [revealedAnswers, setRevealedAnswers] = useState<Record<string, boolean>>({});
   const [openNotes, setOpenNotes] = useState<Record<string, boolean>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -107,7 +141,6 @@ export function MockExamBank({
     return m;
   }, [dataset]);
 
-  // Unique representative questions (first occurrence per dedupeKey)
   const uniqueQuestions = useMemo(() => {
     if (!dataset) return [];
     const seen = new Set<string>();
@@ -131,6 +164,19 @@ export function MockExamBank({
     [uniqueQuestions, practiceState.bookmarkedKeys],
   );
 
+  const gradingStats = useMemo(() => {
+    let correct = 0;
+    let wrong = 0;
+    for (const q of uniqueQuestions) {
+      const r = getGradeResult(q, practiceState);
+      if (r === 'correct') correct += 1;
+      else if (r === 'wrong') wrong += 1;
+    }
+    const graded = correct + wrong;
+    const accuracy = graded > 0 ? Math.round((correct / graded) * 100) : null;
+    return { graded, correct, wrong, accuracy };
+  }, [uniqueQuestions, practiceState]);
+
   const filteredPapers = useMemo(() => {
     if (!dataset) return [];
     const q = paperFilter.trim().toLowerCase();
@@ -140,7 +186,7 @@ export function MockExamBank({
         String(p.id).includes(q) ||
         p.title.toLowerCase().includes(q) ||
         p.typeSummary.toLowerCase().includes(q) ||
-        (q === '含图' && p.diagramCount > 0),
+        (q === '含图' && (p.diagramCount > 0 || (p.answerDiagramCount ?? 0) > 0)),
     );
   }, [dataset, paperFilter]);
 
@@ -173,9 +219,11 @@ export function MockExamBank({
       if (mode !== 'papers' && chapterFilter !== 'all' && item.chapterId !== chapterFilter) return false;
       if (onlyDiagram && !item.hasDiagram) return false;
       if (onlyBookmarked && !practiceState.bookmarkedKeys[item.dedupeKey]) return false;
+      if (onlyWrong && getGradeResult(item, practiceState) !== 'wrong') return false;
+      if (onlyErrata && !item.errata) return false;
       if (onlyLinkedDeep && !item.relatedProblemId) return false;
       if (qStr) {
-        const hay = `${item.stemMarkdown} ${item.options.map((o) => o.text).join(' ')} ${item.searchKeyword}`.toLowerCase();
+        const hay = `${item.stemMarkdown} ${item.options.map((o) => o.text).join(' ')} ${item.answerMarkdown} ${item.searchKeyword}`.toLowerCase();
         if (!hay.includes(qStr)) return false;
       }
       return true;
@@ -192,8 +240,10 @@ export function MockExamBank({
     chapterFilter,
     onlyDiagram,
     onlyBookmarked,
+    onlyWrong,
+    onlyErrata,
     onlyLinkedDeep,
-    practiceState.bookmarkedKeys,
+    practiceState,
   ]);
 
   const totalPages = Math.max(1, Math.ceil(activeQuestions.length / PAGE_SIZE));
@@ -208,12 +258,15 @@ export function MockExamBank({
       q.options.length > 0
         ? '\n' + q.options.map((o) => `${o.key}. ${o.text}`).join('\n')
         : '';
+    const ansSummary = q.answerMarkdown
+      ? `\n\n【平台官方参考答案】\n${q.answerMarkdown.slice(0, 600)}`
+      : '';
     const prompt = [
-      `请按「教材 Word 原文逐字核对 + PPT 优先 + 区分原文定义与推导起点 + 旁批注集合」的方式带我精讲下面这道模拟题（计算机网络试卷${q.paperId} 第 ${q.num} 题 [${q.type} | ${q.score}]）：`,
+      `请按「教材 Word 原文逐字核对 + PPT 优先 + 区分原文定义与推导起点 + 旁批注集合」的方式带我精讲并核验下面这道模拟题（计算机网络试卷${q.paperId} 第 ${q.num} 题 [${q.type} | ${q.score}]）：`,
       '',
-      q.stemMarkdown + optsBlock,
+      q.stemMarkdown + optsBlock + ansSummary,
       '',
-      '要求：1) 先说读到题干哪句触发教材哪一章哪一节；2) 每个选项/得分点先换行加粗给出教材原文，并附章/节/小标题/Word搜索段首；3) 标明推导起点；4) 最后给考试直接作答版和收尾三问复盘。',
+      '要求：1) 先说读到题干哪句触发教材哪一章哪一节；2) 每个选项/得分点先换行加粗给出教材原文，并附章/节/小标题/Word搜索段首；3) 标明推导起点并核对官方答案有无笔误；4) 最后给考试直接作答版和收尾三问复盘。',
     ].join('\n');
     try {
       await navigator.clipboard.writeText(prompt);
@@ -234,18 +287,22 @@ export function MockExamBank({
     const picked = uniqueQuestions.filter(
       (q) =>
         practiceState.bookmarkedKeys[q.dedupeKey] ||
+        getGradeResult(q, practiceState) === 'wrong' ||
         (practiceState.selfNotes[q.dedupeKey] && practiceState.selfNotes[q.dedupeKey].trim().length > 0),
     );
     const lines = [
-      '# 计算机网络 60 套模拟卷 · 错题收藏与自测笔记导出',
+      '# 计算机网络 60 套模拟卷：错题、收藏与标准答案导出',
       '',
-      `共导出 ${picked.length} 道收藏/有笔记题目（已刷去重题 ${doneUniqueCount}/${uniqueQuestions.length}）。`,
+      `共导出 ${picked.length} 道错题/收藏/笔记题目（已刷去重题 ${doneUniqueCount}/${uniqueQuestions.length}，客观题已判 ${gradingStats.graded} 题，答错 ${gradingStats.wrong} 题）。`,
       '',
     ];
     for (const q of picked) {
-      const sel = practiceState.selectedOptions[q.dedupeKey]?.join(', ') || '未选';
+      const sel = practiceState.selectedOptions[q.dedupeKey]?.join('') || '未选';
+      const grade = getGradeResult(q, practiceState);
       const note = practiceState.selfNotes[q.dedupeKey]?.trim() || '';
-      lines.push(`## 试卷${q.paperId} 第${q.num}题 [${q.type} | ${chapterTitleMap[q.chapterId] ?? q.chapterId} | 出现${q.freq}次]`);
+      lines.push(
+        `## 试卷${q.paperId} 第${q.num}题 [${q.type} | ${chapterTitleMap[q.chapterId] ?? q.chapterId} | 出现${q.freq}次${grade === 'wrong' ? ' | 答错' : ''}]`,
+      );
       lines.push('');
       lines.push(q.stemMarkdown);
       if (q.options.length > 0) {
@@ -255,7 +312,17 @@ export function MockExamBank({
         }
       }
       lines.push('');
-      lines.push(`- **我的选择**：${sel}`);
+      lines.push(`**【官方标准答案】**`);
+      lines.push('');
+      lines.push(q.answerMarkdown);
+      if (q.errata) {
+        lines.push('');
+        lines.push(`> **【${q.errata.tag}】** ${q.errata.note}`);
+      }
+      lines.push('');
+      if (q.options.length > 0) {
+        lines.push(`- **我的选择**：${sel}`);
+      }
       if (note) {
         lines.push(`- **我的笔记/思路**：${note}`);
       }
@@ -270,7 +337,7 @@ export function MockExamBank({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = '计网60套模拟卷_错题与笔记.md';
+    a.download = '计网60套模拟卷_错题收藏与标准答案.md';
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -283,6 +350,10 @@ export function MockExamBank({
     const noteExpanded = Boolean(openNotes[q.id] || selfNote.length > 0);
     const relDeep = q.relatedProblemId ? problemTitleMap[q.relatedProblemId] : null;
     const isMulti = q.type === '多选题';
+    const isObjective = Boolean(q.answerKeys && q.answerKeys.length > 0);
+    const grade = getGradeResult(q, practiceState);
+    const isRevealed =
+      answerViewMode === 'study' || Boolean(revealedAnswers[q.id]) || grade !== 'ungraded';
 
     return (
       <article key={q.id} className="mock-q">
@@ -301,6 +372,14 @@ export function MockExamBank({
                 title={`同时出现在：${q.appearsInPapers.map((p) => `试卷${p}`).join('、')}`}
               >
                 高频 ×{q.freq}
+              </span>
+            )}
+            {q.errata && (
+              <span
+                className={q.errata.severity === 'warn' ? 'tag tag--warn' : 'tag tag--ok'}
+                title={q.errata.note}
+              >
+                {q.errata.tag}
               </span>
             )}
             {q.hasDiagram && <span className="tag">含图</span>}
@@ -345,48 +424,204 @@ export function MockExamBank({
             aria-label={`第 ${q.num} 题自测选项${isMulti ? '（可多选）' : ''}`}
           >
             {q.options.map((opt) => {
-              const active = selected.includes(opt.key);
+              const isPicked = selected.includes(opt.key);
+              const isKey = Boolean(q.answerKeys?.includes(opt.key));
+              let optClass = 'mock-opt';
+              let badgeText = '';
+
+              if (isRevealed && isObjective) {
+                if (isPicked && isKey) {
+                  optClass = 'mock-opt mock-opt--correct';
+                  badgeText = '正确';
+                } else if (isPicked && !isKey) {
+                  optClass = 'mock-opt mock-opt--wrong';
+                  badgeText = '误选';
+                } else if (!isPicked && isKey) {
+                  optClass = 'mock-opt mock-opt--correct-hint';
+                  badgeText = '正解';
+                }
+              } else if (isPicked) {
+                optClass = 'mock-opt mock-opt--selected';
+              }
+
               return (
                 <button
                   key={opt.key}
                   type="button"
-                  className={active ? 'mock-opt mock-opt--selected' : 'mock-opt'}
-                  aria-pressed={active}
+                  className={optClass}
+                  aria-pressed={isPicked}
                   onClick={() => onSelectOption(q.dedupeKey, opt.key, isMulti)}
                 >
                   <span className="mock-opt__key">{opt.key}</span>
                   <span className="mock-opt__text">
                     <RichInline text={opt.text} />
                   </span>
+                  {badgeText && <span className="mock-opt__badge">{badgeText}</span>}
                 </button>
               );
             })}
-            {selected.length > 0 && (
+
+            {isMulti && selected.length > 0 && grade === 'ungraded' && (
               <div className="mock-options__foot">
                 <span className="mock-options__picked">
-                  已选自测项：<strong>{selected.join('、')}</strong>（原卷未附答案，可点下方直接核对教材原文）
+                  已勾选多选项：<strong>{selected.join('、')}</strong>
+                </span>
+                <div className="mock-pager">
+                  <button
+                    type="button"
+                    className="btn btn--primary btn--sm"
+                    onClick={() => onSubmitMulti(q.dedupeKey)}
+                  >
+                    提交判分
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--quiet btn--sm"
+                    onClick={() => onClearOption(q.dedupeKey)}
+                  >
+                    清空
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {grade !== 'ungraded' && (
+              <div
+                className={
+                  grade === 'correct'
+                    ? 'mock-grade-bar mock-grade-bar--ok'
+                    : 'mock-grade-bar mock-grade-bar--bad'
+                }
+                role="status"
+              >
+                <span className="mock-grade-bar__msg">
+                  {grade === 'correct' ? (
+                    <>
+                      <CheckCircle2 size={15} aria-hidden="true" />
+                      <span>
+                        回答正确（官方标准答案：<strong>{formatAnswerKeysLabel(q)}</strong>）
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <XCircle size={15} aria-hidden="true" />
+                      <span>
+                        回答有误（你选了 {selected.join('')}，官方标准答案：
+                        <strong>{formatAnswerKeysLabel(q)}</strong>，已自动计入错题筛选）
+                      </span>
+                    </>
+                  )}
                 </span>
                 <button
                   type="button"
                   className="btn btn--quiet btn--sm"
-                  onClick={() => onClearOption(q.dedupeKey)}
+                  onClick={() => {
+                    onClearOption(q.dedupeKey);
+                    setRevealedAnswers((prev) => ({ ...prev, [q.id]: false }));
+                  }}
                 >
-                  清空选择
+                  <RotateCcw size={12} aria-hidden="true" />
+                  重做本题
                 </button>
               </div>
             )}
           </div>
         )}
 
+        {/* Prominent warning before/with answer if platform answer is mismatched */}
+        {q.errata && q.errata.tag === '平台错配' && !isRevealed && (
+          <div className="errata-callout errata-callout--warn" role="note">
+            <AlertTriangle size={14} aria-hidden="true" />
+            <span>
+              <strong>【平台错配提醒】</strong>
+              <RichInline text={q.errata.note} />
+            </span>
+          </div>
+        )}
+
+        {/* Standard answer reveal panel */}
+        {(!isObjective || answerViewMode === 'study' || Boolean(revealedAnswers[q.id])) &&
+          isRevealed && (
+            <div className="mock-answer-panel">
+              <div className="mock-answer-panel__head">
+                <span className="mock-answer-panel__title">官方标准答案</span>
+                {answerViewMode === 'quiz' && (
+                  <button
+                    type="button"
+                    className="btn btn--quiet btn--sm"
+                    onClick={() => setRevealedAnswers((prev) => ({ ...prev, [q.id]: false }))}
+                  >
+                    <EyeOff size={13} aria-hidden="true" />
+                    收起答案
+                  </button>
+                )}
+              </div>
+              <div className="mock-answer-panel__body">
+                {isObjective ? (
+                  <p className="rich-exam__para">
+                    标准答案：<strong>{formatAnswerKeysLabel(q)}</strong>
+                  </p>
+                ) : (
+                  <RichExamContent markdown={q.answerMarkdown} />
+                )}
+              </div>
+              {q.errata && (
+                <div
+                  className={
+                    q.errata.severity === 'warn'
+                      ? 'errata-callout errata-callout--warn'
+                      : 'errata-callout errata-callout--info'
+                  }
+                  role="note"
+                >
+                  <AlertTriangle size={14} aria-hidden="true" />
+                  <span>
+                    <strong>【{q.errata.tag}】</strong>
+                    <RichInline text={q.errata.note} />
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
+        {/* Show errata on graded objective questions too if present */}
+        {isObjective && grade !== 'ungraded' && !revealedAnswers[q.id] && answerViewMode === 'quiz' && q.errata && (
+          <div
+            className={
+              q.errata.severity === 'warn'
+                ? 'errata-callout errata-callout--warn'
+                : 'errata-callout errata-callout--info'
+            }
+            role="note"
+          >
+            <AlertTriangle size={14} aria-hidden="true" />
+            <span>
+              <strong>【{q.errata.tag}】</strong>
+              <RichInline text={q.errata.note} />
+            </span>
+          </div>
+        )}
+
         <div className="mock-q__bridge">
           <div className="mock-q__anchors">
+            {answerViewMode === 'quiz' && !isRevealed && (
+              <button
+                type="button"
+                className="btn btn--primary btn--sm"
+                onClick={() => setRevealedAnswers((prev) => ({ ...prev, [q.id]: true }))}
+              >
+                <Eye size={13} aria-hidden="true" />
+                查看官方标准答案
+              </button>
+            )}
+
             {q.anchors.map((anc, idx) => (
               <button
                 key={`${anc.corpusId}-${idx}`}
                 type="button"
                 className="btn btn--quiet btn--sm mock-anchor-btn"
                 onClick={() => onOpenContext(anc.corpusId, q.searchKeyword)}
-                title={`打开教材上下文 · Word 搜：${anc.searchPrefix}`}
+                title={`打开教材上下文，Word 搜：${anc.searchPrefix}`}
               >
                 <BookOpen size={13} aria-hidden="true" />
                 <span>
@@ -422,7 +657,7 @@ export function MockExamBank({
               onClick={() => setOpenNotes((prev) => ({ ...prev, [q.id]: !noteExpanded }))}
             >
               <FileText size={13} aria-hidden="true" />
-              {noteExpanded ? '收起自测笔记' : '写思路/笔记'}
+              {noteExpanded ? '收起笔记' : '写思路/笔记'}
             </button>
 
             <button
@@ -449,7 +684,7 @@ export function MockExamBank({
               <textarea
                 className="personal-note-input"
                 aria-label={`试卷${q.paperId} 第${q.num}题 个人思路与笔记`}
-                placeholder="记录你的解题步骤、核对教材后的答案或易错点（自动保存在本机浏览器，同题跨卷共享）…"
+                placeholder="记录你的解题步骤、易错点或对官方答案的补充核对（自动保存在本机浏览器，同题跨卷共享）…"
                 value={selfNote}
                 onChange={(e) => onUpdateSelfNote(q.dedupeKey, e.target.value)}
               />
@@ -461,33 +696,38 @@ export function MockExamBank({
   };
 
   return (
-    <section aria-label="60套模拟试卷题库">
+    <section aria-label="60套模拟试卷含答案题库">
       <div className="ledger-strip">
         <div>
-          <h1 className="ledger-strip__title">60 套模拟试卷全库与教材原文核对台</h1>
+          <h1 className="ledger-strip__title">60 套模拟试卷与官方标准答案自测台</h1>
           <p className="ledger-strip__desc">
-            完整收录悦学课堂《计算机网络（第 9 版）》第 1～60 套模拟原题（含 47 幅拓扑/时序图、33 处公式与 55 张表格）。
-            <strong>原卷未附带官方参考答案</strong>，本站已为每题自动归类章节、去重标出 299 道高频重复母题，并匹配教材 Word 逐字段落，点击即可唤起原文抽屉核对。
+            已完整更新悦学课堂《计算机网络（第 9 版）》第 1～60 套共 <strong>2,165 道原题 + 2,165 份官方标准答案</strong>（含 812 道客观题即时自动判分、83 道原题配图、50 道答案配图及 49 处平台错配/笔误核对批注），并逐题联动教材 Word 原文抽屉。
           </p>
         </div>
         <div className="exam-stats" aria-label="60套模拟题库统计">
           <div className="exam-stat">
-            <span className="exam-stat__val">{dataset ? dataset.summary.totalPapers : 60}</span>
-            <span className="exam-stat__label">模拟套卷数</span>
-          </div>
-          <div className="exam-stat">
             <span className="exam-stat__val">{dataset ? dataset.summary.totalQuestions : 2165}</span>
-            <span className="exam-stat__label">全库原题总数</span>
+            <span className="exam-stat__label">含标准答案原题</span>
           </div>
           <div className="exam-stat">
-            <span className="exam-stat__val">{dataset ? dataset.summary.repeatedUnique : 299}</span>
-            <span className="exam-stat__label">高频重复母题</span>
+            <span className="exam-stat__val">{dataset?.summary.gradableCount ?? 812}</span>
+            <span className="exam-stat__label">可自动判分客观题</span>
+          </div>
+          <div className="exam-stat">
+            <span className="exam-stat__val">{dataset?.summary.errataCount ?? 49}</span>
+            <span className="exam-stat__label">勘误与补全批注</span>
           </div>
           <div className="exam-stat">
             <span className="exam-stat__val">
-              {doneUniqueCount}/{dataset ? dataset.summary.uniqueQuestions : 1784}
+              {gradingStats.accuracy !== null
+                ? `${gradingStats.accuracy}%`
+                : `${doneUniqueCount}/${dataset ? dataset.summary.uniqueQuestions : 1784}`}
             </span>
-            <span className="exam-stat__label">去重已刷进度</span>
+            <span className="exam-stat__label">
+              {gradingStats.accuracy !== null
+                ? `客观题正确率（错${gradingStats.wrong}）`
+                : '去重已刷进度'}
+            </span>
           </div>
         </div>
       </div>
@@ -547,18 +787,39 @@ export function MockExamBank({
                   setPage(1);
                 }}
               >
-                全库检索 / 错题本（{bookmarkedUniqueCount} 收藏）
+                全库检索 / 错题本（{gradingStats.wrong} 错 / {bookmarkedUniqueCount} 藏）
               </button>
             </div>
 
-            <button
-              type="button"
-              className="btn btn--quiet btn--sm"
-              onClick={handleExportBookmarks}
-            >
-              <Download size={14} aria-hidden="true" />
-              导出收藏与笔记 (.md)
-            </button>
+            <div className="mock-bar-right">
+              <div className="seg-group" role="group" aria-label="答案显示模式">
+                <button
+                  type="button"
+                  className="seg-btn"
+                  aria-pressed={answerViewMode === 'quiz'}
+                  onClick={() => setAnswerViewMode('quiz')}
+                >
+                  刷题自测（隐答案）
+                </button>
+                <button
+                  type="button"
+                  className="seg-btn"
+                  aria-pressed={answerViewMode === 'study'}
+                  onClick={() => setAnswerViewMode('study')}
+                >
+                  背题速览（全展开）
+                </button>
+              </div>
+
+              <button
+                type="button"
+                className="btn btn--quiet btn--sm"
+                onClick={handleExportBookmarks}
+              >
+                <Download size={14} aria-hidden="true" />
+                导出错题与收藏 (.md)
+              </button>
+            </div>
           </div>
 
           <div className="mock-controls">
@@ -613,11 +874,11 @@ export function MockExamBank({
               <input
                 type="search"
                 className="text-input"
-                aria-label="检索模拟卷题目关键词"
+                aria-label="检索模拟卷题目与答案关键词"
                 placeholder={
                   mode === 'papers'
-                    ? '在本卷内搜索题干或术语（如：CRC、子网掩码、ARP）'
-                    : '跨 60 套全文检索题目（如：曼彻斯特、拥塞窗口、OSPF、VLSM）'
+                    ? '在本卷题干与答案内搜索（如：CRC、子网掩码、ARP）'
+                    : '跨 60 套搜索题干与标准答案（如：曼彻斯特、拥塞窗口、OSPF、VLSM）'
                 }
                 value={query}
                 onChange={(e) => {
@@ -637,9 +898,31 @@ export function MockExamBank({
                         setPage(1);
                       }}
                     />
-                    <span>去重（1,784 题）</span>
+                    <span>去重（1,784）</span>
                   </label>
                 )}
+                <label className="check-toggle">
+                  <input
+                    type="checkbox"
+                    checked={onlyWrong}
+                    onChange={(e) => {
+                      setOnlyWrong(e.target.checked);
+                      setPage(1);
+                    }}
+                  />
+                  <span>仅错题（{gradingStats.wrong}）</span>
+                </label>
+                <label className="check-toggle">
+                  <input
+                    type="checkbox"
+                    checked={onlyErrata}
+                    onChange={(e) => {
+                      setOnlyErrata(e.target.checked);
+                      setPage(1);
+                    }}
+                  />
+                  <span>勘误核对（{dataset.summary.errataCount ?? 49}）</span>
+                </label>
                 <label className="check-toggle">
                   <input
                     type="checkbox"
@@ -649,7 +932,7 @@ export function MockExamBank({
                       setPage(1);
                     }}
                   />
-                  <span>仅含图题</span>
+                  <span>仅含图</span>
                 </label>
                 <label className="check-toggle">
                   <input
@@ -660,7 +943,7 @@ export function MockExamBank({
                       setPage(1);
                     }}
                   />
-                  <span>仅已收藏</span>
+                  <span>仅收藏</span>
                 </label>
                 <label className="check-toggle">
                   <input
@@ -671,7 +954,7 @@ export function MockExamBank({
                       setPage(1);
                     }}
                   />
-                  <span>直连深度精讲</span>
+                  <span>直连精讲</span>
                 </label>
               </div>
             </div>
@@ -697,6 +980,7 @@ export function MockExamBank({
                       return q ? practiceState.doneKeys[q.dedupeKey] : false;
                     }).length;
                     const isCurrent = activePaper?.id === p.id;
+                    const totalImgs = p.diagramCount + (p.answerDiagramCount ?? 0);
                     return (
                       <li key={p.id} className="rail-item">
                         <button
@@ -712,7 +996,7 @@ export function MockExamBank({
                             <span>
                               第 {String(p.id).padStart(2, '0')} 套（{p.questionCount} 题 / {p.totalScore} 分）
                             </span>
-                            {p.diagramCount > 0 && <span>图 {p.diagramCount}</span>}
+                            {totalImgs > 0 && <span>图 {totalImgs}</span>}
                           </span>
                           <span className="rail-item__title">{p.title}</span>
                           <span className="rail-item__meta">
@@ -738,8 +1022,10 @@ export function MockExamBank({
                       <span className="tag">
                         共 {activePaper.questionCount} 题 / 满 {activePaper.totalScore} 分
                       </span>
-                      {activePaper.diagramCount > 0 && (
-                        <span className="tag tag--accent">含图转写 {activePaper.diagramCount} 题</span>
+                      {(activePaper.diagramCount > 0 || (activePaper.answerDiagramCount ?? 0) > 0) && (
+                        <span className="tag tag--accent">
+                          题图 {activePaper.diagramCount} / 答图 {activePaper.answerDiagramCount ?? 0}
+                        </span>
                       )}
                     </div>
                     <h2 className="desk-title">{activePaper.title}</h2>
@@ -776,7 +1062,7 @@ export function MockExamBank({
 
                 {pagedQuestions.length === 0 ? (
                   <div className="state-panel">
-                    <p>当前筛选条件下暂无匹配题目，可清空关键词或切换题型。</p>
+                    <p>当前筛选条件下暂无匹配题目，可清空关键词或重置勾选。</p>
                     <button
                       type="button"
                       className="btn btn--quiet btn--sm"
@@ -785,6 +1071,8 @@ export function MockExamBank({
                         setTypeFilter('all');
                         setOnlyDiagram(false);
                         setOnlyBookmarked(false);
+                        setOnlyWrong(false);
+                        setOnlyErrata(false);
                         setOnlyLinkedDeep(false);
                         setPage(1);
                       }}
@@ -834,8 +1122,8 @@ export function MockExamBank({
               <div className="mock-list-meta">
                 <span>
                   {mode === 'highfreq'
-                    ? `高频重复母题按出现次数降序排列：共命中 `
-                    : `全库检索命中 `}
+                    ? '高频重复母题按出现次数降序排列，共命中 '
+                    : '全库检索（含标准答案）命中 '}
                   <strong>{activeQuestions.length}</strong> 题
                   {totalPages > 1 ? `（第 ${safePage}/${totalPages} 页，每页 ${PAGE_SIZE} 题）` : ''}
                 </span>
@@ -873,6 +1161,8 @@ export function MockExamBank({
                       setChapterFilter('all');
                       setOnlyDiagram(false);
                       setOnlyBookmarked(false);
+                      setOnlyWrong(false);
+                      setOnlyErrata(false);
                       setOnlyLinkedDeep(false);
                       setPage(1);
                     }}

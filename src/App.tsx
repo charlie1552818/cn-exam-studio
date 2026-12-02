@@ -56,17 +56,30 @@ function loadMockPracticeState(): MockPracticeState {
   try {
     const raw = window.localStorage.getItem(MOCK_STORAGE_KEY);
     if (!raw) {
-      return { doneKeys: {}, bookmarkedKeys: {}, selectedOptions: {}, selfNotes: {} };
+      return {
+        doneKeys: {},
+        bookmarkedKeys: {},
+        selectedOptions: {},
+        submittedKeys: {},
+        selfNotes: {},
+      };
     }
     const parsed = JSON.parse(raw) as Partial<MockPracticeState>;
     return {
       doneKeys: parsed.doneKeys ?? {},
       bookmarkedKeys: parsed.bookmarkedKeys ?? {},
       selectedOptions: parsed.selectedOptions ?? {},
+      submittedKeys: parsed.submittedKeys ?? {},
       selfNotes: parsed.selfNotes ?? {},
     };
   } catch {
-    return { doneKeys: {}, bookmarkedKeys: {}, selectedOptions: {}, selfNotes: {} };
+    return {
+      doneKeys: {},
+      bookmarkedKeys: {},
+      selectedOptions: {},
+      submittedKeys: {},
+      selfNotes: {},
+    };
   }
 }
 
@@ -223,20 +236,39 @@ export default function App() {
             ? cur.filter((k) => k !== optionKey)
             : [...cur, optionKey].sort()
           : [optionKey];
+        if (!isMulti) {
+          return {
+            ...prev,
+            selectedOptions: { ...prev.selectedOptions, [dedupeKey]: next },
+            submittedKeys: { ...prev.submittedKeys, [dedupeKey]: true },
+            doneKeys: { ...prev.doneKeys, [dedupeKey]: true },
+          };
+        }
         return {
           ...prev,
           selectedOptions: { ...prev.selectedOptions, [dedupeKey]: next },
+          submittedKeys: { ...prev.submittedKeys, [dedupeKey]: false },
         };
       });
     },
     []
   );
 
+  const handleSubmitMockMulti = useCallback((dedupeKey: string) => {
+    setMockPractice((prev) => ({
+      ...prev,
+      submittedKeys: { ...prev.submittedKeys, [dedupeKey]: true },
+      doneKeys: { ...prev.doneKeys, [dedupeKey]: true },
+    }));
+  }, []);
+
   const handleClearMockOption = useCallback((dedupeKey: string) => {
     setMockPractice((prev) => {
       const nextMap = { ...prev.selectedOptions };
+      const nextSub = { ...prev.submittedKeys };
       delete nextMap[dedupeKey];
-      return { ...prev, selectedOptions: nextMap };
+      delete nextSub[dedupeKey];
+      return { ...prev, selectedOptions: nextMap, submittedKeys: nextSub };
     });
   }, []);
 
@@ -445,6 +477,7 @@ export default function App() {
             onToggleDone={handleToggleMockDone}
             onToggleBookmark={handleToggleMockBookmark}
             onSelectOption={handleSelectMockOption}
+            onSubmitMulti={handleSubmitMockMulti}
             onClearOption={handleClearMockOption}
             onUpdateSelfNote={handleUpdateMockSelfNote}
             onOpenContext={handleOpenContext}

@@ -1,6 +1,6 @@
 {
-  "totalFiles": 19,
-  "totalSizeMB": 61.98,
+  "totalFiles": 31,
+  "totalSizeMB": 149.65,
   "pptSlidesIndexed": 1645,
   "syllabusLinesIndexed": 63,
   "deckCounts": {
@@ -260,6 +260,214 @@
       "chapterId": "all",
       "indexed": true,
       "note": "15,585 行纯题版，含 LaTeX 公式与 Mermaid 拓扑源码"
+    },
+    {
+      "id": "atlas-ch1",
+      "category": "高清手写思维图谱（6份）",
+      "title": "第 1 章 计算机网络体系结构 · 高清手写思维图谱",
+      "fileName": "思维图片-第一章-计算机网络体系结构.pdf",
+      "urlPath": "materials/mindmap-pdf/ch1.pdf",
+      "ext": "pdf",
+      "sizeBytes": 2912534,
+      "sizeLabel": "2.78 MB",
+      "chapterId": "ch1",
+      "indexed": true,
+      "note": "共 1 页矢量+手写批注思维图谱，支持站内直接高清预览与逐页翻看"
+    },
+    {
+      "id": "atlas-ch2",
+      "category": "高清手写思维图谱（6份）",
+      "title": "第 2 章 物理层 · 高清手写思维图谱",
+      "fileName": "思维图谱-第二章-物理层.pdf",
+      "urlPath": "materials/mindmap-pdf/ch2.pdf",
+      "ext": "pdf",
+      "sizeBytes": 9339270,
+      "sizeLabel": "8.91 MB",
+      "chapterId": "ch2",
+      "indexed": true,
+      "note": "共 6 页矢量+手写批注思维图谱，支持站内直接高清预览与逐页翻看"
+    },
+    {
+      "id": "atlas-ch3",
+      "category": "高清手写思维图谱（6份）",
+      "title": "第 3 章 数据链路层 · 高清手写思维图谱",
+      "fileName": "思维图谱-第三章-数据链路层.pdf",
+      "urlPath": "materials/mindmap-pdf/ch3.pdf",
+      "ext": "pdf",
+      "sizeBytes": 19877144,
+      "sizeLabel": "18.96 MB",
+      "chapterId": "ch3",
+      "indexed": true,
+      "note": "共 19 页矢量+手写批注思维图谱，支持站内直接高清预览与逐页翻看"
+    },
+    {
+      "id": "atlas-ch4",
+      "category": "高清手写思维图谱（6份）",
+      "title": "第 4 章 网络层 · 高清手写思维图谱",
+      "fileName": "思维图谱-第四章-网络层.pdf",
+      "urlPath": "materials/mindmap-pdf/ch4.pdf",
+      "ext": "pdf",
+      "sizeBytes": 16874716,
+      "sizeLabel": "16.09 MB",
+      "chapterId": "ch4",
+      "indexed": true,
+      "note": "共 17 页矢量+手写批注思维图谱，支持站内直接高清预览与逐页翻看"
+    },
+    {
+      "id": "atlas-ch5",
+      "category": "高清手写思维图谱（6份）",
+      "title": "第 5 章 传输层 · 高清手写思维图谱",
+      "fileName": "思维图谱-第五章-传输层.pdf",
+      "urlPath": "materials/mindmap-pdf/ch5.pdf",
+      "ext": "pdf",
+      "sizeBytes": 9088241,
+      "sizeLabel": "8.67 MB",
+      "chapterId": "ch5",
+      "indexed": true,
+      "note": "共 8 页矢量+手写批注思维图谱，支持站内直接高清预览与逐页翻看"
+    },
+    {
+      "id": "atlas-ch6",
+      "category": "高清手写思维图谱（6份）",
+      "title": "第 6 章 应用层 · 高清手写思维图谱",
+      "fileName": "思维图片-第六章-应用层.pdf",
+      "urlPath": "materials/mindmap-pdf/ch6.pdf",
+      "ext": "pdf",
+      "sizeBytes": 12846704,
+      "sizeLabel": "12.25 MB",
+      "chapterId": "ch6",
+      "indexed": true,
+      "note": "共 13 页矢量+手写批注思维图谱，支持站内直接高清预览与逐页翻看"
+    },
+    {
+      "id": "notes-kaoyan-92p",
+      "category": "考研笔记与核心讲义（2份）",
+      "title": "计算机网络考研笔记（92页·含王道图文）",
+      "fileName": "计算机网络考研笔记【92页】.pdf",
+      "urlPath": "materials/notes/kaoyan-notes-92p.pdf",
+      "ext": "pdf",
+      "sizeBytes": 17792812,
+      "sizeLabel": "16.97 MB",
+      "chapterId": "all",
+      "indexed": true,
+      "note": "已按页完成全文检索索引（共 92 页），支持站内关键词秒搜并直达原版该页"
+    },
+    {
+      "id": "notes-handout-20p",
+      "category": "考研笔记与核心讲义（2份）",
+      "title": "计算机网络核心讲义（20页·8学时精炼版）",
+      "fileName": "计算机网络讲义【20页】.pdf",
+      "urlPath": "materials/notes/lecture-handout-20p.pdf",
+      "ext": "pdf",
+      "sizeBytes": 1365157,
+      "sizeLabel": "1.30 MB",
+      "chapterId": "all",
+      "indexed": true,
+      "note": "已按页完成全文检索索引（共 20 页），支持站内关键词秒搜并直达原版该页"
+    },
+    {
+      "id": "bank1-xie-81p",
+      "category": "扩展专项题库与模拟卷（4份）",
+      "title": "题库1：谢希仁分章简答计算大题汇总附答案（81页·305题）",
+      "fileName": "题库1-计算机网络分章简答计算题大题汇总附答案【81页】.docx",
+      "urlPath": "materials/banks/bank1-xie-exercises-81p.docx",
+      "ext": "docx",
+      "sizeBytes": 172240,
+      "sizeLabel": "168 KB",
+      "chapterId": "all",
+      "indexed": true,
+      "note": "已完整拆题入库并剥离防剧透答案，可在「题库刷题」直接单题刷题或下载原件"
+    },
+    {
+      "id": "bank2-23ch-56p",
+      "category": "扩展专项题库与模拟卷（4份）",
+      "title": "题库2：分章名解/填空/选择/简答/计算习题集附答案（56页）",
+      "fileName": "题库2-计算机网络分章名解填空选择简答计算习题集附答案【56页】.doc",
+      "urlPath": "materials/banks/bank2-23ch-exercises-56p.doc",
+      "ext": "doc",
+      "sizeBytes": 257536,
+      "sizeLabel": "252 KB",
+      "chapterId": "all",
+      "indexed": true,
+      "note": "已完整拆题入库并剥离防剧透答案，可在「题库刷题」直接单题刷题或下载原件"
+    },
+    {
+      "id": "bank5-final-mock",
+      "category": "扩展专项题库与模拟卷（4份）",
+      "title": "题库5：计算机网络期末模拟试题及完整答案（52题）",
+      "fileName": "题库5-计算机网络期末模拟试题及答案.pdf",
+      "urlPath": "materials/banks/bank5-final-mock.pdf",
+      "ext": "pdf",
+      "sizeBytes": 433226,
+      "sizeLabel": "423 KB",
+      "chapterId": "all",
+      "indexed": true,
+      "note": "已完整拆题入库并剥离防剧透答案，可在「题库刷题」直接单题刷题或下载原件"
+    },
+    {
+      "id": "bank7-comp-30p",
+      "category": "扩展专项题库与模拟卷（4份）",
+      "title": "题库7：计算机网络综合试题库含答案（30页）",
+      "fileName": "题库7-计算机网络试题库含答案【30页】.pdf",
+      "urlPath": "materials/banks/bank7-comprehensive-30p.pdf",
+      "ext": "pdf",
+      "sizeBytes": 976436,
+      "sizeLabel": "954 KB",
+      "chapterId": "all",
+      "indexed": true,
+      "note": "已完整拆题入库并剥离防剧透答案，可在「题库刷题」直接单题刷题或下载原件"
     }
-  ]
+  ],
+  "atlasPagesTotal": 64,
+  "notesPagesIndexed": 112,
+  "atlases": {
+    "ch1": {
+      "chapterId": "ch1",
+      "title": "第 1 章 计算机网络体系结构 · 高清手写思维图谱",
+      "fileName": "思维图片-第一章-计算机网络体系结构.pdf",
+      "pdfUrl": "materials/mindmap-pdf/ch1.pdf",
+      "pages": 1,
+      "sizeLabel": "2.78 MB"
+    },
+    "ch2": {
+      "chapterId": "ch2",
+      "title": "第 2 章 物理层 · 高清手写思维图谱",
+      "fileName": "思维图谱-第二章-物理层.pdf",
+      "pdfUrl": "materials/mindmap-pdf/ch2.pdf",
+      "pages": 6,
+      "sizeLabel": "8.91 MB"
+    },
+    "ch3": {
+      "chapterId": "ch3",
+      "title": "第 3 章 数据链路层 · 高清手写思维图谱",
+      "fileName": "思维图谱-第三章-数据链路层.pdf",
+      "pdfUrl": "materials/mindmap-pdf/ch3.pdf",
+      "pages": 19,
+      "sizeLabel": "18.96 MB"
+    },
+    "ch4": {
+      "chapterId": "ch4",
+      "title": "第 4 章 网络层 · 高清手写思维图谱",
+      "fileName": "思维图谱-第四章-网络层.pdf",
+      "pdfUrl": "materials/mindmap-pdf/ch4.pdf",
+      "pages": 17,
+      "sizeLabel": "16.09 MB"
+    },
+    "ch5": {
+      "chapterId": "ch5",
+      "title": "第 5 章 传输层 · 高清手写思维图谱",
+      "fileName": "思维图谱-第五章-传输层.pdf",
+      "pdfUrl": "materials/mindmap-pdf/ch5.pdf",
+      "pages": 8,
+      "sizeLabel": "8.67 MB"
+    },
+    "ch6": {
+      "chapterId": "ch6",
+      "title": "第 6 章 应用层 · 高清手写思维图谱",
+      "fileName": "思维图片-第六章-应用层.pdf",
+      "pdfUrl": "materials/mindmap-pdf/ch6.pdf",
+      "pages": 13,
+      "sizeLabel": "12.25 MB"
+    }
+  }
 }

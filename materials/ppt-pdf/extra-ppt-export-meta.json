@@ -1,0 +1,178 @@
+﻿[
+    {
+        "docFile":  "第1章.pptx",
+        "pptSlug":  "ch1-v2.pptx",
+        "pdfSlug":  "ch1-v2.pdf",
+        "series":  "ch1-9",
+        "chapterId":  "ch1",
+        "chapter":  "第1章 概述",
+        "slides":  144,
+        "pptBytes":  4414797,
+        "pdfBytes":  4303343
+    },
+    {
+        "docFile":  "第2章.pptx",
+        "pptSlug":  "ch2-v2.pptx",
+        "pdfSlug":  "ch2-v2.pdf",
+        "series":  "ch1-9",
+        "chapterId":  "ch2",
+        "chapter":  "第2章 物理层",
+        "slides":  77,
+        "pptBytes":  3791597,
+        "pdfBytes":  2083473
+    },
+    {
+        "docFile":  "第3章.pptx",
+        "pptSlug":  "ch3-v2.pptx",
+        "pdfSlug":  "ch3-v2.pdf",
+        "series":  "ch1-9",
+        "chapterId":  "ch3",
+        "chapter":  "第3章 数据链路层",
+        "slides":  135,
+        "pptBytes":  2310854,
+        "pdfBytes":  2928754
+    },
+    {
+        "docFile":  "第4章.pptx",
+        "pptSlug":  "ch4-v2.pptx",
+        "pdfSlug":  "ch4-v2.pdf",
+        "series":  "ch1-9",
+        "chapterId":  "ch4",
+        "chapter":  "第4章 网络层",
+        "slides":  385,
+        "pptBytes":  5238493,
+        "pdfBytes":  7487025
+    },
+    {
+        "docFile":  "第5章.pptx",
+        "pptSlug":  "ch5-v2.pptx",
+        "pdfSlug":  "ch5-v2.pdf",
+        "series":  "ch1-9",
+        "chapterId":  "ch5",
+        "chapter":  "第5章 运输层",
+        "slides":  197,
+        "pptBytes":  2533212,
+        "pdfBytes":  3269241
+    },
+    {
+        "docFile":  "第6章.pptx",
+        "pptSlug":  "ch6-v2.pptx",
+        "pdfSlug":  "ch6-v2.pdf",
+        "series":  "ch1-9",
+        "chapterId":  "ch6",
+        "chapter":  "第6章 应用层",
+        "slides":  316,
+        "pptBytes":  8023473,
+        "pdfBytes":  5642316
+    },
+    {
+        "docFile":  "第7章.pptx",
+        "pptSlug":  "ch7-v2.pptx",
+        "pdfSlug":  "ch7-v2.pdf",
+        "series":  "ch1-9",
+        "chapterId":  "ch6",
+        "chapter":  "第7章 网络安全",
+        "slides":  133,
+        "pptBytes":  3917493,
+        "pdfBytes":  3049712
+    },
+    {
+        "docFile":  "第8章.pptx",
+        "pptSlug":  "ch8-v2.pptx",
+        "pdfSlug":  "ch8-v2.pdf",
+        "series":  "ch1-9",
+        "chapterId":  "ch6",
+        "chapter":  "第8章 音视频服务",
+        "slides":  175,
+        "pptBytes":  2994876,
+        "pdfBytes":  3280963
+    },
+    {
+        "docFile":  "第9章.pptx",
+        "pptSlug":  "ch9-v2.pptx",
+        "pdfSlug":  "ch9-v2.pdf",
+        "series":  "ch1-9",
+        "chapterId":  "ch3",
+        "chapter":  "第9章 无线网络",
+        "slides":  106,
+        "pptBytes":  7482486,
+        "pdfBytes":  3135276
+    },
+    {
+        "docFile":  "CH1-6ed 概述.ppt",
+        "pptSlug":  "ch1-6ed.ppt",
+        "pdfSlug":  "ch1-6ed.pdf",
+        "series":  "6ed",
+        "chapterId":  "ch1",
+        "chapter":  "第1章 概述(6版)",
+        "slides":  149,
+        "pptBytes":  3190784,
+        "pdfBytes":  4150612
+    },
+    {
+        "docFile":  "CH2-6ed 物理层.ppt",
+        "pptSlug":  "ch2-6ed.ppt",
+        "pdfSlug":  "ch2-6ed.pdf",
+        "series":  "6ed",
+        "chapterId":  "ch2",
+        "chapter":  "第2章 物理层(6版)",
+        "slides":  61,
+        "pptBytes":  498688,
+        "pdfBytes":  952767
+    },
+    {
+        "docFile":  "CH3-6ed 数据链路层.ppt",
+        "pptSlug":  "ch3-6ed.ppt",
+        "pdfSlug":  "ch3-6ed.pdf",
+        "series":  "6ed",
+        "chapterId":  "ch3",
+        "chapter":  "第3章 数据链路层(6版)",
+        "slides":  136,
+        "pptBytes":  1857024,
+        "pdfBytes":  1969126
+    },
+    {
+        "docFile":  "CH4-6ed 网络层.ppt",
+        "pptSlug":  "ch4-6ed.ppt",
+        "pdfSlug":  "ch4-6ed.pdf",
+        "series":  "6ed",
+        "chapterId":  "ch4",
+        "chapter":  "第4章 网络层(6版)",
+        "slides":  269,
+        "pptBytes":  7591424,
+        "pdfBytes":  4548888
+    },
+    {
+        "docFile":  "CH5-6ed 运输层.ppt",
+        "pptSlug":  "ch5-6ed.ppt",
+        "pdfSlug":  "ch5-6ed.pdf",
+        "series":  "6ed",
+        "chapterId":  "ch5",
+        "chapter":  "第5章 运输层(6版)",
+        "slides":  233,
+        "pptBytes":  9730048,
+        "pdfBytes":  5165349
+    },
+    {
+        "docFile":  "CH6-6ed 应用层.ppt",
+        "pptSlug":  "ch6-6ed.ppt",
+        "pdfSlug":  "ch6-6ed.pdf",
+        "series":  "6ed",
+        "chapterId":  "ch6",
+        "chapter":  "第6章 应用层(6版)",
+        "slides":  246,
+        "pptBytes":  3926528,
+        "pdfBytes":  3209111
+    },
+    {
+        "docFile":  "计算机网络第8版课件-第4章-网络层.pptx",
+        "pptSlug":  "ch4-8ed.pptx",
+        "pdfSlug":  "ch4-8ed.pdf",
+        "series":  "8ed",
+        "chapterId":  "ch4",
+        "chapter":  "第4章 网络层(8版)",
+        "slides":  349,
+        "pptBytes":  5292532,
+        "pdfBytes":  6307334
+    }
+]

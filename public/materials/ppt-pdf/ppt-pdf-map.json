@@ -1,44 +1,163 @@
 {
-  "03.pptx": {
-    "pdfFile": "03.pdf",
-    "pdfUrl": "materials/ppt-pdf/03.pdf",
-    "slideCount": 196,
-    "sizeMB": 3.98
+  "01.pptx": {
+    "pdfUrl": "materials/ppt-pdf/01.pdf",
+    "materialUrl": "materials/ppt/01.pptx",
+    "totalSlides": 188,
+    "series": "core",
+    "chapterId": "ch1"
   },
   "02.pptx": {
-    "pdfFile": "02.pdf",
     "pdfUrl": "materials/ppt-pdf/02.pdf",
-    "slideCount": 99,
-    "sizeMB": 1.03
+    "materialUrl": "materials/ppt/02.pptx",
+    "totalSlides": 99,
+    "series": "core",
+    "chapterId": "ch2"
   },
-  "05.pptx": {
-    "pdfFile": "05.pdf",
-    "pdfUrl": "materials/ppt-pdf/05.pdf",
-    "slideCount": 199,
-    "sizeMB": 2.26
-  },
-  "06.pptx": {
-    "pdfFile": "06.pdf",
-    "pdfUrl": "materials/ppt-pdf/06.pdf",
-    "slideCount": 309,
-    "sizeMB": 3.74
-  },
-  "01.pptx": {
-    "pdfFile": "01.pdf",
-    "pdfUrl": "materials/ppt-pdf/01.pdf",
-    "slideCount": 188,
-    "sizeMB": 2.47
+  "03.pptx": {
+    "pdfUrl": "materials/ppt-pdf/03.pdf",
+    "materialUrl": "materials/ppt/03.pptx",
+    "totalSlides": 196,
+    "series": "core",
+    "chapterId": "ch3"
   },
   "04.pptx": {
-    "pdfFile": "04.pdf",
     "pdfUrl": "materials/ppt-pdf/04.pdf",
-    "slideCount": 413,
-    "sizeMB": 4.68
+    "materialUrl": "materials/ppt/04.pptx",
+    "totalSlides": 413,
+    "series": "core",
+    "chapterId": "ch4"
+  },
+  "05.pptx": {
+    "pdfUrl": "materials/ppt-pdf/05.pdf",
+    "materialUrl": "materials/ppt/05.pptx",
+    "totalSlides": 199,
+    "series": "core",
+    "chapterId": "ch5"
+  },
+  "06.pptx": {
+    "pdfUrl": "materials/ppt-pdf/06.pdf",
+    "materialUrl": "materials/ppt/06.pptx",
+    "totalSlides": 309,
+    "series": "core",
+    "chapterId": "ch6"
   },
   "复习(2).pptx": {
-    "pdfFile": "review.pdf",
     "pdfUrl": "materials/ppt-pdf/review.pdf",
-    "slideCount": 282,
-    "sizeMB": 2.13
+    "materialUrl": "materials/ppt/复习(2).pptx",
+    "totalSlides": 282,
+    "series": "core",
+    "chapterId": "all"
+  },
+  "第1章.pptx": {
+    "pdfUrl": "materials/ppt-pdf/ch1-v2.pdf",
+    "materialUrl": "materials/ppt/ch1-v2.pptx",
+    "totalSlides": 144,
+    "series": "ch1-9",
+    "chapterId": "ch1"
+  },
+  "第2章.pptx": {
+    "pdfUrl": "materials/ppt-pdf/ch2-v2.pdf",
+    "materialUrl": "materials/ppt/ch2-v2.pptx",
+    "totalSlides": 77,
+    "series": "ch1-9",
+    "chapterId": "ch2"
+  },
+  "第3章.pptx": {
+    "pdfUrl": "materials/ppt-pdf/ch3-v2.pdf",
+    "materialUrl": "materials/ppt/ch3-v2.pptx",
+    "totalSlides": 135,
+    "series": "ch1-9",
+    "chapterId": "ch3"
+  },
+  "第4章.pptx": {
+    "pdfUrl": "materials/ppt-pdf/ch4-v2.pdf",
+    "materialUrl": "materials/ppt/ch4-v2.pptx",
+    "totalSlides": 385,
+    "series": "ch1-9",
+    "chapterId": "ch4"
+  },
+  "第5章.pptx": {
+    "pdfUrl": "materials/ppt-pdf/ch5-v2.pdf",
+    "materialUrl": "materials/ppt/ch5-v2.pptx",
+    "totalSlides": 195,
+    "series": "ch1-9",
+    "chapterId": "ch5"
+  },
+  "第6章.pptx": {
+    "pdfUrl": "materials/ppt-pdf/ch6-v2.pdf",
+    "materialUrl": "materials/ppt/ch6-v2.pptx",
+    "totalSlides": 316,
+    "series": "ch1-9",
+    "chapterId": "ch6"
+  },
+  "第7章.pptx": {
+    "pdfUrl": "materials/ppt-pdf/ch7-v2.pdf",
+    "materialUrl": "materials/ppt/ch7-v2.pptx",
+    "totalSlides": 133,
+    "series": "ch1-9",
+    "chapterId": "ch6"
+  },
+  "第8章.pptx": {
+    "pdfUrl": "materials/ppt-pdf/ch8-v2.pdf",
+    "materialUrl": "materials/ppt/ch8-v2.pptx",
+    "totalSlides": 175,
+    "series": "ch1-9",
+    "chapterId": "ch6"
+  },
+  "第9章.pptx": {
+    "pdfUrl": "materials/ppt-pdf/ch9-v2.pdf",
+    "materialUrl": "materials/ppt/ch9-v2.pptx",
+    "totalSlides": 106,
+    "series": "ch1-9",
+    "chapterId": "ch3"
+  },
+  "CH1-6ed 概述.ppt": {
+    "pdfUrl": "materials/ppt-pdf/ch1-6ed.pdf",
+    "materialUrl": "materials/ppt/ch1-6ed.ppt",
+    "totalSlides": 149,
+    "series": "6ed",
+    "chapterId": "ch1"
+  },
+  "CH2-6ed 物理层.ppt": {
+    "pdfUrl": "materials/ppt-pdf/ch2-6ed.pdf",
+    "materialUrl": "materials/ppt/ch2-6ed.ppt",
+    "totalSlides": 61,
+    "series": "6ed",
+    "chapterId": "ch2"
+  },
+  "CH3-6ed 数据链路层.ppt": {
+    "pdfUrl": "materials/ppt-pdf/ch3-6ed.pdf",
+    "materialUrl": "materials/ppt/ch3-6ed.ppt",
+    "totalSlides": 136,
+    "series": "6ed",
+    "chapterId": "ch3"
+  },
+  "CH4-6ed 网络层.ppt": {
+    "pdfUrl": "materials/ppt-pdf/ch4-6ed.pdf",
+    "materialUrl": "materials/ppt/ch4-6ed.ppt",
+    "totalSlides": 269,
+    "series": "6ed",
+    "chapterId": "ch4"
+  },
+  "CH5-6ed 运输层.ppt": {
+    "pdfUrl": "materials/ppt-pdf/ch5-6ed.pdf",
+    "materialUrl": "materials/ppt/ch5-6ed.ppt",
+    "totalSlides": 233,
+    "series": "6ed",
+    "chapterId": "ch5"
+  },
+  "CH6-6ed 应用层.ppt": {
+    "pdfUrl": "materials/ppt-pdf/ch6-6ed.pdf",
+    "materialUrl": "materials/ppt/ch6-6ed.ppt",
+    "totalSlides": 246,
+    "series": "6ed",
+    "chapterId": "ch6"
+  },
+  "计算机网络第8版课件-第4章-网络层.pptx": {
+    "pdfUrl": "materials/ppt-pdf/ch4-8ed.pdf",
+    "materialUrl": "materials/ppt/ch4-8ed.pptx",
+    "totalSlides": 348,
+    "series": "8ed",
+    "chapterId": "ch4"
   }
 }

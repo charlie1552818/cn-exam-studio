@@ -909,7 +909,7 @@ export default function App() {
                 <span className="exam-stat__label">全库刷题总题量</span>
               </div>
               <div className="exam-stat">
-                <span className="exam-stat__val">6,595</span>
+                <span className="exam-stat__val">9,703</span>
                 <span className="exam-stat__label">可检索教材/PPT/笔记</span>
               </div>
             </div>
@@ -932,6 +932,7 @@ export default function App() {
             onJumpToReaderDoc={handleJumpToReaderDoc}
             onJumpToNotesSearch={handleJumpToNotesSearch}
             onOpenContext={handleOpenContext}
+            onOpenPptRef={handleOpenPptRef}
             onOpenPdf={handleOpenPdf}
           />
         )}

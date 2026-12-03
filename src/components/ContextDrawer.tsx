@@ -34,14 +34,34 @@ interface Props {
   onClose: () => void;
 }
 
-const PPT_PDF_MAP: Record<string, { pdfUrl: string; totalSlides: number }> = {
-  '01.pptx': { pdfUrl: 'materials/ppt-pdf/01.pdf', totalSlides: 188 },
-  '02.pptx': { pdfUrl: 'materials/ppt-pdf/02.pdf', totalSlides: 99 },
-  '03.pptx': { pdfUrl: 'materials/ppt-pdf/03.pdf', totalSlides: 196 },
-  '04.pptx': { pdfUrl: 'materials/ppt-pdf/04.pdf', totalSlides: 413 },
-  '05.pptx': { pdfUrl: 'materials/ppt-pdf/05.pdf', totalSlides: 199 },
-  '06.pptx': { pdfUrl: 'materials/ppt-pdf/06.pdf', totalSlides: 309 },
-  '复习(2).pptx': { pdfUrl: 'materials/ppt-pdf/review.pdf', totalSlides: 282 },
+const PPT_PDF_MAP: Record<string, { pdfUrl: string; materialUrl: string; totalSlides: number }> = {
+  '01.pptx': { pdfUrl: 'materials/ppt-pdf/01.pdf', materialUrl: 'materials/ppt/01.pptx', totalSlides: 188 },
+  '02.pptx': { pdfUrl: 'materials/ppt-pdf/02.pdf', materialUrl: 'materials/ppt/02.pptx', totalSlides: 99 },
+  '03.pptx': { pdfUrl: 'materials/ppt-pdf/03.pdf', materialUrl: 'materials/ppt/03.pptx', totalSlides: 196 },
+  '04.pptx': { pdfUrl: 'materials/ppt-pdf/04.pdf', materialUrl: 'materials/ppt/04.pptx', totalSlides: 413 },
+  '05.pptx': { pdfUrl: 'materials/ppt-pdf/05.pdf', materialUrl: 'materials/ppt/05.pptx', totalSlides: 199 },
+  '06.pptx': { pdfUrl: 'materials/ppt-pdf/06.pdf', materialUrl: 'materials/ppt/06.pptx', totalSlides: 309 },
+  '复习(2).pptx': { pdfUrl: 'materials/ppt-pdf/review.pdf', materialUrl: 'materials/ppt/复习(2).pptx', totalSlides: 282 },
+  '第1章.pptx': { pdfUrl: 'materials/ppt-pdf/ch1-v2.pdf', materialUrl: 'materials/ppt/ch1-v2.pptx', totalSlides: 144 },
+  '第2章.pptx': { pdfUrl: 'materials/ppt-pdf/ch2-v2.pdf', materialUrl: 'materials/ppt/ch2-v2.pptx', totalSlides: 77 },
+  '第3章.pptx': { pdfUrl: 'materials/ppt-pdf/ch3-v2.pdf', materialUrl: 'materials/ppt/ch3-v2.pptx', totalSlides: 135 },
+  '第4章.pptx': { pdfUrl: 'materials/ppt-pdf/ch4-v2.pdf', materialUrl: 'materials/ppt/ch4-v2.pptx', totalSlides: 385 },
+  '第5章.pptx': { pdfUrl: 'materials/ppt-pdf/ch5-v2.pdf', materialUrl: 'materials/ppt/ch5-v2.pptx', totalSlides: 195 },
+  '第6章.pptx': { pdfUrl: 'materials/ppt-pdf/ch6-v2.pdf', materialUrl: 'materials/ppt/ch6-v2.pptx', totalSlides: 316 },
+  '第7章.pptx': { pdfUrl: 'materials/ppt-pdf/ch7-v2.pdf', materialUrl: 'materials/ppt/ch7-v2.pptx', totalSlides: 133 },
+  '第8章.pptx': { pdfUrl: 'materials/ppt-pdf/ch8-v2.pdf', materialUrl: 'materials/ppt/ch8-v2.pptx', totalSlides: 175 },
+  '第9章.pptx': { pdfUrl: 'materials/ppt-pdf/ch9-v2.pdf', materialUrl: 'materials/ppt/ch9-v2.pptx', totalSlides: 106 },
+  'CH1-6ed 概述.ppt': { pdfUrl: 'materials/ppt-pdf/ch1-6ed.pdf', materialUrl: 'materials/ppt/ch1-6ed.ppt', totalSlides: 149 },
+  'CH2-6ed 物理层.ppt': { pdfUrl: 'materials/ppt-pdf/ch2-6ed.pdf', materialUrl: 'materials/ppt/ch2-6ed.ppt', totalSlides: 61 },
+  'CH3-6ed 数据链路层.ppt': { pdfUrl: 'materials/ppt-pdf/ch3-6ed.pdf', materialUrl: 'materials/ppt/ch3-6ed.ppt', totalSlides: 136 },
+  'CH4-6ed 网络层.ppt': { pdfUrl: 'materials/ppt-pdf/ch4-6ed.pdf', materialUrl: 'materials/ppt/ch4-6ed.ppt', totalSlides: 269 },
+  'CH5-6ed 运输层.ppt': { pdfUrl: 'materials/ppt-pdf/ch5-6ed.pdf', materialUrl: 'materials/ppt/ch5-6ed.ppt', totalSlides: 233 },
+  'CH6-6ed 应用层.ppt': { pdfUrl: 'materials/ppt-pdf/ch6-6ed.pdf', materialUrl: 'materials/ppt/ch6-6ed.ppt', totalSlides: 246 },
+  '计算机网络第8版课件-第4章-网络层.pptx': {
+    pdfUrl: 'materials/ppt-pdf/ch4-8ed.pdf',
+    materialUrl: 'materials/ppt/ch4-8ed.pptx',
+    totalSlides: 348,
+  },
 };
 
 function resolveTextbookDownloadUrl(docFile: string, baseUrl: string): string {
@@ -79,7 +99,7 @@ export function ContextDrawer({
       return {
         docFile: target.docFile,
         slideNum: target.slideNum,
-        materialUrl: `materials/ppt/${target.docFile}`,
+        materialUrl: PPT_PDF_MAP[target.docFile]?.materialUrl ?? `materials/ppt/${target.docFile}`,
       };
     }
     if (target.pptId && pptCorpus) {
@@ -88,7 +108,7 @@ export function ContextDrawer({
         return {
           docFile: rec.docFile,
           slideNum: rec.slideNum,
-          materialUrl: rec.materialUrl,
+          materialUrl: PPT_PDF_MAP[rec.docFile]?.materialUrl ?? rec.materialUrl,
         };
       }
     }
@@ -96,7 +116,7 @@ export function ContextDrawer({
       return {
         docFile: target.docFile,
         slideNum: target.slideNum ?? 1,
-        materialUrl: `materials/ppt/${target.docFile}`,
+        materialUrl: PPT_PDF_MAP[target.docFile]?.materialUrl ?? `materials/ppt/${target.docFile}`,
       };
     }
     return null;
@@ -480,6 +500,18 @@ export function ContextDrawer({
                 </div>
 
                 <div className="mock-pager">
+                  {pptPdfInfo &&
+                    [1, 1.5, 2].map((z) => (
+                      <button
+                        key={z}
+                        type="button"
+                        className={pdfZoom === z ? 'btn btn--accent-outline btn--sm' : 'btn btn--quiet btn--sm'}
+                        aria-pressed={pdfZoom === z}
+                        onClick={() => setPdfZoom(z)}
+                      >
+                        {z === 1 ? '适宽' : `${z}×`}
+                      </button>
+                    ))}
                   {pptPdfInfo && (
                     <a
                       className="btn btn--quiet btn--sm"
@@ -508,6 +540,7 @@ export function ContextDrawer({
                   <PdfSlideCanvas
                     pdfUrl={`${baseUrl}${pptPdfInfo.pdfUrl}`}
                     pageNum={activeSlideNum}
+                    zoom={pdfZoom}
                     onLoadedPageCount={setLoadedPdfPages}
                   />
                 </div>

@@ -2466,6 +2466,31 @@
   margin-bottom: var(--space-xs);
 }
 
+.ppt-deck-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper-2);
+}
+
+.ppt-deck-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.ppt-deck-group__label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-muted);
+  min-width: 7.5rem;
+  flex-shrink: 0;
+}
+
 .direct-locate-bar {
   margin-top: var(--space-sm);
   padding-top: var(--space-xs);

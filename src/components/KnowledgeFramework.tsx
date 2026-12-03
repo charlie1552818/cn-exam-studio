@@ -7,6 +7,7 @@ import {
   ExternalLink,
   FileText,
   Layers,
+  Presentation,
   Search,
   ZoomIn,
   ZoomOut,
@@ -334,6 +335,7 @@ interface KnowledgeFrameworkProps {
   onJumpToReaderDoc: (docFile: string, isPpt: boolean) => void;
   onJumpToNotesSearch: () => void;
   onOpenContext: (corpusId: string, highlight?: string) => void;
+  onOpenPptRef: (docFile: string, slideNum: number, highlight?: string) => void;
   onOpenPdf: (target: PdfOpenTarget) => void;
 }
 
@@ -352,6 +354,7 @@ export function KnowledgeFramework({
   onJumpToReaderDoc,
   onJumpToNotesSearch,
   onOpenContext,
+  onOpenPptRef,
   onOpenPdf,
 }: KnowledgeFrameworkProps) {
   const [activeMapId, setActiveMapId] = useState<string>('overview');
@@ -405,7 +408,7 @@ export function KnowledgeFramework({
         <div>
           <h1 className="ledger-strip__title">计算机网络知识框架、思维导图与全套本地资料库</h1>
           <p className="ledger-strip__desc">
-            自底向上按五层体系结构梳理赖粤班 PPT 考纲与谢希仁第 9 版全书主线。内置 <strong>7 幅 R 4.6.1 矢量思维导图</strong> 与 <strong>6 份共 64 页高清手写批注思维图谱</strong>，并已完整托管 <strong>31 份课程原件</strong>（含教材 Word、全套 PPT、92 页考研笔记、20 页核心讲义、真题与 64 套/库刷题原件），全部支持站内高清翻页与全文检索。
+            自底向上按五层体系结构梳理赖粤班 PPT 考纲与谢希仁第 9 版全书主线。内置 <strong>7 幅 R 4.6.1 矢量思维导图</strong> 与 <strong>6 份共 64 页高清手写批注思维图谱</strong>，并已完整托管 <strong>{manifest ? manifest.totalFiles : 47} 份课程原件</strong>（含教材 Word、全套 23 份 PPT 共 4,794 页、92 页考研笔记、20 页核心讲义、真题与 64 套/库刷题原件），全部支持站内高清翻页与全文检索。
           </p>
         </div>
         <div className="exam-stats" aria-label="知识框架与资料库统计">
@@ -414,15 +417,15 @@ export function KnowledgeFramework({
             <span className="exam-stat__label">高清手写图谱页数</span>
           </div>
           <div className="exam-stat">
-            <span className="exam-stat__val">{manifest ? manifest.totalFiles : 31}</span>
+            <span className="exam-stat__val">{manifest ? manifest.totalFiles : 47}</span>
             <span className="exam-stat__label">已上传课程原件</span>
           </div>
           <div className="exam-stat">
-            <span className="exam-stat__val">{manifest?.notesPagesIndexed ?? 112}</span>
-            <span className="exam-stat__label">已索引笔记/讲义页</span>
+            <span className="exam-stat__val">{manifest ? manifest.pptSlidesIndexed.toLocaleString() : '4,753'}</span>
+            <span className="exam-stat__label">已索引 PPT 幻灯片</span>
           </div>
           <div className="exam-stat">
-            <span className="exam-stat__val">{manifest ? `${manifest.totalSizeMB} MB` : '150 MB'}</span>
+            <span className="exam-stat__val">{manifest ? `${manifest.totalSizeMB} MB` : '219 MB'}</span>
             <span className="exam-stat__label">托管原件总容量</span>
           </div>
         </div>
@@ -864,10 +867,10 @@ export function KnowledgeFramework({
         <div className="fw-section__head">
           <div>
             <h2 id="materials-archive-heading" className="fw-section__title">
-              四、课程本地原始资料库（{manifest ? manifest.totalFiles : 31} 份教材、PPT、手写图谱、笔记讲义与全套题库原件）
+              四、课程本地原始资料库（{manifest ? manifest.totalFiles : 47} 份教材、全套 23 份 PPT、手写图谱、笔记讲义与题库原件）
             </h2>
             <p className="fw-section__sub">
-              全部 31 份课程原件均已托管至线上站点，支持任意设备站内高清翻页预览、全文检索、直达刷题或离线下载。
+              全部 {manifest ? manifest.totalFiles : 47} 份课程原件均已托管至线上站点，支持任意设备站内高清翻页预览、全文检索、直达刷题或离线下载。
             </p>
           </div>
         </div>
@@ -927,8 +930,9 @@ export function KnowledgeFramework({
                   {filteredFiles.map((f) => {
                     const href = `${baseUrl}${f.urlPath}`;
                     const isPdfFile = f.ext === 'pdf';
+                    const isPptDeck = f.ext === 'pptx' || f.ext === 'ppt';
                     const canPreview = isPdfFile || f.ext === 'md';
-                    const isPptOrSyl = f.ext === 'pptx' || f.fileName === '复习大纲.doc';
+                    const isPptOrSyl = isPptDeck || f.fileName === '复习大纲.doc';
                     const isWordBook = f.category.includes('教材 Word');
                     const extraBankPaper = BANK_ID_TO_PAPER[f.id];
                     const noteDocKey =
@@ -959,6 +963,16 @@ export function KnowledgeFramework({
                               <Download size={12} aria-hidden="true" />
                               下载
                             </a>
+                            {isPptDeck && (
+                              <button
+                                type="button"
+                                className="btn btn--accent-outline btn--sm"
+                                onClick={() => onOpenPptRef(f.fileName, 1)}
+                              >
+                                <Presentation size={12} aria-hidden="true" />
+                                站内看幻灯片
+                              </button>
+                            )}
                             {isPdfFile && (
                               <button
                                 type="button"

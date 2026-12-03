@@ -50,16 +50,50 @@ interface UnifiedNote {
   checked: boolean;
 }
 
-const PPT_DECK_FILTERS = [
-  { key: 'all', label: '全部课件与大纲' },
-  { key: '复习大纲.doc', label: '复习大纲' },
-  { key: '复习(2).pptx', label: '期末总复习 PPT' },
-  { key: '01.pptx', label: '01.pptx' },
-  { key: '02.pptx', label: '02.pptx' },
-  { key: '03.pptx', label: '03.pptx' },
-  { key: '04.pptx', label: '04.pptx' },
-  { key: '05.pptx', label: '05.pptx' },
-  { key: '06.pptx', label: '06.pptx' },
+const PPT_DECK_GROUPS: Array<{
+  label: string;
+  items: Array<{ key: string; label: string }>;
+}> = [
+  {
+    label: '赖粤班主课件（7份）',
+    items: [
+      { key: 'all', label: '全部课件与大纲（23份PPT）' },
+      { key: '复习大纲.doc', label: '复习大纲' },
+      { key: '复习(2).pptx', label: '期末总复习 PPT' },
+      { key: '01.pptx', label: '01.pptx' },
+      { key: '02.pptx', label: '02.pptx' },
+      { key: '03.pptx', label: '03.pptx' },
+      { key: '04.pptx', label: '04.pptx' },
+      { key: '05.pptx', label: '05.pptx' },
+      { key: '06.pptx', label: '06.pptx' },
+    ],
+  },
+  {
+    label: '分章补充课件（9份）',
+    items: [
+      { key: '第1章.pptx', label: '第1章.pptx' },
+      { key: '第2章.pptx', label: '第2章.pptx' },
+      { key: '第3章.pptx', label: '第3章.pptx' },
+      { key: '第4章.pptx', label: '第4章.pptx' },
+      { key: '第5章.pptx', label: '第5章.pptx' },
+      { key: '第6章.pptx', label: '第6章.pptx' },
+      { key: '第7章.pptx', label: '第7章.pptx' },
+      { key: '第8章.pptx', label: '第8章.pptx' },
+      { key: '第9章.pptx', label: '第9章.pptx' },
+    ],
+  },
+  {
+    label: '谢希仁 6/8 版（7份）',
+    items: [
+      { key: 'CH1-6ed 概述.ppt', label: 'CH1-6ed 概述.ppt' },
+      { key: 'CH2-6ed 物理层.ppt', label: 'CH2-6ed 物理层.ppt' },
+      { key: 'CH3-6ed 数据链路层.ppt', label: 'CH3-6ed 数据链路层.ppt' },
+      { key: 'CH4-6ed 网络层.ppt', label: 'CH4-6ed 网络层.ppt' },
+      { key: 'CH5-6ed 运输层.ppt', label: 'CH5-6ed 运输层.ppt' },
+      { key: 'CH6-6ed 应用层.ppt', label: 'CH6-6ed 应用层.ppt' },
+      { key: '计算机网络第8版课件-第4章-网络层.pptx', label: '第8版 第4章 网络层.pptx' },
+    ],
+  },
 ];
 
 export function TextbookReader({
@@ -274,7 +308,7 @@ export function TextbookReader({
             aria-pressed={subTab === 'ppt'}
             onClick={() => setSubTab('ppt')}
           >
-            全套 PPT 与大纲（{pptCorpus ? pptCorpus.length : 1708} 页）
+            全套 23 份 PPT 与大纲（{pptCorpus ? pptCorpus.length.toLocaleString() : '4,816'} 页）
           </button>
           <button
             type="button"
@@ -436,31 +470,47 @@ export function TextbookReader({
           <div className="reader-toolbar">
             <div>
               <label htmlFor="ppt-search-input" className="visually-hidden">
-                在 01–06.pptx、复习(2).pptx 与复习大纲中全文搜索
+                在全部 23 份 PPT 课件与复习大纲中全文搜索
               </label>
               <input
                 id="ppt-search-input"
                 type="search"
                 className="text-input"
-                placeholder="搜 PPT 或考纲（如：快恢复、STDM、ARP）"
+                placeholder="跨 23 份 PPT 与大纲搜任意页（如：快恢复、STDM、ARP、网络安全、无线局域网）"
                 value={pptQuery}
                 onChange={(e) => setPptQuery(e.target.value)}
               />
             </div>
 
-            <div className="chapter-tabs" role="group" aria-label="按 PPT 课件筛选">
-              {PPT_DECK_FILTERS.map((opt) => (
-                <button
-                  key={opt.key}
-                  type="button"
-                  className="chapter-chip"
-                  aria-pressed={pptDocFilter === opt.key}
-                  onClick={() => setPptDocFilter(opt.key)}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+            {pptDocFilter !== 'all' && pptDocFilter !== '复习大纲.doc' && (
+              <button
+                type="button"
+                className="btn btn--primary btn--sm"
+                onClick={() => onOpenPptRef(pptDocFilter, 1, pptQuery.trim() || undefined)}
+              >
+                <Presentation size={14} aria-hidden="true" />
+                <span>直接翻看《{pptDocFilter}》第 1 页</span>
+              </button>
+            )}
+          </div>
+
+          <div className="ppt-deck-groups" role="group" aria-label="按全部 23 份 PPT 课件筛选">
+            {PPT_DECK_GROUPS.map((grp) => (
+              <div key={grp.label} className="ppt-deck-group">
+                <span className="ppt-deck-group__label">{grp.label}</span>
+                {grp.items.map((opt) => (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    className="chapter-chip"
+                    aria-pressed={pptDocFilter === opt.key}
+                    onClick={() => setPptDocFilter(opt.key)}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            ))}
           </div>
 
           {pptLoading && (
@@ -500,8 +550,8 @@ export function TextbookReader({
             <div>
               <p className="diagram-caption" style={{ marginBottom: 'var(--space-sm)' }}>
                 {pptQuery.trim()
-                  ? `在全套 PPT 与大纲中命中相关页（最多显示前 60 条，当前 ${pptResults.length} 条）。可直接下载对应 PPT 原件翻到该页核对。`
-                  : '当前展示前 60 页课件预览，支持按 01–06.pptx、复习(2).pptx 或复习大纲精准检索与下载原件。'}
+                  ? `在全部 23 份 PPT 与大纲中命中相关页（最多显示前 60 条，当前 ${pptResults.length} 条）。点击「查看原版幻灯片」可直接在站内渲染高清原页并翻页。`
+                  : '当前展示前 60 页课件预览，支持在全部 23 份 PPT（赖粤班 01~06 + 总复习、第 1~9 章补充课件、谢希仁 6/8 版课件）中精准检索与站内翻页。'}
               </p>
 
               {pptResults.map((rec) => (

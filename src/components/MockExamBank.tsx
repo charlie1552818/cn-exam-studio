@@ -25,6 +25,8 @@ import {
 } from 'lucide-react';
 import type {
   Chapter,
+  ContextDrawerTarget,
+  ExtraBanksDataset,
   MockAttemptRecord,
   MockExamDataset,
   MockPaper,
@@ -40,10 +42,12 @@ import { RichExamContent, RichInline } from './RichExamContent';
 import { CwndChart, ManchesterDiagram, TopologyDiagram } from './InteractiveDiagrams';
 import { parsePptRefChips } from '../utils/pptRefParser';
 
+type PdfOpenTarget = Extract<ContextDrawerTarget, { kind: 'pdf' }>;
 type WorkspaceMode = 'focus' | 'list';
-type FocusDeck = 'real' | 'paper' | 'highfreq' | 'wrong' | 'bookmark' | 'chapter';
+type FocusDeck = 'real' | 'extra' | 'paper' | 'highfreq' | 'wrong' | 'bookmark' | 'chapter';
 type QuizRuleMode = 'instant' | 'exam';
-type ListMode = 'real' | 'highfreq' | 'search' | 'papers';
+type ListMode = 'real' | 'extra' | 'highfreq' | 'search' | 'papers';
+type ExtraBankFilter = 'all' | 'bank1' | 'bank2' | 'bank5' | 'bank7';
 type SelfRating = 'mastered' | 'fuzzy' | 'missed';
 
 const ALL_TYPES: Array<{ id: 'all' | 'objective' | MockQuestionType; label: string }> = [
@@ -241,12 +245,17 @@ function buildRealExamBank(problems: Problem[]): {
 function formatPaperShortLabel(q: MockQuestion): string {
   if (q.paperId === -1) return `真题 A卷 第${q.num}题`;
   if (q.paperId === -2) return `PPT/大纲必做 第${q.num}题`;
+  if (q.paperId === -11) return `题库1 第${q.num}题`;
+  if (q.paperId === -12) return `题库2 第${q.num}题`;
+  if (q.paperId === -15) return `题库5 第${q.num}题`;
+  if (q.paperId === -17) return `题库7 第${q.num}题`;
   return `试卷${String(q.paperId).padStart(2, '0')} 第${q.num}题`;
 }
 
 function formatPaperOptionLabel(p: MockPaper): string {
   if (p.id === -1) return `【真题】${p.title}（${p.questionCount}题 / ${p.totalScore}分）`;
   if (p.id === -2) return `【必做】${p.title}（${p.questionCount}题）`;
+  if (p.id <= -10) return `【扩展】${p.title}（${p.questionCount}题）`;
   return `第 ${String(p.id).padStart(2, '0')} 套：${p.title}（${p.questionCount}题 / ${p.totalScore}分）`;
 }
 
@@ -255,9 +264,15 @@ interface MockExamBankProps {
   loading: boolean;
   error: string | null;
   onRetryLoad: () => void;
+  extraDataset: ExtraBanksDataset | null;
+  extraLoading: boolean;
+  extraError: string | null;
+  onRetryExtraLoad: () => void;
   chapters: Chapter[];
   problems: Problem[];
   initialChapterFilter?: string;
+  initialPaperId?: number;
+  initialJumpNonce?: number;
   practiceState: MockPracticeState;
   onToggleDone: (dedupeKey: string) => void;
   onToggleBookmark: (dedupeKey: string) => void;
@@ -291,6 +306,7 @@ interface MockExamBankProps {
   onOpenContext: (corpusId: string, highlight?: string) => void;
   onOpenPpt: (pptId: string, highlight?: string) => void;
   onOpenPptRef: (docFile: string, slideNum: number, highlight?: string) => void;
+  onOpenPdf: (target: PdfOpenTarget) => void;
   onJumpToReaderSearch: (keyword: string) => void;
   onJumpToDeepProblem: (problemId: string) => void;
 }
@@ -300,9 +316,15 @@ export function MockExamBank({
   loading,
   error,
   onRetryLoad,
+  extraDataset,
+  extraLoading,
+  extraError,
+  onRetryExtraLoad,
   chapters,
   problems,
   initialChapterFilter,
+  initialPaperId,
+  initialJumpNonce,
   practiceState,
   onToggleDone,
   onToggleBookmark,
@@ -316,16 +338,22 @@ export function MockExamBank({
   onOpenContext,
   onOpenPpt: _onOpenPpt,
   onOpenPptRef,
+  onOpenPdf,
   onJumpToReaderSearch,
   onJumpToDeepProblem,
 }: MockExamBankProps) {
   // Top workspace mode: default = single-question focus brush!
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>('focus');
   const [focusDeck, setFocusDeck] = useState<FocusDeck>(
-    initialChapterFilter && initialChapterFilter !== 'all' ? 'chapter' : 'real',
+    initialPaperId !== undefined
+      ? 'paper'
+      : initialChapterFilter && initialChapterFilter !== 'all'
+        ? 'chapter'
+        : 'real',
   );
   const [quizRuleMode, setQuizRuleMode] = useState<QuizRuleMode>('instant');
-  const [selectedPaperId, setSelectedPaperId] = useState<number>(-1);
+  const [selectedPaperId, setSelectedPaperId] = useState<number>(initialPaperId ?? -1);
+  const [extraBankFilter, setExtraBankFilter] = useState<ExtraBankFilter>('all');
   const [chapterFilter, setChapterFilter] = useState<string>(
     initialChapterFilter && initialChapterFilter !== 'all' ? initialChapterFilter : 'ch1',
   );
@@ -352,15 +380,21 @@ export function MockExamBank({
   const [onlyLinkedDeep, setOnlyLinkedDeep] = useState(false);
   const [listPage, setListPage] = useState(1);
 
-  // Sync incoming jump-to-chapter from KnowledgeFramework page
+  // Sync incoming jump-to-chapter or jump-to-extra-bank from KnowledgeFramework page
   useEffect(() => {
-    if (initialChapterFilter && initialChapterFilter !== 'all') {
+    if (initialPaperId !== undefined) {
+      setWorkspaceMode('focus');
+      setFocusDeck('paper');
+      setSelectedPaperId(initialPaperId);
+      setTypeFilter('all');
+      setFocusIndex(0);
+    } else if (initialChapterFilter && initialChapterFilter !== 'all') {
       setWorkspaceMode('focus');
       setFocusDeck('chapter');
       setChapterFilter(initialChapterFilter);
       setFocusIndex(0);
     }
-  }, [initialChapterFilter]);
+  }, [initialChapterFilter, initialPaperId, initialJumpNonce]);
 
   const chapterTitleMap = useMemo(() => {
     const m: Record<string, string> = {};
@@ -379,14 +413,16 @@ export function MockExamBank({
   }, [problems]);
 
   const { realQuestions, realPapers } = useMemo(() => buildRealExamBank(problems), [problems]);
+  const extraQuestions = useMemo(() => extraDataset?.questions ?? [], [extraDataset]);
+  const extraPapers = useMemo(() => extraDataset?.papers ?? [], [extraDataset]);
 
   const allPapers = useMemo<MockPaper[]>(() => {
-    return [...realPapers, ...(dataset?.papers ?? [])];
-  }, [realPapers, dataset]);
+    return [...realPapers, ...extraPapers, ...(dataset?.papers ?? [])];
+  }, [realPapers, extraPapers, dataset]);
 
   const allQuestions = useMemo<MockQuestion[]>(() => {
-    return [...realQuestions, ...(dataset?.questions ?? [])];
-  }, [realQuestions, dataset]);
+    return [...realQuestions, ...extraQuestions, ...(dataset?.questions ?? [])];
+  }, [realQuestions, extraQuestions, dataset]);
 
   const questionById = useMemo(() => {
     const m = new Map<string, MockQuestion>();
@@ -436,20 +472,34 @@ export function MockExamBank({
 
   const activePaper = allPapers[activePaperIndex] ?? null;
 
-  const deckPaperKey = focusDeck === 'paper' ? selectedPaperId : focusDeck === 'real' ? -100 : 0;
+  const deckPaperKey =
+    focusDeck === 'paper'
+      ? selectedPaperId
+      : focusDeck === 'real'
+        ? -100
+        : focusDeck === 'extra'
+          ? -200
+          : 0;
 
   const currentRound = useMemo(() => {
     return practiceState.paperRounds[deckPaperKey] ?? 1;
   }, [deckPaperKey, practiceState.paperRounds]);
 
-  const examRoundKey = `${focusDeck}-${focusDeck === 'paper' ? selectedPaperId : chapterFilter}-r${currentRound}`;
+  const examRoundKey = `${focusDeck}-${
+    focusDeck === 'paper' ? selectedPaperId : focusDeck === 'extra' ? extraBankFilter : chapterFilter
+  }-r${currentRound}`;
   const isExamHandedIn = Boolean(examHandedInMap[examRoundKey]);
 
-  // Build focused single-question deck (Real Exam 24 + 60 Mock Papers)
+  // Build focused single-question deck (Real Exam 24 + 4 Extra Banks 1,204 + 60 Mock Papers 2,165)
   const focusQuestions = useMemo(() => {
     let pool: MockQuestion[];
     if (focusDeck === 'real') {
       pool = realQuestions;
+    } else if (focusDeck === 'extra') {
+      pool =
+        extraBankFilter === 'all'
+          ? extraQuestions
+          : extraQuestions.filter((q) => q.sourceBankId === extraBankFilter);
     } else if (focusDeck === 'paper') {
       if (!activePaper) return [];
       pool = activePaper.questionIds
@@ -474,6 +524,8 @@ export function MockExamBank({
     });
   }, [
     realQuestions,
+    extraQuestions,
+    extraBankFilter,
     focusDeck,
     activePaper,
     questionById,
@@ -614,6 +666,11 @@ export function MockExamBank({
     let pool: MockQuestion[];
     if (listMode === 'real') {
       pool = realQuestions;
+    } else if (listMode === 'extra') {
+      pool =
+        extraBankFilter === 'all'
+          ? extraQuestions
+          : extraQuestions.filter((q) => q.sourceBankId === extraBankFilter);
     } else if (listMode === 'papers') {
       if (!activePaper) return [];
       pool = activePaper.questionIds
@@ -650,6 +707,8 @@ export function MockExamBank({
     });
   }, [
     realQuestions,
+    extraQuestions,
+    extraBankFilter,
     allQuestions,
     listMode,
     activePaper,
@@ -1306,6 +1365,27 @@ export function MockExamBank({
                   先看答案
                 </button>
               )}
+              {q.sourcePdf && (
+                <button
+                  type="button"
+                  className="btn btn--accent-outline btn--sm mock-anchor-btn"
+                  onClick={() =>
+                    onOpenPdf({
+                      kind: 'pdf',
+                      pdfUrl: q.sourcePdf!.pdfUrl,
+                      title: q.sourceLabel ?? formatPaperShortLabel(q),
+                      subtitle: q.sourcePdf!.docFile,
+                      pageNum: q.sourcePdf!.pageNum,
+                      totalPages: q.sourcePdf!.totalPages,
+                      downloadUrl: q.sourcePdf!.pdfUrl,
+                      downloadName: q.sourcePdf!.docFile,
+                    })
+                  }
+                >
+                  <FileText size={13} aria-hidden="true" />
+                  <span>看原题库 PDF 第{q.sourcePdf.pageNum}页</span>
+                </button>
+              )}
               {(q.pptAnchors ?? []).map((pa, idx) => (
                 <button
                   key={`${pa.pptId}-${idx}`}
@@ -1413,15 +1493,17 @@ export function MockExamBank({
               <strong>
                 {focusDeck === 'real'
                   ? `广工真题与必做专练（第 ${currentRound} 轮）`
-                  : focusDeck === 'paper' && activePaper
-                    ? `${activePaper.title}（第 ${currentRound} 轮）`
-                    : focusDeck === 'highfreq'
-                      ? '高频母题专练'
-                      : focusDeck === 'wrong'
-                        ? '错题重刷队列'
-                        : focusDeck === 'bookmark'
-                          ? '收藏夹专练'
-                          : `${chapterTitleMap[chapterFilter] ?? chapterFilter} 专练`}
+                  : focusDeck === 'extra'
+                    ? `扩展专项题库专练（第 ${currentRound} 轮）`
+                    : focusDeck === 'paper' && activePaper
+                      ? `${activePaper.title}（第 ${currentRound} 轮）`
+                      : focusDeck === 'highfreq'
+                        ? '高频母题专练'
+                        : focusDeck === 'wrong'
+                          ? '错题重刷队列'
+                          : focusDeck === 'bookmark'
+                            ? '收藏夹专练'
+                            : `${chapterTitleMap[chapterFilter] ?? chapterFilter} 专练`}
               </strong>
               <button
                 type="button"
@@ -1551,15 +1633,15 @@ export function MockExamBank({
     <section aria-label="真题与60套模拟试卷单题刷题与全库检索">
       <div className="ledger-strip">
         <div>
-          <h1 className="ledger-strip__title">广工真题 + 60 套模拟卷单题刷题台</h1>
+          <h1 className="ledger-strip__title">广工真题 + 扩展 4 库 + 60 套模拟卷统一刷题台</h1>
           <p className="ledger-strip__desc">
-            已将 <strong>24 道广工真题与随堂/大纲必做题</strong> 与 <strong>60 套 2,165 道模拟题</strong> 合并为统一单题刷题库（共 2,189 题）。支持即时判分与模拟交卷双模式、多轮干净重刷、历次历史防剧透折叠，且每题一键直达原版 PPT 幻灯片与教材 Word 段落。
+            已将 <strong>24 道广工真题与必做题</strong>、<strong>4 套 1,204 道扩展专项题库（谢希仁课后大题、23 章习题集、期末模拟卷、30 页综合试题库）</strong> 与 <strong>60 套 2,165 道模拟题</strong> 合并为统一单题刷题库（共 {allQuestions.length.toLocaleString()} 题）。每题支持防剧透刷题、历史追踪，并一键直达原版 PPT、教材 Word 或题库原页 PDF。
           </p>
         </div>
         <div className="exam-stats" aria-label="统一题库刷题统计">
           <div className="exam-stat">
             <span className="exam-stat__val">{allQuestions.length.toLocaleString()}</span>
-            <span className="exam-stat__label">真题+60套总题量</span>
+            <span className="exam-stat__label">全库刷题总题量</span>
           </div>
           <div className="exam-stat">
             <span className="exam-stat__val">{totalHistoryAttempts}</span>
@@ -1577,6 +1659,15 @@ export function MockExamBank({
           </div>
         </div>
       </div>
+
+      {extraError && (
+        <div className="state-panel state-panel--error" role="alert" style={{ marginBottom: 'var(--space-md)' }}>
+          <p>扩展 4 套题库加载失败（{extraError}），当前仍可继续刷真题与 60 套模拟卷。</p>
+          <button type="button" className="btn btn--quiet btn--sm" onClick={onRetryExtraLoad}>
+            重试加载扩展题库
+          </button>
+        </div>
+      )}
 
       {loading && (
         <div className="skeleton-stack" aria-busy="true" aria-label="正在加载60套模拟卷题库">
@@ -1672,13 +1763,24 @@ export function MockExamBank({
                   <button
                     type="button"
                     className="chapter-chip"
+                    aria-pressed={focusDeck === 'extra'}
+                    onClick={() => {
+                      setFocusDeck('extra');
+                      setFocusIndex(0);
+                    }}
+                  >
+                    扩展题库4套（{extraLoading ? '…' : extraQuestions.length.toLocaleString()}）
+                  </button>
+                  <button
+                    type="button"
+                    className="chapter-chip"
                     aria-pressed={focusDeck === 'paper'}
                     onClick={() => {
                       setFocusDeck('paper');
                       setFocusIndex(0);
                     }}
                   >
-                    按套卷刷（真题2套+60套）
+                    按套卷刷（共{allPapers.length}套）
                   </button>
                   <button
                     type="button"
@@ -1727,6 +1829,32 @@ export function MockExamBank({
                 </div>
 
                 <div className="focus-subcontrols">
+                  {focusDeck === 'extra' && (
+                    <select
+                      className="select-input"
+                      aria-label="选择扩展题库来源"
+                      value={extraBankFilter}
+                      onChange={(e) => {
+                        setExtraBankFilter(e.target.value as ExtraBankFilter);
+                        setFocusIndex(0);
+                      }}
+                    >
+                      <option value="all">全部 4 套扩展题库（{extraQuestions.length} 题）</option>
+                      <option value="bank1">
+                        题库1：谢希仁分章大题全解（{extraDataset?.summary.bankCounts.bank1 ?? 305} 题）
+                      </option>
+                      <option value="bank2">
+                        题库2：23章名解/填空/选择/简答计算（{extraDataset?.summary.bankCounts.bank2 ?? 380} 题）
+                      </option>
+                      <option value="bank5">
+                        题库5：期末模拟试题完整卷（{extraDataset?.summary.bankCounts.bank5 ?? 52} 题 / 100分）
+                      </option>
+                      <option value="bank7">
+                        题库7：30页综合试题库含答案（{extraDataset?.summary.bankCounts.bank7 ?? 467} 题）
+                      </option>
+                    </select>
+                  )}
+
                   {focusDeck === 'paper' && (
                     <div className="paper-picker">
                       <button
@@ -1743,18 +1871,36 @@ export function MockExamBank({
                       </button>
                       <select
                         className="select-input"
-                        aria-label="选择真题或模拟试卷"
+                        aria-label="选择真题、扩展题库或模拟试卷"
                         value={activePaper?.id ?? -1}
                         onChange={(e) => {
                           setSelectedPaperId(Number(e.target.value));
                           setFocusIndex(0);
                         }}
                       >
-                        {allPapers.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {formatPaperOptionLabel(p)}
-                          </option>
-                        ))}
+                        <optgroup label="广工真题与必做（2套）">
+                          {realPapers.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {formatPaperOptionLabel(p)}
+                            </option>
+                          ))}
+                        </optgroup>
+                        {extraPapers.length > 0 && (
+                          <optgroup label="扩展专项题库（4套）">
+                            {extraPapers.map((p) => (
+                              <option key={p.id} value={p.id}>
+                                {formatPaperOptionLabel(p)}
+                              </option>
+                            ))}
+                          </optgroup>
+                        )}
+                        <optgroup label="60 套模拟试卷（第01~60套）">
+                          {dataset.papers.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {formatPaperOptionLabel(p)}
+                            </option>
+                          ))}
+                        </optgroup>
                       </select>
                       <button
                         type="button"
@@ -1824,6 +1970,17 @@ export function MockExamBank({
                     }}
                   >
                     广工真题与必做（{realQuestions.length}）
+                  </button>
+                  <button
+                    type="button"
+                    className="chapter-chip"
+                    aria-pressed={listMode === 'extra'}
+                    onClick={() => {
+                      setListMode('extra');
+                      setListPage(1);
+                    }}
+                  >
+                    扩展题库4套（{extraQuestions.length.toLocaleString()}）
                   </button>
                   <button
                     type="button"
@@ -2128,6 +2285,27 @@ export function MockExamBank({
 
                         <div className="mock-q__bridge">
                           <div className="mock-q__anchors">
+                            {q.sourcePdf && (
+                              <button
+                                type="button"
+                                className="btn btn--accent-outline btn--sm mock-anchor-btn"
+                                onClick={() =>
+                                  onOpenPdf({
+                                    kind: 'pdf',
+                                    pdfUrl: q.sourcePdf!.pdfUrl,
+                                    title: q.sourceLabel ?? formatPaperShortLabel(q),
+                                    subtitle: q.sourcePdf!.docFile,
+                                    pageNum: q.sourcePdf!.pageNum,
+                                    totalPages: q.sourcePdf!.totalPages,
+                                    downloadUrl: q.sourcePdf!.pdfUrl,
+                                    downloadName: q.sourcePdf!.docFile,
+                                  })
+                                }
+                              >
+                                <FileText size={13} aria-hidden="true" />
+                                <span>看原题库 PDF 第{q.sourcePdf.pageNum}页</span>
+                              </button>
+                            )}
                             {(q.pptAnchors ?? []).slice(0, 1).map((pa, idx) => (
                               <button
                                 key={`${pa.pptId}-${idx}`}

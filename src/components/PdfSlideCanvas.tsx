@@ -22,8 +22,12 @@ async function loadPdfDoc(url: string): Promise<PdfDocProxy> {
   if (cached) return cached;
   const p = (async () => {
     const pdfjs = await getPdfJs();
+    const baseUrl = import.meta.env.BASE_URL;
     const loadingTask = pdfjs.getDocument({
       url,
+      cMapUrl: `${baseUrl}pdfjs-cmaps/`,
+      cMapPacked: true,
+      standardFontDataUrl: `${baseUrl}pdfjs-standard-fonts/`,
       disableAutoFetch: true,
       disableStream: false,
     });
@@ -39,10 +43,16 @@ async function loadPdfDoc(url: string): Promise<PdfDocProxy> {
 interface PdfSlideCanvasProps {
   pdfUrl: string;
   pageNum: number;
+  zoom?: number;
   onLoadedPageCount?: (count: number) => void;
 }
 
-export function PdfSlideCanvas({ pdfUrl, pageNum, onLoadedPageCount }: PdfSlideCanvasProps) {
+export function PdfSlideCanvas({
+  pdfUrl,
+  pageNum,
+  zoom = 1,
+  onLoadedPageCount,
+}: PdfSlideCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -70,10 +80,15 @@ export function PdfSlideCanvas({ pdfUrl, pageNum, onLoadedPageCount }: PdfSlideC
         if (!canvas || !wrap) return;
 
         const baseViewport = page.getViewport({ scale: 1 });
-        const containerW = Math.max(300, wrap.clientWidth - 2);
-        const fitScale = containerW / baseViewport.width;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const viewport = page.getViewport({ scale: fitScale * dpr });
+        const containerW = Math.max(300, wrap.clientWidth - 16);
+        const fitScale = (containerW / baseViewport.width) * zoom;
+        // Clamp internal backing resolution so ultra-tall mind-map plates stay sharp without exceeding browser canvas memory limits
+        const rawDpr = Math.min(window.devicePixelRatio || 1, 2);
+        const maxSide = 5600;
+        const estW = baseViewport.width * fitScale * rawDpr;
+        const estH = baseViewport.height * fitScale * rawDpr;
+        const capFactor = Math.min(1, maxSide / Math.max(estW, estH, 1));
+        const viewport = page.getViewport({ scale: fitScale * rawDpr * capFactor });
 
         canvas.width = Math.floor(viewport.width);
         canvas.height = Math.floor(viewport.height);
@@ -91,7 +106,7 @@ export function PdfSlideCanvas({ pdfUrl, pageNum, onLoadedPageCount }: PdfSlideC
         }
       } catch (err) {
         if (cancelled) return;
-        const msg = err instanceof Error ? err.message : '幻灯片渲染失败';
+        const msg = err instanceof Error ? err.message : '页面渲染失败';
         if (msg.toLowerCase().includes('cancel')) return;
         setErrorMsg(msg);
         setStatus('error');
@@ -108,18 +123,21 @@ export function PdfSlideCanvas({ pdfUrl, pageNum, onLoadedPageCount }: PdfSlideC
         }
       }
     };
-  }, [pdfUrl, pageNum, reloadNonce, onLoadedPageCount]);
+  }, [pdfUrl, pageNum, zoom, reloadNonce, onLoadedPageCount]);
 
   return (
-    <div ref={wrapRef} className="pdf-slide-stage">
+    <div
+      ref={wrapRef}
+      className={zoom > 1 ? 'pdf-slide-stage pdf-slide-stage--zoomed' : 'pdf-slide-stage'}
+    >
       {status === 'loading' && (
         <div className="pdf-slide-overlay" aria-busy="true">
-          正在渲染第 {pageNum} 页原版幻灯片…
+          正在渲染第 {pageNum} 页高清原件…
         </div>
       )}
       {status === 'error' && (
         <div className="state-panel state-panel--error" role="alert">
-          <p>原版幻灯片渲染失败（{errorMsg}）。</p>
+          <p>页面渲染失败（{errorMsg}）。</p>
           <button
             type="button"
             className="btn btn--quiet btn--sm"
@@ -134,7 +152,7 @@ export function PdfSlideCanvas({ pdfUrl, pageNum, onLoadedPageCount }: PdfSlideC
       )}
       <canvas
         ref={canvasRef}
-        aria-label={`第 ${pageNum} 页原版 PPT 幻灯片`}
+        aria-label={`第 ${pageNum} 页高清原件页面`}
         className={status === 'ready' ? 'pdf-slide-canvas' : 'pdf-slide-canvas pdf-slide-canvas--loading'}
       />
     </div>

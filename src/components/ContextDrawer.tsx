@@ -7,10 +7,16 @@ import {
   Copy,
   Download,
   ExternalLink,
+  FileText,
   Presentation,
   X,
 } from 'lucide-react';
-import type { ContextDrawerTarget, CorpusRecord, PptCorpusRecord } from '../types';
+import type {
+  ContextDrawerTarget,
+  CorpusRecord,
+  NotesCorpusRecord,
+  PptCorpusRecord,
+} from '../types';
 import { HighlightedText } from './VerbatimLocatorBar';
 import { PdfSlideCanvas } from './PdfSlideCanvas';
 
@@ -24,6 +30,7 @@ interface Props {
   pptLoading: boolean;
   pptError: string | null;
   onRetryPpt: () => void;
+  notesCorpus: NotesCorpusRecord[] | null;
   onClose: () => void;
 }
 
@@ -54,6 +61,7 @@ export function ContextDrawer({
   pptLoading,
   pptError,
   onRetryPpt,
+  notesCorpus,
   onClose,
 }: Props) {
   const [copied, setCopied] = useState(false);
@@ -61,6 +69,7 @@ export function ContextDrawer({
   const [activeSlideNum, setActiveSlideNum] = useState<number>(1);
   const [loadedPdfPages, setLoadedPdfPages] = useState<number | null>(null);
   const [slideJumpInput, setSlideJumpInput] = useState<string>('1');
+  const [pdfZoom, setPdfZoom] = useState<number>(1);
   const baseUrl = import.meta.env.BASE_URL;
 
   // Resolve initial PPT deck & exact slide number (1-to-1 with PDF page)
@@ -98,9 +107,13 @@ export function ContextDrawer({
     setStepOffset(0);
     setCopied(false);
     setLoadedPdfPages(null);
+    setPdfZoom(1);
     if (resolvedPptBase) {
       setActiveSlideNum(resolvedPptBase.slideNum);
       setSlideJumpInput(String(resolvedPptBase.slideNum));
+    } else if (target && target.kind === 'pdf') {
+      setActiveSlideNum(target.pageNum);
+      setSlideJumpInput(String(target.pageNum));
     }
   }, [target, resolvedPptBase?.docFile, resolvedPptBase?.slideNum]);
 
@@ -145,11 +158,23 @@ export function ContextDrawer({
     );
   }, [resolvedPptBase, pptCorpus, activeSlideNum]);
 
+  // Extracted text for the active Notes/Handout PDF page (when viewing 考研笔记 92页 or 计网讲义 20页)
+  const activeNotePageRec = useMemo(() => {
+    if (!target || target.kind !== 'pdf' || !target.docKey || !notesCorpus) return null;
+    return (
+      notesCorpus.find((r) => r.docKey === target.docKey && r.pageNum === activeSlideNum) ?? null
+    );
+  }, [target, notesCorpus, activeSlideNum]);
+
   if (!target) return null;
 
+  const isTextbook = target.kind === 'textbook';
   const isPpt = target.kind === 'ppt';
+  const isPdf = target.kind === 'pdf';
   const pptPdfInfo = resolvedPptBase ? PPT_PDF_MAP[resolvedPptBase.docFile] : undefined;
-  const totalSlides = loadedPdfPages ?? pptPdfInfo?.totalSlides ?? 1;
+  const totalSlides = isPdf
+    ? loadedPdfPages ?? target.totalPages ?? 1
+    : loadedPdfPages ?? pptPdfInfo?.totalSlides ?? 1;
 
   const setSlideSafe = (nextPage: number) => {
     const clamped = Math.max(1, Math.min(totalSlides, nextPage));
@@ -174,14 +199,20 @@ export function ContextDrawer({
 
   // For Ch6 citations inside textbook-corpus.json that come from 06.pptx, allow viewing the visual slide too!
   const tbIsCh6Ppt =
-    !isPpt && textbookSlice?.current.docFile === '06.pptx' ? textbookSlice.current : null;
+    isTextbook && textbookSlice?.current.docFile === '06.pptx' ? textbookSlice.current : null;
 
   return (
     <div
       className="drawer-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label={isPpt ? 'PPT 原版幻灯片直达与翻页' : '教材 Word 原文上下文定位'}
+      aria-label={
+        isPpt
+          ? 'PPT 原版幻灯片直达与翻页'
+          : isPdf
+            ? `${target.title} 高清预览`
+            : '教材 Word 原文上下文定位'
+      }
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -195,6 +226,11 @@ export function ContextDrawer({
                   <Presentation size={16} aria-hidden="true" />
                   <span>PPT 原版幻灯片定位</span>
                 </>
+              ) : isPdf ? (
+                <>
+                  <FileText size={16} aria-hidden="true" />
+                  <span>{target.title}</span>
+                </>
               ) : (
                 <>
                   <BookOpen size={16} aria-hidden="true" />
@@ -203,7 +239,7 @@ export function ContextDrawer({
               )}
             </h2>
 
-            {!isPpt && textbookSlice && (
+            {isTextbook && textbookSlice && (
               <div className="drawer-submeta">
                 <span>{textbookSlice.current.docFile}</span>
                 <span>{textbookSlice.current.chapter}</span>
@@ -221,6 +257,16 @@ export function ContextDrawer({
                 {activeSlideTextRec && <span>{activeSlideTextRec.chapter}</span>}
               </div>
             )}
+
+            {isPdf && (
+              <div className="drawer-submeta">
+                {target.subtitle && <span>{target.subtitle}</span>}
+                <span>
+                  第 {activeSlideNum} / {totalSlides} 页
+                </span>
+                {activeNotePageRec && <span>{activeNotePageRec.chapter}</span>}
+              </div>
+            )}
           </div>
 
           <button
@@ -236,7 +282,7 @@ export function ContextDrawer({
 
         <div className="drawer-body">
           {/* Mode A: Textbook Word Context */}
-          {!isPpt && corpusLoading && (
+          {isTextbook && corpusLoading && (
             <div className="skeleton-stack" aria-busy="true">
               <div className="skeleton-line" style={{ width: '48%' }} />
               <div className="skeleton-line" style={{ width: '92%' }} />
@@ -244,7 +290,7 @@ export function ContextDrawer({
             </div>
           )}
 
-          {!isPpt && !corpusLoading && corpusError && (
+          {isTextbook && !corpusLoading && corpusError && (
             <div className="state-panel state-panel--error">
               <p>无法加载教材原文语料：{corpusError}</p>
               <button type="button" className="btn btn--quiet btn--sm" onClick={onRetryCorpus}>
@@ -253,13 +299,13 @@ export function ContextDrawer({
             </div>
           )}
 
-          {!isPpt && !corpusLoading && !corpusError && !textbookSlice && (
+          {isTextbook && !corpusLoading && !corpusError && !textbookSlice && (
             <div className="state-panel">
               <p>未在教材语料库中找到定位标识 {target.corpusId}。</p>
             </div>
           )}
 
-          {!isPpt && !corpusLoading && !corpusError && textbookSlice && (
+          {isTextbook && !corpusLoading && !corpusError && textbookSlice && (
             <>
               <div className="drawer-action-strip">
                 <div className="mock-pager">
@@ -489,6 +535,123 @@ export function ContextDrawer({
                   </div>
                   <p className="drawer-slide-text">
                     <HighlightedText text={activeSlideTextRec.text} highlight={target.highlight} />
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* Mode C: High-Res PDF Viewer (Mind-Map Atlases, Study Notes 92p, Handout 20p, Question Bank PDFs) */}
+          {isPdf && (
+            <>
+              <div className="drawer-action-strip">
+                <div className="mock-pager">
+                  <button
+                    type="button"
+                    className="btn btn--quiet btn--sm"
+                    disabled={activeSlideNum <= 1}
+                    onClick={() => setSlideSafe(activeSlideNum - 1)}
+                  >
+                    <ArrowLeft size={13} aria-hidden="true" />
+                    上一页
+                  </button>
+                  <form
+                    className="slide-jump-form"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const n = parseInt(slideJumpInput, 10);
+                      if (!Number.isNaN(n)) setSlideSafe(n);
+                    }}
+                  >
+                    <input
+                      type="number"
+                      min={1}
+                      max={totalSlides}
+                      className="slide-jump-input"
+                      aria-label="输入 PDF 页码跳转"
+                      value={slideJumpInput}
+                      onChange={(e) => setSlideJumpInput(e.target.value)}
+                    />
+                    <span className="slide-jump-total">/ {totalSlides} 页</span>
+                  </form>
+                  <button
+                    type="button"
+                    className="btn btn--quiet btn--sm"
+                    disabled={activeSlideNum >= totalSlides}
+                    onClick={() => setSlideSafe(activeSlideNum + 1)}
+                  >
+                    下一页
+                    <ArrowRight size={13} aria-hidden="true" />
+                  </button>
+                  {activeSlideNum !== target.pageNum && (
+                    <button
+                      type="button"
+                      className="btn btn--quiet btn--sm"
+                      onClick={() => setSlideSafe(target.pageNum)}
+                    >
+                      回第 {target.pageNum} 页
+                    </button>
+                  )}
+                </div>
+
+                <div className="mock-pager">
+                  {[1, 1.5, 2].map((z) => (
+                    <button
+                      key={z}
+                      type="button"
+                      className={pdfZoom === z ? 'btn btn--accent-outline btn--sm' : 'btn btn--quiet btn--sm'}
+                      aria-pressed={pdfZoom === z}
+                      onClick={() => setPdfZoom(z)}
+                    >
+                      {z === 1 ? '适宽' : `${z}×`}
+                    </button>
+                  ))}
+                  <a
+                    className="btn btn--quiet btn--sm"
+                    href={`${baseUrl}${target.pdfUrl}#page=${activeSlideNum}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <ExternalLink size={13} aria-hidden="true" />
+                    新窗口看原 PDF
+                  </a>
+                  <a
+                    className="btn btn--primary btn--sm"
+                    href={`${baseUrl}${target.downloadUrl ?? target.pdfUrl}`}
+                    download={target.downloadName ?? `${target.title}.pdf`}
+                  >
+                    <Download size={13} aria-hidden="true" />
+                    下载原件
+                  </a>
+                </div>
+              </div>
+
+              <div className="drawer-visual-slide">
+                <PdfSlideCanvas
+                  pdfUrl={`${baseUrl}${target.pdfUrl}`}
+                  pageNum={activeSlideNum}
+                  zoom={pdfZoom}
+                  onLoadedPageCount={setLoadedPdfPages}
+                />
+              </div>
+
+              {activeNotePageRec && activeNotePageRec.text && (
+                <div className="context-para context-para--target" style={{ marginTop: 'var(--space-md)' }}>
+                  <div className="context-para__meta drawer-text-head">
+                    <span>
+                      本页可复制文字（{activeNotePageRec.docLabel} 第 {activeNotePageRec.pageNum} 页）
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn--quiet btn--sm"
+                      onClick={() => handleCopy(activeNotePageRec.text)}
+                    >
+                      {copied ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
+                      <span>{copied ? '已复制本页文字' : '复制本页文字'}</span>
+                    </button>
+                  </div>
+                  <p className="drawer-slide-text">
+                    <HighlightedText text={activeNotePageRec.text} highlight={target.highlight} />
                   </p>
                 </div>
               )}

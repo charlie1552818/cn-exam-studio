@@ -13,11 +13,78 @@ import {
 } from 'lucide-react';
 import type {
   Chapter,
+  ContextDrawerTarget,
   KnowledgeCard,
   MaterialsManifest,
   Problem,
 } from '../types';
 import { RichInline } from './RichExamContent';
+
+type PdfOpenTarget = Extract<ContextDrawerTarget, { kind: 'pdf' }>;
+
+const ATLAS_FALLBACK: Record<string, { title: string; fileName: string; pdfUrl: string; pages: number }> = {
+  ch1: {
+    title: '第 1 章 计算机网络体系结构 高清手写思维图谱',
+    fileName: '思维图片-第一章-计算机网络体系结构.pdf',
+    pdfUrl: 'materials/mindmap-pdf/ch1.pdf',
+    pages: 1,
+  },
+  ch2: {
+    title: '第 2 章 物理层 高清手写思维图谱',
+    fileName: '思维图谱-第二章-物理层.pdf',
+    pdfUrl: 'materials/mindmap-pdf/ch2.pdf',
+    pages: 6,
+  },
+  ch3: {
+    title: '第 3 章 数据链路层 高清手写思维图谱',
+    fileName: '思维图谱-第三章-数据链路层.pdf',
+    pdfUrl: 'materials/mindmap-pdf/ch3.pdf',
+    pages: 19,
+  },
+  ch4: {
+    title: '第 4 章 网络层 高清手写思维图谱',
+    fileName: '思维图谱-第四章-网络层.pdf',
+    pdfUrl: 'materials/mindmap-pdf/ch4.pdf',
+    pages: 17,
+  },
+  ch5: {
+    title: '第 5 章 传输层 高清手写思维图谱',
+    fileName: '思维图谱-第五章-传输层.pdf',
+    pdfUrl: 'materials/mindmap-pdf/ch5.pdf',
+    pages: 8,
+  },
+  ch6: {
+    title: '第 6 章 应用层 高清手写思维图谱',
+    fileName: '思维图片-第六章-应用层.pdf',
+    pdfUrl: 'materials/mindmap-pdf/ch6.pdf',
+    pages: 13,
+  },
+};
+
+const KAOYAN_START_PAGE: Record<string, number> = {
+  ch1: 1,
+  ch2: 7,
+  ch3: 15,
+  ch4: 45,
+  ch5: 73,
+  ch6: 83,
+};
+
+const HANDOUT_START_PAGE: Record<string, number> = {
+  ch1: 1,
+  ch2: 2,
+  ch3: 7,
+  ch4: 12,
+  ch5: 16,
+  ch6: 19,
+};
+
+const BANK_ID_TO_PAPER: Record<string, number> = {
+  'bank1-xie-81p': -11,
+  'bank2-23ch-56p': -12,
+  'bank5-final-mock': -15,
+  'bank7-comp-30p': -17,
+};
 
 interface MindMapItem {
   id: string;
@@ -263,8 +330,11 @@ interface KnowledgeFrameworkProps {
   onJumpToChapterCards: (chapterId: string) => void;
   onJumpToChapterProblems: (chapterId: string) => void;
   onJumpToChapterQuiz: (chapterId: string) => void;
+  onJumpToExtraBank: (paperId: number) => void;
   onJumpToReaderDoc: (docFile: string, isPpt: boolean) => void;
+  onJumpToNotesSearch: () => void;
   onOpenContext: (corpusId: string, highlight?: string) => void;
+  onOpenPdf: (target: PdfOpenTarget) => void;
 }
 
 export function KnowledgeFramework({
@@ -278,8 +348,11 @@ export function KnowledgeFramework({
   onJumpToChapterCards,
   onJumpToChapterProblems,
   onJumpToChapterQuiz,
+  onJumpToExtraBank,
   onJumpToReaderDoc,
+  onJumpToNotesSearch,
   onOpenContext,
+  onOpenPdf,
 }: KnowledgeFrameworkProps) {
   const [activeMapId, setActiveMapId] = useState<string>('overview');
   const [zoomPct, setZoomPct] = useState<number>(100);
@@ -330,26 +403,26 @@ export function KnowledgeFramework({
     <section aria-label="计算机网络知识框架与本地资料库">
       <div className="ledger-strip">
         <div>
-          <h1 className="ledger-strip__title">计算机网络知识框架、R 矢量思维导图与本地资料库</h1>
+          <h1 className="ledger-strip__title">计算机网络知识框架、思维导图与全套本地资料库</h1>
           <p className="ledger-strip__desc">
-            自底向上按五层体系结构梳理赖粤班 PPT 考纲与谢希仁第 9 版全书主线。内置 <strong>7 幅由本地 R 4.6.1 绘制的无损 SVG 思维导图</strong>（支持缩放与下载后用 Affinity 二次编辑），并已打包上传全套 <strong>19 份教材 Word、PPT、真题 PDF 与 60 套模拟卷原件</strong>，全部 PPT 幻灯片与教材正文均已入库支持站内逐页检索。
+            自底向上按五层体系结构梳理赖粤班 PPT 考纲与谢希仁第 9 版全书主线。内置 <strong>7 幅 R 4.6.1 矢量思维导图</strong> 与 <strong>6 份共 64 页高清手写批注思维图谱</strong>，并已完整托管 <strong>31 份课程原件</strong>（含教材 Word、全套 PPT、92 页考研笔记、20 页核心讲义、真题与 64 套/库刷题原件），全部支持站内高清翻页与全文检索。
           </p>
         </div>
         <div className="exam-stats" aria-label="知识框架与资料库统计">
           <div className="exam-stat">
-            <span className="exam-stat__val">{MIND_MAPS.length}</span>
-            <span className="exam-stat__label">R 矢量思维导图</span>
+            <span className="exam-stat__val">{manifest?.atlasPagesTotal ?? 64}</span>
+            <span className="exam-stat__label">高清手写图谱页数</span>
           </div>
           <div className="exam-stat">
-            <span className="exam-stat__val">{manifest ? manifest.totalFiles : 19}</span>
+            <span className="exam-stat__val">{manifest ? manifest.totalFiles : 31}</span>
             <span className="exam-stat__label">已上传课程原件</span>
           </div>
           <div className="exam-stat">
-            <span className="exam-stat__val">{manifest ? manifest.pptSlidesIndexed : 1645}</span>
-            <span className="exam-stat__label">已索引 PPT 幻灯片</span>
+            <span className="exam-stat__val">{manifest?.notesPagesIndexed ?? 112}</span>
+            <span className="exam-stat__label">已索引笔记/讲义页</span>
           </div>
           <div className="exam-stat">
-            <span className="exam-stat__val">{manifest ? `${manifest.totalSizeMB} MB` : '62 MB'}</span>
+            <span className="exam-stat__val">{manifest ? `${manifest.totalSizeMB} MB` : '150 MB'}</span>
             <span className="exam-stat__label">托管原件总容量</span>
           </div>
         </div>
@@ -438,6 +511,80 @@ export function KnowledgeFramework({
             />
           </div>
         </div>
+
+        {/* High-Res Handwritten Mind-Map Atlases (64 pages) + Study Notes & Handout Direct Launch Strip */}
+        <div className="direct-locate-bar" style={{ marginTop: 'var(--space-md)' }}>
+          <span className="direct-locate-bar__label">高清手写批注思维图谱（站内缩放直看）：</span>
+          {(['ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6'] as const).map((cid, idx) => {
+            const atlas = manifest?.atlases?.[cid] ?? ATLAS_FALLBACK[cid];
+            return (
+              <button
+                key={cid}
+                type="button"
+                className="btn btn--accent-outline btn--sm"
+                onClick={() =>
+                  onOpenPdf({
+                    kind: 'pdf',
+                    pdfUrl: atlas.pdfUrl,
+                    title: atlas.title,
+                    subtitle: atlas.fileName,
+                    pageNum: 1,
+                    totalPages: atlas.pages,
+                    downloadUrl: atlas.pdfUrl,
+                    downloadName: atlas.fileName,
+                  })
+                }
+              >
+                <FileText size={13} aria-hidden="true" />
+                第{idx + 1}章图谱（{atlas.pages}页）
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            className="btn btn--quiet btn--sm"
+            onClick={() =>
+              onOpenPdf({
+                kind: 'pdf',
+                pdfUrl: 'materials/notes/kaoyan-notes-92p.pdf',
+                title: '计算机网络考研笔记（92页）',
+                subtitle: '含王道图文讲解与全文检索',
+                pageNum: 1,
+                totalPages: 92,
+                downloadUrl: 'materials/notes/kaoyan-notes-92p.pdf',
+                downloadName: '计算机网络考研笔记【92页】.pdf',
+                docKey: 'notes-kaoyan-92p',
+              })
+            }
+          >
+            <BookOpen size={13} aria-hidden="true" />
+            考研笔记（92页）
+          </button>
+          <button
+            type="button"
+            className="btn btn--quiet btn--sm"
+            onClick={() =>
+              onOpenPdf({
+                kind: 'pdf',
+                pdfUrl: 'materials/notes/lecture-handout-20p.pdf',
+                title: '计算机网络核心讲义（20页）',
+                subtitle: '8学时速记讲义与全文检索',
+                pageNum: 1,
+                totalPages: 20,
+                downloadUrl: 'materials/notes/lecture-handout-20p.pdf',
+                downloadName: '计算机网络讲义【20页】.pdf',
+                docKey: 'notes-handout-20p',
+              })
+            }
+          >
+            <BookOpen size={13} aria-hidden="true" />
+            核心讲义（20页）
+          </button>
+          <button type="button" className="btn btn--quiet btn--sm" onClick={onJumpToNotesSearch}>
+            <Search size={13} aria-hidden="true" />
+            全文搜笔记与讲义
+          </button>
+        </div>
       </section>
 
       {/* 2. Ch1-Ch6 Structured Framework & Formulas */}
@@ -513,6 +660,76 @@ export function KnowledgeFramework({
                     <Layers size={13} aria-hidden="true" />
                     按本章单题刷题
                   </button>
+                  {(() => {
+                    const atlas = manifest?.atlases?.[bp.chapterId] ?? ATLAS_FALLBACK[bp.chapterId];
+                    const kyPage = KAOYAN_START_PAGE[bp.chapterId] ?? 1;
+                    const hoPage = HANDOUT_START_PAGE[bp.chapterId] ?? 1;
+                    return (
+                      <>
+                        {atlas && (
+                          <button
+                            type="button"
+                            className="btn btn--accent-outline btn--sm"
+                            onClick={() =>
+                              onOpenPdf({
+                                kind: 'pdf',
+                                pdfUrl: atlas.pdfUrl,
+                                title: atlas.title,
+                                subtitle: atlas.fileName,
+                                pageNum: 1,
+                                totalPages: atlas.pages,
+                                downloadUrl: atlas.pdfUrl,
+                                downloadName: atlas.fileName,
+                              })
+                            }
+                          >
+                            <FileText size={13} aria-hidden="true" />
+                            高清手写图谱（{atlas.pages}页）
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="btn btn--quiet btn--sm"
+                          onClick={() =>
+                            onOpenPdf({
+                              kind: 'pdf',
+                              pdfUrl: 'materials/notes/kaoyan-notes-92p.pdf',
+                              title: '计算机网络考研笔记（92页）',
+                              subtitle: `定位至第 ${ch?.num ?? ''} 章起点`,
+                              pageNum: kyPage,
+                              totalPages: 92,
+                              downloadUrl: 'materials/notes/kaoyan-notes-92p.pdf',
+                              downloadName: '计算机网络考研笔记【92页】.pdf',
+                              docKey: 'notes-kaoyan-92p',
+                            })
+                          }
+                        >
+                          <BookOpen size={13} aria-hidden="true" />
+                          考研笔记 P{kyPage}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn--quiet btn--sm"
+                          onClick={() =>
+                            onOpenPdf({
+                              kind: 'pdf',
+                              pdfUrl: 'materials/notes/lecture-handout-20p.pdf',
+                              title: '计算机网络核心讲义（20页）',
+                              subtitle: `定位至第 ${ch?.num ?? ''} 章学时`,
+                              pageNum: hoPage,
+                              totalPages: 20,
+                              downloadUrl: 'materials/notes/lecture-handout-20p.pdf',
+                              downloadName: '计算机网络讲义【20页】.pdf',
+                              docKey: 'notes-handout-20p',
+                            })
+                          }
+                        >
+                          <BookOpen size={13} aria-hidden="true" />
+                          20页讲义 P{hoPage}
+                        </button>
+                      </>
+                    );
+                  })()}
                   <button
                     type="button"
                     className="btn btn--quiet btn--sm"
@@ -642,15 +859,15 @@ export function KnowledgeFramework({
         </div>
       </section>
 
-      {/* 4. Uploaded Local Course Materials Archive (19 Files) */}
+      {/* 4. Uploaded Local Course Materials Archive (31 Files) */}
       <section className="fw-section" aria-labelledby="materials-archive-heading">
         <div className="fw-section__head">
           <div>
             <h2 id="materials-archive-heading" className="fw-section__title">
-              四、课程本地原始资料库（19 份教材、PPT、真题与 60 套模拟卷原件）
+              四、课程本地原始资料库（{manifest ? manifest.totalFiles : 31} 份教材、PPT、手写图谱、笔记讲义与全套题库原件）
             </h2>
             <p className="fw-section__sub">
-              全部文件已打包托管至线上站点，手机、平板和任意电脑均可直接下载或在线预览 PDF / 检索全文（已自动排除含同学学号的大作业及超 100 MB 的扫描书 PDF）。
+              全部 31 份课程原件均已托管至线上站点，支持任意设备站内高清翻页预览、全文检索、直达刷题或离线下载。
             </p>
           </div>
         </div>
@@ -709,9 +926,13 @@ export function KnowledgeFramework({
                 <tbody>
                   {filteredFiles.map((f) => {
                     const href = `${baseUrl}${f.urlPath}`;
-                    const canPreview = f.ext === 'pdf' || f.ext === 'md';
+                    const isPdfFile = f.ext === 'pdf';
+                    const canPreview = isPdfFile || f.ext === 'md';
                     const isPptOrSyl = f.ext === 'pptx' || f.fileName === '复习大纲.doc';
                     const isWordBook = f.category.includes('教材 Word');
+                    const extraBankPaper = BANK_ID_TO_PAPER[f.id];
+                    const noteDocKey =
+                      f.id === 'notes-kaoyan-92p' || f.id === 'notes-handout-20p' ? f.id : undefined;
                     return (
                       <tr key={f.id}>
                         <td>
@@ -738,6 +959,37 @@ export function KnowledgeFramework({
                               <Download size={12} aria-hidden="true" />
                               下载
                             </a>
+                            {isPdfFile && (
+                              <button
+                                type="button"
+                                className="btn btn--accent-outline btn--sm"
+                                onClick={() =>
+                                  onOpenPdf({
+                                    kind: 'pdf',
+                                    pdfUrl: f.urlPath,
+                                    title: f.title,
+                                    subtitle: f.fileName,
+                                    pageNum: 1,
+                                    downloadUrl: f.urlPath,
+                                    downloadName: f.fileName,
+                                    docKey: noteDocKey,
+                                  })
+                                }
+                              >
+                                <FileText size={12} aria-hidden="true" />
+                                站内预览
+                              </button>
+                            )}
+                            {extraBankPaper !== undefined && (
+                              <button
+                                type="button"
+                                className="btn btn--accent-outline btn--sm"
+                                onClick={() => onJumpToExtraBank(extraBankPaper)}
+                              >
+                                <Layers size={12} aria-hidden="true" />
+                                去刷本题库
+                              </button>
+                            )}
                             {canPreview && (
                               <a
                                 className="btn btn--quiet btn--sm"
@@ -746,7 +998,7 @@ export function KnowledgeFramework({
                                 rel="noreferrer"
                               >
                                 <ExternalLink size={12} aria-hidden="true" />
-                                在线看
+                                新窗口看
                               </a>
                             )}
                             {isPptOrSyl && (
@@ -767,6 +1019,16 @@ export function KnowledgeFramework({
                               >
                                 <ArrowUpRight size={12} aria-hidden="true" />
                                 搜原文段落
+                              </button>
+                            )}
+                            {noteDocKey && (
+                              <button
+                                type="button"
+                                className="btn btn--quiet btn--sm"
+                                onClick={onJumpToNotesSearch}
+                              >
+                                <ArrowUpRight size={12} aria-hidden="true" />
+                                全文搜笔记
                               </button>
                             )}
                           </div>

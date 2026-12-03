@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Check, Copy, Download, Presentation } from 'lucide-react';
+import { BookOpen, Check, Copy, Download, FileText, Presentation } from 'lucide-react';
 import type {
+  ContextDrawerTarget,
   CorpusRecord,
   KnowledgeCard,
+  NotesCorpusRecord,
   PptCorpusRecord,
   Problem,
   UserAnnotationState,
 } from '../types';
 
-type ReaderSubTab = 'search' | 'ppt' | 'notes';
+type ReaderSubTab = 'search' | 'ppt' | 'notesPdf' | 'notes';
+type PdfOpenTarget = Extract<ContextDrawerTarget, { kind: 'pdf' }>;
 
 interface Props {
   corpus: CorpusRecord[] | null;
@@ -17,6 +20,9 @@ interface Props {
   pptCorpus: PptCorpusRecord[] | null;
   pptLoading: boolean;
   pptError: string | null;
+  notesCorpus: NotesCorpusRecord[] | null;
+  notesLoading: boolean;
+  notesError: string | null;
   cards: KnowledgeCard[];
   problems: Problem[];
   userState: UserAnnotationState;
@@ -25,9 +31,11 @@ interface Props {
   initialDocFilter?: string;
   onRetryLoad: () => void;
   onRetryPptLoad: () => void;
+  onRetryNotesLoad: () => void;
   onToggleChecked: (key: string) => void;
   onOpenContext: (corpusId: string, highlight?: string) => void;
   onOpenPptRef: (docFile: string, slideNum: number, highlight?: string) => void;
+  onOpenPdf: (target: PdfOpenTarget) => void;
 }
 
 interface UnifiedNote {
@@ -61,6 +69,9 @@ export function TextbookReader({
   pptCorpus,
   pptLoading,
   pptError,
+  notesCorpus,
+  notesLoading,
+  notesError,
   cards,
   problems,
   userState,
@@ -69,9 +80,11 @@ export function TextbookReader({
   initialDocFilter,
   onRetryLoad,
   onRetryPptLoad,
+  onRetryNotesLoad,
   onToggleChecked,
   onOpenContext,
   onOpenPptRef,
+  onOpenPdf,
 }: Props) {
   const [subTab, setSubTab] = useState<ReaderSubTab>(initialSubTab ?? 'search');
   const [query, setQuery] = useState(initialQuery ?? '');
@@ -82,6 +95,9 @@ export function TextbookReader({
   const [pptDocFilter, setPptDocFilter] = useState<string>(
     initialSubTab === 'ppt' && initialDocFilter ? initialDocFilter : 'all',
   );
+  const [notesPdfQuery, setNotesPdfQuery] = useState('');
+  const [notesPdfDocFilter, setNotesPdfDocFilter] = useState<string>('all');
+  const [notesPdfChapter, setNotesPdfChapter] = useState<string>('all');
   const [noteStatusFilter, setNoteStatusFilter] = useState<'all' | 'todo' | 'done'>('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -179,6 +195,22 @@ export function TextbookReader({
     return filtered.slice(0, 60);
   }, [pptCorpus, pptQuery, pptDocFilter]);
 
+  const notesPdfResults = useMemo(() => {
+    if (!notesCorpus) return [];
+    const q = notesPdfQuery.trim().toLowerCase();
+    const filtered = notesCorpus.filter((r) => {
+      if (notesPdfDocFilter !== 'all' && r.docKey !== notesPdfDocFilter) return false;
+      if (notesPdfChapter !== 'all' && r.chapterId !== notesPdfChapter) return false;
+      if (!q) return true;
+      return (
+        r.text.toLowerCase().includes(q) ||
+        r.title.toLowerCase().includes(q) ||
+        r.chapter.toLowerCase().includes(q)
+      );
+    });
+    return filtered.slice(0, 60);
+  }, [notesCorpus, notesPdfQuery, notesPdfDocFilter, notesPdfChapter]);
+
   const handleCopyPrefix = async (id: string, prefix: string) => {
     try {
       await navigator.clipboard.writeText(prefix);
@@ -242,7 +274,15 @@ export function TextbookReader({
             aria-pressed={subTab === 'ppt'}
             onClick={() => setSubTab('ppt')}
           >
-            全套 PPT 与大纲检索（{pptCorpus ? pptCorpus.length : 1708} 页）
+            全套 PPT 与大纲（{pptCorpus ? pptCorpus.length : 1708} 页）
+          </button>
+          <button
+            type="button"
+            className="seg-btn"
+            aria-pressed={subTab === 'notesPdf'}
+            onClick={() => setSubTab('notesPdf')}
+          >
+            考研笔记与讲义（{notesCorpus ? notesCorpus.length : 112} 页）
           </button>
           <button
             type="button"
@@ -250,7 +290,7 @@ export function TextbookReader({
             aria-pressed={subTab === 'notes'}
             onClick={() => setSubTab('notes')}
           >
-            我的全书旁批注本（{allNotes.length} 条）
+            我的旁批注本（{allNotes.length} 条）
           </button>
         </div>
 
@@ -494,6 +534,155 @@ export function TextbookReader({
                     </a>
                   </div>
                   <p className="reader-result__text ppt-result__body">{rec.text}</p>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {subTab === 'notesPdf' && (
+        <div>
+          <div className="reader-toolbar">
+            <div>
+              <label htmlFor="notes-pdf-search-input" className="visually-hidden">
+                在 92 页考研笔记与 20 页核心讲义中全文搜索
+              </label>
+              <input
+                id="notes-pdf-search-input"
+                type="search"
+                className="text-input"
+                placeholder="搜考研笔记或20页讲义（如：奈氏准则、滑动窗口、OSPF、拥塞避免、DNS）"
+                value={notesPdfQuery}
+                onChange={(e) => setNotesPdfQuery(e.target.value)}
+              />
+            </div>
+
+            <div className="chapter-tabs" role="group" aria-label="按笔记或讲义筛选">
+              {[
+                { key: 'all', label: '全部（112页）' },
+                { key: 'notes-kaoyan-92p', label: '考研笔记（92页）' },
+                { key: 'notes-handout-20p', label: '核心讲义（20页）' },
+              ].map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  className="chapter-chip"
+                  aria-pressed={notesPdfDocFilter === opt.key}
+                  onClick={() => setNotesPdfDocFilter(opt.key)}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="chapter-tabs" role="group" aria-label="按章节筛选笔记讲义" style={{ marginBottom: 'var(--space-md)' }}>
+            {[
+              { key: 'all', label: '全书章节' },
+              { key: 'ch1', label: '第1章 概述' },
+              { key: 'ch2', label: '第2章 物理层' },
+              { key: 'ch3', label: '第3章 链路层' },
+              { key: 'ch4', label: '第4章 网络层' },
+              { key: 'ch5', label: '第5章 传输层' },
+              { key: 'ch6', label: '第6章 应用层' },
+            ].map((ch) => (
+              <button
+                key={ch.key}
+                type="button"
+                className="chapter-chip"
+                aria-pressed={notesPdfChapter === ch.key}
+                onClick={() => setNotesPdfChapter(ch.key)}
+              >
+                {ch.label}
+              </button>
+            ))}
+          </div>
+
+          {notesLoading && (
+            <div className="skeleton-stack" aria-busy="true">
+              <div className="skeleton-line" style={{ width: '48%' }} />
+              <div className="skeleton-line" style={{ width: '86%' }} />
+              <div className="skeleton-line" style={{ width: '72%' }} />
+            </div>
+          )}
+
+          {!notesLoading && notesError && (
+            <div className="state-panel state-panel--error">
+              <p>考研笔记与讲义索引加载失败：{notesError}</p>
+              <button type="button" className="btn btn--quiet btn--sm" onClick={onRetryNotesLoad}>
+                重新加载索引
+              </button>
+            </div>
+          )}
+
+          {!notesLoading && !notesError && notesPdfResults.length === 0 && (
+            <div className="state-panel">
+              <p>未在当前筛选范围内找到包含「{notesPdfQuery}」的笔记或讲义页面。</p>
+              <button
+                type="button"
+                className="btn btn--quiet btn--sm"
+                onClick={() => {
+                  setNotesPdfQuery('');
+                  setNotesPdfDocFilter('all');
+                  setNotesPdfChapter('all');
+                }}
+              >
+                清空条件查看全部 112 页
+              </button>
+            </div>
+          )}
+
+          {!notesLoading && !notesError && notesPdfResults.length > 0 && (
+            <div>
+              <p className="diagram-caption" style={{ marginBottom: 'var(--space-sm)' }}>
+                {notesPdfQuery.trim()
+                  ? `命中相关笔记/讲义页面（最多显示前 60 条，当前 ${notesPdfResults.length} 条）。点击「查看原版该页」可直接打开高清 PDF 页面与配图。`
+                  : '当前展示前 60 页笔记与讲义索引，支持按关键词或章节秒搜并直达原版 PDF 该页。'}
+              </p>
+
+              {notesPdfResults.map((rec) => (
+                <article key={rec.id} className="reader-result">
+                  <div className="ppt-result__head">
+                    <span className="tag tag--ink">{rec.docLabel}</span>
+                    <span className="tag">
+                      第 {rec.pageNum} / {rec.totalPages} 页
+                    </span>
+                    <span className="tag">{rec.chapter}</span>
+                    <button
+                      type="button"
+                      className="btn btn--accent-outline btn--sm"
+                      onClick={() =>
+                        onOpenPdf({
+                          kind: 'pdf',
+                          pdfUrl: rec.pdfUrl,
+                          title: rec.docLabel,
+                          subtitle: `${rec.chapter} ${rec.title}`,
+                          pageNum: rec.pageNum,
+                          totalPages: rec.totalPages,
+                          downloadUrl: rec.pdfUrl,
+                          downloadName: rec.docFile,
+                          docKey: rec.docKey,
+                          highlight: notesPdfQuery.trim() || undefined,
+                        })
+                      }
+                    >
+                      <FileText size={12} aria-hidden="true" />
+                      查看原版该页
+                    </button>
+                    <a
+                      className="btn btn--quiet btn--sm"
+                      href={`${baseUrl}${rec.pdfUrl}`}
+                      download={rec.docFile}
+                    >
+                      <Download size={12} aria-hidden="true" />
+                      下载原件
+                    </a>
+                  </div>
+                  <p className="reader-result__text ppt-result__body">
+                    {rec.text.slice(0, 420)}
+                    {rec.text.length > 420 ? '……' : ''}
+                  </p>
                 </article>
               ))}
             </div>

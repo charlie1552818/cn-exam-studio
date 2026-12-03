@@ -183,6 +183,13 @@ export interface MockQuestionErrata {
   severity: 'warn' | 'info';
 }
 
+export interface MockQuestionSourcePdf {
+  pdfUrl: string;
+  pageNum: number;
+  totalPages: number;
+  docFile: string;
+}
+
 export interface MockQuestion {
   id: string;
   paperId: number;
@@ -206,14 +213,39 @@ export interface MockQuestion {
   relatedProblemId?: string;
   diagramType?: 'manchester' | 'topology' | 'cwnd';
   sourceLabel?: string;
+  sourceBankId?: string;
+  sourcePdf?: MockQuestionSourcePdf | null;
   isRealExam?: boolean;
   freq: number;
   appearsInPapers: number[];
 }
 
+export interface ExtraBanksDataset {
+  summary: {
+    totalBanks: number;
+    totalQuestions: number;
+    gradableCount: number;
+    bankCounts: Record<string, number>;
+  };
+  papers: MockPaper[];
+  questions: MockQuestion[];
+}
+
 export type ContextDrawerTarget =
   | { kind: 'textbook'; corpusId: string; highlight?: string }
-  | { kind: 'ppt'; pptId?: string; docFile?: string; slideNum?: number; highlight?: string };
+  | { kind: 'ppt'; pptId?: string; docFile?: string; slideNum?: number; highlight?: string }
+  | {
+      kind: 'pdf';
+      pdfUrl: string;
+      title: string;
+      subtitle?: string;
+      pageNum: number;
+      totalPages?: number;
+      downloadUrl?: string;
+      downloadName?: string;
+      docKey?: string;
+      highlight?: string;
+    };
 
 export interface MockPaper {
   id: number;
@@ -299,13 +331,39 @@ export interface CourseMaterialFile {
   note: string;
 }
 
+export interface AtlasMeta {
+  chapterId: string;
+  title: string;
+  fileName: string;
+  pdfUrl: string;
+  pages: number;
+  sizeLabel: string;
+}
+
 export interface MaterialsManifest {
   totalFiles: number;
   totalSizeMB: number;
   pptSlidesIndexed: number;
   syllabusLinesIndexed: number;
+  atlasPagesTotal?: number;
+  notesPagesIndexed?: number;
+  atlases?: Record<string, AtlasMeta>;
   deckCounts: Record<string, number>;
   files: CourseMaterialFile[];
+}
+
+export interface NotesCorpusRecord {
+  id: string;
+  docKey: string;
+  docLabel: string;
+  docFile: string;
+  pdfUrl: string;
+  pageNum: number;
+  totalPages: number;
+  chapterId: string;
+  chapter: string;
+  title: string;
+  text: string;
 }
 
 export interface PptCorpusRecord {

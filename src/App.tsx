@@ -4,12 +4,14 @@ import rawStudyData from './data/studyData.json';
 import type {
   ContextDrawerTarget,
   CorpusRecord,
+  ExtraBanksDataset,
   MaterialsManifest,
   MockAttemptRecord,
   MockExamDataset,
   MockPaperSubmission,
   MockPracticeState,
   MockQuestion,
+  NotesCorpusRecord,
   PptCorpusRecord,
   ProblemAttemptRecord,
   StudyData,
@@ -122,9 +124,13 @@ export default function App() {
 
   // Cross-view deep links
   const [readerSeedQuery, setReaderSeedQuery] = useState<string>('');
-  const [readerSeedSubTab, setReaderSeedSubTab] = useState<'search' | 'ppt' | 'notes' | undefined>(undefined);
+  const [readerSeedSubTab, setReaderSeedSubTab] = useState<
+    'search' | 'ppt' | 'notesPdf' | 'notes' | undefined
+  >(undefined);
   const [readerSeedDoc, setReaderSeedDoc] = useState<string | undefined>(undefined);
   const [mockSeedChapter, setMockSeedChapter] = useState<string | undefined>(undefined);
+  const [mockSeedPaperId, setMockSeedPaperId] = useState<number | undefined>(undefined);
+  const [mockJumpNonce, setMockJumpNonce] = useState<number>(0);
 
   // Lazy-loaded datasets
   const [corpus, setCorpus] = useState<CorpusRecord[] | null>(null);
@@ -135,6 +141,10 @@ export default function App() {
   const [pptLoading, setPptLoading] = useState<boolean>(false);
   const [pptError, setPptError] = useState<string | null>(null);
 
+  const [notesCorpus, setNotesCorpus] = useState<NotesCorpusRecord[] | null>(null);
+  const [notesLoading, setNotesLoading] = useState<boolean>(false);
+  const [notesError, setNotesError] = useState<string | null>(null);
+
   const [manifest, setManifest] = useState<MaterialsManifest | null>(null);
   const [manifestLoading, setManifestLoading] = useState<boolean>(false);
   const [manifestError, setManifestError] = useState<string | null>(null);
@@ -142,6 +152,10 @@ export default function App() {
   const [mockDataset, setMockDataset] = useState<MockExamDataset | null>(null);
   const [mockLoading, setMockLoading] = useState<boolean>(false);
   const [mockError, setMockError] = useState<string | null>(null);
+
+  const [extraDataset, setExtraDataset] = useState<ExtraBanksDataset | null>(null);
+  const [extraLoading, setExtraLoading] = useState<boolean>(false);
+  const [extraError, setExtraError] = useState<string | null>(null);
 
   // Unified Context Drawer state (Textbook Word OR PPT Slide)
   const [drawerTarget, setDrawerTarget] = useState<ContextDrawerTarget | null>(null);
@@ -257,6 +271,54 @@ export default function App() {
       void fetchPptCorpus();
     }
   }, [activeView, drawerTarget, pptCorpus, pptLoading, pptError, fetchPptCorpus]);
+
+  const fetchNotesCorpus = useCallback(async () => {
+    setNotesLoading(true);
+    setNotesError(null);
+    try {
+      const res = await fetch(`${import.meta.env.BASE_URL}notes-corpus.json`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = (await res.json()) as NotesCorpusRecord[];
+      setNotesCorpus(data);
+    } catch (err) {
+      setNotesError(err instanceof Error ? err.message : '网络读取失败');
+    } finally {
+      setNotesLoading(false);
+    }
+  }, []);
+
+  const fetchExtraBanks = useCallback(async () => {
+    setExtraLoading(true);
+    setExtraError(null);
+    try {
+      const res = await fetch(`${import.meta.env.BASE_URL}extra-banks.json`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = (await res.json()) as ExtraBanksDataset;
+      setExtraDataset(data);
+    } catch (err) {
+      setExtraError(err instanceof Error ? err.message : '网络读取失败');
+    } finally {
+      setExtraLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (
+      (activeView === 'reader' ||
+        (drawerTarget?.kind === 'pdf' && Boolean(drawerTarget.docKey))) &&
+      !notesCorpus &&
+      !notesLoading &&
+      !notesError
+    ) {
+      void fetchNotesCorpus();
+    }
+  }, [activeView, drawerTarget, notesCorpus, notesLoading, notesError, fetchNotesCorpus]);
+
+  useEffect(() => {
+    if (activeView === 'mockbank' && !extraDataset && !extraLoading && !extraError) {
+      void fetchExtraBanks();
+    }
+  }, [activeView, extraDataset, extraLoading, extraError, fetchExtraBanks]);
 
   useEffect(() => {
     if (activeView === 'framework' && !manifest && !manifestLoading && !manifestError) {
@@ -642,6 +704,13 @@ export default function App() {
     [],
   );
 
+  const handleOpenPdf = useCallback(
+    (target: Extract<ContextDrawerTarget, { kind: 'pdf' }>) => {
+      setDrawerTarget(target);
+    },
+    [],
+  );
+
   const handleJumpToProblem = useCallback((problemId: string) => {
     setSelectedChapter('all');
     setSelectedProblemId(problemId);
@@ -682,8 +751,26 @@ export default function App() {
   }, []);
 
   const handleJumpToChapterQuiz = useCallback((chapterId: string) => {
+    setMockSeedPaperId(undefined);
     setMockSeedChapter(chapterId);
+    setMockJumpNonce((n) => n + 1);
     setActiveView('mockbank');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleJumpToExtraBank = useCallback((paperId: number) => {
+    setMockSeedChapter(undefined);
+    setMockSeedPaperId(paperId);
+    setMockJumpNonce((n) => n + 1);
+    setActiveView('mockbank');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleJumpToNotesSearch = useCallback(() => {
+    setReaderSeedQuery('');
+    setReaderSeedDoc(undefined);
+    setReaderSeedSubTab('notesPdf');
+    setActiveView('reader');
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
@@ -818,12 +905,12 @@ export default function App() {
                 <span className="exam-stat__label">真题与随堂全解题</span>
               </div>
               <div className="exam-stat">
-                <span className="exam-stat__val">2,189</span>
-                <span className="exam-stat__label">真题+60套刷题库</span>
+                <span className="exam-stat__val">3,393</span>
+                <span className="exam-stat__label">全库刷题总题量</span>
               </div>
               <div className="exam-stat">
-                <span className="exam-stat__val">6,179</span>
-                <span className="exam-stat__label">可检索教材/PPT页段</span>
+                <span className="exam-stat__val">6,595</span>
+                <span className="exam-stat__label">可检索教材/PPT/笔记</span>
               </div>
             </div>
           </section>
@@ -841,8 +928,11 @@ export default function App() {
             onJumpToChapterCards={handleJumpToChapterCards}
             onJumpToChapterProblems={handleJumpToChapterProblems}
             onJumpToChapterQuiz={handleJumpToChapterQuiz}
+            onJumpToExtraBank={handleJumpToExtraBank}
             onJumpToReaderDoc={handleJumpToReaderDoc}
+            onJumpToNotesSearch={handleJumpToNotesSearch}
             onOpenContext={handleOpenContext}
+            onOpenPdf={handleOpenPdf}
           />
         )}
 
@@ -892,9 +982,15 @@ export default function App() {
             loading={mockLoading}
             error={mockError}
             onRetryLoad={fetchMockExams}
+            extraDataset={extraDataset}
+            extraLoading={extraLoading}
+            extraError={extraError}
+            onRetryExtraLoad={fetchExtraBanks}
             chapters={studyData.chapters}
             problems={studyData.problems}
             initialChapterFilter={mockSeedChapter}
+            initialPaperId={mockSeedPaperId}
+            initialJumpNonce={mockJumpNonce}
             practiceState={mockPractice}
             onToggleDone={handleToggleMockDone}
             onToggleBookmark={handleToggleMockBookmark}
@@ -908,6 +1004,7 @@ export default function App() {
             onOpenContext={handleOpenContext}
             onOpenPpt={handleOpenPpt}
             onOpenPptRef={handleOpenPptRef}
+            onOpenPdf={handleOpenPdf}
             onJumpToReaderSearch={handleJumpToReaderSearch}
             onJumpToDeepProblem={handleJumpToProblem}
           />
@@ -921,6 +1018,9 @@ export default function App() {
             pptCorpus={pptCorpus}
             pptLoading={pptLoading}
             pptError={pptError}
+            notesCorpus={notesCorpus}
+            notesLoading={notesLoading}
+            notesError={notesError}
             cards={studyData.knowledgeCards}
             problems={studyData.problems}
             userState={userState}
@@ -929,9 +1029,11 @@ export default function App() {
             initialDocFilter={readerSeedDoc}
             onRetryLoad={fetchCorpus}
             onRetryPptLoad={fetchPptCorpus}
+            onRetryNotesLoad={fetchNotesCorpus}
             onToggleChecked={handleToggleChecked}
             onOpenContext={handleOpenContext}
             onOpenPptRef={handleOpenPptRef}
+            onOpenPdf={handleOpenPdf}
           />
         )}
       </main>
@@ -946,6 +1048,7 @@ export default function App() {
         pptLoading={pptLoading}
         pptError={pptError}
         onRetryPpt={fetchPptCorpus}
+        notesCorpus={notesCorpus}
         onClose={() => setDrawerTarget(null)}
       />
     </div>

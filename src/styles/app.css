@@ -2397,6 +2397,17 @@
   overflow: hidden;
 }
 
+.pdf-slide-stage--zoomed {
+  max-height: 72vh;
+  overflow: auto;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.pdf-slide-stage--zoomed .pdf-slide-canvas {
+  max-width: none;
+}
+
 .pdf-slide-overlay {
   position: absolute;
   inset: 0;

@@ -60,13 +60,13 @@
   --tracking-display: -0.015em;
 
   /* Specimen Warm-Paper Palette — Light (米色压米色、直角无阴影、AA >= 4.5:1) */
-  --color-canvas: #F2EDE2;
-  --color-surface: #F8F5EE;
-  --color-surface-2: #EBE5D8;
-  --color-surface-3: #E1D9C9;
-  --color-surface-translucent: rgba(248, 245, 238, 0.96);
-  --color-border: #D5CCBC;
-  --color-border-strong: #A99E8A;
+  --color-canvas: #ECE4D2;
+  --color-surface: #F5EFE2;
+  --color-surface-2: #E8DFCE;
+  --color-surface-3: #DFD4BF;
+  --color-surface-translucent: rgba(245, 239, 226, 0.96);
+  --color-border: #CFC3AD;
+  --color-border-strong: #A3967E;
 
   --color-text: #1B1A17;
   --color-text-2: #44413A;

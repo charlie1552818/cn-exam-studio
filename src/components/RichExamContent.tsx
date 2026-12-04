@@ -100,7 +100,29 @@ function renderLatexHtml(expr: string, displayMode: boolean): string {
   }
 }
 
-export function RichInline({ text }: { text: string }) {
+function renderHighlightedSegment(text: string, highlight?: string) {
+  const q = highlight?.trim();
+  if (!q) return text;
+  const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`(${escaped})`, 'gi');
+  const parts = text.split(re);
+  if (parts.length <= 1) return text;
+  return (
+    <>
+      {parts.map((part, i) =>
+        i % 2 === 1 ? (
+          <mark key={i} className="verbatim-mark">
+            {part}
+          </mark>
+        ) : (
+          <span key={i}>{part}</span>
+        ),
+      )}
+    </>
+  );
+}
+
+export function RichInline({ text, highlight }: { text: string; highlight?: string }) {
   const nodes = useMemo(() => {
     const out: Array<
       | { kind: 'text'; val: string }
@@ -108,7 +130,9 @@ export function RichInline({ text }: { text: string }) {
       | { kind: 'code'; val: string }
       | { kind: 'math'; val: string; display: boolean }
     > = [];
-    const re = /\$\$([^$]+)\$\$|\$([^$\n]+)\$|\*\*([^*]+)\*\*|`([^`]+)`/g;
+    // Match $$...$$, $...$, **...**, `...`, or bare LaTeX spans like \text{cwnd} = 1\text{ MSS} or \sum \text{...} > \text{...}
+    const re =
+      /\$\$([^$]+)\$\$|\$([^$\n]+)\$|\*\*([^*]+)\*\*|`([^`]+)`|(\\(?:text|sum|frac|times|le|ge|neq|approx|to|rightarrow|alpha|beta|gamma|delta|lambda|mu|sigma|omega|log|min|max|mathbf|mathrm)\b(?:\\[a-zA-Z]+|\{[^{}]*\}|[0-9a-zA-Z_^{}()+\-*/=<>.,\s])*)/g;
     let last = 0;
     let m: RegExpExecArray | null;
 
@@ -124,6 +148,15 @@ export function RichInline({ text }: { text: string }) {
         out.push({ kind: 'bold', val: m[3] });
       } else if (m[4] !== undefined) {
         out.push({ kind: 'code', val: m[4] });
+      } else if (m[5] !== undefined) {
+        // Trim trailing punctuation/spaces from bare LaTeX match so prose punctuation stays outside KaTeX
+        const raw = m[5];
+        const trimmed = raw.replace(/[\s.,;:!?]+$/, '');
+        const trailing = raw.slice(trimmed.length);
+        out.push({ kind: 'math', val: trimmed, display: false });
+        if (trailing) {
+          out.push({ kind: 'text', val: trailing });
+        }
       }
       last = m.index + m[0].length;
     }
@@ -136,8 +169,12 @@ export function RichInline({ text }: { text: string }) {
   return (
     <>
       {nodes.map((node, idx) => {
-        if (node.kind === 'text') return <span key={idx}>{node.val}</span>;
-        if (node.kind === 'bold') return <strong key={idx}>{node.val}</strong>;
+        if (node.kind === 'text') {
+          return <span key={idx}>{renderHighlightedSegment(node.val, highlight)}</span>;
+        }
+        if (node.kind === 'bold') {
+          return <strong key={idx}>{renderHighlightedSegment(node.val, highlight)}</strong>;
+        }
         if (node.kind === 'code') {
           return (
             <code key={idx} className="inline-code">

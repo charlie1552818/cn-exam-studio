@@ -1633,37 +1633,41 @@ export function MockExamBank({
 
   return (
     <section aria-label="真题与60套模拟试卷单题刷题与全库检索">
-      <div className="compact-header">
-        <div className="compact-header__row">
-          <div>
-            <h1 className="compact-header__title">广工真题与模拟题库</h1>
-            <p className="compact-header__sub">
-              24 道广工真题与必做题 + 4 套扩展专项题库 + 60 套模拟卷，支持防剧透刷题与原文直达。
-            </p>
+      <div className="ledger-strip">
+        <div>
+          <h1 className="ledger-strip__title">广工真题与模拟题库</h1>
+          <p className="ledger-strip__desc">
+            24 道广工真题与必做题 + 4 套扩展专项题库 + 60 套模拟卷，支持防剧透刷题、历史追踪与原文直达。
+          </p>
+        </div>
+        <div className="exam-stats" aria-label="统一题库刷题统计">
+          <div className="exam-stat">
+            <span className="exam-stat__val num">
+              {statsReady ? (
+                allQuestions.length.toLocaleString()
+              ) : (
+                <span className="skeleton-line" style={{ width: '56px', height: '18px', display: 'inline-block' }} />
+              )}
+            </span>
+            <span className="exam-stat__label">总题量</span>
           </div>
-          <div className="compact-header__stats" aria-label="统一题库刷题统计">
-            <span className="compact-stat">
-              总题量{' '}
+          <div className="exam-stat">
+            <span className="exam-stat__val num">{totalHistoryAttempts}</span>
+            <span className="exam-stat__label">历史作答</span>
+          </div>
+          <div className="exam-stat">
+            <span className="exam-stat__val num">{wrongUniqueCount}</span>
+            <span className="exam-stat__label">待重刷错题</span>
+          </div>
+          <div className="exam-stat">
+            <span className="exam-stat__val num">
               {statsReady ? (
-                <strong>{allQuestions.length.toLocaleString()}</strong>
+                `${doneUniqueCount}/${uniqueQuestions.length}`
               ) : (
-                <span className="skeleton-line" style={{ width: '48px', height: '14px', display: 'inline-block' }} />
+                <span className="skeleton-line" style={{ width: '64px', height: '18px', display: 'inline-block' }} />
               )}
             </span>
-            <span className="compact-stat">
-              历史作答 <strong>{totalHistoryAttempts}</strong>
-            </span>
-            <span className="compact-stat">
-              待重刷错题 <strong>{wrongUniqueCount}</strong>
-            </span>
-            <span className="compact-stat">
-              已刷覆盖{' '}
-              {statsReady ? (
-                <strong>{doneUniqueCount}/{uniqueQuestions.length}</strong>
-              ) : (
-                <span className="skeleton-line" style={{ width: '56px', height: '14px', display: 'inline-block' }} />
-              )}
-            </span>
+            <span className="exam-stat__label">已刷覆盖</span>
           </div>
         </div>
       </div>

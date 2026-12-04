@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BookOpen, Check, ChevronDown, Copy, X } from 'lucide-react';
 import type { TextbookLocator, VerbatimCitation } from '../types';
+import { RichInline } from './RichExamContent';
 
 export function HighlightedText({
   text,
@@ -178,7 +179,9 @@ export function VerbatimCitationBlock({
 }) {
   return (
     <div className="role-quote">
-      <strong className="role-quote__text">「{citation.quote}」</strong>
+      <p className="folio-text">
+        <RichInline text={`「${citation.quote}」`} />
+      </p>
       <LocatorBar
         locator={citation}
         compactParaOnly={compactParaOnly}

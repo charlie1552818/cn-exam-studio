@@ -59,81 +59,83 @@
   --display-weight: 700;
   --tracking-display: -0.015em;
 
-  /* Specimen Warm-Paper Palette — Light (米色压米色、直角无阴影、AA >= 4.5:1) */
+  /* Specimen Warm-Paper Monochrome Palette — Light (米色压米色、墨黑主色、直角无阴影、AA >= 4.5:1) */
   --color-canvas: #ECE4D2;
   --color-surface: #F5EFE2;
-  --color-surface-2: #E8DFCE;
-  --color-surface-3: #DFD4BF;
+  --color-surface-2: #E6DEC9;
+  --color-surface-3: #DBD1BA;
   --color-surface-translucent: rgba(245, 239, 226, 0.96);
   --color-border: #CFC3AD;
-  --color-border-strong: #A3967E;
+  --color-border-strong: #9E917A;
 
   --color-text: #1B1A17;
-  --color-text-2: #44413A;
-  --color-text-3: #5C574D;
+  --color-text-2: #444038;
+  --color-text-3: #5E584D;
 
-  --color-accent: #1E4DB7;
-  --color-accent-hover: #163C93;
-  --color-accent-pressed: #102D70;
-  --color-accent-soft: #E8EEF9;
-  --color-on-accent: #FAF8F3;
-  --color-focus: #1E4DB7;
+  /* Ink-Black Accent (zero blue) */
+  --color-accent: #1B1A17;
+  --color-accent-hover: #33302A;
+  --color-accent-pressed: #0E0D0B;
+  --color-accent-soft: #E3DAC6;
+  --color-on-accent: #F5EFE2;
+  --color-focus: #1B1A17;
 
-  /* Course-specific subtle logo tint (teal, AA >= 4.5:1) */
-  --color-course-badge: #115E59;
-  --color-course-badge-soft: #E0F2F1;
+  /* Archival Ink Logo Stamp */
+  --color-course-badge: #F5EFE2;
+  --color-course-badge-soft: #1B1A17;
 
-  --color-success: #2B6B46;
-  --color-success-soft: #E8F2EC;
-  --color-success-border: #B3D1BE;
+  /* Muted Archival Semantic Tints (for grading, warnings & answers only) */
+  --color-success: #275D3E;
+  --color-success-soft: #E5EFE6;
+  --color-success-border: #AFC9B4;
 
-  --color-error: #A83324;
-  --color-error-soft: #F7E8E5;
-  --color-error-border: #DFB6AE;
+  --color-error: #9E2E22;
+  --color-error-soft: #F5E5E0;
+  --color-error-border: #D6ACA4;
 
-  --color-warning: #8C560B;
-  --color-warning-soft: #F5EBD7;
-  --color-warning-border: #D9BE89;
+  --color-warning: #85510A;
+  --color-warning-soft: #F3E7CE;
+  --color-warning-border: #D1B47B;
 
-  --color-info: #1E4DB7;
-  --color-info-soft: #E8EEF9;
-  --color-info-border: #B8CBEF;
+  --color-info: #1B1A17;
+  --color-info-soft: #EFE8D7;
+  --color-info-border: #B5A88F;
 
   /* Textbook quote tokens */
-  --color-textbook-bg: #F3EAD4;
-  --color-textbook-border: #D2BC8E;
-  --color-textbook-mark: #EFD78E;
+  --color-textbook-bg: #EFE6D1;
+  --color-textbook-border: #CCBC99;
+  --color-textbook-mark: #E8CE82;
   --color-textbook-mark-ink: #1B1A17;
 
   /* Viewer & overlay tokens */
-  --color-light-canvas: #F8F5EE;
+  --color-light-canvas: #F5EFE2;
   --color-light-ink: #1B1A17;
-  --color-viewer-canvas: #E7E0D2;
+  --color-viewer-canvas: #E3DAC6;
   --color-scrim: rgba(27, 26, 23, 0.48);
 
-  /* File-type badges */
-  --color-ft-pdf-bg: #F7E8E5;
-  --color-ft-pdf-ink: #A83324;
-  --color-ft-ppt-bg: #F5EBD7;
-  --color-ft-ppt-ink: #8C560B;
-  --color-ft-docx-bg: #E8EEF9;
-  --color-ft-docx-ink: #1E4DB7;
-  --color-ft-img-bg: #E8F2EC;
-  --color-ft-img-ink: #2B6B46;
+  /* File-type badges (archival, zero blue) */
+  --color-ft-pdf-bg: #F5E5E0;
+  --color-ft-pdf-ink: #9E2E22;
+  --color-ft-ppt-bg: #F3E7CE;
+  --color-ft-ppt-ink: #85510A;
+  --color-ft-docx-bg: #E3DAC6;
+  --color-ft-docx-ink: #1B1A17;
+  --color-ft-img-bg: #E5EFE6;
+  --color-ft-img-ink: #275D3E;
 
-  /* Layer badge palette (beige-compatible, all >= 4.5:1) */
-  --layer-ch2-bg: #E8EEF9;
-  --layer-ch2-ink: #1E4DB7;
-  --layer-ch3-bg: #E8F2EC;
-  --layer-ch3-ink: #2B6B46;
-  --layer-ch4-bg: #EBE5D8;
+  /* Layer badge palette (archival earth & ink, zero blue, all >= 4.5:1) */
+  --layer-ch2-bg: #E6DEC9;
+  --layer-ch2-ink: #1B1A17;
+  --layer-ch3-bg: #E5EFE6;
+  --layer-ch3-ink: #275D3E;
+  --layer-ch4-bg: #DFD5BE;
   --layer-ch4-ink: #1B1A17;
-  --layer-ch5-bg: #F5EBD7;
-  --layer-ch5-ink: #8C560B;
-  --layer-ch6-bg: #F7E8E5;
-  --layer-ch6-ink: #A83324;
+  --layer-ch5-bg: #F3E7CE;
+  --layer-ch5-ink: #85510A;
+  --layer-ch6-bg: #F5E5E0;
+  --layer-ch6-ink: #9E2E22;
 
-  /* Legacy aliases mapped strictly onto DS Warm-Paper tokens */
+  /* Legacy aliases mapped strictly onto Warm-Paper Monochrome tokens */
   --color-paper: var(--color-canvas);
   --color-sheet: var(--color-surface);
   --color-sunken: var(--color-surface-2);
@@ -148,8 +150,8 @@
   --color-accent-well: var(--color-accent-soft);
   --color-vermilion: var(--color-accent);
   --color-vermilion-well: var(--color-accent-soft);
-  --color-derive-ink: var(--color-accent);
-  --color-derive-well: var(--color-accent-soft);
+  --color-derive-ink: var(--color-text);
+  --color-derive-well: #F2EBD9;
   --color-success-well: var(--color-success-soft);
   --color-warn-ink: var(--color-warning);
   --color-warn-well: var(--color-warning-soft);
@@ -198,44 +200,47 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Warm Archival Charcoal-Paper — Dark (直角无阴影) */
+  /* Warm Archival Charcoal-Paper — Dark (无蓝色、直角无阴影) */
   --color-canvas: #141311;
   --color-surface: #1C1A17;
   --color-surface-2: #24211D;
   --color-surface-3: #2E2A24;
   --color-surface-translucent: rgba(28, 26, 23, 0.94);
   --color-border: #38332B;
-  --color-border-strong: #544D41;
+  --color-border-strong: #574F43;
 
   --color-text: #F1ECE1;
   --color-text-2: #C8C0B0;
   --color-text-3: #A69E8F;
 
-  --color-accent: #7FA6F7;
-  --color-accent-hover: #6490F0;
-  --color-accent-pressed: #4A78E0;
-  --color-accent-soft: rgba(127, 166, 247, 0.14);
+  --color-accent: #F1ECE1;
+  --color-accent-hover: #DCD4C2;
+  --color-accent-pressed: #C8BFA9;
+  --color-accent-soft: rgba(241, 236, 225, 0.12);
   --color-on-accent: #141311;
-  --color-focus: #7FA6F7;
+  --color-focus: #F1ECE1;
 
-  --color-course-badge: #5CC88D;
-  --color-course-badge-soft: rgba(92, 200, 141, 0.14);
+  --color-course-badge: #141311;
+  --color-course-badge-soft: #F1ECE1;
 
-  --color-success: #5CC88D;
-  --color-success-soft: rgba(92, 200, 141, 0.14);
-  --color-success-border: rgba(92, 200, 141, 0.36);
+  --color-success: #62C791;
+  --color-success-soft: rgba(98, 199, 145, 0.14);
+  --color-success-border: rgba(98, 199, 145, 0.36);
 
-  --color-error: #F08072;
-  --color-error-soft: rgba(240, 128, 114, 0.14);
-  --color-error-border: rgba(240, 128, 114, 0.36);
+  --color-error: #F08475;
+  --color-error-soft: rgba(240, 132, 117, 0.14);
+  --color-error-border: rgba(240, 132, 117, 0.36);
 
   --color-warning: #EAB95A;
   --color-warning-soft: rgba(234, 185, 90, 0.14);
   --color-warning-border: rgba(234, 185, 90, 0.36);
 
-  --color-info: #7FA6F7;
-  --color-info-soft: rgba(127, 166, 247, 0.14);
-  --color-info-border: rgba(127, 166, 247, 0.34);
+  --color-info: #F1ECE1;
+  --color-info-soft: rgba(241, 236, 225, 0.08);
+  --color-info-border: #574F43;
+
+  --color-derive-ink: #F1ECE1;
+  --color-derive-well: rgba(241, 236, 225, 0.08);
 
   --color-textbook-bg: #272116;
   --color-textbook-border: #55472D;
@@ -245,24 +250,24 @@
   --color-viewer-canvas: #1A1815;
   --color-scrim: rgba(8, 7, 6, 0.72);
 
-  --color-ft-pdf-bg: rgba(240, 128, 114, 0.16);
+  --color-ft-pdf-bg: rgba(240, 132, 117, 0.16);
   --color-ft-pdf-ink: #F5A398;
   --color-ft-ppt-bg: rgba(234, 185, 90, 0.16);
   --color-ft-ppt-ink: #F2CB7E;
-  --color-ft-docx-bg: rgba(127, 166, 247, 0.16);
-  --color-ft-docx-ink: #A5C2FA;
-  --color-ft-img-bg: rgba(92, 200, 141, 0.16);
+  --color-ft-docx-bg: rgba(241, 236, 225, 0.12);
+  --color-ft-docx-ink: #F1ECE1;
+  --color-ft-img-bg: rgba(98, 199, 145, 0.16);
   --color-ft-img-ink: #84D9AA;
 
-  --layer-ch2-bg: rgba(127, 166, 247, 0.16);
-  --layer-ch2-ink: #A5C2FA;
-  --layer-ch3-bg: rgba(92, 200, 141, 0.16);
+  --layer-ch2-bg: rgba(241, 236, 225, 0.12);
+  --layer-ch2-ink: #F1ECE1;
+  --layer-ch3-bg: rgba(98, 199, 145, 0.16);
   --layer-ch3-ink: #84D9AA;
-  --layer-ch4-bg: rgba(241, 236, 225, 0.1);
+  --layer-ch4-bg: rgba(241, 236, 225, 0.08);
   --layer-ch4-ink: #F1ECE1;
   --layer-ch5-bg: rgba(234, 185, 90, 0.16);
   --layer-ch5-ink: #F2CB7E;
-  --layer-ch6-bg: rgba(240, 128, 114, 0.16);
+  --layer-ch6-bg: rgba(240, 132, 117, 0.16);
   --layer-ch6-ink: #F5A398;
 
   --shadow-xs: none;

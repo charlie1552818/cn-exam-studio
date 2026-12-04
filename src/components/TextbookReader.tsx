@@ -9,6 +9,7 @@ import type {
   Problem,
   UserAnnotationState,
 } from '../types';
+import { RichInline } from './RichExamContent';
 
 type ReaderSubTab = 'search' | 'ppt' | 'notesPdf' | 'notes';
 type PdfOpenTarget = Extract<ContextDrawerTarget, { kind: 'pdf' }>;
@@ -134,6 +135,21 @@ export function TextbookReader({
   const [notesPdfChapter, setNotesPdfChapter] = useState<string>('all');
   const [noteStatusFilter, setNoteStatusFilter] = useState<'all' | 'todo' | 'done'>('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [searchLimit, setSearchLimit] = useState(60);
+  const [pptLimit, setPptLimit] = useState(60);
+  const [notesLimit, setNotesLimit] = useState(60);
+
+  useEffect(() => {
+    setSearchLimit(60);
+  }, [query, docFilter]);
+
+  useEffect(() => {
+    setPptLimit(60);
+  }, [pptQuery, pptDocFilter]);
+
+  useEffect(() => {
+    setNotesLimit(60);
+  }, [notesPdfQuery, notesPdfDocFilter, notesPdfChapter]);
 
   const baseUrl = import.meta.env.BASE_URL;
 
@@ -199,10 +215,10 @@ export function TextbookReader({
     });
   }, [allNotes, noteStatusFilter]);
 
-  const searchResults = useMemo(() => {
+  const allSearchMatches = useMemo(() => {
     if (!corpus) return [];
     const q = query.trim().toLowerCase();
-    const filtered = corpus.filter((r) => {
+    return corpus.filter((r) => {
       if (docFilter !== 'all' && r.docFile !== docFilter) return false;
       if (!q) return true;
       return (
@@ -211,13 +227,17 @@ export function TextbookReader({
         r.subHeading.toLowerCase().includes(q)
       );
     });
-    return filtered.slice(0, 60);
   }, [corpus, query, docFilter]);
 
-  const pptResults = useMemo(() => {
+  const searchResults = useMemo(
+    () => allSearchMatches.slice(0, searchLimit),
+    [allSearchMatches, searchLimit],
+  );
+
+  const allPptMatches = useMemo(() => {
     if (!pptCorpus) return [];
     const q = pptQuery.trim().toLowerCase();
-    const filtered = pptCorpus.filter((r) => {
+    return pptCorpus.filter((r) => {
       if (pptDocFilter !== 'all' && r.docFile !== pptDocFilter) return false;
       if (!q) return true;
       return (
@@ -226,13 +246,17 @@ export function TextbookReader({
         r.chapter.toLowerCase().includes(q)
       );
     });
-    return filtered.slice(0, 60);
   }, [pptCorpus, pptQuery, pptDocFilter]);
 
-  const notesPdfResults = useMemo(() => {
+  const pptResults = useMemo(
+    () => allPptMatches.slice(0, pptLimit),
+    [allPptMatches, pptLimit],
+  );
+
+  const allNotesMatches = useMemo(() => {
     if (!notesCorpus) return [];
     const q = notesPdfQuery.trim().toLowerCase();
-    const filtered = notesCorpus.filter((r) => {
+    return notesCorpus.filter((r) => {
       if (notesPdfDocFilter !== 'all' && r.docKey !== notesPdfDocFilter) return false;
       if (notesPdfChapter !== 'all' && r.chapterId !== notesPdfChapter) return false;
       if (!q) return true;
@@ -242,8 +266,12 @@ export function TextbookReader({
         r.chapter.toLowerCase().includes(q)
       );
     });
-    return filtered.slice(0, 60);
   }, [notesCorpus, notesPdfQuery, notesPdfDocFilter, notesPdfChapter]);
+
+  const notesPdfResults = useMemo(
+    () => allNotesMatches.slice(0, notesLimit),
+    [allNotesMatches, notesLimit],
+  );
 
   const handleCopyPrefix = async (id: string, prefix: string) => {
     try {
@@ -414,8 +442,8 @@ export function TextbookReader({
             <div>
               <p className="diagram-caption" style={{ marginBottom: 'var(--space-sm)' }}>
                 {query.trim()
-                  ? `找到相关段落（最多展示前 60 条，当前显示 ${searchResults.length} 条）。点击「复制段首」可直接去 Word Ctrl+F 精准跳页。`
-                  : '当前展示文件前 60 段预览，输入任意关键词即可全书秒搜定位。'}
+                  ? `共命中 ${allSearchMatches.length.toLocaleString()} 条相关段落，当前显示前 ${searchResults.length} 条。点击「复制段首」可直接去 Word Ctrl+F 精准跳页。`
+                  : `当前展示文件前 ${searchResults.length} / ${allSearchMatches.length.toLocaleString()} 段预览，输入任意关键词即可全书秒搜定位。`}
               </p>
 
               {!query.trim() ? (
@@ -429,8 +457,8 @@ export function TextbookReader({
                             <span style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)', color: 'var(--color-muted)', flexShrink: 0, minWidth: '72px' }}>
                               {rec.page || '—'} · ¶{rec.paraIndex}
                             </span>
-                            <p style={{ margin: 0, fontFamily: isFigureDesc ? 'var(--font-sans)' : 'var(--font-display)', fontSize: isFigureDesc ? 'var(--text-xs)' : 'var(--text-md)', lineHeight: 1.85 }}>
-                              {rec.text}
+                            <p style={{ margin: 0, fontFamily: isFigureDesc ? 'var(--font-sans)' : 'var(--font-serif)', fontSize: isFigureDesc ? 'var(--text-xs)' : 'var(--text-md)', lineHeight: 1.85 }}>
+                              <RichInline text={rec.text} />
                             </p>
                           </div>
                           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2xs)', flexShrink: 0 }}>
@@ -462,7 +490,9 @@ export function TextbookReader({
                   const isFigureDesc = /^[（(].*[）)]$/.test(rec.text.trim());
                   return (
                     <article key={rec.id} className="reader-result role-quote">
-                      <p className={isFigureDesc ? 'reader-figure-note' : 'reader-result__text'}>{rec.text}</p>
+                      <p className={isFigureDesc ? 'reader-figure-note' : 'folio-text'}>
+                        <RichInline text={rec.text} highlight={query.trim()} />
+                      </p>
                       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-xs)', marginTop: 'var(--space-xs)' }}>
                         <span className="cite-chip" style={{ cursor: 'default' }}>
                           {rec.chapter} · {rec.section || '本章导言'} · {rec.page || '—'} · ¶{rec.paraIndex}
@@ -493,6 +523,18 @@ export function TextbookReader({
                     </article>
                   );
                 })
+              )}
+
+              {searchResults.length < allSearchMatches.length && (
+                <div style={{ display: 'flex', justifyContent: 'center', marginTop: 'var(--space-md)' }}>
+                  <button
+                    type="button"
+                    className="btn btn--secondary"
+                    onClick={() => setSearchLimit((n) => n + 60)}
+                  >
+                    加载更多（剩余 {(allSearchMatches.length - searchResults.length).toLocaleString()} 条）
+                  </button>
+                </div>
               )}
             </div>
           )}
@@ -584,8 +626,8 @@ export function TextbookReader({
             <div>
               <p className="diagram-caption" style={{ marginBottom: 'var(--space-sm)' }}>
                 {pptQuery.trim()
-                  ? `在全部 23 份 PPT 与大纲中命中相关页（最多显示前 60 条，当前 ${pptResults.length} 条）。点击「查看原版幻灯片」可直接在站内渲染高清原页并翻页。`
-                  : '当前展示前 60 页课件预览，支持在全部 23 份 PPT（赖粤班 01~06 + 总复习、第 1~9 章补充课件、谢希仁 6/8 版课件）中精准检索与站内翻页。'}
+                  ? `在全部 23 份 PPT 与大纲中共命中 ${allPptMatches.length.toLocaleString()} 页，当前显示前 ${pptResults.length} 页。点击「查看原版幻灯片」可直接在站内渲染高清原页并翻页。`
+                  : `当前展示前 ${pptResults.length} / ${allPptMatches.length.toLocaleString()} 页课件预览，支持在全部 23 份 PPT 中精准检索与站内翻页。`}
               </p>
 
               {pptResults.map((rec) => (
@@ -617,9 +659,23 @@ export function TextbookReader({
                       下载原件
                     </a>
                   </div>
-                  <p className="reader-result__text ppt-result__body">{rec.text}</p>
+                  <p className="reader-result__text ppt-result__body">
+                    <RichInline text={rec.text} highlight={pptQuery.trim() || undefined} />
+                  </p>
                 </article>
               ))}
+
+              {pptResults.length < allPptMatches.length && (
+                <div style={{ display: 'flex', justifyContent: 'center', marginTop: 'var(--space-md)' }}>
+                  <button
+                    type="button"
+                    className="btn btn--secondary"
+                    onClick={() => setPptLimit((n) => n + 60)}
+                  >
+                    加载更多（剩余 {(allPptMatches.length - pptResults.length).toLocaleString()} 页）
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -721,8 +777,8 @@ export function TextbookReader({
             <div>
               <p className="diagram-caption" style={{ marginBottom: 'var(--space-sm)' }}>
                 {notesPdfQuery.trim()
-                  ? `命中相关笔记/讲义页面（最多显示前 60 条，当前 ${notesPdfResults.length} 条）。点击「查看原版该页」可直接打开高清 PDF 页面与配图。`
-                  : '当前展示前 60 页笔记与讲义索引，支持按关键词或章节秒搜并直达原版 PDF 该页。'}
+                  ? `共命中 ${allNotesMatches.length.toLocaleString()} 页笔记/讲义，当前显示前 ${notesPdfResults.length} 页。点击「查看原版该页」可直接打开高清 PDF 页面与配图。`
+                  : `当前展示前 ${notesPdfResults.length} / ${allNotesMatches.length.toLocaleString()} 页笔记与讲义索引，支持按关键词或章节秒搜并直达原版 PDF 该页。`}
               </p>
 
               {notesPdfResults.map((rec) => (
@@ -764,11 +820,25 @@ export function TextbookReader({
                     </a>
                   </div>
                   <p className="reader-result__text ppt-result__body">
-                    {rec.text.slice(0, 420)}
-                    {rec.text.length > 420 ? '……' : ''}
+                    <RichInline
+                      text={`${rec.text.slice(0, 420)}${rec.text.length > 420 ? '……' : ''}`}
+                      highlight={notesPdfQuery.trim() || undefined}
+                    />
                   </p>
                 </article>
               ))}
+
+              {notesPdfResults.length < allNotesMatches.length && (
+                <div style={{ display: 'flex', justifyContent: 'center', marginTop: 'var(--space-md)' }}>
+                  <button
+                    type="button"
+                    className="btn btn--secondary"
+                    onClick={() => setNotesLimit((n) => n + 60)}
+                  >
+                    加载更多（剩余 {(allNotesMatches.length - notesPdfResults.length).toLocaleString()} 页）
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>

@@ -24,7 +24,7 @@
         "detail": "每题 6 分，共 24 分"
       }
     ],
-    "verifiedQuotesCount": 176,
+    "verifiedQuotesCount": 195,
     "wordParagraphsIndexed": 4471,
     "ch6SlidesIndexed": 304
   },
@@ -155,6 +155,20 @@
           "fullText": "(2) 核心部分  由大量网络和连接这些网络的路由器组成。这部分是为边缘部分提供服务的（提供连通性和交换）。",
           "highlight": "由大量网络和连接这些网络的路由器组成。这部分是为边缘部分提供服务的（提供连通性和交换）。",
           "marginNote": "【核心部分】关键设备是路由器，核心任务是存储转发分组交换（高效、灵活、迅速、可靠；缺点是排队时延与首部开销）。"
+        },
+        {
+          "corpusId": "Ch1-3-P318",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+          "paraIndex": 318,
+          "chapter": "第1章 概述",
+          "section": "1.5 计算机网络的类别",
+          "subHeading": "1. 按照网络的作用范围进行分类",
+          "page": "P18",
+          "searchPrefix": "(3) 局域网 LAN (Local Area ",
+          "fullText": "(3) 局域网 LAN (Local Area Network)  局域网一般用微型计算机或工作站通过高速通信线路相连（速率通常在 10 Mbit/s 以上），但地理上则局限在较小的范围（如 1 km 左右）。在局域网发展的初期，一个学校或工厂往往只拥有一个局域网，但现在局域网已被非常广泛地使用，学校或企业大都拥有许多互连的局域网（这样的网络常称为校园网或企业网）。我们将在第 3 章 3.3 至 3.5 节详细讨论局域网。",
+          "highlight": "地理上则局限在较小的范围（如 1 km 左右）",
+          "marginNote": "【四类网络地理标尺】PAN（个人电子设备，≈10 m）< LAN（办公室/一栋大楼/校园，≈1 km）< MAN（街区/城市，5～50 km）< WAN（跨省跨国，几十～几千 km）。考题写“一座大楼内”必选 LAN。"
         }
       ],
       "linkedProblems": [
@@ -250,7 +264,8 @@
       ],
       "linkedProblems": [
         "exam-a-calc1",
-        "ppt-mcq-01"
+        "ppt-mcq-01",
+        "tb-calc-t101"
       ]
     },
     {
@@ -323,6 +338,20 @@
           "fullText": ">  * 左侧协议数据单元（各层数据的单位）：自上而下依次对应为 应用层：报文、传输层：用户数据报/报文段、网络层：分组、数据链路层：帧、物理层：比特。",
           "highlight": "应用层：报文、传输层：用户数据报/报文段、网络层：分组、数据链路层：帧、物理层：比特。",
           "marginNote": "【封装顺序秒杀】从上到下：数据(报文) → 数据段(报文段) → 数据包(分组) → 数据帧(帧) → 比特流！解封正好相反。"
+        },
+        {
+          "corpusId": "Ch1-3-P559",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+          "paraIndex": 559,
+          "chapter": "第1章 概述",
+          "section": "1.7 计算机网络体系结构",
+          "subHeading": "(5) 物理层(physical layer)",
+          "page": "P30",
+          "searchPrefix": "图 1-17 的左边标注了各对等层之间传送的数据",
+          "fullText": "图 1-17 的左边标注了各对等层之间传送的数据所使用的单位名称。但有时也可以称为该层的协议数据单元 PDU (Protocol Data Unit)。",
+          "highlight": "协议数据单元 PDU (Protocol Data Unit)",
+          "marginNote": "【五层 PDU 口诀（自上而下）】应报 → 传段/用户数据报 → 网分组(IP数据报) → 链帧 → 物比特流。特别防坑：“字节”不是任何一层的 PDU（TCP 虽面向字节流，但传送的 PDU 仍是报文段，见 P199）。"
         }
       ],
       "linkedProblems": [
@@ -605,6 +634,34 @@
           "fullText": "* 通信场景三（跨 VLAN 通信）：若主机 A（属 VLAN-10）向主机 C（属 VLAN-20）发送数据帧，即便两者连在同一台交换机上，由于处于不同的逻辑网络（广播域），数据链路层的普通以太网交换机无法直接转发，必须依靠网络层的路由器进行路由转发。部分以太网交换机内部集成了专用的硬件转发芯片模块，可在交换机内部直接实现第 3 层的路由转发功能（因基于硬件实现，其转发 IP 分组的速率高于传统路由器），此类设备称为第 3 层交换机（或 L3/L2 交换机）。配备第 3 层交换机后，分处不同交换机及不同 VLAN 的 A 和 F 无需经过外部独立路由器即可通信。",
           "highlight": "可在交换机内部直接实现第 3 层的路由转发功能（因基于硬件实现，其转发 IP 分组的速率高于传统路由器），此类设备称为第 3 层交换机",
           "marginNote": "【综合题设备选型金律】①连接外网/异构网络入口→路由器（Router）；②校园网核心汇聚、多网段/多楼宇高速互通→三层交换机；③楼层终端接入→二层交换机！"
+        },
+        {
+          "corpusId": "Ch1-3-P1349",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+          "paraIndex": 1349,
+          "chapter": "第3章 数据链路层",
+          "section": "3.3 以太网",
+          "subHeading": "2. 适配器的作用",
+          "page": "P67",
+          "searchPrefix": "适配器在接收和发送各种帧时，不使用计算机的 CP",
+          "fullText": "适配器在接收和发送各种帧时，不使用计算机的 CPU。这时计算机的 CPU 可处理其他任务。当适配器收到有差错的帧时，就丢弃这个帧而不必通知计算机。当适配器收到正确的帧时，就使用中断来通知计算机，抽取出帧的数据部分，交付协议栈中的网络层。当计算机要发送 IP 数据报时，就由协议栈把 IP 数据报向下交给适配器，组装成帧后发送到局域网。图 3-15 显示了适配器的作用。请特别注意，计算机的硬件地址或 MAC 地址（在本章的 3.3.4 节讨论），就在适配器的 ROM 中，由数据链路层使用；而计算机的软件地址——IP 地址（在第 4 章 4.1.4 节讨论），则在计算机的存储器中，由应用层、传输层和网络层使用。",
+          "highlight": "适配器在接收和发送各种帧时，不使用计算机的 CPU",
+          "marginNote": "【地址存储载体对照（图 3-15）】MAC 地址（硬件/物理地址）固化在网络适配器（即网卡）的 ROM 中；IP 地址（软件/逻辑地址）存放在计算机内存中；ARP 高速缓存仅临时存放本网 IP→MAC 动态映射表。"
+        },
+        {
+          "corpusId": "Ch1-3-P1362",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+          "paraIndex": 1362,
+          "chapter": "第3章 数据链路层",
+          "section": "3.3 以太网",
+          "subHeading": "2. 适配器的作用",
+          "page": "P68",
+          "searchPrefix": "总线的特点是：当一台计算机发送数据时，总线上的所",
+          "fullText": "总线的特点是：当一台计算机发送数据时，总线上的所有计算机都能检测到这个数据。这种就是广播通信方式。为了在总线上实现一对一的通信，可以使每一台计算机的适配器都拥有一个与其他适配器不同的地址。在发送数据帧时，在帧首部写明接收站的地址。现在的电子技术可以很容易做到：仅当数据帧中的目的地址与适配器 ROM 中事先存放的硬件地址一致时，该适配器才能接收这个数据帧。适配器对不是发送给自己的数据帧就丢弃。这样，具有广播性质的总线上就实现了一对一的通信。",
+          "highlight": "当一台计算机发送数据时，总线上的所有计算机都能检测到这个数据。这种就是广播通信方式。",
+          "marginNote": "【传统总线以太网四大判断锚点】① 广播方式发送（全网检测到，网卡按目的 MAC 过滤）；② 半双工、同一时刻仅 1 站发、单站不可同时收发；③ 所有节点持续载波监听；④ 分布式随机接入、无集中控制中心。"
         }
       ],
       "linkedProblems": [
@@ -683,6 +740,20 @@
           "fullText": "请注意，ARP 用于解决同一个局域网上的主机或路由器的 IP 地址和 MAC 地址的映射问题。例如，在图 4-17 中，主机 H1 可以用 ARP 找到在同一局域网上的主机 H2 的 MAC 地址。如果主机 H1 要和不在同一局域网上的主机 H3 通信，那么 H1 并不需要知道 H3 的 MAC 地址。H1 需要知道的是 H3 的 IP 地址，然后借助路由器，把数据报转发到 H3。主机 H1 先把数据报发送给路由器 R1，再转发给 R2，最后 R2 使用 ARP 找到主机 H3 的 MAC 地址，把数据报交付给同一个局域网上的主机 H3。当然，主机 H1 必须用 ARP 找到路由器 R1 的 MAC 地址，而 R1 也必须用 ARP 找到路由器 R2 的 MAC 地址。",
           "highlight": "请注意，ARP 用于解决同一个局域网上的主机或路由器的 IP 地址和 MAC 地址的映射问题。",
           "marginNote": "【ARP 铁律】ARP 请求广播、ARP 响应单播，且只在本局域网内工作（不跨路由器）！跨网通信时用 ARP 查“本网默认网关/下一跳路由器”的 MAC。"
+        },
+        {
+          "corpusId": "Ch4_Part1-P312",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch4_Part1.docx",
+          "paraIndex": 312,
+          "chapter": "第4章 网络层",
+          "section": "4.1 互联网协议 IP",
+          "subHeading": "(2) 路由器中的转发表是怎样得出的？",
+          "page": "P104-105",
+          "searchPrefix": "当主机 A 要向本局域网上的某台主机 B 发送 ",
+          "fullText": "当主机 A 要向本局域网上的某台主机 B 发送 IP 数据报时，就先在其 ARP 高速缓存中查看有无主机 B 的 IP 地址。如有，就在 ARP 高速缓存中查出主机 B 的 MAC 地址。如没有，主机 A 就自动运行 ARP，然后按以下步骤找出主机 B 的 MAC 地址。",
+          "highlight": "就先在其 ARP 高速缓存中查看有无主机 B 的 IP 地址",
+          "marginNote": "【启动 ARP 请求两大充要条件】① 动作 = 发送数据（接收数据时只需网卡比对目的 MAC，不发 ARP）；② 状态 = ARP 高速缓存中“没有”目的 IP→MAC 映射（表中已有则直接查表封装帧，无需广播 ARP 请求）。"
         }
       ],
       "linkedProblems": [
@@ -761,6 +832,34 @@
           "fullText": "综上所述，可归纳出分组转发算法如下（假定转发表按目的网络前缀的长短前后排列，把前缀长的放在前面）：",
           "highlight": "综上所述，可归纳出分组转发算法如下（假定转发表按目的网络前缀的长短前后排列，把前缀长的放在前面）：",
           "marginNote": "【最长前缀匹配铁律】多条路由都匹配时，选“/后面数字最大”的那一条！主机路由 /32 优先级最高，默认路由 0.0.0.0/0 优先级最低（垫底）。"
+        },
+        {
+          "corpusId": "Ch4_Part1-P149",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch4_Part1.docx",
+          "paraIndex": 149,
+          "chapter": "第4章 网络层",
+          "section": "4.1 互联网协议 IP",
+          "subHeading": "2. 分类的 IP 地址",
+          "page": "P95-98",
+          "searchPrefix": "表 4-2 给出了一般不指派的特殊 IP 地址，",
+          "fullText": "表 4-2 给出了一般不指派的特殊 IP 地址，这些地址只能在特定情况下使用。",
+          "highlight": "一般不指派的特殊 IP 地址",
+          "marginNote": "【合法公网主机 IP 四步排雷（表 4-2 & 表 4-4）】① 四段均在 0～255（超 255 必错）；② 首字节属 A(1~126)/B(128~191)/C(192~223)（排除 0、127、≥224 多播/保留）；③ 主机号不能全 0（网络地址）也不能全 1（如 C 类 .255 广播）；④ 排除不能接入公网的私有块（10/8、172.16/12、192.168/16、169.254/16）。"
+        },
+        {
+          "corpusId": "Ch4_Part1-P249",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch4_Part1.docx",
+          "paraIndex": 249,
+          "chapter": "第4章 网络层",
+          "section": "4.1 互联网协议 IP",
+          "subHeading": "4. IP 地址的特点",
+          "page": "P101-103",
+          "searchPrefix": "(3) 按照互联网的观点，一个网络（或子网）是指",
+          "fullText": "(3) 按照互联网的观点，一个网络（或子网）是指具有相同网络前缀的主机的集合，因此，用转发器或交换机连接起来的若干个局域网仍为一个网络，因为这些局域网都具有同样的网络前缀。具有不同网络前缀的局域网必须使用路由器进行互连。",
+          "highlight": "一个网络（或子网）是指具有相同网络前缀的主机的集合",
+          "marginNote": "【子网与跨网通信速算卡】①“所在网络/子网地址/驻留子网”全部 = IP & 掩码；② 问“必须经路由器或三层交换机通信” ⇔ 找唯一与基准主机子网地址不同的选项；③ 常用末字节掩码块大小：.0(256) / .128(128) / .192(64) / .224(32)；需划 N 个子网则取最小 k 使 2^k ≥ N。"
         }
       ],
       "linkedProblems": [
@@ -885,6 +984,34 @@
           "fullText": "IPv4 向 IPv6 过渡的基本方法包括部署双协议栈网络、建立协议隧道以及在 IPv4 和 IPv6 之间进行协议转换。在实际的 IPv6 部署中，这几种过渡方法都有可能用到。",
           "highlight": "IPv4 向 IPv6 过渡的基本方法包括部署双协议栈网络、建立协议隧道以及在 IPv4 和 IPv6 之间进行协议转换。",
           "marginNote": "【IPv6 过渡策略】①双协议栈（同时装 IPv4/IPv6）；②隧道技术（将 IPv6 数据报封装在 IPv4 数据报数据部分穿越 IPv4 网络）；③协议转换。"
+        },
+        {
+          "corpusId": "Ch4_Part1-P1544",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch4_Part1.docx",
+          "paraIndex": 1544,
+          "chapter": "第4章",
+          "section": "4.7 路由器的构成",
+          "subHeading": "4.7 路由器的构成",
+          "page": "P152",
+          "searchPrefix": "请注意：“转发”和“路由”不同。“转发”是路由器",
+          "fullText": "请注意：“转发”和“路由”不同。“转发”是路由器把收到的 IP 数据报根据转发表从路由器合适的端口转发出去。“转发”的动作仅涉及一台路由器。但“路由”则涉及许多路由器，路由表是许多路由器共同协同工作的结果。这些路由器按照共同采用的路由协议，获得整个网络的拓扑变化情况，因而能够动态地生成路由，并由此构造出路由表。路由表一般包含路由器所知道的一部分网络拓扑信息，以及到达这些网络的最佳路径或下一跳信息。而转发表是从路由表导出的。转发表必须包含完成转发功能所必需的信息。这就是说，在转发表的每一行必须包含要到达的目的网络应从路由器的哪一个输出端口转发，以及下一跳的地址。把转发表和路由表用不同的数据结构实现会带来一些好处，这是因为转发表在进行转发分组时，应当使查找转发过程最优化，但路由表则需要对网络拓扑变化的响应和更新最优化。路由表都是用软件实现的，",
+          "highlight": "“转发”和“路由”不同",
+          "marginNote": "【三层四表防混对照】① 网络层路由器转发分组 → IP 路由表（讨论原理时转发表与路由表通称路由表）；② 数据链路层交换机转帧 → MAC 地址表（帧交换表）；③ 本网 IP 解析 MAC → ARP 高速缓存；④ 传输层交付应用进程 → 16 位端口号。"
+        },
+        {
+          "corpusId": "Ch4_Part1-P1275",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch4_Part1.docx",
+          "paraIndex": 1275,
+          "chapter": "第4章",
+          "section": "4.6 互联网的路由协议",
+          "subHeading": "1. 协议 OSPF 的主要特点",
+          "page": "P141",
+          "searchPrefix": "OSPF 协议是一种链路状态(link-stat",
+          "fullText": "OSPF 协议是一种链路状态(link-state)路由协议，其工作原理概述是每台路由器设法知道与其相邻的路由器的链路状态，并将此信息扩散到整个自治系统的所有路由器。每台路由器据此构建出全网拓扑图（所有路由器的全网拓扑图是完全相同的），利用最短路径优先算法 SPF（即 Dijkstra 算法），计算从自身到所有目的地的最优路由路径和最优路由表。",
+          "highlight": "OSPF 协议是一种链路状态(link-state)路由协议",
+          "marginNote": "【RIP vs OSPF 三行速背】① 类别：二者均为动态（自适应）内部网关协议 IGP（非静态路由）；② 算法：RIP=距离向量（跳数上限 15，16 不可达） vs OSPF=链路状态（SPF/Dijkstra，洪泛 LSA）；③ 规模：RIP 仅适合小型动态网 vs OSPF 支持区域分层、收敛快，适合大型动态网。"
         }
       ],
       "linkedProblems": [
@@ -990,6 +1117,20 @@
           "fullText": "（3）确认号 占 32 位，是期望收到对方下一个报文段的第 1 个数据字节的序号。例如，B 正确收到了 A 发送过来的报文段，其序号字段值是 501，而数据长度是 200 字节（这表明数据",
           "highlight": "（3）确认号 占 32 位，是期望收到对方下一个报文段的第 1 个数据字节的序号。",
           "marginNote": "【TCP 首部高频字段】序号=本段第1字节号；确认号=N 表示 N-1 及以前全收到、期望下次从 N 开始；数据偏移(4位,单位4B,最大60B)；SYN/ACK/FIN/RST；窗口(自己的接收窗口 rwnd)。"
+        },
+        {
+          "corpusId": "Ch5-P69",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch5.docx",
+          "paraIndex": 69,
+          "chapter": "第5章 传输层",
+          "section": "5.1.2 传输层的两个主要协议",
+          "subHeading": "5.1.2 传输层的两个主要协议",
+          "page": "P187",
+          "searchPrefix": "表 5-1 给出了一些应用和应用层协议主要使用的",
+          "fullText": "表 5-1 给出了一些应用和应用层协议主要使用的传输层协议（UDP 或 TCP）。",
+          "highlight": "主要使用的传输层协议（UDP 或 TCP）",
+          "marginNote": "【SNMP vs SMTP 形近缩写防混（表 5-1 & 05.pptx S25）】SMTP（Simple Mail Transfer Protocol，电子邮件发送，TCP 25）与 SNMP（Simple Network Management Protocol，远程管理网络设备，UDP 161/162）仅差一个字母 N，考题极爱并列挖坑！"
         }
       ],
       "linkedProblems": [
@@ -1282,6 +1423,48 @@
           "fullText": "6.8.2  几种常用的系统调用\n1. 连接建立阶段\n当套接字被创建后，它的端口号和 IP 地址都是空的，因此应用进程要调用 bind（绑定）来指明套接字的本地地址。在服务器端调用 bind 时就是把熟知端口号和本地IP地址填写到已创建的套接字中。这就叫做把本地地址绑定到套接字。\n服务器在调用 bind 后，还必须调用 listen（收听）把套接字设置为被动方式，以便随时接受客户的服务请求。UDP 服务器由于只提供无连接服务，不使用 listen 系统调用。\n服务器紧接着就调用 accept（接受），以便把远地客户进程发来的连接请求提取出来。系统调用 accept 的一个变量就是要指明从哪一个套接字发起的连接。",
           "highlight": "当套接字被创建后，它的端口号和 IP 地址都是空的，因此应用进程要调用 bind（绑定）来指明套接字的本地地址。",
           "marginNote": "【大纲压轴考点：系统调用】服务器顺序：socket(建套接字) → bind(绑熟知端口+本地IP) → listen(设被动收听，UDP无) → accept(提取连接请求)；客户端：socket → connect(发连接请求)。"
+        },
+        {
+          "corpusId": "06-S9",
+          "sourceKind": "ch6_ppt",
+          "docFile": "06.pptx",
+          "paraIndex": 9,
+          "chapter": "第6章 应用层",
+          "section": "Slide 9",
+          "subHeading": "顶级域名 TLD (Top Level Domain)",
+          "page": "第9页",
+          "searchPrefix": "顶级域名 TLD (Top Level Do",
+          "fullText": "顶级域名 TLD (Top Level Domain)\n(2) 通用顶级域名 gTLD\n\t最早的顶级域名是：\n\t.com\t（公司和企业）\n\t.net\t（网络服务机构）\n\t.org\t（非赢利性组织）\n\t.edu\t（美国专用的教育机构）\n\t.gov\t（美国专用的政府部门）\n\t.mil\t（美国专用的军事部门）\n\t.int\t（国际组织）",
+          "highlight": "通用顶级域名 gTLD",
+          "marginNote": "【常见六大机构顶级域名速记】.edu（大学/教育机构）、.com（商业公司/企业）、.gov（政府部门）、.org（非营利性组织）、.net（网络服务机构）、.mil（军事部门）。"
+        },
+        {
+          "corpusId": "06-S57",
+          "sourceKind": "ch6_ppt",
+          "docFile": "06.pptx",
+          "paraIndex": 57,
+          "chapter": "第6章 应用层",
+          "section": "Slide 57",
+          "subHeading": "URL 的一般形式",
+          "page": "第57页",
+          "searchPrefix": "URL 的一般形式",
+          "fullText": "URL 的一般形式\n由以冒号隔开的两大部分组成，并且在 URL 中的字符对大写或小写没有要求。\nURL 的一般形式是：\n<协议>://<主机>:<端口>/<路径>",
+          "highlight": "<协议>://<主机>:<端口>/<路径>",
+          "marginNote": "【Web 地址栏 / URL 三个省与不省】① http:// 可省（浏览器自动补）；② 默认主页 index.html 可省（服务器自动返回）；③ 仅当端口为 HTTP 默认 80 时端口才可省，非 80 端口（如 8080）必须用英文冒号写出 :8080（写 //8080 必错）。"
+        },
+        {
+          "corpusId": "06-S141",
+          "sourceKind": "ch6_ppt",
+          "docFile": "06.pptx",
+          "paraIndex": 141,
+          "chapter": "第6章 应用层",
+          "section": "Slide 141",
+          "subHeading": "电子邮件地址的格式",
+          "page": "第141页",
+          "searchPrefix": "电子邮件地址的格式",
+          "fullText": "电子邮件地址的格式\nTCP/IP 体系的电子邮件系统规定电子邮件地址的格式如下：\n \t 收件人邮箱名@邮箱所在主机的域名      (6-1)\n符号“@”读作“at”，表示“在”的意思。 \n例如电子邮件地址 xiexiren@tsinghua.org.cn",
+          "highlight": "收件人邮箱名@邮箱所在主机的域名",
+          "marginNote": "【E-mail 地址标准格式】用户名@邮件服务器域名（左人右服，中间必须是 @ 读作 at，切忌左右写反或误用 %，如 leedy168@126.com）。"
         }
       ],
       "linkedProblems": [
@@ -5082,6 +5265,189 @@
           "note": "【第 (4) 问红牌防坑】第 1 段（seq=70）丢了，就算第 2 段到了，B 发回的 ack 必须是 70（告诉 A：70 之前的全收到了，我现在等 70）！"
         }
       ]
+    },
+    {
+      "id": "tb-calc-t101",
+      "chapterId": "ch1",
+      "sourceBadge": "教材习题 T1-01 · 模拟试卷 01 第 3 题（高含金量必做）",
+      "type": "calculation",
+      "typeLabel": "计算题",
+      "pptRef": "01.pptx S50–S55 · 教材 1.3.2 & 1.6.1 节 P15 / P20–21 / P35 T1-01",
+      "title": "电路交换与分组交换总时延定量比较（教材习题 T1-01）",
+      "stem": "已知要发送的报文共 x (bit)。从源节点到目的节点共经过 k 段链路，每段链路的传播时延（原题亦写作传输时延）为 d (s)，数据率为 b (bit/s)。在电路交换中，电路的建立时延为 s (s)。在分组交换中，分组长度为 p (bit)，且各节点的排队等待时间、处理时延和分组首部开销均忽略不计。\n请问在什么样的条件下，分组交换的时延比电路交换的时延小？",
+      "triggers": [
+        {
+          "stemClause": "电路的建立时延为 s … 分组长度为 p … 分组交换的时延比电路交换的时延小",
+          "knowledgePoint": "三种交换方式时间轴对比（图 1-11）：电路交换建连直通 vs 分组交换流水线存储转发",
+          "why": "同时给出建立时间 s、分组长 p、链路数 k 与链路时延 d，直接指向教材 1.3.2 节图 1-11 的两张时序图对比，将时间轴翻译成代数式即可求解。",
+          "locator": {
+            "corpusId": "Ch1-3-P253",
+            "sourceKind": "word_textbook",
+            "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+            "paraIndex": 253,
+            "chapter": "第1章 概述",
+            "section": "1.3 互联网的组成",
+            "subHeading": "2. 分组交换的主要特点",
+            "page": "P15",
+            "searchPrefix": "图 1-11 显示了电路交换、报文交换和分组交换"
+          }
+        },
+        {
+          "stemClause": "共经过 k 段链路，每段链路的传播时延为 d，数据率为 b",
+          "knowledgePoint": "总时延构成：发送时延 L/b + 传播时延 kd + 中间节点存储转发流水线增量 (k-1)p/b",
+          "why": "k 段串联链路中间恰好有 (k-1) 个交换节点；每个中间节点对最后一个分组都额外产生一次单分组发送时延 p/b。",
+          "locator": {
+            "corpusId": "Ch1-3-P354",
+            "sourceKind": "word_textbook",
+            "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+            "paraIndex": 354,
+            "chapter": "第1章 概述",
+            "section": "1.6 计算机网络的性能",
+            "subHeading": "4. 时延",
+            "page": "P20",
+            "searchPrefix": "(1) 发送时延  发送时延(transmiss"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "kind": "textbook",
+          "title": "第 1 步：写出电路交换总时延 T_电路（建连 s + 整报发送 x/b + k 段传播 kd）",
+          "citations": [
+            {
+              "corpusId": "Ch1-3-P187",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+              "paraIndex": 187,
+              "chapter": "第1章 概述",
+              "section": "1.3 互联网的组成",
+              "subHeading": "1. 电路交换的主要特点",
+              "page": "P11",
+              "searchPrefix": "从通信资源的分配角度来看，交换(switchin",
+              "fullText": "从通信资源的分配角度来看，交换(switching)就是按照某种方式动态地分配传输线路的资源。在使用电路交换打电话之前，必须先拨号请求建立连接。当被叫用户摘机后，通话的双方就建立了一条连接，也就是一条临时的物理通路。这条连接保证了双方通话时所需的通信资源。",
+              "quote": "从通信资源的分配角度来看，交换(switching)就是按照某种方式动态地分配传输线路的资源。在使用电路交换打电话之前，必须先拨号请求建立连接。当被叫用户摘机后，通话的双方就建立了一条连接，也就是一条临时的物理通路。这条连接保证了双方通话时所需的通信资源。"
+            },
+            {
+              "corpusId": "Ch1-3-P354",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+              "paraIndex": 354,
+              "chapter": "第1章 概述",
+              "section": "1.6 计算机网络的性能",
+              "subHeading": "4. 时延",
+              "page": "P20",
+              "searchPrefix": "(1) 发送时延  发送时延(transmiss",
+              "fullText": "(1) 发送时延  发送时延(transmission delay)是主机或路由器发送数据帧所需要的时间，也就是从发送数据帧的第一个比特算起，到该帧的最后一个比特发送完毕所需的时间。因此发送时延也叫作传输时延（我们尽量不采用“传输时延”这个名词，因为它没有明确是发生在哪一部分的时延，而且很容易和下面要讲到的传播时延弄混）。发送时延的计算公式是：",
+              "quote": "(1) 发送时延  发送时延(transmission delay)是主机或路由器发送数据帧所需要的时间，也就是从发送数据帧的第一个比特算起，到该帧的最后一个比特发送完毕所需的时间。因此发送时延也叫作传输时延（我们尽量不采用“传输时延”这个名词，因为它没有明确是发生在哪一部分的时延，而且很容易和下面要讲到的传播时延弄混）。发送时延的计算公式是："
+            },
+            {
+              "corpusId": "Ch1-3-P359",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+              "paraIndex": 359,
+              "chapter": "第1章 概述",
+              "section": "1.6 计算机网络的性能",
+              "subHeading": "4. 时延",
+              "page": "P21",
+              "searchPrefix": "(2) 传播时延  传播时延(propagati",
+              "fullText": "(2) 传播时延  传播时延(propagation delay)是电磁波在信道中传播一定的距离需要花费的时间。传播时延的计算公式是：",
+              "quote": "(2) 传播时延  传播时延(propagation delay)是电磁波在信道中传播一定的距离需要花费的时间。传播时延的计算公式是："
+            }
+          ],
+          "derivedFromDefinition": "电路交换必须先建立连接，数据传送阶段比特流连续直达终点、中间节点不做存储转发，故整份报文只在源端产生一次发送时延 x/b。",
+          "teacherWalkthrough": "电路交换三段耗时相加（忽略处理、排队与释放时延）：\n① 连接建立时延：s；\n② 源节点把整份 x bit 报文注入信道的发送时延：x / b；\n③ 比特流穿过 k 段链路的传播时延之和：k·d。\n因此 T_电路 = s + x/b + kd。",
+          "marginNote": "【电路交换总时延】T_电路 = s + x/b + kd（建连 s + 整报只发一次 x/b + k 段传播 kd）。"
+        },
+        {
+          "kind": "derivation",
+          "title": "第 2 步：写出分组交换流水线总时延 T_分组（无建连 + (k-1) 个中间节点存储转发）",
+          "citations": [
+            {
+              "corpusId": "Ch1-3-P253",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+              "paraIndex": 253,
+              "chapter": "第1章 概述",
+              "section": "1.3 互联网的组成",
+              "subHeading": "2. 分组交换的主要特点",
+              "page": "P15",
+              "searchPrefix": "图 1-11 显示了电路交换、报文交换和分组交换",
+              "fullText": "图 1-11 显示了电路交换、报文交换和分组交换的主要区别。图中的 A 和 D 分别是源点和终点，而 B 和 C 是在 A 和 D 之间的中间节点。图的最下方归纳了三种交换方式在数据传送阶段的主要特点：",
+              "quote": "图 1-11 显示了电路交换、报文交换和分组交换的主要区别。图中的 A 和 D 分别是源点和终点，而 B 和 C 是在 A 和 D 之间的中间节点。图的最下方归纳了三种交换方式在数据传送阶段的主要特点："
+            },
+            {
+              "corpusId": "Ch1-3-P666",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+              "paraIndex": 666,
+              "chapter": "第1章 概述",
+              "section": "1.7 计算机网络体系结构",
+              "subHeading": "(5) 物理层(physical layer)",
+              "page": "P35",
+              "searchPrefix": "* T1-01  试在下列条件下比较电路交换和分",
+              "fullText": "* T1-01  试在下列条件下比较电路交换和分组交换。要传送的报文共 x\\ (\\text{bit})。从源点到终点共经过 k 段链路，每段链路的传播时延为 d\\ (\\text{s})，数据率为 b\\ (\\text{bit/s})。在电路交换时电路的建立时间为 s\\ (\\text{s})。在分组交换时，分组长度为 p\\ (\\text{bit})，每个分组所必须添加的首部都很短，对分组的发送时延的影响在本题中可以不考虑。此外，各节点的排队等待时间也可忽略不计。问在怎样的条件下，分组交换的时延比电路交换的要小？（提示：画一下草图观察 k 段链路共有几个节点。）",
+              "quote": "* T1-01  试在下列条件下比较电路交换和分组交换。要传送的报文共 x\\ (\\text{bit})。从源点到终点共经过 k 段链路，每段链路的传播时延为 d\\ (\\text{s})，数据率为 b\\ (\\text{bit/s})。在电路交换时电路的建立时间为 s\\ (\\text{s})。在分组交换时，分组长度为 p\\ (\\text{bit})，每个分组所必须添加的首部都很短，对分组的发送时延的影响在本题中可以不考虑。此外，各节点的排队等待时间也可忽略不计。问在怎样的条件下，分组交换的时延比电路交换的要小？（提示：画一下草图观察 k 段链路共有几个节点。）"
+            }
+          ],
+          "derivedFromDefinition": "分组交换无需建立连接，但每个中间节点必须收齐整个分组才能转发（存储转发），k 段串联链路对应 (k-1) 个中间节点。",
+          "teacherWalkthrough": "按流水线追踪最后一个分组到达目的节点的时刻（假定 x 为 p 的整数倍，共 x/p 个分组；若非整数倍可记为 ⌈x/p⌉）：\n① 源节点连续发完所有 x/p 个分组耗时：(x/p) × (p/b) = x/b；\n② 最后一个分组经过后续 (k - 1) 个中间节点时，每经过 1 个中间节点都要等该分组全部收到再发送，共多出 (k - 1)·(p/b) 的转发发送时延；\n③ 最后一个分组穿过 k 段链路的传播时延：k·d。\n合并得 T_分组 = x/b + (k - 1)·p/b + kd。",
+          "marginNote": "【分组交换总时延】T_分组 = x/b + (k-1)p/b + kd；切记 k 段链路 = (k-1) 个中间节点，不是 k 个！"
+        },
+        {
+          "kind": "derivation",
+          "title": "第 3 步：联立不等式 T_分组 < T_电路 消去公共项得出临界条件",
+          "citations": [
+            {
+              "corpusId": "Ch1-3-P366",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+              "paraIndex": 366,
+              "chapter": "第1章 概述",
+              "section": "1.6 计算机网络的性能",
+              "subHeading": "4. 时延",
+              "page": "P21",
+              "searchPrefix": "这样，数据在网络中经历的总时延就是以上四种时延之",
+              "fullText": "这样，数据在网络中经历的总时延就是以上四种时延之和：",
+              "quote": "这样，数据在网络中经历的总时延就是以上四种时延之和："
+            }
+          ],
+          "derivedFromDefinition": "将 T_分组 与 T_电路 代入不等式，左右两侧的整报发送时延 x/b 与总传播时延 kd 完全抵消。",
+          "teacherWalkthrough": "令 T_分组 < T_电路：\nx/b + (k - 1)·p/b + kd < s + x/b + kd\n两边同时消去公共项 x/b 与 kd，即得：\n(k - 1)·p/b < s（或写作 s > (k - 1)p/b）。\n直观物理含义非常清晰：只要分组交换在 (k - 1) 个中间节点上多花的存储转发时间，小于电路交换事先“拨号建连”花的等待时间 s，分组交换就更快！",
+          "marginNote": "【临界结论】T_分组 < T_电路 ⇔ (k-1)p/b < s；若题目未说明 x 是 p 的整数倍，答题末尾顺手注明“假定 x 为 p 的整数倍（或分组数取 ⌈x/p⌉）”更严谨。"
+        }
+      ],
+      "annotationBundle": [
+        {
+          "id": "prob-t101-b1",
+          "sourceTag": "1.3.2 图 1-11（电路交换）",
+          "locationLabel": "第1章 · 1.3 互联网的组成 · P15",
+          "corpusId": "Ch1-3-P253",
+          "searchPrefix": "图 1-11 显示了电路交换、报文交换和分组交换",
+          "note": "电路交换总时延 T_电路 = s + x/b + kd（建连 s + 整报只发一次 x/b + k 段传播 kd）。"
+        },
+        {
+          "id": "prob-t101-b2",
+          "sourceTag": "1.3.2 图 1-11 & T1-01（分组交换）",
+          "locationLabel": "第1章 · 习题 T1-01 · P35",
+          "corpusId": "Ch1-3-P666",
+          "searchPrefix": "* T1-01  试在下列条件下比较电路交换和分",
+          "note": "分组交换总时延 T_分组 = x/b + (k-1)p/b + kd（k 段链路对应 k-1 个中间节点，多出 (k-1)p/b 存储转发时延）。"
+        },
+        {
+          "id": "prob-t101-b3",
+          "sourceTag": "1.6.1 时延计算（对比结论）",
+          "locationLabel": "第1章 · 1.6 计算机网络的性能 · P20–21",
+          "corpusId": "Ch1-3-P354",
+          "searchPrefix": "(1) 发送时延  发送时延(transmiss",
+          "note": "分组交换快于电路交换的充要条件：(k-1)p/b < s；注意辨别“传输时延 d”在老题干中实指每段链路传播时延 d。"
+        }
+      ],
+      "examReadyAnswer": "1. 电路交换总时延：\n必须先建立连接（耗时 s），连接建立后整份报文连续发送（发送时延 x/b），经 k 段链路传播直达目的节点（传播时延 kd，无中间存储转发），故：\nT_电路 = s + x/b + kd。\n\n2. 分组交换总时延：\n无需建立连接。假定 x 为 p 的整数倍（一般可写作 ⌈x/p⌉ 个分组），源节点连续发送全部报文耗时 x/b；报文共经过 k 段链路，即经过 (k - 1) 个中间转发节点，最后一个分组在每个中间节点存储转发各增加一次发送时延 p/b，共增加 (k - 1)p/b；加上 k 段链路传播时延 kd，故：\nT_分组 = x/b + (k - 1)p/b + kd。\n\n3. 比较条件：\n令 T_分组 < T_电路，即 x/b + (k - 1)p/b + kd < s + x/b + kd，\n两边消去 x/b 与 kd，得：\n(k - 1)p/b < s（即 s > (k - 1)p/b）。\n\n结论：当电路建立时延 s 大于分组在 (k - 1) 个中间节点上的存储转发总时延 (k - 1)p/b 时，分组交换的时延比电路交换小。",
+      "closingRecap": {
+        "oneSentenceCore": "定量比较电路交换的“建连开销 s”与分组交换的“中间节点流水线存储转发开销 (k-1)p/b”。",
+        "keyConditions": "报文总长 x、分组长 p、链路数 k、每段链路传播时延 d、数据率 b、电路建立时延 s。",
+        "whyTriggered": "这些参数与第 1 章图 1-11 的时间轴一一对应，写齐两条总时延式子后公共项 x/b 和 kd 自动消掉，核心就是 k 段链路对应 (k-1) 个中间节点。"
+      }
     }
   ]
 }

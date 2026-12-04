@@ -168,12 +168,14 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
     sections: [
       '1.2 互联网组成（边缘 C/S 与 P2P、核心路由器）',
       '1.3 三种交换方式（电路 / 报文 / 分组交换）',
+      '1.5 网络分类（按地理范围 PAN / LAN / MAN / WAN 标尺）',
       '1.6 性能指标（速率、带宽、吞吐量、四类时延、时延带宽积）',
       '1.7 协议体系结构（OSI 七层、TCP/IP 四层、五层封装、协议三要素、实体与 SAP）',
     ],
     formulas: [
       '发送时延 $t_{\\text{send}} = L / C$，传播时延 $t_{\\text{prop}} = d / v$',
       '时延带宽积 $= t_{\\text{prop}} \\times \\text{带宽}$；单位防坑：$1\\text{ GBps} = 8\\text{ Gbps}$',
+      '电路 vs 分组交换（T1-01）：$t_{\\text{电路}} = s + \\frac{x}{b} + kd$，$t_{\\text{分组}} = \\frac{x}{b} + (k-1)\\frac{p}{b} + kd$；分组更快 $\\iff (k-1)\\frac{p}{b} < s$',
     ],
     examTraps: 'A 卷计算 1 审题区分“开始发送到开始收到”（仅算传播时延）与“全部收到”（发送+传播）；1 GB 磁盘容量按 2^30 还是 10^9 建议注明口径。',
     pptFile: '01.pptx',
@@ -227,9 +229,10 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
     ],
     formulas: [
       'CIDR `/n` 地址数 $= 2^{32-n}$，可用主机数 $= 2^{32-n}-2$（全 0 网络地址、全 1 广播地址保留）',
+      '常用掩码块大小（$256 - \\text{掩码字节}$）：`.0`(256) / `.128`(128) / `.192`(64) / `.224`(32) / `.240`(16)；划 $M$ 个子网借 $k$ 位满足 $2^k \\ge M$',
       'IP 分片单片最大数据 $= \\lfloor(\\text{MTU}-20)/8\\rfloor\\times 8$；片偏移 $= \\text{起始数据字节} / 8$',
     ],
-    examTraps: 'VLSM 划分必须先求块基址并按需求降序分配；RIP 跳数 16 表示不可达，收邻表后先“跳数+1、下一跳改邻站”再按三法则更新。',
+    examTraps: 'VLSM 划分先求块基址并按需求降序分配；三层四表勿混（IP 路由表≠MAC 地址表≠ARP 缓存≠端口）；RIP（UDP 520、16 跳不可达）与 OSPF（IP 直接封装、链路状态、收敛快）必辨析。',
     pptFile: '04.pptx',
     textbookFileId: 'tb-ch4-1',
     pptFileId: 'ppt-04',
@@ -263,6 +266,7 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
     ],
     formulas: [
       'HTTP/1.0 非持续连接每对象耗 $2\\,\\text{RTT}$（1 TCP + 1 HTTP）；HTTP/1.1 持续流水线可复用 TCP 并发请求',
+      'URL 格式 `<协议>://<主机>:<端口>/<路径>`（非默认端口如 `:8080` 不可省略）；E-mail 格式 `用户名@邮件服务器域名`',
       '访问 URL 全链路：$\\text{DHCP} \\to \\text{ARP} \\to \\text{DNS} \\to \\text{TCP 三次握手} \\to \\text{HTTP}$',
     ],
     examTraps: '原课程包无第 6 章 Word 正文，全部以 06.pptx 与复习(2).pptx 为准；重点背熟 URL 访问全过程涉及的各层协议及 TCP Socket 服务端/客户端系统调用顺序。',
@@ -321,6 +325,60 @@ const PORT_TABLE_ROWS = [
   { proto: 'POP3 / IMAP', transport: 'TCP', port: '110 / 143', role: '从邮件服务器拉取/同步邮件' },
   { proto: 'SNMP', transport: 'UDP', port: '161 / 162', role: '网络设备管理（162 用于 Trap 告警）' },
   { proto: 'BGP / RIP', transport: 'TCP / UDP', port: '179 / 520', role: 'AS 间路径向量 / AS 内距离向量路由' },
+];
+
+const THREE_LAYER_TABLES_ROWS = [
+  {
+    name: 'IP 路由表（转发表）',
+    layerDevice: '网络层 · 路由器',
+    mapping: '目的网络（前缀） → 下一跳 & 输出接口',
+    pitfall: '网络层转发分组的核心依据（教材 4.7.1 说明讨论原理时转发表与路由表通称“路由表”）',
+  },
+  {
+    name: 'MAC 地址表（帧交换表）',
+    layerDevice: '数据链路层 · 以太网交换机',
+    mapping: '目的 MAC 地址 → 交换机输出端口',
+    pitfall: '交换机通过自学习算法动态建立，仅用于局域网内按 MAC 帧转发，不是网络层选路表',
+  },
+  {
+    name: 'ARP 高速缓存',
+    layerDevice: '网络层辅助 · 主机 / 路由器',
+    mapping: '本局域网 IP 地址 → MAC 硬件地址',
+    pitfall: '仅用于封装链路层帧时查目的 MAC 地址，表项有生存时间，不决定跨网路由下一跳',
+  },
+  {
+    name: '传输层端口 / 端口号',
+    layerDevice: '运输层 · 端系统内核协议栈',
+    mapping: '16 位端口号 → 本机应用层进程',
+    pitfall: '实现应用进程间复用与分用（0~1023 为熟知端口），不参与路由器转发数据包',
+  },
+];
+
+const ROUTING_AND_FORMAT_ROWS = [
+  {
+    topic: 'RIP vs OSPF（协议算法与承载）',
+    rule: 'RIP：距离向量（UDP 520）；OSPF：链路状态 Dijkstra（直接封装在 IP 数据报，协议号 89）',
+    keyPoint: 'RIP 仅与相邻路由器交换整个路由表，最大跳数 15（16 不可达）；OSPF 洪泛发送相邻链路状态，收敛快、无“坏消息传得慢”',
+    pitfall: '勿误选“RIP 收敛更快”“OSPF 使用 UDP/TCP 封装”或把二者当成 AS 间外部网关协议（均为 AS 内 IGP）',
+  },
+  {
+    topic: '合法公网主机 IP 四步排雷',
+    rule: '4 段十进制、每段 0~255、非保留/非私网段、主机号非全 0 且非全 1',
+    keyPoint: '排除 0.x.x.x（本网）、127.x.x.x（环回）、224~255（组播/保留）及 RFC1918 私网（10/8、172.16~31/12、192.168/16）',
+    pitfall: '常见干扰项：单段 >255（如 809/309）、5 段格式、默认掩码下 .255 广播地址、或把 192.168.x.x 当公网主机 IP',
+  },
+  {
+    topic: 'URL 写法与非默认端口',
+    rule: '<协议>://<主机>:<端口>/<路径>（例：http://www.abc.com:8080/index.html）',
+    keyPoint: 'HTTP 默认 80、HTTPS 默认 443 可省；非默认端口（如 :8080）必须显式写出，分隔符须用正斜杠 /',
+    pitfall: '勿省略非默认端口 :8080、勿把 // 写成 \\\\、勿漏写协议与主机间的双斜杠',
+  },
+  {
+    topic: '顶级域名 gTLD & 邮箱 / 网管防混',
+    rule: '教育 .edu · 商业 .com · 政府 .gov · 非营利 .org · 网络服务 .net；邮箱：用户名@域名',
+    keyPoint: '域名自右向左级别递增；电子邮件格式为 用户名@邮件服务器域名（如 leedy168@126.com）；远程管设备用 SNMP（UDP 161/162）',
+    pitfall: '勿把用户名与域名顺序写反或漏 @；勿将 SNMP（简单网络管理协议）与 SMTP（简单邮件传送协议 TCP 25）混淆',
+  },
 ];
 
 interface KnowledgeFrameworkProps {
@@ -902,7 +960,7 @@ export function KnowledgeFramework({
               三、跨章高频对照速查表
             </h2>
             <p className="fw-section__sub">
-              五层设备隔离域与熟知端口，选择、填空与综合拓扑题考前速扫保底。
+              五层设备隔离域、熟知端口、三层四表防混与 RIP/OSPF 及高频格式防坑，选择、填空与综合拓扑题考前速扫保底。
             </p>
           </div>
         </div>
@@ -937,7 +995,7 @@ export function KnowledgeFramework({
           </table>
         </div>
 
-        <div className="exam-table-scroll">
+        <div className="exam-table-scroll fw-table-gap">
           <table className="bundle-table exam-md-table">
             <thead>
               <tr>
@@ -958,6 +1016,56 @@ export function KnowledgeFramework({
                     <span className="port-pill">{row.port}</span>
                   </td>
                   <td>{row.role}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="exam-table-scroll fw-table-gap">
+          <table className="bundle-table exam-md-table">
+            <thead>
+              <tr>
+                <th>三层四表防混对照</th>
+                <th>所在层次与设备</th>
+                <th>核心映射关系</th>
+                <th>考场防混排雷</th>
+              </tr>
+            </thead>
+            <tbody>
+              {THREE_LAYER_TABLES_ROWS.map((row) => (
+                <tr key={row.name}>
+                  <td>
+                    <strong>{row.name}</strong>
+                  </td>
+                  <td>{row.layerDevice}</td>
+                  <td>{row.mapping}</td>
+                  <td>{row.pitfall}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="exam-table-scroll">
+          <table className="bundle-table exam-md-table">
+            <thead>
+              <tr>
+                <th>高频路由与格式防坑</th>
+                <th>正确口径 / 规范格式</th>
+                <th>核心特征与原理依据</th>
+                <th>高频陷阱排雷</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ROUTING_AND_FORMAT_ROWS.map((row) => (
+                <tr key={row.topic}>
+                  <td>
+                    <strong>{row.topic}</strong>
+                  </td>
+                  <td>{row.rule}</td>
+                  <td>{row.keyPoint}</td>
+                  <td>{row.pitfall}</td>
                 </tr>
               ))}
             </tbody>

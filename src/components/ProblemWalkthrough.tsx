@@ -865,7 +865,7 @@ export function ProblemWalkthrough({
             aria-pressed={sourceCat === 'exam_a'}
             onClick={() => setSourceCat('exam_a')}
           >
-            广工 A 卷真题 (10)
+            广工 A 卷真题 ({problems.filter((p) => p.id.startsWith('exam-a-')).length})
           </button>
           <button
             type="button"
@@ -873,7 +873,7 @@ export function ProblemWalkthrough({
             aria-pressed={sourceCat === 'ppt_mcq'}
             onClick={() => setSourceCat('ppt_mcq')}
           >
-            PPT 选择题 (6)
+            PPT 选择题 ({problems.filter((p) => p.id.startsWith('ppt-mcq-')).length})
           </button>
           <button
             type="button"
@@ -881,7 +881,7 @@ export function ProblemWalkthrough({
             aria-pressed={sourceCat === 'tb_calc'}
             onClick={() => setSourceCat('tb_calc')}
           >
-            大纲与教材必做 (8)
+            大纲与教材必做 ({problems.filter((p) => p.id.startsWith('tb-')).length})
           </button>
         </div>
 
@@ -978,7 +978,7 @@ export function ProblemWalkthrough({
                   onSelectChapter('all');
                 }}
               >
-                恢复全部 24 题
+                恢复全部 {problems.length} 题
               </button>
             </div>
           ) : (

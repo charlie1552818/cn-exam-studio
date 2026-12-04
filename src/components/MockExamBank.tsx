@@ -1425,12 +1425,17 @@ export function MockExamBank({
 
     const allowShowAnswer = quizRuleMode === 'instant' || isExamHandedIn;
     const grade = allowShowAnswer ? getGradeResult(q, practiceState) : 'ungraded';
+    const hasRichExplanation =
+      q.answerMarkdown.trim().length > 6 &&
+      q.answerMarkdown.trim() !== (q.answerKeys?.join('') ?? '');
     const showAnswerPanel =
       allowShowAnswer &&
-      (Boolean(revealedMap[q.id]) ||
-        (isExamHandedIn && !isObjective) ||
-        (!isObjective && Boolean(selfRating)));
-    const showOptionGrading = allowShowAnswer && (grade !== 'ungraded' || Boolean(revealedMap[q.id]));
+      (revealedMap[q.id] === true ||
+        (revealedMap[q.id] !== false &&
+          ((isObjective && grade !== 'ungraded' && hasRichExplanation) ||
+            (isExamHandedIn && !isObjective) ||
+            (!isObjective && Boolean(selfRating)))));
+    const showOptionGrading = allowShowAnswer && (grade !== 'ungraded' || revealedMap[q.id] === true);
     const isShuffledNow = currentShuffledOptions.some((s) => s.wasShuffled);
     const isOptionLocked =
       Boolean(practiceState.submittedKeys[q.dedupeKey]) ||
@@ -1449,7 +1454,11 @@ export function MockExamBank({
         ...prev,
         [q.dedupeKey]: (prev[q.dedupeKey] ?? 0) + 1,
       }));
-      setRevealedMap((prev) => ({ ...prev, [q.id]: false }));
+      setRevealedMap((prev) => {
+        const next = { ...prev };
+        delete next[q.id];
+        return next;
+      });
     };
 
     return (
@@ -1530,6 +1539,9 @@ export function MockExamBank({
                 <span className={q.errata.severity === 'warn' ? 'badge badge--error' : 'badge badge--success'}>
                   {q.errata.tag}
                 </span>
+              )}
+              {isObjective && hasRichExplanation && !q.isRealExam && (
+                <span className="badge badge--success">含教材精讲</span>
               )}
             </div>
 
@@ -1759,8 +1771,8 @@ export function MockExamBank({
             </div>
           )}
 
-          {/* Peek Answer Ghost Button (objective, before grading) */}
-          {allowShowAnswer && !showAnswerPanel && isObjective && grade === 'ungraded' && (
+          {/* Peek / Re-expand Answer Ghost Button */}
+          {allowShowAnswer && !showAnswerPanel && isObjective && (grade === 'ungraded' || hasRichExplanation) && (
             <div>
               <button
                 type="button"
@@ -1768,7 +1780,7 @@ export function MockExamBank({
                 onClick={() => setRevealedMap((prev) => ({ ...prev, [q.id]: true }))}
               >
                 <Eye size={14} aria-hidden="true" />
-                <span>提前偷看解析</span>
+                <span>{grade === 'ungraded' ? '提前偷看解析' : '展开逐字教材精讲解析'}</span>
               </button>
             </div>
           )}
@@ -1778,7 +1790,9 @@ export function MockExamBank({
             <div className="role-card role-card--answer">
               <div className="role-card__meta">
                 <div className="badge-row">
-                  <span className="badge badge--success">官方标准答案与核对</span>
+                  <span className="badge badge--success">
+                    {hasRichExplanation ? '教材逐字精讲与排雷解析' : '官方标准答案与核对'}
+                  </span>
                   {isObjective && (
                     <span className="badge badge--success num">
                       当前对应选项：{displayAnswerText}
@@ -1797,13 +1811,13 @@ export function MockExamBank({
               </div>
               {isObjective ? (
                 <>
-                  {!q.isRealExam && (
+                  {!hasRichExplanation && (
                     <p className="rich-exam__para">
                       标准答案：<strong>{displayAnswerText}</strong>
                       {isShuffledNow ? `（原卷 ${formatAnswerKeysLabel(q)}）` : ''}
                     </p>
                   )}
-                  {q.isRealExam && <RichExamContent markdown={q.answerMarkdown} />}
+                  {hasRichExplanation && <RichExamContent markdown={q.answerMarkdown} />}
                 </>
               ) : (
                 <RichExamContent markdown={q.answerMarkdown} />
@@ -2016,7 +2030,7 @@ export function MockExamBank({
         <header className="page-header">
           <div className="page-header__main">
             <h1>在线刷题</h1>
-            <p className="page-header__sub">正在载入 66 套试卷与 3,393 道题库…</p>
+            <p className="page-header__sub">正在载入 66 套试卷与完整刷题题库…</p>
           </div>
         </header>
         <SkeletonCards count={4} label="正在加载计算机网络完整刷题题库" />
@@ -2048,8 +2062,8 @@ export function MockExamBank({
         <div className="page-header__main">
           <h1>在线刷题 · 广工真题与题库</h1>
           <p className="page-header__sub">
-            24 道广工真题与必做 + 4 套扩展专项题库 + 60 套模拟卷，共{' '}
-            {statsReady ? allQuestions.length.toLocaleString() : '3,393'} 题，支持自动乱序、防剧透与原文直达。
+            {realQuestions.length} 道广工真题与必做 + 4 套扩展专项题库 + 60 套模拟卷，共{' '}
+            {statsReady ? allQuestions.length.toLocaleString() : '3,394'} 题，支持自动乱序、防剧透与原文直达。
           </p>
         </div>
         <div className="page-header__meta">

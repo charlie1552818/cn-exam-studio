@@ -5992,3 +5992,21 @@ a.btn--accent-outline:hover {
     display: none;
   }
 }
+
+/* Square-corner crisp select input matching ds-exam-studio */
+.select-input {
+  min-height: 36px;
+  padding: 0 28px 0 10px;
+  border-radius: 0;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-13);
+  font-weight: 500;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+
+.select-input:hover {
+  border-color: var(--color-border-strong);
+}

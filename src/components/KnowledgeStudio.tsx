@@ -95,7 +95,7 @@ export function KnowledgeStudio({
               aria-pressed={selectedChapter === ch.id}
               onClick={() => onSelectChapter(ch.id)}
             >
-              第 {ch.num} 章 {ch.title}
+              {ch.title.startsWith('第') ? ch.title : `第 ${ch.num} 章 ${ch.title}`}
             </button>
           ))}
         </ScrollStrip>

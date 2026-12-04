@@ -733,7 +733,7 @@ export function MockExamBank({
         const accPct = attempted > 0 ? Math.round((correct / attempted) * 100) : -1;
         return {
           key: ch.id,
-          label: `第${ch.num}章 ${ch.title}`,
+          label: ch.title.startsWith('第') ? ch.title : `第${ch.num}章 ${ch.title}`,
           total: list.length,
           attempted,
           correct,
@@ -774,7 +774,7 @@ export function MockExamBank({
     if (focusDeck === 'wrong') return '错题重刷队列';
     if (focusDeck === 'bookmark') return '收藏夹专练';
     const ch = chapters.find((c) => c.id === chapterFilter);
-    return ch ? `第${ch.num}章 ${ch.title}` : '按章节专练';
+    return ch ? (ch.title.startsWith('第') ? ch.title : `第${ch.num}章 ${ch.title}`) : '按章节专练';
   }, [focusDeck, activePaper, chapters, chapterFilter]);
 
   const currentRound = useMemo(() => {
@@ -2482,7 +2482,7 @@ export function MockExamBank({
                         setFocusIndex(0);
                       }}
                     >
-                      第 {ch.num} 章 {ch.title}
+                      {ch.title.startsWith('第') ? ch.title : `第 ${ch.num} 章 ${ch.title}`}
                     </button>
                   ))}
                 </ScrollStrip>

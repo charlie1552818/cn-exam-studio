@@ -4138,3 +4138,13 @@ a.btn--accent-outline:hover {
     z-index: var(--z-raised);
   }
 }
+
+/* Locked graded objective options keep full contrast without hover affordance */
+.mock-opt:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.mock-opt:disabled:hover {
+  border-color: inherit;
+}

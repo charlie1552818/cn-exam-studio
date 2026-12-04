@@ -192,13 +192,22 @@ function buildRealExamBank(problems: Problem[]): {
     const rawKw = p.triggers[0]?.knowledgePoint || p.title;
     const searchKeyword = rawKw.replace(/[（(].*?[）)]/g, '').trim().slice(0, 14) || p.title.slice(0, 12);
 
+    const cleanStem =
+      options.length > 0
+        ? p.stem
+            .split('\n')
+            .filter((line) => !/^\s*[A-D]\.\s/.test(line))
+            .join('\n')
+            .trim()
+        : p.stem;
+
     return {
       id,
       paperId,
       num,
       type: qType,
       score: extractRealScoreLabel(p),
-      stemMarkdown: `**${p.title}**\n\n${p.stem}`,
+      stemMarkdown: `**${p.title}**\n\n${cleanStem}`,
       options,
       answerMarkdown: `${p.examReadyAnswer}\n\n> **一句话核心考点**：${p.closingRecap.oneSentenceCore}`,
       answerKeys,
@@ -647,6 +656,9 @@ export function MockExamBank({
         };
         const idx = keyMap[e.key.toLowerCase()];
         if (idx !== undefined && currentShuffledOptions[idx]) {
+          if (practiceState.submittedKeys[currentQuestion.dedupeKey] || isExamHandedIn) {
+            return;
+          }
           e.preventDefault();
           const sOpt = currentShuffledOptions[idx];
           const isMulti = currentQuestion.type === '多选题';
@@ -1132,6 +1144,9 @@ export function MockExamBank({
           {/* Interactive Objective Options OR Subjective Answer Workspace */}
           {q.options.length > 0 ? (() => {
             const isShuffledNow = currentShuffledOptions.some((s) => s.wasShuffled);
+            const isOptionLocked =
+              Boolean(practiceState.submittedKeys[q.dedupeKey]) ||
+              (quizRuleMode === 'exam' && isExamHandedIn);
             const selectedDisplay = mapOrigKeysToDisplay(selected, currentShuffledOptions);
             const answerDisplay = mapOrigKeysToDisplay(q.answerKeys, currentShuffledOptions);
             const displayAnswerText =
@@ -1174,7 +1189,9 @@ export function MockExamBank({
                     type="button"
                     className={optClass}
                     aria-pressed={isPicked}
-                    onClick={() =>
+                    disabled={isOptionLocked}
+                    onClick={() => {
+                      if (isOptionLocked) return;
                       onRecordOptionSelect(
                         q.dedupeKey,
                         sOpt.origKey,
@@ -1182,8 +1199,8 @@ export function MockExamBank({
                         quizRuleMode === 'instant' || isExamHandedIn,
                         q.answerKeys,
                         currentRound,
-                      )
-                    }
+                      );
+                    }}
                   >
                     <span className="mock-opt__key">{sOpt.displayKey}</span>
                     <span className="mock-opt__text">

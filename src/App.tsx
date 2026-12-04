@@ -442,6 +442,9 @@ export default function App() {
 
   const handlePracticeMcqPick = useCallback((pid: string, label: string, isCorrect: boolean) => {
     setUserState((prev) => {
+      if (prev.problemMcqPicks[pid]) {
+        return prev;
+      }
       const rec: ProblemAttemptRecord = { ts: Date.now(), selected: label, isCorrect };
       const prevHist = prev.problemAttempts[pid] ?? [];
       return {
@@ -520,6 +523,9 @@ export default function App() {
       round: number,
     ) => {
       setMockPractice((prev) => {
+        if (prev.submittedKeys[dedupeKey]) {
+          return prev;
+        }
         const cur = prev.selectedOptions[dedupeKey] ?? [];
         const next = isMulti
           ? cur.includes(optionKey)

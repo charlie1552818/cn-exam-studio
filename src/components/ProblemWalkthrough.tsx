@@ -686,7 +686,11 @@ export function ProblemWalkthrough({
                   type="button"
                   className={cls}
                   aria-pressed={isSelected}
-                  onClick={() => onPracticeMcqPick(prob.id, sOpt.origKey, opt.isCorrect)}
+                  disabled={hasSubmitted}
+                  onClick={() => {
+                    if (hasSubmitted) return;
+                    onPracticeMcqPick(prob.id, sOpt.origKey, opt.isCorrect);
+                  }}
                 >
                   <span className="mock-opt__key">{sOpt.displayKey}</span>
                   <span className="mock-opt__text">{opt.optionText}</span>
@@ -1052,7 +1056,16 @@ export function ProblemWalkthrough({
                 <div className="role-stem">
                   <span className="role-stem__label">题干</span>
                   <div className="stem-well" style={{ border: 0, padding: 0, background: 'transparent' }}>
-                    {activeProblem.stem}
+                    {studyMode === 'practice' &&
+                    activeProblem.type === 'mcq' &&
+                    activeProblem.options &&
+                    activeProblem.options.length > 0
+                      ? activeProblem.stem
+                          .split('\n')
+                          .filter((line) => !/^\s*[A-D]\.\s/.test(line))
+                          .join('\n')
+                          .trim()
+                      : activeProblem.stem}
                   </div>
                 </div>
                 {renderDiagram(activeProblem)}

@@ -662,23 +662,17 @@ export function ProblemWalkthrough({
     return (
       <div className="problem-practice-card">
         {isMcq && prob.options ? (
-          <div className="mock-options" role="group" aria-label="真题选择题自测选项">
+          <div className="option-list" role="group" aria-label="真题选择题自测选项">
             {shuffledOptions.map((sOpt) => {
               const opt = sOpt.item;
               const isSelected = picked === sOpt.origKey;
-              let cls = 'mock-opt';
-              let badge = '';
+              let cls = 'option-card';
               if (hasSubmitted) {
-                if (isSelected && opt.isCorrect) {
-                  cls = 'mock-opt mock-opt--correct';
-                  badge = '正确';
-                } else if (isSelected && !opt.isCorrect) {
-                  cls = 'mock-opt mock-opt--wrong';
-                  badge = '误选';
-                } else if (!isSelected && opt.isCorrect) {
-                  cls = 'mock-opt mock-opt--correct-hint';
-                  badge = '正解';
-                }
+                cls += ' option-card--locked';
+                if (opt.isCorrect) cls += ' option-card--correct';
+                else if (isSelected && !opt.isCorrect) cls += ' option-card--wrong';
+              } else if (isSelected) {
+                cls += ' option-card--selected';
               }
               return (
                 <button
@@ -692,36 +686,40 @@ export function ProblemWalkthrough({
                     onPracticeMcqPick(prob.id, sOpt.origKey, opt.isCorrect);
                   }}
                 >
-                  <span className="mock-opt__key">{sOpt.displayKey}</span>
-                  <span className="mock-opt__text">{opt.optionText}</span>
-                  {badge && <span className="mock-opt__badge">{badge}</span>}
+                  <span className="option-card__bubble">{sOpt.displayKey}</span>
+                  <span className="option-card__text">{opt.optionText}</span>
+                  {hasSubmitted && opt.isCorrect && (
+                    <span className="option-card__status option-card__status--ok">
+                      <CheckCircle2 size={18} aria-hidden="true" />
+                      <span>{isSelected ? '正确' : '正解'}</span>
+                    </span>
+                  )}
+                  {hasSubmitted && isSelected && !opt.isCorrect && (
+                    <span className="option-card__status option-card__status--err">
+                      <XCircle size={18} aria-hidden="true" />
+                      <span>误选</span>
+                    </span>
+                  )}
                 </button>
               );
             })}
 
             {hasSubmitted && (
-              <div
-                className={
-                  isCorrect
-                    ? 'mock-grade-bar mock-grade-bar--ok'
-                    : 'mock-grade-bar mock-grade-bar--bad'
-                }
-                role="status"
-              >
-                <span className="mock-grade-bar__msg">
+              <div className="option-lock-bar" role="status">
+                <span className={isCorrect ? 'badge badge--success' : 'badge badge--error'}>
                   {isCorrect ? (
                     <>
-                      <CheckCircle2 size={15} aria-hidden="true" />
+                      <CheckCircle2 size={14} aria-hidden="true" />
                       <span>
-                        回答正确（当前选项：<strong>{correctDisplay}</strong>
+                        回答正确 · 已锁定（当前选项：{correctDisplay}
                         {isShuffledNow ? `，原卷 ${prob.correctOption}` : ''}，已自动计入历史记录）
                       </span>
                     </>
                   ) : (
                     <>
-                      <XCircle size={15} aria-hidden="true" />
+                      <XCircle size={14} aria-hidden="true" />
                       <span>
-                        回答有误（你选了 {pickedDisplay}，当前正解：<strong>{correctDisplay}</strong>
+                        回答有误 · 已锁定（你选了 {pickedDisplay}，当前正解：{correctDisplay}
                         {isShuffledNow ? `，原卷 ${prob.correctOption}` : ''}，已计入历史记录）
                       </span>
                     </>
@@ -729,7 +727,7 @@ export function ProblemWalkthrough({
                 </span>
                 <button
                   type="button"
-                  className="btn btn--quiet btn--sm"
+                  className="btn btn--ghost btn--xs"
                   onClick={() => {
                     onPracticeReset(prob.id);
                     setRetryNonceMap((prev) => ({
@@ -739,8 +737,8 @@ export function ProblemWalkthrough({
                     setPracticeShowFullMap((prev) => ({ ...prev, [prob.id]: false }));
                   }}
                 >
-                  <RotateCcw size={12} aria-hidden="true" />
-                  再刷一遍
+                  <RotateCcw size={13} aria-hidden="true" />
+                  <span>再刷一遍（重新乱序）</span>
                 </button>
               </div>
             )}
@@ -1053,8 +1051,17 @@ export function ProblemWalkthrough({
 
               {/* Problem Stem */}
               <div className="study-block" style={{ paddingTop: 0 }}>
-                <div className="role-stem">
-                  <span className="role-stem__label">题干</span>
+                <div className="role-card role-card--question">
+                  <div className="role-card__meta">
+                    <div className="badge-row">
+                      <span className="badge badge--ink num">
+                        原题 · 第 {activeIndex + 1} / {visibleProblems.length} 题
+                      </span>
+                      {studyMode === 'practice' && activeProblem.type === 'mcq' && (
+                        <span className="badge">选项已自动乱序</span>
+                      )}
+                    </div>
+                  </div>
                   <div className="stem-well" style={{ border: 0, padding: 0, background: 'transparent' }}>
                     {studyMode === 'practice' &&
                     activeProblem.type === 'mcq' &&

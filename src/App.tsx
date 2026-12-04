@@ -190,6 +190,7 @@ export default function App() {
   const [scrolled, setScrolled] = useState(false);
   const [progressOpen, setProgressOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [quizFocusMode, setQuizFocusMode] = useState(false);
   const progressRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -647,7 +648,12 @@ export default function App() {
   }, []);
 
   const handleSubmitExamRound = useCallback(
-    (paperId: number, round: number, questions: MockQuestion[]): MockPaperSubmission => {
+    (
+      paperId: number,
+      round: number,
+      questions: MockQuestion[],
+      paperTitle?: string,
+    ): MockPaperSubmission => {
       const now = Date.now();
 
       setMockPractice((prev) => {
@@ -697,15 +703,20 @@ export default function App() {
           }
         }
 
+        const accuracyPct =
+          objectiveTotal > 0 ? Math.round((objectiveCorrect / objectiveTotal) * 100) : 0;
+
         const submission: MockPaperSubmission = {
           id: `sub-${paperId}-r${round}-${now}`,
           paperId,
+          paperTitle,
           round,
           ts: now,
           answeredCount,
           totalQuestions: questions.length,
           objectiveCorrect,
           objectiveTotal,
+          accuracyPct,
           wrongQuestionIds,
           answersSnapshot,
         };
@@ -738,15 +749,19 @@ export default function App() {
           else syncWrong.push(q.id);
         }
       }
+      const syncAcc =
+        syncObjTotal > 0 ? Math.round((syncObjCorrect / syncObjTotal) * 100) : 0;
       return {
         id: `sub-${paperId}-r${round}-${now}`,
         paperId,
+        paperTitle,
         round,
         ts: now,
         answeredCount: syncAnswered,
         totalQuestions: questions.length,
         objectiveCorrect: syncObjCorrect,
         objectiveTotal: syncObjTotal,
+        accuracyPct: syncAcc,
         wrongQuestionIds: syncWrong,
         answersSnapshot: syncSnap,
       };
@@ -933,7 +948,7 @@ export default function App() {
   };
 
   return (
-    <div className="app-shell">
+    <div className={activeView === 'mockbank' && quizFocusMode ? 'app-shell app-shell--quiz-focus' : 'app-shell'}>
       <a className="skip-link" href="#main-workspace">
         跳至复习工作区
       </a>
@@ -973,7 +988,7 @@ export default function App() {
                   onClick={() => setActiveView(item.id)}
                 >
                   <Icon size={16} aria-hidden="true" />
-                  <span className="primary-tab__full">{item.shortLabel}</span>
+                  <span className="primary-tab__full">{item.label}</span>
                   <span className="primary-tab__short" aria-hidden="true">
                     {item.shortLabel}
                   </span>
@@ -1056,23 +1071,20 @@ export default function App() {
 
       <main id="main-workspace" className="workspace">
         {(activeView === 'knowledge' || activeView === 'problems' || activeView === 'reader') && (
-          <section className="compact-header" aria-label="当前视图概览">
-            <div className="compact-header__row">
-              <div className="compact-header__copy">
-                <h1 className="compact-header__title">{compactHeaderMeta[activeView].title}</h1>
-                <p className="compact-header__sub">{compactHeaderMeta[activeView].subtitle}</p>
-              </div>
-              <div className="compact-header__stats">
-                {compactHeaderMeta[activeView].stats.map((st) => (
-                  <div key={st.label} className="compact-stat">
-                    <span className="compact-stat__val num">{st.val}</span>
-                    <span className="compact-stat__lbl">{st.label}</span>
-                  </div>
-                ))}
-                <UsageTipPopover summary={compactHeaderMeta[activeView].subtitle} />
-              </div>
+          <header className="page-header" aria-label="当前视图概览">
+            <div className="page-header__main">
+              <h1>{compactHeaderMeta[activeView].title}</h1>
+              <p className="page-header__sub">{compactHeaderMeta[activeView].subtitle}</p>
             </div>
-          </section>
+            <div className="page-header__meta">
+              {compactHeaderMeta[activeView].stats.map((st) => (
+                <span key={st.label} className="badge badge--accent num">
+                  {st.label} {st.val}
+                </span>
+              ))}
+              <UsageTipPopover summary={compactHeaderMeta[activeView].subtitle} />
+            </div>
+          </header>
         )}
 
         {activeView === 'framework' && (
@@ -1159,6 +1171,7 @@ export default function App() {
             initialPaperId={mockSeedPaperId}
             initialJumpNonce={mockJumpNonce}
             practiceState={mockPractice}
+            onQuizFocusChange={setQuizFocusMode}
             onToggleDone={handleToggleMockDone}
             onToggleBookmark={handleToggleMockBookmark}
             onRecordOptionSelect={handleRecordOptionSelect}

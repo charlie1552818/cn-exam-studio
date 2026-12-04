@@ -59,29 +59,29 @@
   --display-weight: 700;
   --tracking-display: -0.015em;
 
-  /* Specimen Warm-Paper Monochrome Palette — Light (米色压米色、墨黑主色、直角无阴影、AA >= 4.5:1) */
+  /* Specimen Warm-Paper & Ink Palette — Light (#ECE4D2 canvas, #FAF6EC cards, #1B1A17 ink, 0px square corners + refined warm shadows) */
   --color-canvas: #ECE4D2;
-  --color-surface: #F5EFE2;
+  --color-surface: #FAF6EC;
   --color-surface-2: #E6DEC9;
   --color-surface-3: #DBD1BA;
-  --color-surface-translucent: rgba(245, 239, 226, 0.96);
+  --color-surface-translucent: rgba(250, 246, 236, 0.96);
   --color-border: #CFC3AD;
-  --color-border-strong: #9E917A;
+  --color-border-strong: #9B8E78;
 
   --color-text: #1B1A17;
   --color-text-2: #444038;
-  --color-text-3: #5E584D;
+  --color-text-3: #5D574C;
 
   /* Ink-Black Accent (zero blue) */
   --color-accent: #1B1A17;
   --color-accent-hover: #33302A;
   --color-accent-pressed: #0E0D0B;
   --color-accent-soft: #E3DAC6;
-  --color-on-accent: #F5EFE2;
+  --color-on-accent: #FAF6EC;
   --color-focus: #1B1A17;
 
   /* Archival Ink Logo Stamp */
-  --color-course-badge: #F5EFE2;
+  --color-course-badge: #FAF6EC;
   --color-course-badge-soft: #1B1A17;
 
   /* Muted Archival Semantic Tints (for grading, warnings & answers only) */
@@ -89,35 +89,36 @@
   --color-success-soft: #E5EFE6;
   --color-success-border: #AFC9B4;
 
-  --color-error: #9E2E22;
-  --color-error-soft: #F5E5E0;
-  --color-error-border: #D6ACA4;
+  --color-error: #9B3628;
+  --color-error-soft: #F3E7E2;
+  --color-error-border: #D6B4AA;
 
-  --color-warning: #85510A;
-  --color-warning-soft: #F3E7CE;
-  --color-warning-border: #D1B47B;
+  --color-warning: #7D5115;
+  --color-warning-soft: #F2E9D6;
+  --color-warning-border: #D2BA8E;
 
-  --color-info: #1B1A17;
-  --color-info-soft: #EFE8D7;
-  --color-info-border: #B5A88F;
+  --color-info: #33302A;
+  --color-info-soft: #E6DEC9;
+  --color-info-border: #BDB199;
 
   /* Textbook quote tokens */
-  --color-textbook-bg: #EFE6D1;
-  --color-textbook-border: #CCBC99;
-  --color-textbook-mark: #E8CE82;
+  --color-textbook-bg: #F3EBDA;
+  --color-textbook-border: #D2C09A;
+  --color-textbook-mark: #EBD490;
   --color-textbook-mark-ink: #1B1A17;
 
   /* Viewer & overlay tokens */
-  --color-light-canvas: #F5EFE2;
+  --color-light-canvas: #FAF6EC;
   --color-light-ink: #1B1A17;
-  --color-viewer-canvas: #E3DAC6;
+  --color-viewer-canvas: #E4DCC9;
+  --color-dot-grid: #CBC0AA;
   --color-scrim: rgba(27, 26, 23, 0.48);
 
   /* File-type badges (archival, zero blue) */
-  --color-ft-pdf-bg: #F5E5E0;
-  --color-ft-pdf-ink: #9E2E22;
-  --color-ft-ppt-bg: #F3E7CE;
-  --color-ft-ppt-ink: #85510A;
+  --color-ft-pdf-bg: #F3E7E2;
+  --color-ft-pdf-ink: #9B3628;
+  --color-ft-ppt-bg: #F2E9D6;
+  --color-ft-ppt-ink: #7D5115;
   --color-ft-docx-bg: #E3DAC6;
   --color-ft-docx-ink: #1B1A17;
   --color-ft-img-bg: #E5EFE6;
@@ -158,7 +159,7 @@
   --color-error-well: var(--color-error-soft);
   --color-guide: var(--color-border-strong);
 
-  /* Strict Square Corners (0px) + Subtle Archival Shadows */
+  /* Strict Square Corners (0px) + Crisp Warm Elevation Shadows */
   --radius-input: 0px;
   --radius-chip: 0px;
   --radius-control: 0px;
@@ -168,10 +169,10 @@
   --radius-pill: 0px;
 
   --shadow-xs: 0 1px 2px rgba(27, 26, 23, 0.06);
-  --shadow-sm: 0 2px 6px rgba(27, 26, 23, 0.07), 0 1px 2px rgba(27, 26, 23, 0.04);
-  --shadow-md: 0 6px 16px -4px rgba(27, 26, 23, 0.10), 0 2px 4px rgba(27, 26, 23, 0.05);
-  --shadow-lg: 0 16px 32px -8px rgba(27, 26, 23, 0.16), 0 4px 10px rgba(27, 26, 23, 0.06);
-  --shadow-card: 0 2px 6px rgba(27, 26, 23, 0.06), 0 1px 2px rgba(27, 26, 23, 0.04);
+  --shadow-sm: 0 1px 3px rgba(27, 26, 23, 0.08), 0 1px 1px rgba(27, 26, 23, 0.05);
+  --shadow-card: 0 3px 9px rgba(27, 26, 23, 0.09), 0 1px 2px rgba(27, 26, 23, 0.06);
+  --shadow-md: 0 8px 20px rgba(27, 26, 23, 0.13), 0 2px 5px rgba(27, 26, 23, 0.07);
+  --shadow-lg: 0 18px 40px rgba(27, 26, 23, 0.20), 0 4px 12px rgba(27, 26, 23, 0.10);
   --shadow-float: 0 12px 28px -6px rgba(27, 26, 23, 0.16), 0 4px 8px rgba(27, 26, 23, 0.06);
   --shadow-nav-up: 0 -2px 10px rgba(27, 26, 23, 0.08);
 
@@ -248,6 +249,7 @@
   --color-textbook-mark-ink: #FAF3E3;
 
   --color-viewer-canvas: #1A1815;
+  --color-dot-grid: #CFC6B4;
   --color-scrim: rgba(8, 7, 6, 0.72);
 
   --color-ft-pdf-bg: rgba(240, 132, 117, 0.16);
@@ -270,11 +272,11 @@
   --layer-ch6-bg: rgba(240, 132, 117, 0.16);
   --layer-ch6-ink: #F5A398;
 
-  --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.30);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.36);
-  --shadow-md: 0 8px 20px -4px rgba(0, 0, 0, 0.48);
-  --shadow-lg: 0 18px 36px -8px rgba(0, 0, 0, 0.62);
-  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.36);
+  --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.34);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.42);
+  --shadow-card: 0 3px 10px rgba(0, 0, 0, 0.48), 0 1px 3px rgba(0, 0, 0, 0.34);
+  --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.58), 0 2px 6px rgba(0, 0, 0, 0.38);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.72), 0 6px 16px rgba(0, 0, 0, 0.48);
   --shadow-float: 0 14px 32px -6px rgba(0, 0, 0, 0.60);
   --shadow-nav-up: 0 -2px 12px rgba(0, 0, 0, 0.45);
 }

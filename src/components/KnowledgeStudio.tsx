@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, Check, List, Presentation } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, List, Presentation } from 'lucide-react';
 import type { Chapter, KnowledgeCard, Problem, UserAnnotationState } from '../types';
 import { HighlightedText, LocatorBar } from './VerbatimLocatorBar';
 import { parsePptRefChips } from '../utils/pptRefParser';
+import { ScrollStrip } from './UiPrimitives';
 
 interface Props {
   chapters: Chapter[];
@@ -57,6 +58,10 @@ export function KnowledgeStudio({
   const activeCard =
     visibleCards.find((c) => c.id === selectedCardId) ?? visibleCards[0] ?? null;
 
+  const activeCardIdx = activeCard
+    ? Math.max(0, visibleCards.findIndex((c) => c.id === activeCard.id))
+    : 0;
+
   const activeChapterObj = activeCard
     ? chapters.find((ch) => ch.id === activeCard.chapterId)
     : chapters.find((ch) => ch.id === selectedChapter);
@@ -72,11 +77,11 @@ export function KnowledgeStudio({
   return (
     <div>
       {/* Chapter filter bar */}
-      <div className="filter-bar">
-        <div className="chip-scroll-row" role="group" aria-label="按章节筛选考纲精读卡片" style={{ flex: '1 1 auto' }}>
+      <div className="toolbar-row">
+        <ScrollStrip role="group" ariaLabel="按章节筛选考纲精读卡片" className="toolbar-row__strip">
           <button
             type="button"
-            className="chapter-chip"
+            className={selectedChapter === 'all' ? 'chip chip--active' : 'chip'}
             aria-pressed={selectedChapter === 'all'}
             onClick={() => onSelectChapter('all')}
           >
@@ -86,17 +91,17 @@ export function KnowledgeStudio({
             <button
               key={ch.id}
               type="button"
-              className="chapter-chip"
+              className={selectedChapter === ch.id ? 'chip chip--active' : 'chip'}
               aria-pressed={selectedChapter === ch.id}
               onClick={() => onSelectChapter(ch.id)}
             >
-              第 {ch.num} 章
+              第 {ch.num} 章 {ch.title}
             </button>
           ))}
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
+        </ScrollStrip>
+        <div className="toolbar-row__right">
           {activeChapterObj && (
-            <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-muted)' }}>
+            <span className="badge" style={{ maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {activeChapterObj.recommendedExercises}
             </span>
           )}
@@ -180,16 +185,43 @@ export function KnowledgeStudio({
             </div>
           ) : (
             <>
-              <header className="desk-header">
-                <div className="desk-header__top">
-                  <div className="source-row">
-                    <span className="tag tag--accent">{activeCard.syllabusTag}</span>
+              <header className="detail-card-head">
+                <div className="detail-card-head__row">
+                  <div className="badge-row">
+                    <span className="badge badge--accent">{activeCard.syllabusTag}</span>
+                    <span className="badge num">含 {activeCard.anchors.length} 处逐字核对定位</span>
                   </div>
-                  <span className="tag num">
-                    含 {activeCard.anchors.length} 处逐字核对定位
-                  </span>
+                  <div className="btn-group">
+                    <button
+                      type="button"
+                      className="btn btn--secondary btn--xs"
+                      disabled={activeCardIdx <= 0}
+                      onClick={() => {
+                        if (activeCardIdx > 0) onSelectCard(visibleCards[activeCardIdx - 1].id);
+                      }}
+                    >
+                      <ArrowLeft size={13} aria-hidden="true" />
+                      <span>上一卡</span>
+                    </button>
+                    <span className="pager-count num">
+                      {activeCardIdx + 1} / {visibleCards.length}
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn--secondary btn--xs"
+                      disabled={activeCardIdx >= visibleCards.length - 1}
+                      onClick={() => {
+                        if (activeCardIdx < visibleCards.length - 1) {
+                          onSelectCard(visibleCards[activeCardIdx + 1].id);
+                        }
+                      }}
+                    >
+                      <span>下一卡</span>
+                      <ArrowRight size={13} aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
-                <h2 className="desk-title">{activeCard.title}</h2>
+                <h2 className="detail-card-head__title">{activeCard.title}</h2>
               </header>
 
               {/* Step 1: PPT Priority Block */}

@@ -10,6 +10,7 @@ import type {
   UserAnnotationState,
 } from '../types';
 import { RichInline } from './RichExamContent';
+import { ScrollStrip } from './UiPrimitives';
 
 type ReaderSubTab = 'search' | 'ppt' | 'notesPdf' | 'notes';
 type PdfOpenTarget = Extract<ContextDrawerTarget, { kind: 'pdf' }>;
@@ -319,44 +320,54 @@ export function TextbookReader({
   };
 
   return (
-    <div>
-      <div className="filter-bar">
-        <div className="chip-scroll-row" role="group" aria-label="教材、PPT 与批注本切换" style={{ flex: '1 1 auto' }}>
-          <div className="seg-group">
-            <button
-              type="button"
-              className="seg-btn"
-              aria-pressed={subTab === 'search'}
-              onClick={() => setSubTab('search')}
-            >
-              教材 Word (4,775段)
-            </button>
-            <button
-              type="button"
-              className="seg-btn"
-              aria-pressed={subTab === 'ppt'}
-              onClick={() => setSubTab('ppt')}
-            >
-              23 份 PPT 与大纲 ({pptCorpus ? pptCorpus.length.toLocaleString() : '4,816'}页)
-            </button>
-            <button
-              type="button"
-              className="seg-btn"
-              aria-pressed={subTab === 'notesPdf'}
-              onClick={() => setSubTab('notesPdf')}
-            >
-              考研笔记与讲义 ({notesCorpus ? notesCorpus.length : 112}页)
-            </button>
-            <button
-              type="button"
-              className="seg-btn"
-              aria-pressed={subTab === 'notes'}
-              onClick={() => setSubTab('notes')}
-            >
-              我的旁批注本 ({allNotes.length}条)
-            </button>
-          </div>
-        </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
+      <div className="subtabs-bar">
+        <ScrollStrip role="tablist" ariaLabel="教材、PPT 与批注本切换" className="underline-tabs-strip">
+          <button
+            type="button"
+            role="tab"
+            className="underline-tab"
+            aria-selected={subTab === 'search'}
+            onClick={() => setSubTab('search')}
+          >
+            <span>教材 Word</span>
+            <span className="underline-tab__count num">4,775</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            className="underline-tab"
+            aria-selected={subTab === 'ppt'}
+            onClick={() => setSubTab('ppt')}
+          >
+            <span>23 份 PPT 与大纲</span>
+            <span className="underline-tab__count num">
+              {pptCorpus ? pptCorpus.length.toLocaleString() : '4,816'}
+            </span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            className="underline-tab"
+            aria-selected={subTab === 'notesPdf'}
+            onClick={() => setSubTab('notesPdf')}
+          >
+            <span>考研笔记与讲义</span>
+            <span className="underline-tab__count num">
+              {notesCorpus ? notesCorpus.length : 112}
+            </span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            className="underline-tab"
+            aria-selected={subTab === 'notes'}
+            onClick={() => setSubTab('notes')}
+          >
+            <span>我的旁批注本</span>
+            <span className="underline-tab__count num">{allNotes.length}</span>
+          </button>
+        </ScrollStrip>
 
         {subTab === 'notes' && (
           <button type="button" className="btn btn--primary btn--sm" onClick={handleExportMarkdown}>

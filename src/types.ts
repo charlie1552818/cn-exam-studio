@@ -295,12 +295,14 @@ export interface MockAttemptRecord {
 export interface MockPaperSubmission {
   id: string;
   paperId: number;
+  paperTitle?: string;
   round: number;
   ts: number;
   answeredCount: number;
   totalQuestions: number;
   objectiveCorrect: number;
   objectiveTotal: number;
+  accuracyPct?: number;
   wrongQuestionIds: string[];
   answersSnapshot: Record<string, string[]>;
 }

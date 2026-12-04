@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import type { Chapter, Problem, UserAnnotationState } from '../types';
 import { CwndChart, ManchesterDiagram, TopologyDiagram } from './InteractiveDiagrams';
+import { buildShuffledOptions, mapOrigKeysToDisplay } from '../utils/optionShuffle';
 import { LocatorBar, VerbatimCitationBlock } from './VerbatimLocatorBar';
 import { parsePptRefChips } from '../utils/pptRefParser';
 
@@ -102,6 +103,8 @@ export function ProblemWalkthrough({
   const [selectedMcqGuess, setSelectedMcqGuess] = useState<string | null>(null);
   const [copiedWhich, setCopiedWhich] = useState<string | null>(null);
   const [mobileIndexOpen, setMobileIndexOpen] = useState(false);
+  const [sessionSeed] = useState<number>(() => Math.floor(Math.random() * 1_000_000_000));
+  const [retryNonceMap, setRetryNonceMap] = useState<Record<string, number>>({});
 
   const visibleProblems = useMemo(() => {
     return problems.filter((p) => {
@@ -633,13 +636,36 @@ export function ProblemWalkthrough({
       : Boolean(practiceSubmittedMap[prob.id] || rating);
     const showFullWalkthrough = Boolean(practiceShowFullMap[prob.id]);
     const isCorrect = isMcq && picked === prob.correctOption;
+    const shuffledOptions =
+      isMcq && prob.options
+        ? buildShuffledOptions(
+            prob.options,
+            (o) => o.label,
+            (o) => o.optionText,
+            {
+              enabled: true,
+              sessionSeed,
+              questionKey: prob.id,
+              attemptNo: retryNonceMap[prob.id] ?? 0,
+            },
+          )
+        : [];
+    const isShuffledNow = shuffledOptions.some((s) => s.wasShuffled);
+    const pickedDisplay =
+      mapOrigKeysToDisplay(picked ? [picked] : [], shuffledOptions)[0] || picked;
+    const correctDisplay =
+      mapOrigKeysToDisplay(
+        prob.correctOption ? [prob.correctOption] : [],
+        shuffledOptions,
+      )[0] || prob.correctOption;
 
     return (
       <div className="problem-practice-card">
         {isMcq && prob.options ? (
           <div className="mock-options" role="group" aria-label="真题选择题自测选项">
-            {prob.options.map((opt) => {
-              const isSelected = picked === opt.label;
+            {shuffledOptions.map((sOpt) => {
+              const opt = sOpt.item;
+              const isSelected = picked === sOpt.origKey;
               let cls = 'mock-opt';
               let badge = '';
               if (hasSubmitted) {
@@ -656,13 +682,13 @@ export function ProblemWalkthrough({
               }
               return (
                 <button
-                  key={opt.label}
+                  key={`${sOpt.displayKey}-${sOpt.origKey}`}
                   type="button"
                   className={cls}
                   aria-pressed={isSelected}
-                  onClick={() => onPracticeMcqPick(prob.id, opt.label, opt.isCorrect)}
+                  onClick={() => onPracticeMcqPick(prob.id, sOpt.origKey, opt.isCorrect)}
                 >
-                  <span className="mock-opt__key">{opt.label}</span>
+                  <span className="mock-opt__key">{sOpt.displayKey}</span>
                   <span className="mock-opt__text">{opt.optionText}</span>
                   {badge && <span className="mock-opt__badge">{badge}</span>}
                 </button>
@@ -683,14 +709,16 @@ export function ProblemWalkthrough({
                     <>
                       <CheckCircle2 size={15} aria-hidden="true" />
                       <span>
-                        回答正确（正确答案：<strong>{prob.correctOption}</strong>，已自动计入历史记录）
+                        回答正确（当前选项：<strong>{correctDisplay}</strong>
+                        {isShuffledNow ? `，原卷 ${prob.correctOption}` : ''}，已自动计入历史记录）
                       </span>
                     </>
                   ) : (
                     <>
                       <XCircle size={15} aria-hidden="true" />
                       <span>
-                        回答有误（你选了 {picked}，正确答案：<strong>{prob.correctOption}</strong>，已计入历史记录）
+                        回答有误（你选了 {pickedDisplay}，当前正解：<strong>{correctDisplay}</strong>
+                        {isShuffledNow ? `，原卷 ${prob.correctOption}` : ''}，已计入历史记录）
                       </span>
                     </>
                   )}
@@ -700,6 +728,10 @@ export function ProblemWalkthrough({
                   className="btn btn--quiet btn--sm"
                   onClick={() => {
                     onPracticeReset(prob.id);
+                    setRetryNonceMap((prev) => ({
+                      ...prev,
+                      [prob.id]: (prev[prob.id] ?? 0) + 1,
+                    }));
                     setPracticeShowFullMap((prev) => ({ ...prev, [prob.id]: false }));
                   }}
                 >

@@ -3880,6 +3880,7 @@ a.btn--quiet:hover {
   padding: var(--space-3) var(--space-4);
   background: var(--color-surface);
   border: var(--rule-hair) solid var(--color-border);
+  box-shadow: var(--shadow-card);
 }
 
 /* Uniform 34px topbar controls on one crisp baseline */
@@ -3930,12 +3931,14 @@ a.btn--quiet:hover {
   padding: var(--space-3);
   border: var(--rule-hair) solid var(--color-border);
   background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
 
 .desk {
   padding: var(--space-5) var(--space-6);
   border: var(--rule-hair) solid var(--color-border);
   background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
 
 @media (max-width: 767px) {
@@ -4055,12 +4058,14 @@ a.btn--accent-outline:hover {
   background: var(--color-surface);
   border: var(--rule-hair) solid var(--color-border);
   padding: var(--space-5);
+  box-shadow: var(--shadow-card);
 }
 
 .focus-rail {
   background: var(--color-surface);
   border: var(--rule-hair) solid var(--color-border);
   padding: var(--space-4);
+  box-shadow: var(--shadow-card);
 }
 
 /* Single-row phone header + clean borderless bottom bar (<768px) */

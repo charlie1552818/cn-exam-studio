@@ -21,8 +21,10 @@ import {
   RotateCcw,
   Search,
   Send,
+  Shuffle,
   XCircle,
 } from 'lucide-react';
+import { buildShuffledOptions, mapOrigKeysToDisplay } from '../utils/optionShuffle';
 import type {
   Chapter,
   ContextDrawerTarget,
@@ -367,6 +369,10 @@ export function MockExamBank({
   const [lastSubmission, setLastSubmission] = useState<MockPaperSubmission | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [showPaletteMobile, setShowPaletteMobile] = useState(false);
+  const [sessionSeed] = useState<number>(() => Math.floor(Math.random() * 1_000_000_000));
+  const [shuffleOptionsEnabled, setShuffleOptionsEnabled] = useState<boolean>(true);
+  const [retryNonceMap, setRetryNonceMap] = useState<Record<string, number>>({});
+  const [deckShuffleNonce, setDeckShuffleNonce] = useState<number>(0);
 
   // List-view states
   const [listMode, setListMode] = useState<ListMode>('real');
@@ -573,6 +579,33 @@ export function MockExamBank({
     setFocusIndex((i) => Math.min(Math.max(0, focusQuestions.length - 1), i + 1));
   }, [focusQuestions.length]);
 
+  const currentShuffledOptions = useMemo(() => {
+    if (!currentQuestion) return [];
+    const attemptNo =
+      (currentRound - 1) +
+      deckShuffleNonce +
+      (retryNonceMap[currentQuestion.dedupeKey] ?? 0);
+    return buildShuffledOptions(
+      currentQuestion.options,
+      (o) => o.key,
+      (o) => o.text,
+      {
+        enabled: shuffleOptionsEnabled,
+        isTrueFalse: currentQuestion.type === '判断题',
+        sessionSeed,
+        questionKey: currentQuestion.dedupeKey,
+        attemptNo,
+      },
+    );
+  }, [
+    currentQuestion,
+    currentRound,
+    deckShuffleNonce,
+    retryNonceMap,
+    shuffleOptionsEnabled,
+    sessionSeed,
+  ]);
+
   useEffect(() => {
     if (workspaceMode !== 'focus' || !currentQuestion) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -613,14 +646,14 @@ export function MockExamBank({
           '5': 4,
         };
         const idx = keyMap[e.key.toLowerCase()];
-        if (idx !== undefined && currentQuestion.options[idx]) {
+        if (idx !== undefined && currentShuffledOptions[idx]) {
           e.preventDefault();
-          const opt = currentQuestion.options[idx];
+          const sOpt = currentShuffledOptions[idx];
           const isMulti = currentQuestion.type === '多选题';
           const instant = quizRuleMode === 'instant' || isExamHandedIn;
           onRecordOptionSelect(
             currentQuestion.dedupeKey,
-            opt.key,
+            sOpt.origKey,
             isMulti,
             instant,
             currentQuestion.answerKeys,
@@ -650,6 +683,7 @@ export function MockExamBank({
   }, [
     workspaceMode,
     currentQuestion,
+    currentShuffledOptions,
     goPrev,
     goNext,
     quizRuleMode,
@@ -746,6 +780,7 @@ export function MockExamBank({
       deckPaperKey,
       focusQuestions.map((q) => q.dedupeKey),
     );
+    setDeckShuffleNonce((n) => n + 1);
     setRevealedMap({});
     setHistoryOpenMap({});
     setLastSubmission(null);
@@ -1055,9 +1090,13 @@ export function MockExamBank({
                 className="btn btn--quiet btn--sm"
                 onClick={() => {
                   onResetQuestionRound(q.dedupeKey);
+                  setRetryNonceMap((prev) => ({
+                    ...prev,
+                    [q.dedupeKey]: (prev[q.dedupeKey] ?? 0) + 1,
+                  }));
                   setRevealedMap((prev) => ({ ...prev, [q.id]: false }));
                 }}
-                title="清空本题当前作答重新刷一遍（保留历史记录）"
+                title="清空本题当前作答并自动重排选项（保留历史记录）"
               >
                 <RotateCcw size={13} aria-hidden="true" />
                 再刷本题
@@ -1091,15 +1130,25 @@ export function MockExamBank({
           </div>
 
           {/* Interactive Objective Options OR Subjective Answer Workspace */}
-          {q.options.length > 0 ? (
+          {q.options.length > 0 ? (() => {
+            const isShuffledNow = currentShuffledOptions.some((s) => s.wasShuffled);
+            const selectedDisplay = mapOrigKeysToDisplay(selected, currentShuffledOptions);
+            const answerDisplay = mapOrigKeysToDisplay(q.answerKeys, currentShuffledOptions);
+            const displayAnswerText =
+              q.type === '判断题'
+                ? formatAnswerKeysLabel(q)
+                : answerDisplay.join('') || formatAnswerKeysLabel(q);
+
+            return (
             <div
               className="mock-options"
               role="group"
               aria-label={`第 ${q.num} 题作答选项${isMulti ? '（多选）' : ''}`}
             >
-              {q.options.map((opt) => {
-                const isPicked = selected.includes(opt.key);
-                const isKey = Boolean(q.answerKeys?.includes(opt.key));
+              {currentShuffledOptions.map((sOpt) => {
+                const opt = sOpt.item;
+                const isPicked = selected.includes(sOpt.origKey);
+                const isKey = Boolean(q.answerKeys?.includes(sOpt.origKey));
                 let optClass = 'mock-opt';
                 let badgeText = '';
 
@@ -1121,14 +1170,14 @@ export function MockExamBank({
 
                 return (
                   <button
-                    key={opt.key}
+                    key={`${sOpt.displayKey}-${sOpt.origKey}`}
                     type="button"
                     className={optClass}
                     aria-pressed={isPicked}
                     onClick={() =>
                       onRecordOptionSelect(
                         q.dedupeKey,
-                        opt.key,
+                        sOpt.origKey,
                         isMulti,
                         quizRuleMode === 'instant' || isExamHandedIn,
                         q.answerKeys,
@@ -1136,7 +1185,7 @@ export function MockExamBank({
                       )
                     }
                   >
-                    <span className="mock-opt__key">{opt.key}</span>
+                    <span className="mock-opt__key">{sOpt.displayKey}</span>
                     <span className="mock-opt__text">
                       <RichInline text={opt.text} />
                     </span>
@@ -1149,7 +1198,7 @@ export function MockExamBank({
               {isMulti && selected.length > 0 && quizRuleMode === 'instant' && grade === 'ungraded' && (
                 <div className="mock-options__foot">
                   <span className="mock-options__picked">
-                    已选多选项：<strong>{selected.join('、')}</strong>
+                    已选多选项：<strong>{selectedDisplay.join('、')}</strong>
                   </span>
                   <button
                     type="button"
@@ -1166,7 +1215,7 @@ export function MockExamBank({
               {quizRuleMode === 'exam' && !isExamHandedIn && selected.length > 0 && (
                 <div className="mock-options__foot">
                   <span className="mock-options__picked">
-                    模拟套卷模式已暂存你的选择：<strong>{selected.join('、')}</strong>（交卷后统一判分出答案）
+                    模拟套卷模式已暂存你的选择：<strong>{selectedDisplay.join('、')}</strong>（交卷后统一判分出答案）
                   </span>
                 </div>
               )}
@@ -1186,15 +1235,17 @@ export function MockExamBank({
                       <>
                         <CheckCircle2 size={15} aria-hidden="true" />
                         <span>
-                          回答正确（官方标准答案：<strong>{formatAnswerKeysLabel(q)}</strong>）
+                          回答正确（当前选项：<strong>{displayAnswerText}</strong>
+                          {isShuffledNow ? `，原卷 ${formatAnswerKeysLabel(q)}` : ''}）
                         </span>
                       </>
                     ) : (
                       <>
                         <XCircle size={15} aria-hidden="true" />
                         <span>
-                          回答有误（你选了 {selected.join('')}，官方标准答案：
-                          <strong>{formatAnswerKeysLabel(q)}</strong>，已归档至错题与历史记录）
+                          回答有误（你选了 {selectedDisplay.join('')}，当前正解：
+                          <strong>{displayAnswerText}</strong>
+                          {isShuffledNow ? `，原卷 ${formatAnswerKeysLabel(q)}` : ''}，已归档至错题与历史记录）
                         </span>
                       </>
                     )}
@@ -1204,6 +1255,10 @@ export function MockExamBank({
                     className="btn btn--quiet btn--sm"
                     onClick={() => {
                       onResetQuestionRound(q.dedupeKey);
+                      setRetryNonceMap((prev) => ({
+                        ...prev,
+                        [q.dedupeKey]: (prev[q.dedupeKey] ?? 0) + 1,
+                      }));
                       setRevealedMap((prev) => ({ ...prev, [q.id]: false }));
                     }}
                   >
@@ -1213,7 +1268,8 @@ export function MockExamBank({
                 </div>
               )}
             </div>
-          ) : (
+            );
+          })() : (
             /* Subjective (填空 / 问答) dedicated focused answer box */
             <div className="subjective-box">
               <label className="subjective-box__label" htmlFor={`subj-${q.id}`}>
@@ -1743,6 +1799,19 @@ export function MockExamBank({
                     模拟交卷
                   </button>
                 </div>
+              )}
+
+              {workspaceMode === 'focus' && (
+                <button
+                  type="button"
+                  className={shuffleOptionsEnabled ? 'btn btn--accent-outline btn--sm' : 'btn btn--quiet btn--sm'}
+                  aria-pressed={shuffleOptionsEnabled}
+                  onClick={() => setShuffleOptionsEnabled((v) => !v)}
+                  title="开启后，每次刷题/再刷本题/新一轮都会自动打乱 A/B/C/D 选项顺序"
+                >
+                  <Shuffle size={14} aria-hidden="true" />
+                  {shuffleOptionsEnabled ? '选项自动乱序' : '原卷选项顺序'}
+                </button>
               )}
 
               <button

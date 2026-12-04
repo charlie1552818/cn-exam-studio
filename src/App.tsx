@@ -28,6 +28,7 @@ import type {
 } from './types';
 import { KnowledgeFramework } from './components/KnowledgeFramework';
 import { KnowledgeStudio } from './components/KnowledgeStudio';
+import { ProgressRing, UsageTipPopover } from './components/UiPrimitives';
 import { ProblemWalkthrough } from './components/ProblemWalkthrough';
 import { MockExamBank } from './components/MockExamBank';
 import { TextbookReader } from './components/TextbookReader';
@@ -205,6 +206,20 @@ export default function App() {
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setActiveView('reader');
+        window.requestAnimationFrame(() => {
+          document.getElementById('corpus-search-input')?.focus();
+        });
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
   useEffect(() => {
@@ -929,7 +944,10 @@ export default function App() {
                 setActiveView('framework');
               }}
             >
-              计网精读工作台
+              <span className="brand__mark" aria-hidden="true">
+                <Network size={16} />
+              </span>
+              <span>计网精读工作台</span>
             </a>
           </div>
 
@@ -945,10 +963,11 @@ export default function App() {
                   className="primary-tab"
                   aria-selected={activeView === item.id}
                   aria-controls={`panel-${item.id}`}
+                  title={item.label}
                   onClick={() => setActiveView(item.id)}
                 >
-                  <Icon size={15} aria-hidden="true" />
-                  <span className="primary-tab__full">{item.label}</span>
+                  <Icon size={16} aria-hidden="true" />
+                  <span className="primary-tab__full">{item.shortLabel}</span>
                   <span className="primary-tab__short" aria-hidden="true">
                     {item.shortLabel}
                   </span>
@@ -958,6 +977,23 @@ export default function App() {
           </nav>
 
           <div className="topbar__meta">
+            <button
+              type="button"
+              className="topbar-search-btn"
+              onClick={() => {
+                setActiveView('reader');
+                window.requestAnimationFrame(() => {
+                  document.getElementById('corpus-search-input')?.focus();
+                });
+              }}
+              aria-label="跳转全库检索（快捷键 Ctrl+K）"
+              title="全库检索（Ctrl+K）"
+            >
+              <Search size={14} aria-hidden="true" />
+              <span className="topbar-search-btn__label">搜索</span>
+              <kbd className="kbd-hint">Ctrl K</kbd>
+            </button>
+
             <div ref={progressRef} className="progress-widget-wrap">
               <button
                 type="button"
@@ -966,24 +1002,15 @@ export default function App() {
                 aria-label={`复习进度：已抄批注 ${checkedNotesCount}/${totalNotesCount}，已掌握真题 ${solvedCount}/${studyData.problems.length}`}
                 onClick={() => setProgressOpen((v) => !v)}
               >
-                <span className="progress-widget__row">
-                  <span className="progress-widget__lbl">批注</span>
-                  <span className="progress-widget__bar" aria-hidden="true">
-                    <span className="progress-widget__fill" style={{ width: `${notesPct}%` }} />
-                  </span>
-                  <span className="progress-pill__num">
+                <ProgressRing value={checkedNotesCount} max={totalNotesCount} size={22} />
+                <span className="progress-widget__pair num">
+                  <strong>
                     {checkedNotesCount}/{totalNotesCount}
+                  </strong>
+                  <span className="progress-widget__sep" aria-hidden="true">
+                    ·
                   </span>
-                </span>
-                <span className="progress-widget__row">
-                  <span className="progress-widget__lbl">真题</span>
-                  <span className="progress-widget__bar" aria-hidden="true">
-                    <span
-                      className="progress-widget__fill progress-widget__fill--ok"
-                      style={{ width: `${solvedPct}%` }}
-                    />
-                  </span>
-                  <span className="progress-pill__num">
+                  <span>
                     {solvedCount}/{studyData.problems.length}
                   </span>
                 </span>
@@ -992,13 +1019,13 @@ export default function App() {
               {progressOpen && (
                 <div className="progress-popover" role="dialog" aria-label="复习进度详情">
                   <div className="progress-popover__item">
-                    <span>教材旁批注抄录</span>
+                    <span>已抄批注</span>
                     <strong className="num">
                       {checkedNotesCount} / {totalNotesCount}（{notesPct}%）
                     </strong>
                   </div>
                   <div className="progress-popover__item">
-                    <span>真题与必做掌握</span>
+                    <span>已掌握真题</span>
                     <strong className="num">
                       {solvedCount} / {studyData.problems.length}（{solvedPct}%）
                     </strong>
@@ -1011,8 +1038,8 @@ export default function App() {
             <button
               type="button"
               className="btn-icon"
-              aria-label={theme === 'dark' ? '切换浅色纸桌模式' : '切换深色夜读模式'}
-              title={theme === 'dark' ? '切换浅色纸桌模式' : '切换深色夜读模式'}
+              aria-label={theme === 'dark' ? '切换浅色模式' : '切换深色模式'}
+              title={theme === 'dark' ? '切换浅色模式' : '切换深色模式'}
               onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
             >
               {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
@@ -1024,17 +1051,20 @@ export default function App() {
       <main id="main-workspace" className="workspace">
         {(activeView === 'knowledge' || activeView === 'problems' || activeView === 'reader') && (
           <section className="compact-header" aria-label="当前视图概览">
-            <div className="compact-header__copy">
-              <h1 className="compact-header__title">{compactHeaderMeta[activeView].title}</h1>
-              <p className="compact-header__sub">{compactHeaderMeta[activeView].subtitle}</p>
-            </div>
-            <div className="compact-header__stats">
-              {compactHeaderMeta[activeView].stats.map((st) => (
-                <div key={st.label} className="compact-stat">
-                  <span className="compact-stat__val num">{st.val}</span>
-                  <span className="compact-stat__lbl">{st.label}</span>
-                </div>
-              ))}
+            <div className="compact-header__row">
+              <div className="compact-header__copy">
+                <h1 className="compact-header__title">{compactHeaderMeta[activeView].title}</h1>
+                <p className="compact-header__sub">{compactHeaderMeta[activeView].subtitle}</p>
+              </div>
+              <div className="compact-header__stats">
+                {compactHeaderMeta[activeView].stats.map((st) => (
+                  <div key={st.label} className="compact-stat">
+                    <span className="compact-stat__val num">{st.val}</span>
+                    <span className="compact-stat__lbl">{st.label}</span>
+                  </div>
+                ))}
+                <UsageTipPopover summary={compactHeaderMeta[activeView].subtitle} />
+              </div>
             </div>
           </section>
         )}

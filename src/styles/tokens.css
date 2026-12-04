@@ -1,72 +1,20 @@
 :root {
-  /* Light Theme — Paper Desk */
-  --color-paper: #F6F2EA;
-  --color-sheet: #FFFDF8;
-  --color-sunken: #EFE9DE;
-  --color-paper-2: #EFE9DE;
-  --color-rule: #E3DACB;
-  --color-rule-2: #CDBFA9;
+  color-scheme: light;
 
-  --color-ink: #1E1A15;
-  --color-ink-2: #4A433A;
-  --color-muted: #7A7163;
+  /* Spacing scale (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
 
-  --color-accent: oklch(45% 0.18 262);
-  --color-accent-hover: oklch(40% 0.18 262);
-  --color-accent-well: oklch(94% 0.03 262);
-  --color-accent-ink: #FAF7F2;
-  --color-on-accent: #FAF7F2;
-
-  /* Vermilion (朱批) for Margin Notes */
-  --color-vermilion: #B4432A;
-  --color-vermilion-well: #FBEDE7;
-
-  /* Derive (推导起点 / 老师带做) */
-  --color-derive-ink: oklch(43% 0.12 195);
-  --color-derive-well: oklch(94% 0.03 195);
-
-  /* Semantic */
-  --color-success: oklch(44% 0.13 150);
-  --color-success-well: oklch(94% 0.03 150);
-  --color-warn-ink: #B26B00;
-  --color-warn-well: #FFF4DD;
-  --color-error: oklch(52% 0.19 27);
-  --color-error-well: oklch(94% 0.04 27);
-  --color-guide: #CDBFA9;
-
-  /* Always-light paper canvas for diagrams / PDF / PPT viewers */
-  --color-light-canvas: #FFFDF8;
-  --color-light-ink: #1E1A15;
-
-  /* Layer badge palette */
-  --layer-ch2-bg: oklch(93% 0.04 220);
-  --layer-ch2-ink: oklch(38% 0.12 220);
-  --layer-ch3-bg: oklch(93% 0.04 165);
-  --layer-ch3-ink: oklch(36% 0.11 165);
-  --layer-ch4-bg: oklch(93% 0.04 262);
-  --layer-ch4-ink: oklch(40% 0.15 262);
-  --layer-ch5-bg: oklch(94% 0.05 55);
-  --layer-ch5-ink: oklch(44% 0.13 55);
-  --layer-ch6-bg: oklch(93% 0.04 315);
-  --layer-ch6-ink: oklch(40% 0.13 315);
-
-  /* Typography */
-  --font-display: "Noto Serif SC", "Songti SC", Georgia, serif;
-  --font-sans: "Geist", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-stat: "Noto Serif SC", "Songti SC", Georgia, serif;
-  --font-outlier: var(--font-mono);
-
-  --text-xs: 12px;
-  --text-sm: 13.5px;
-  --text-base: 15.5px;
-  --text-md: 17px;
-  --text-lg: 19px;
-  --text-xl: 23px;
-  --text-2xl: 29px;
-
-  /* Spacing (4px base) */
-  --space-3xs: 2px;
+  /* Spacing aliases */
+  --space-3xs: 4px;
   --space-2xs: 4px;
   --space-xs: 8px;
   --space-sm: 12px;
@@ -76,75 +24,252 @@
   --space-2xl: 48px;
   --space-3xl: 64px;
 
-  /* Layout */
-  --container: 1320px;
-  --gutter: clamp(16px, 3vw, 32px);
-  --rule-hair: 1px;
+  /* Typography scale */
+  --text-12: 12px;
+  --text-13: 13px;
+  --text-14: 14px;
+  --text-15: 15px;
+  --text-16: 16px;
+  --text-18: 18px;
+  --text-20: 20px;
+  --text-24: 24px;
+  --text-30: 30px;
 
-  /* Radii & Shadows */
-  --radius-control: 4px;
-  --radius-card: 6px;
-  --radius-modal: 10px;
+  --text-xs: var(--text-13);
+  --text-sm: var(--text-14);
+  --text-base: var(--text-15);
+  --text-md: var(--text-16);
+  --text-lg: var(--text-18);
+  --text-xl: var(--text-20);
+  --text-2xl: var(--text-24);
+  --text-3xl: var(--text-30);
+  --text-display: var(--text-30);
+  --text-section: var(--text-20);
+  --text-title: var(--text-18);
+  --text-lead: var(--text-15);
+
+  /* Fonts */
+  --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --font-serif: "Noto Serif SC", "Songti SC", serif;
+  --font-mono: "JetBrains Mono", Consolas, monospace;
+  --font-display: var(--font-sans);
+  --font-body: var(--font-sans);
+  --font-stat: var(--font-sans);
+  --font-outlier: var(--font-mono);
+  --display-weight: 700;
+  --tracking-display: -0.015em;
+
+  /* Light Tokens — ds-exam-studio Indigo + White Cards */
+  --color-canvas: #F6F7F9;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #F2F4F7;
+  --color-surface-3: #EAECF0;
+  --color-surface-translucent: rgba(255, 255, 255, 0.94);
+  --color-border: #E4E7EC;
+  --color-border-strong: #D0D5DD;
+
+  --color-text: #101828;
+  --color-text-2: #475467;
+  --color-text-3: #667085;
+
+  --color-accent: #4F46E5;
+  --color-accent-hover: #4338CA;
+  --color-accent-pressed: #3730A3;
+  --color-accent-soft: #EEF2FF;
+  --color-on-accent: #FFFFFF;
+  --color-focus: #4F46E5;
+
+  /* Course-specific subtle logo tint (teal) */
+  --color-course-badge: #0D9488;
+  --color-course-badge-soft: #CCFBF1;
+
+  --color-success: #079455;
+  --color-success-soft: #ECFDF3;
+  --color-success-border: #ABEFC6;
+
+  --color-error: #D92D20;
+  --color-error-soft: #FEF3F2;
+  --color-error-border: #FECDCA;
+
+  --color-warning: #DC6803;
+  --color-warning-soft: #FFFAEB;
+  --color-warning-border: #FEDF89;
+
+  --color-info: #1570EF;
+  --color-info-soft: #EFF8FF;
+  --color-info-border: #B2DDFF;
+
+  /* Textbook quote tokens */
+  --color-textbook-bg: #FFF8EB;
+  --color-textbook-border: #F5D7A1;
+  --color-textbook-mark: #FDE68A;
+  --color-textbook-mark-ink: #101828;
+
+  /* Viewer & overlay tokens */
+  --color-light-canvas: #FFFFFF;
+  --color-light-ink: #101828;
+  --color-viewer-canvas: #EAECF0;
+  --color-scrim: rgba(16, 24, 40, 0.45);
+
+  /* File-type badges */
+  --color-ft-pdf-bg: #FEF3F2;
+  --color-ft-pdf-ink: #B42318;
+  --color-ft-ppt-bg: #FFFAEB;
+  --color-ft-ppt-ink: #B54708;
+  --color-ft-docx-bg: #EFF8FF;
+  --color-ft-docx-ink: #175CD3;
+  --color-ft-img-bg: #ECFDF3;
+  --color-ft-img-ink: #067647;
+
+  /* Layer badge palette (all >= 4.5:1) */
+  --layer-ch2-bg: #EFF8FF;
+  --layer-ch2-ink: #175CD3;
+  --layer-ch3-bg: #ECFDF3;
+  --layer-ch3-ink: #067647;
+  --layer-ch4-bg: #EEF2FF;
+  --layer-ch4-ink: #3730A3;
+  --layer-ch5-bg: #FFFAEB;
+  --layer-ch5-ink: #B54708;
+  --layer-ch6-bg: #F4F3FF;
+  --layer-ch6-ink: #5925DC;
+
+  /* Legacy aliases mapped strictly onto DS tokens */
+  --color-paper: var(--color-canvas);
+  --color-sheet: var(--color-surface);
+  --color-sunken: var(--color-surface-2);
+  --color-paper-2: var(--color-surface-2);
+  --color-paper-3: var(--color-surface-3);
+  --color-rule: var(--color-border);
+  --color-rule-2: var(--color-border-strong);
+  --color-ink: var(--color-text);
+  --color-ink-2: var(--color-text-2);
+  --color-muted: var(--color-text-3);
+  --color-accent-ink: var(--color-on-accent);
+  --color-accent-well: var(--color-accent-soft);
+  --color-vermilion: var(--color-accent);
+  --color-vermilion-well: var(--color-accent-soft);
+  --color-derive-ink: var(--color-accent);
+  --color-derive-well: var(--color-accent-soft);
+  --color-success-well: var(--color-success-soft);
+  --color-warn-ink: var(--color-warning);
+  --color-warn-well: var(--color-warning-soft);
+  --color-error-well: var(--color-error-soft);
+  --color-guide: var(--color-border-strong);
+
+  /* Radii */
+  --radius-input: 6px;
+  --radius-chip: 6px;
+  --radius-control: 8px;
+  --radius-btn: 8px;
+  --radius-card: 12px;
+  --radius-modal: 16px;
   --radius-pill: 999px;
 
-  --shadow-xs: 0 1px 2px rgba(30, 26, 21, 0.04);
-  --shadow-sm: 0 2px 6px rgba(30, 26, 21, 0.06);
-  --shadow-card: 0 1px 3px rgba(30, 26, 21, 0.05), 0 1px 2px rgba(30, 26, 21, 0.03);
-  --shadow-float: 0 8px 24px rgba(30, 26, 21, 0.12), 0 2px 6px rgba(30, 26, 21, 0.06);
-  --shadow-nav-up: 0 -2px 10px rgba(30, 26, 21, 0.06);
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-md: 0 4px 12px -2px rgba(16, 24, 40, 0.08);
+  --shadow-lg: 0 16px 32px -8px rgba(16, 24, 40, 0.16);
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-float: 0 16px 32px -8px rgba(16, 24, 40, 0.16);
+  --shadow-nav-up: 0 -2px 10px rgba(16, 24, 40, 0.06);
 
   /* Motion */
-  --dur-micro: 150ms;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-micro: 120ms;
+  --dur-short: 180ms;
+
+  /* Layout & Z-index */
+  --container: 1280px;
+  --reading-max: 720px;
+  --gutter: clamp(16px, 3vw, 24px);
+  --rule-hair: 1px;
+  --banner-height: 60px;
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 120;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 450;
+  --z-toast: 600;
 }
 
 [data-theme="dark"] {
-  /* Dark Theme — Night Reading */
-  --color-paper: #15120E;
-  --color-sheet: #1D1914;
-  --color-sunken: #110E0B;
-  --color-paper-2: #110E0B;
-  --color-rule: #332C23;
-  --color-rule-2: #4A4033;
+  color-scheme: dark;
 
-  --color-ink: #EDE5D8;
-  --color-ink-2: #C2B8A8;
-  --color-muted: #9A9082;
+  --color-canvas: #0B0E14;
+  --color-surface: #12161F;
+  --color-surface-2: #1A1F2B;
+  --color-surface-3: #232A38;
+  --color-surface-translucent: rgba(18, 22, 31, 0.94);
+  --color-border: #262C3A;
+  --color-border-strong: #374054;
 
-  --color-accent: #93A6FF;
-  --color-accent-hover: #ABB9FF;
-  --color-accent-well: rgba(147, 166, 255, 0.14);
-  --color-accent-ink: #15120E;
-  --color-on-accent: #15120E;
+  --color-text: #E6E9F0;
+  --color-text-2: #A0A8B8;
+  --color-text-3: #7B8498;
 
-  --color-vermilion: #F0896B;
-  --color-vermilion-well: rgba(240, 137, 107, 0.12);
+  --color-accent: #818CF8;
+  --color-accent-hover: #6366F1;
+  --color-accent-pressed: #4F46E5;
+  --color-accent-soft: rgba(129, 140, 248, 0.14);
+  --color-on-accent: #0B0E14;
+  --color-focus: #818CF8;
 
-  --color-derive-ink: #72D3DF;
-  --color-derive-well: rgba(114, 211, 223, 0.12);
+  --color-course-badge: #2DD4BF;
+  --color-course-badge-soft: rgba(45, 212, 191, 0.14);
 
-  --color-success: #6FD196;
-  --color-success-well: rgba(111, 209, 150, 0.12);
-  --color-warn-ink: #F2B544;
-  --color-warn-well: rgba(242, 181, 68, 0.13);
-  --color-error: #FF8A7A;
-  --color-error-well: rgba(255, 138, 122, 0.14);
-  --color-guide: #4A4033;
+  --color-success: #34D399;
+  --color-success-soft: rgba(52, 211, 153, 0.14);
+  --color-success-border: rgba(52, 211, 153, 0.35);
 
-  --layer-ch2-bg: oklch(26% 0.06 220);
-  --layer-ch2-ink: oklch(82% 0.09 220);
-  --layer-ch3-bg: oklch(26% 0.06 165);
-  --layer-ch3-ink: oklch(82% 0.09 165);
-  --layer-ch4-bg: oklch(26% 0.07 262);
-  --layer-ch4-ink: oklch(84% 0.10 262);
-  --layer-ch5-bg: oklch(28% 0.06 55);
-  --layer-ch5-ink: oklch(84% 0.10 55);
-  --layer-ch6-bg: oklch(26% 0.06 315);
-  --layer-ch6-ink: oklch(84% 0.09 315);
+  --color-error: #F87171;
+  --color-error-soft: rgba(248, 113, 113, 0.14);
+  --color-error-border: rgba(248, 113, 113, 0.35);
+
+  --color-warning: #FBBF24;
+  --color-warning-soft: rgba(251, 191, 36, 0.14);
+  --color-warning-border: rgba(251, 191, 36, 0.35);
+
+  --color-info: #60A5FA;
+  --color-info-soft: rgba(96, 165, 250, 0.14);
+  --color-info-border: rgba(96, 165, 250, 0.35);
+
+  --color-textbook-bg: #2A2215;
+  --color-textbook-border: #554326;
+  --color-textbook-mark: rgba(251, 191, 36, 0.34);
+  --color-textbook-mark-ink: #E6E9F0;
+
+  --color-viewer-canvas: #12161F;
+  --color-scrim: rgba(5, 7, 11, 0.72);
+
+  --color-ft-pdf-bg: rgba(248, 113, 113, 0.16);
+  --color-ft-pdf-ink: #FCA5A5;
+  --color-ft-ppt-bg: rgba(251, 191, 36, 0.16);
+  --color-ft-ppt-ink: #FCD34D;
+  --color-ft-docx-bg: rgba(96, 165, 250, 0.16);
+  --color-ft-docx-ink: #93C5FD;
+  --color-ft-img-bg: rgba(52, 211, 153, 0.16);
+  --color-ft-img-ink: #6EE7B7;
+
+  --layer-ch2-bg: rgba(96, 165, 250, 0.16);
+  --layer-ch2-ink: #93C5FD;
+  --layer-ch3-bg: rgba(52, 211, 153, 0.16);
+  --layer-ch3-ink: #6EE7B7;
+  --layer-ch4-bg: rgba(129, 140, 248, 0.18);
+  --layer-ch4-ink: #A5B4FC;
+  --layer-ch5-bg: rgba(251, 191, 36, 0.16);
+  --layer-ch5-ink: #FCD34D;
+  --layer-ch6-bg: rgba(192, 132, 252, 0.16);
+  --layer-ch6-ink: #D8B4FE;
 
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35);
-  --shadow-float: 0 10px 28px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 16px 32px -8px rgba(0, 0, 0, 0.55);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-float: 0 16px 32px -8px rgba(0, 0, 0, 0.55);
   --shadow-nav-up: 0 -2px 12px rgba(0, 0, 0, 0.4);
 }

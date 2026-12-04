@@ -287,7 +287,7 @@ export function KnowledgeStudio({
                               value={customNote}
                               onChange={(e) => onUpdateCustomNote(noteKey, e.target.value)}
                             />
-                            <div className="autosave-hint">已自动保存到本机</div>
+                            <div className="autosave-hint">输入即自动保存到本机</div>
                           </aside>
                         </article>
                       );

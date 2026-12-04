@@ -1029,147 +1029,136 @@ export function KnowledgeFramework({
               />
             </div>
 
-            <div className="exam-table-scroll">
-              <table className="bundle-table exam-md-table">
-                <thead>
-                  <tr>
-                    <th>文件名称与说明</th>
-                    <th>格式</th>
-                    <th>大小</th>
-                    <th>索引</th>
-                    <th>操作</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredFiles.map((f) => {
-                    const href = `${baseUrl}${f.urlPath}`;
-                    const isPdfFile = f.ext === 'pdf';
-                    const isPptDeck = f.ext === 'pptx' || f.ext === 'ppt';
-                    const canPreview = isPdfFile || f.ext === 'md';
-                    const isPptOrSyl = isPptDeck || f.fileName === '复习大纲.doc';
-                    const isWordBook = f.category.includes('教材 Word');
-                    const extraBankPaper = BANK_ID_TO_PAPER[f.id];
-                    const noteDocKey =
-                      f.id === 'notes-kaoyan-92p' || f.id === 'notes-handout-20p' ? f.id : undefined;
-                    return (
-                      <tr key={f.id}>
-                        <td>
-                          <div className="mat-title">{f.title}</div>
-                          <div className="mat-sub">
-                            <code className="inline-code" title={f.fileName} style={{ maxWidth: '28ch', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'inline-block', verticalAlign: 'bottom' }}>
-                              {f.fileName}
-                            </code>
-                            <span>{f.note}</span>
-                          </div>
-                        </td>
-                        <td>
-                          <span className="tag">{f.ext.toUpperCase()}</span>
-                        </td>
-                        <td className="mat-size" style={{ whiteSpace: 'nowrap' }}>{f.sizeLabel}</td>
-                        <td>
+            <div className="materials-grid">
+              {filteredFiles.map((f) => {
+                const href = `${baseUrl}${f.urlPath}`;
+                const isPdfFile = f.ext === 'pdf';
+                const isPptDeck = f.ext === 'pptx' || f.ext === 'ppt';
+                const canPreview = isPdfFile || f.ext === 'md';
+                const isPptOrSyl = isPptDeck || f.fileName === '复习大纲.doc';
+                const isWordBook = f.category.includes('教材 Word');
+                const extraBankPaper = BANK_ID_TO_PAPER[f.id];
+                const noteDocKey =
+                  f.id === 'notes-kaoyan-92p' || f.id === 'notes-handout-20p' ? f.id : undefined;
+                const ftClass = isPdfFile
+                  ? 'file-type-badge--pdf'
+                  : isPptDeck
+                    ? 'file-type-badge--ppt'
+                    : f.ext === 'doc' || f.ext === 'docx'
+                      ? 'file-type-badge--docx'
+                      : 'file-type-badge--img';
+
+                return (
+                  <article key={f.id} className="material-card">
+                    <div className="material-card__head">
+                      <span className={`file-type-badge ${ftClass}`}>{f.ext.toUpperCase()}</span>
+                      <div className="material-card__meta">
+                        <h3 className="material-card__title">{f.title}</h3>
+                        <div className="material-card__sub">
+                          <code className="inline-code" title={f.fileName}>
+                            {f.fileName}
+                          </code>
+                          <span className="num">{f.sizeLabel}</span>
                           {f.indexed ? (
-                            <span title="已入库定位" style={{ color: 'var(--color-success)', display: 'inline-flex', alignItems: 'center' }}>
-                              <Check size={15} aria-label="已入库定位" />
+                            <span title="已入库定位" style={{ color: 'var(--color-success)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                              <Check size={14} aria-hidden="true" />
+                              <span>已索引</span>
                             </span>
                           ) : (
                             <span className="tag">扫描原件</span>
                           )}
-                        </td>
-                        <td>
-                          <div className="mat-actions">
-                            <a className="btn btn--secondary btn--sm" href={href} download={f.fileName}>
-                              <Download size={12} aria-hidden="true" />
-                              下载
-                            </a>
-                            {isPptDeck && (
-                              <button
-                                type="button"
-                                className="btn btn--accent-outline btn--sm"
-                                onClick={() => onOpenPptRef(f.fileName, 1)}
-                              >
-                                <Presentation size={12} aria-hidden="true" />
-                                幻灯片
-                              </button>
-                            )}
-                            {isPdfFile && (
-                              <button
-                                type="button"
-                                className="btn btn--accent-outline btn--sm"
-                                onClick={() =>
-                                  onOpenPdf({
-                                    kind: 'pdf',
-                                    pdfUrl: f.urlPath,
-                                    title: f.title,
-                                    subtitle: f.fileName,
-                                    pageNum: 1,
-                                    downloadUrl: f.urlPath,
-                                    downloadName: f.fileName,
-                                    docKey: noteDocKey,
-                                  })
-                                }
-                              >
-                                <FileText size={12} aria-hidden="true" />
-                                预览
-                              </button>
-                            )}
-                            {extraBankPaper !== undefined && (
-                              <button
-                                type="button"
-                                className="btn btn--accent-outline btn--sm"
-                                onClick={() => onJumpToExtraBank(extraBankPaper)}
-                              >
-                                <Layers size={12} aria-hidden="true" />
-                                刷题
-                              </button>
-                            )}
-                            {canPreview && (
-                              <a
-                                className="btn btn--quiet btn--sm"
-                                href={href}
-                                target="_blank"
-                                rel="noreferrer"
-                              >
-                                <ExternalLink size={12} aria-hidden="true" />
-                                新窗口
-                              </a>
-                            )}
-                            {isPptOrSyl && (
-                              <button
-                                type="button"
-                                className="btn btn--quiet btn--sm"
-                                onClick={() => onJumpToReaderDoc(f.fileName, true)}
-                              >
-                                <ArrowUpRight size={12} aria-hidden="true" />
-                                搜正文
-                              </button>
-                            )}
-                            {isWordBook && f.id !== 'tb-full' && (
-                              <button
-                                type="button"
-                                className="btn btn--quiet btn--sm"
-                                onClick={() => onJumpToReaderDoc(f.fileName, false)}
-                              >
-                                <ArrowUpRight size={12} aria-hidden="true" />
-                                搜原文
-                              </button>
-                            )}
-                            {noteDocKey && (
-                              <button
-                                type="button"
-                                className="btn btn--quiet btn--sm"
-                                onClick={onJumpToNotesSearch}
-                              >
-                                <ArrowUpRight size={12} aria-hidden="true" />
-                                搜笔记
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                        </div>
+                      </div>
+                    </div>
+
+                    {f.note && <p className="material-card__note">{f.note}</p>}
+
+                    <div className="material-card__actions">
+                      <a className="btn btn--secondary btn--sm" href={href} download={f.fileName}>
+                        <Download size={13} aria-hidden="true" />
+                        下载
+                      </a>
+                      {isPptDeck && (
+                        <button
+                          type="button"
+                          className="btn btn--accent-outline btn--sm"
+                          onClick={() => onOpenPptRef(f.fileName, 1)}
+                        >
+                          <Presentation size={13} aria-hidden="true" />
+                          幻灯片
+                        </button>
+                      )}
+                      {isPdfFile && (
+                        <button
+                          type="button"
+                          className="btn btn--accent-outline btn--sm"
+                          onClick={() =>
+                            onOpenPdf({
+                              kind: 'pdf',
+                              pdfUrl: f.urlPath,
+                              title: f.title,
+                              subtitle: f.fileName,
+                              pageNum: 1,
+                              downloadUrl: f.urlPath,
+                              downloadName: f.fileName,
+                              docKey: noteDocKey,
+                            })
+                          }
+                        >
+                          <FileText size={13} aria-hidden="true" />
+                          预览
+                        </button>
+                      )}
+                      {extraBankPaper !== undefined && (
+                        <button
+                          type="button"
+                          className="btn btn--accent-outline btn--sm"
+                          onClick={() => onJumpToExtraBank(extraBankPaper)}
+                        >
+                          <Layers size={13} aria-hidden="true" />
+                          刷题
+                        </button>
+                      )}
+                      {canPreview && (
+                        <a className="btn btn--quiet btn--sm" href={href} target="_blank" rel="noreferrer">
+                          <ExternalLink size={13} aria-hidden="true" />
+                          新窗口
+                        </a>
+                      )}
+                      {isPptOrSyl && (
+                        <button
+                          type="button"
+                          className="btn btn--quiet btn--sm"
+                          onClick={() => onJumpToReaderDoc(f.fileName, true)}
+                        >
+                          <ArrowUpRight size={13} aria-hidden="true" />
+                          搜正文
+                        </button>
+                      )}
+                      {isWordBook && f.id !== 'tb-full' && (
+                        <button
+                          type="button"
+                          className="btn btn--quiet btn--sm"
+                          onClick={() => onJumpToReaderDoc(f.fileName, false)}
+                        >
+                          <ArrowUpRight size={13} aria-hidden="true" />
+                          搜原文
+                        </button>
+                      )}
+                      {noteDocKey && (
+                        <button
+                          type="button"
+                          className="btn btn--quiet btn--sm"
+                          onClick={onJumpToNotesSearch}
+                        >
+                          <ArrowUpRight size={13} aria-hidden="true" />
+                          搜笔记
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </>
         )}

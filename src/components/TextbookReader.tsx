@@ -293,39 +293,41 @@ export function TextbookReader({
   return (
     <div>
       <div className="filter-bar">
-        <div className="seg-group" role="group" aria-label="教材、PPT 与批注本切换">
-          <button
-            type="button"
-            className="seg-btn"
-            aria-pressed={subTab === 'search'}
-            onClick={() => setSubTab('search')}
-          >
-            教材 Word 检索（4,775 段）
-          </button>
-          <button
-            type="button"
-            className="seg-btn"
-            aria-pressed={subTab === 'ppt'}
-            onClick={() => setSubTab('ppt')}
-          >
-            全套 23 份 PPT 与大纲（{pptCorpus ? pptCorpus.length.toLocaleString() : '4,816'} 页）
-          </button>
-          <button
-            type="button"
-            className="seg-btn"
-            aria-pressed={subTab === 'notesPdf'}
-            onClick={() => setSubTab('notesPdf')}
-          >
-            考研笔记与讲义（{notesCorpus ? notesCorpus.length : 112} 页）
-          </button>
-          <button
-            type="button"
-            className="seg-btn"
-            aria-pressed={subTab === 'notes'}
-            onClick={() => setSubTab('notes')}
-          >
-            我的旁批注本（{allNotes.length} 条）
-          </button>
+        <div className="chip-scroll-row" role="group" aria-label="教材、PPT 与批注本切换" style={{ flex: '1 1 auto' }}>
+          <div className="seg-group">
+            <button
+              type="button"
+              className="seg-btn"
+              aria-pressed={subTab === 'search'}
+              onClick={() => setSubTab('search')}
+            >
+              教材 Word (4,775段)
+            </button>
+            <button
+              type="button"
+              className="seg-btn"
+              aria-pressed={subTab === 'ppt'}
+              onClick={() => setSubTab('ppt')}
+            >
+              23 份 PPT 与大纲 ({pptCorpus ? pptCorpus.length.toLocaleString() : '4,816'}页)
+            </button>
+            <button
+              type="button"
+              className="seg-btn"
+              aria-pressed={subTab === 'notesPdf'}
+              onClick={() => setSubTab('notesPdf')}
+            >
+              考研笔记与讲义 ({notesCorpus ? notesCorpus.length : 112}页)
+            </button>
+            <button
+              type="button"
+              className="seg-btn"
+              aria-pressed={subTab === 'notes'}
+              onClick={() => setSubTab('notes')}
+            >
+              我的旁批注本 ({allNotes.length}条)
+            </button>
+          </div>
         </div>
 
         {subTab === 'notes' && (
@@ -346,14 +348,14 @@ export function TextbookReader({
               <input
                 id="corpus-search-input"
                 type="search"
-                className="text-input"
+                className="text-input search-input"
                 placeholder="搜教材原词或术语（如：无差错接受、最长前缀匹配、Karn）"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
             </div>
 
-            <div className="chapter-tabs" role="group" aria-label="按教材源文件筛选">
+            <div className="chip-scroll-row" role="group" aria-label="按教材源文件筛选">
               {[
                 { key: 'all', label: '全部文件' },
                 { key: 'Computer_Network_Textbook_Ch1-3.docx', label: '第 1–3 章 Word' },
@@ -416,50 +418,82 @@ export function TextbookReader({
                   : '当前展示文件前 60 段预览，输入任意关键词即可全书秒搜定位。'}
               </p>
 
-              {searchResults.map((rec) => (
-                <article key={rec.id} className="reader-result">
-                  <p className="reader-result__text">{rec.text}</p>
-                  <div className="locator-bar">
-                    <div className="locator-bar__coords">
-                      <span className="locator-coord">{rec.chapter}</span>
-                      <span className="locator-coord">{rec.section || '本章导言'}</span>
-                      <span className="locator-coord">{rec.page || '—'}</span>
-                      <span className="locator-coord">
-                        {rec.docFile} 第 {rec.paraIndex}{' '}
-                        {rec.sourceKind === 'word_textbook' ? '段' : '页'}
-                      </span>
-                    </div>
-                    <div className="locator-bar__search">
-                      <div>
-                        <span>段首：</span>
-                        <code className="word-prefix">{rec.searchPrefix}</code>
+              {!query.trim() ? (
+                <div className="reader-card" style={{ padding: 'var(--space-lg)', border: 'var(--rule-hair) solid var(--color-rule)' }}>
+                  {searchResults.map((rec) => {
+                    const isFigureDesc = /^[（(].*[）)]$/.test(rec.text.trim());
+                    return (
+                      <div key={rec.id} className={isFigureDesc ? 'reader-figure-note' : 'reader-book-para'}>
+                        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 'var(--space-md)' }}>
+                          <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--space-sm)', minWidth: 0, flex: 1 }}>
+                            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)', color: 'var(--color-muted)', flexShrink: 0, minWidth: '72px' }}>
+                              {rec.page || '—'} · ¶{rec.paraIndex}
+                            </span>
+                            <p style={{ margin: 0, fontFamily: isFigureDesc ? 'var(--font-sans)' : 'var(--font-display)', fontSize: isFigureDesc ? 'var(--text-xs)' : 'var(--text-md)', lineHeight: 1.85 }}>
+                              {rec.text}
+                            </p>
+                          </div>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2xs)', flexShrink: 0 }}>
+                            <button
+                              type="button"
+                              className="btn btn--tertiary btn--sm"
+                              onClick={() => handleCopyPrefix(rec.id, rec.searchPrefix)}
+                              title="复制段首"
+                            >
+                              {copiedId === rec.id ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+                              <span>{copiedId === rec.id ? '已复制' : '复制段首'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn--quiet btn--sm"
+                              onClick={() => onOpenContext(rec.id)}
+                            >
+                              <BookOpen size={13} aria-hidden="true" />
+                              <span>上下文</span>
+                            </button>
+                          </div>
+                        </div>
                       </div>
-                      <div className="locator-actions">
-                        <button
-                          type="button"
-                          className="btn btn--quiet btn--sm"
-                          onClick={() => handleCopyPrefix(rec.id, rec.searchPrefix)}
-                        >
-                          {copiedId === rec.id ? (
-                            <Check size={14} aria-hidden="true" />
-                          ) : (
-                            <Copy size={14} aria-hidden="true" />
-                          )}
-                          <span>{copiedId === rec.id ? '已复制' : '复制段首'}</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn--accent-outline btn--sm"
-                          onClick={() => onOpenContext(rec.id, query.trim() || undefined)}
-                        >
-                          <BookOpen size={14} aria-hidden="true" />
-                          <span>看上下文</span>
-                        </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                searchResults.map((rec) => {
+                  const isFigureDesc = /^[（(].*[）)]$/.test(rec.text.trim());
+                  return (
+                    <article key={rec.id} className="reader-result role-quote">
+                      <p className={isFigureDesc ? 'reader-figure-note' : 'reader-result__text'}>{rec.text}</p>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-xs)', marginTop: 'var(--space-xs)' }}>
+                        <span className="cite-chip" style={{ cursor: 'default' }}>
+                          {rec.chapter} · {rec.section || '本章导言'} · {rec.page || '—'} · ¶{rec.paraIndex}
+                        </span>
+                        <div className="locator-actions">
+                          <button
+                            type="button"
+                            className="btn btn--quiet btn--sm"
+                            onClick={() => handleCopyPrefix(rec.id, rec.searchPrefix)}
+                          >
+                            {copiedId === rec.id ? (
+                              <Check size={14} aria-hidden="true" />
+                            ) : (
+                              <Copy size={14} aria-hidden="true" />
+                            )}
+                            <span>{copiedId === rec.id ? '已复制' : '复制段首'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn--accent-outline btn--sm"
+                            onClick={() => onOpenContext(rec.id, query.trim() || undefined)}
+                          >
+                            <BookOpen size={14} aria-hidden="true" />
+                            <span>看上下文</span>
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                </article>
-              ))}
+                    </article>
+                  );
+                })
+              )}
             </div>
           )}
         </div>
@@ -743,14 +777,14 @@ export function TextbookReader({
       {subTab === 'notes' && (
         <div>
           <div className="filter-bar" style={{ paddingTop: 0 }}>
-            <div className="chapter-tabs" role="group" aria-label="按抄录状态筛选批注">
+            <div className="chip-scroll-row" role="group" aria-label="按抄录状态筛选批注">
               <button
                 type="button"
                 className="chapter-chip"
                 aria-pressed={noteStatusFilter === 'all'}
                 onClick={() => setNoteStatusFilter('all')}
               >
-                全部批注（{allNotes.length}）
+                全部批注 ({allNotes.length})
               </button>
               <button
                 type="button"
@@ -758,7 +792,7 @@ export function TextbookReader({
                 aria-pressed={noteStatusFilter === 'todo'}
                 onClick={() => setNoteStatusFilter('todo')}
               >
-                尚未抄到书上（{allNotes.filter((n) => !n.checked).length}）
+                尚未抄到书上 ({allNotes.filter((n) => !n.checked).length})
               </button>
               <button
                 type="button"
@@ -766,7 +800,7 @@ export function TextbookReader({
                 aria-pressed={noteStatusFilter === 'done'}
                 onClick={() => setNoteStatusFilter('done')}
               >
-                已抄到书上（{allNotes.filter((n) => n.checked).length}）
+                已抄到书上 ({allNotes.filter((n) => n.checked).length})
               </button>
             </div>
           </div>

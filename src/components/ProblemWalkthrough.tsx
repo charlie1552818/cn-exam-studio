@@ -9,6 +9,7 @@ import {
   Eye,
   EyeOff,
   History,
+  List,
   Presentation,
   RotateCcw,
   StepForward,
@@ -100,6 +101,7 @@ export function ProblemWalkthrough({
   const [historyOpenMap, setHistoryOpenMap] = useState<Record<string, boolean>>({});
   const [selectedMcqGuess, setSelectedMcqGuess] = useState<string | null>(null);
   const [copiedWhich, setCopiedWhich] = useState<string | null>(null);
+  const [mobileIndexOpen, setMobileIndexOpen] = useState(false);
 
   const visibleProblems = useMemo(() => {
     return problems.filter((p) => {
@@ -256,13 +258,16 @@ export function ProblemWalkthrough({
   };
 
   const renderTriggersSection = (prob: Problem, isAtBottom: boolean) => (
-    <div className="study-block">
+    <div id="prob-sec-1" className="study-block">
       <div className="study-block__head">
-        <h3 className="study-block__title">
-          {isAtBottom
-            ? '读题触发回顾（题干哪一句 → 触发书本哪一节哪一段 → 为什么）'
-            : '一、读题触发器（读到题干哪一句，就该想到书本哪一节哪一段及原因）'}
-        </h3>
+        <div>
+          <h3 className="study-block__title">
+            {isAtBottom ? '读题触发回顾' : '一、读题触发器'}
+          </h3>
+          <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-muted)', marginTop: '2px' }}>
+            读到题干哪一句，就该想到书本哪一节哪一段及原因
+          </p>
+        </div>
       </div>
       <div className="trigger-list">
         {prob.triggers.map((trig, i) => (
@@ -292,14 +297,32 @@ export function ProblemWalkthrough({
     <>
       {studyMode === 'guided' && renderTriggersSection(prob, false)}
 
-      <div className="study-block">
+      <div id="prob-sec-2" className="study-block">
         <div className="study-block__head">
-          <h3 className="study-block__title">
-            {prob.type === 'mcq'
-              ? '二、逐选项查教材 Word 正文核对与分步推导（A / B / C / D 全覆）'
-              : '二、老师一步步带做（先粗体逐字引书，再清晰标注推导起点）'}
-          </h3>
+          <div>
+            <h3 className="study-block__title">
+              {prob.type === 'mcq' ? '二、逐选项核对与推导' : '二、老师一步步带做'}
+            </h3>
+            <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-muted)', marginTop: '2px' }}>
+              {prob.type === 'mcq'
+                ? '逐选项查教材 Word 正文核对与分步推导（A / B / C / D 全覆）'
+                : '先逐字引书，再清晰标注推导起点'}
+            </p>
+          </div>
           <div className="source-row">
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)', color: 'var(--color-muted)' }}>
+              第 {Math.min(revealedCount, totalUnits)} / {totalUnits} 步
+            </span>
+            {revealedCount > 1 && revealedCount < totalUnits && (
+              <button
+                type="button"
+                className="btn btn--quiet btn--sm"
+                onClick={() => setRevealedCount((c) => Math.max(1, c - 1))}
+              >
+                <ArrowLeft size={14} aria-hidden="true" />
+                <span>上一步</span>
+              </button>
+            )}
             {revealedCount < totalUnits && (
               <button
                 type="button"
@@ -307,9 +330,7 @@ export function ProblemWalkthrough({
                 onClick={() => setRevealedCount((c) => Math.min(totalUnits, c + 1))}
               >
                 <StepForward size={14} aria-hidden="true" />
-                <span>
-                  下一步（已展开 {revealedCount}/{totalUnits}）
-                </span>
+                <span>下一步</span>
               </button>
             )}
             <button
@@ -447,11 +468,14 @@ export function ProblemWalkthrough({
 
       {prob.annotationBundle.length > 0 &&
         (studyMode !== 'blind' || revealedCount >= totalUnits) && (
-          <div className="study-block">
+          <div id="prob-sec-3" className="study-block">
             <div className="study-block__head">
-              <h3 className="study-block__title">
-                三、本题全套教材旁批注合集（集齐这些批注即可独立解出整道题）
-              </h3>
+              <div>
+                <h3 className="study-block__title">三、本题教材旁批注合集</h3>
+                <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-muted)', marginTop: '2px' }}>
+                  集齐这些批注即可独立解出整道题
+                </p>
+              </div>
               <button
                 type="button"
                 className="btn btn--quiet btn--sm"
@@ -528,9 +552,9 @@ export function ProblemWalkthrough({
           </div>
         )}
 
-      <div className="study-block">
+      <div id="prob-sec-4" className="study-block">
         <div className="study-block__head">
-          <h3 className="study-block__title">四、考试时可以直接照写的标准答案</h3>
+          <h3 className="study-block__title">四、考场标准答案</h3>
           <div className="source-row">
             {studyMode === 'blind' && !showAnswerInBlind && (
               <button
@@ -563,7 +587,7 @@ export function ProblemWalkthrough({
             <p>答案已折叠，点击上方「揭晓考场标准答案与收尾复盘」核对得分点。</p>
           </div>
         ) : (
-          <div className="answer-sheet">{prob.examReadyAnswer}</div>
+          <div className="answer-sheet role-answer">{prob.examReadyAnswer}</div>
         )}
       </div>
 
@@ -571,11 +595,14 @@ export function ProblemWalkthrough({
         renderTriggersSection(prob, true)}
 
       {(studyMode !== 'blind' || showAnswerInBlind) && (
-        <div className="study-block">
+        <div id="prob-sec-5" className="study-block">
           <div className="study-block__head">
-            <h3 className="study-block__title">
-              五、收尾复盘（放到最后：考什么、看哪个条件、为什么想到）
-            </h3>
+            <div>
+              <h3 className="study-block__title">五、收尾复盘</h3>
+              <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-muted)', marginTop: '2px' }}>
+                考什么、看哪个条件、为什么想到
+              </p>
+            </div>
           </div>
           <div className="recap-grid">
             <div className="recap-cell">
@@ -789,14 +816,14 @@ export function ProblemWalkthrough({
     <div>
       {/* Filter & Teaching Mode Bar */}
       <div className="filter-bar">
-        <div className="chapter-tabs" role="group" aria-label="按题目来源筛选">
+        <div className="chip-scroll-row" role="group" aria-label="按题目来源筛选" style={{ flex: '1 1 auto' }}>
           <button
             type="button"
             className="chapter-chip"
             aria-pressed={sourceCat === 'all'}
             onClick={() => setSourceCat('all')}
           >
-            全部 24 题
+            全部 {problems.length} 题
           </button>
           <button
             type="button"
@@ -804,7 +831,7 @@ export function ProblemWalkthrough({
             aria-pressed={sourceCat === 'exam_a'}
             onClick={() => setSourceCat('exam_a')}
           >
-            广工 A 卷真题（10）
+            广工 A 卷真题 (10)
           </button>
           <button
             type="button"
@@ -812,7 +839,7 @@ export function ProblemWalkthrough({
             aria-pressed={sourceCat === 'ppt_mcq'}
             onClick={() => setSourceCat('ppt_mcq')}
           >
-            PPT 选择题（6）
+            PPT 选择题 (6)
           </button>
           <button
             type="button"
@@ -820,41 +847,52 @@ export function ProblemWalkthrough({
             aria-pressed={sourceCat === 'tb_calc'}
             onClick={() => setSourceCat('tb_calc')}
           >
-            大纲与教材必做（8）
+            大纲与教材必做 (8)
           </button>
         </div>
 
-        <div className="seg-group" role="group" aria-label="真题学习与刷题模式">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-xs)' }}>
+          <div className="seg-group" role="group" aria-label="真题学习与刷题模式">
+            <button
+              type="button"
+              className="seg-btn"
+              aria-pressed={studyMode === 'practice'}
+              onClick={() => onChangeStudyMode('practice')}
+            >
+              沉浸刷题
+            </button>
+            <button
+              type="button"
+              className="seg-btn"
+              aria-pressed={studyMode === 'guided'}
+              onClick={() => onChangeStudyMode('guided')}
+            >
+              老师带做
+            </button>
+            <button
+              type="button"
+              className="seg-btn"
+              aria-pressed={studyMode === 'blind'}
+              onClick={() => onChangeStudyMode('blind')}
+            >
+              自测步进
+            </button>
+          </div>
           <button
             type="button"
-            className="seg-btn"
-            aria-pressed={studyMode === 'practice'}
-            onClick={() => onChangeStudyMode('practice')}
+            className="btn btn--secondary btn--sm mobile-index-toggle"
+            aria-expanded={mobileIndexOpen}
+            onClick={() => setMobileIndexOpen((o) => !o)}
           >
-            沉浸刷题（自测+历史）
-          </button>
-          <button
-            type="button"
-            className="seg-btn"
-            aria-pressed={studyMode === 'guided'}
-            onClick={() => onChangeStudyMode('guided')}
-          >
-            老师带做（先看触发）
-          </button>
-          <button
-            type="button"
-            className="seg-btn"
-            aria-pressed={studyMode === 'blind'}
-            onClick={() => onChangeStudyMode('blind')}
-          >
-            自测步进（触发放最后）
+            <List size={14} aria-hidden="true" />
+            {mobileIndexOpen ? '收起' : '目录'}
           </button>
         </div>
       </div>
 
       {/* Chapter quick chips */}
       <div className="filter-bar" style={{ paddingTop: 0, marginTop: 'calc(-1 * var(--space-xs))' }}>
-        <div className="chapter-tabs" role="group" aria-label="按章节筛选题目">
+        <div className="chip-scroll-row" role="group" aria-label="按章节筛选题目">
           <button
             type="button"
             className="chapter-chip"
@@ -879,7 +917,7 @@ export function ProblemWalkthrough({
 
       {/* Two-column Workbench */}
       <div className="workbench-grid">
-        <aside className="index-rail" aria-label="精讲题目列表">
+        <aside className={`index-rail ${mobileIndexOpen ? '' : 'index-rail--desktop'}`} aria-label="精讲题目列表">
           <div className="rail-search">
             <label htmlFor="prob-search" className="visually-hidden">
               搜索题目关键词
@@ -979,7 +1017,12 @@ export function ProblemWalkthrough({
 
               {/* Problem Stem */}
               <div className="study-block" style={{ paddingTop: 0 }}>
-                <div className="stem-well">{activeProblem.stem}</div>
+                <div className="role-stem">
+                  <span className="role-stem__label">题干</span>
+                  <div className="stem-well" style={{ border: 0, padding: 0, background: 'transparent' }}>
+                    {activeProblem.stem}
+                  </div>
+                </div>
                 {renderDiagram(activeProblem)}
 
                 {/* Quick self-check for MCQs in guided/blind mode */}

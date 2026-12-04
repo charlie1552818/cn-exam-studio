@@ -1433,7 +1433,7 @@ export function MockExamBank({
               )}
               <button
                 type="button"
-                className="btn btn--quiet btn--sm"
+                className="btn btn--tertiary btn--sm"
                 onClick={() => handleCopyPrompt(q)}
               >
                 {copiedId === q.id ? (
@@ -1487,7 +1487,7 @@ export function MockExamBank({
         </div>
 
         {/* Right Side Question Palette & Round History Rail */}
-        <aside className="focus-rail" aria-label="答题卡与交卷历史">
+        <aside className="focus-rail" aria-label="答题卡与交卷历史" style={{ position: 'sticky', top: '76px', alignSelf: 'start' }}>
           <div className="focus-rail__summary">
             <div className="focus-rail__head">
               <strong>
@@ -1629,33 +1629,41 @@ export function MockExamBank({
     );
   };
 
+  const statsReady = !loading && !extraLoading;
+
   return (
     <section aria-label="真题与60套模拟试卷单题刷题与全库检索">
-      <div className="ledger-strip">
-        <div>
-          <h1 className="ledger-strip__title">广工真题 + 扩展 4 库 + 60 套模拟卷统一刷题台</h1>
-          <p className="ledger-strip__desc">
-            已将 <strong>24 道广工真题与必做题</strong>、<strong>4 套 1,204 道扩展专项题库（谢希仁课后大题、23 章习题集、期末模拟卷、30 页综合试题库）</strong> 与 <strong>60 套 2,165 道模拟题</strong> 合并为统一单题刷题库（共 {allQuestions.length.toLocaleString()} 题）。每题支持防剧透刷题、历史追踪，并一键直达原版 PPT、教材 Word 或题库原页 PDF。
-          </p>
-        </div>
-        <div className="exam-stats" aria-label="统一题库刷题统计">
-          <div className="exam-stat">
-            <span className="exam-stat__val">{allQuestions.length.toLocaleString()}</span>
-            <span className="exam-stat__label">全库刷题总题量</span>
+      <div className="compact-header">
+        <div className="compact-header__row">
+          <div>
+            <h1 className="compact-header__title">广工真题与模拟题库</h1>
+            <p className="compact-header__sub">
+              24 道广工真题与必做题 + 4 套扩展专项题库 + 60 套模拟卷，支持防剧透刷题与原文直达。
+            </p>
           </div>
-          <div className="exam-stat">
-            <span className="exam-stat__val">{totalHistoryAttempts}</span>
-            <span className="exam-stat__label">累计历史作答次数</span>
-          </div>
-          <div className="exam-stat">
-            <span className="exam-stat__val">{wrongUniqueCount}</span>
-            <span className="exam-stat__label">待重刷错题数</span>
-          </div>
-          <div className="exam-stat">
-            <span className="exam-stat__val">
-              {doneUniqueCount}/{uniqueQuestions.length}
+          <div className="compact-header__stats" aria-label="统一题库刷题统计">
+            <span className="compact-stat">
+              总题量{' '}
+              {statsReady ? (
+                <strong>{allQuestions.length.toLocaleString()}</strong>
+              ) : (
+                <span className="skeleton-line" style={{ width: '48px', height: '14px', display: 'inline-block' }} />
+              )}
             </span>
-            <span className="exam-stat__label">去重已刷覆盖</span>
+            <span className="compact-stat">
+              历史作答 <strong>{totalHistoryAttempts}</strong>
+            </span>
+            <span className="compact-stat">
+              待重刷错题 <strong>{wrongUniqueCount}</strong>
+            </span>
+            <span className="compact-stat">
+              已刷覆盖{' '}
+              {statsReady ? (
+                <strong>{doneUniqueCount}/{uniqueQuestions.length}</strong>
+              ) : (
+                <span className="skeleton-line" style={{ width: '56px', height: '14px', display: 'inline-block' }} />
+              )}
+            </span>
           </div>
         </div>
       </div>
@@ -1699,7 +1707,7 @@ export function MockExamBank({
                 aria-pressed={workspaceMode === 'focus'}
                 onClick={() => setWorkspaceMode('focus')}
               >
-                单题刷题（每次 1 题）
+                单题刷题
               </button>
               <button
                 type="button"
@@ -1707,7 +1715,7 @@ export function MockExamBank({
                 aria-pressed={workspaceMode === 'list'}
                 onClick={() => setWorkspaceMode('list')}
               >
-                全库检索 / 高频 / 勘误列表
+                全库检索
               </button>
             </div>
 
@@ -1720,7 +1728,7 @@ export function MockExamBank({
                     aria-pressed={quizRuleMode === 'instant'}
                     onClick={() => setQuizRuleMode('instant')}
                   >
-                    即时判分（含答案刷题）
+                    即时判分
                   </button>
                   <button
                     type="button"
@@ -1728,7 +1736,7 @@ export function MockExamBank({
                     aria-pressed={quizRuleMode === 'exam'}
                     onClick={() => setQuizRuleMode('exam')}
                   >
-                    模拟交卷（纯题无答案）
+                    模拟交卷
                   </button>
                 </div>
               )}
@@ -1748,7 +1756,7 @@ export function MockExamBank({
             <>
               {/* Deck & Paper Picker Controls */}
               <div className="focus-toolbar">
-                <div className="chapter-tabs" role="group" aria-label="选择题源队列">
+                <div className="chip-scroll-row" role="group" aria-label="选择题源队列">
                   <button
                     type="button"
                     className="chapter-chip"
@@ -1758,7 +1766,7 @@ export function MockExamBank({
                       setFocusIndex(0);
                     }}
                   >
-                    广工真题与必做（{realQuestions.length}）
+                    广工真题与必做 ({realQuestions.length})
                   </button>
                   <button
                     type="button"
@@ -1769,7 +1777,7 @@ export function MockExamBank({
                       setFocusIndex(0);
                     }}
                   >
-                    扩展题库4套（{extraLoading ? '…' : extraQuestions.length.toLocaleString()}）
+                    扩展题库4套 {extraLoading ? '' : `(${extraQuestions.length.toLocaleString()})`}
                   </button>
                   <button
                     type="button"
@@ -1780,7 +1788,7 @@ export function MockExamBank({
                       setFocusIndex(0);
                     }}
                   >
-                    按套卷刷（共{allPapers.length}套）
+                    按套卷刷 ({allPapers.length}套)
                   </button>
                   <button
                     type="button"
@@ -1791,7 +1799,7 @@ export function MockExamBank({
                       setFocusIndex(0);
                     }}
                   >
-                    高频母题（{dataset.summary.repeatedUnique}）
+                    高频母题 ({dataset.summary.repeatedUnique})
                   </button>
                   <button
                     type="button"
@@ -1802,7 +1810,7 @@ export function MockExamBank({
                       setFocusIndex(0);
                     }}
                   >
-                    错题重刷（{wrongUniqueCount}）
+                    错题重刷 ({wrongUniqueCount})
                   </button>
                   <button
                     type="button"
@@ -1813,7 +1821,7 @@ export function MockExamBank({
                       setFocusIndex(0);
                     }}
                   >
-                    收藏专练（{bookmarkedUniqueCount}）
+                    收藏专练 ({bookmarkedUniqueCount})
                   </button>
                   <button
                     type="button"
@@ -1935,21 +1943,22 @@ export function MockExamBank({
                     </select>
                   )}
 
-                  <select
-                    className="select-input select-input--narrow"
-                    aria-label="筛选题型"
-                    value={typeFilter}
-                    onChange={(e) => {
-                      setTypeFilter(e.target.value as 'all' | 'objective' | MockQuestionType);
-                      setFocusIndex(0);
-                    }}
-                  >
+                  <div className="chip-scroll-row" role="group" aria-label="筛选题型">
                     {ALL_TYPES.map((t) => (
-                      <option key={t.id} value={t.id}>
+                      <button
+                        key={t.id}
+                        type="button"
+                        className="chapter-chip"
+                        aria-pressed={typeFilter === t.id}
+                        onClick={() => {
+                          setTypeFilter(t.id as 'all' | 'objective' | MockQuestionType);
+                          setFocusIndex(0);
+                        }}
+                      >
                         {t.label}
-                      </option>
+                      </button>
                     ))}
-                  </select>
+                  </div>
                 </div>
               </div>
 

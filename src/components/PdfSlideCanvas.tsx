@@ -132,7 +132,11 @@ export function PdfSlideCanvas({
     >
       {status === 'loading' && (
         <div className="pdf-slide-overlay" aria-busy="true">
-          正在渲染第 {pageNum} 页高清原件…
+          <div className="skeleton-stack" style={{ width: '72%' }}>
+            <div className="skeleton-line" style={{ width: '48%' }} />
+            <div className="skeleton-line" style={{ width: '100%', height: '140px' }} />
+            <div className="skeleton-line" style={{ width: '66%' }} />
+          </div>
         </div>
       )}
       {status === 'error' && (

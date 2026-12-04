@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -8,6 +8,8 @@ import {
   Download,
   ExternalLink,
   FileText,
+  PanelRightClose,
+  PanelRightOpen,
   Presentation,
   X,
 } from 'lucide-react';
@@ -31,6 +33,7 @@ interface Props {
   pptError: string | null;
   onRetryPpt: () => void;
   notesCorpus: NotesCorpusRecord[] | null;
+  onCopied?: (msg: string) => void;
   onClose: () => void;
 }
 
@@ -82,6 +85,7 @@ export function ContextDrawer({
   pptError,
   onRetryPpt,
   notesCorpus,
+  onCopied,
   onClose,
 }: Props) {
   const [copied, setCopied] = useState(false);
@@ -90,6 +94,8 @@ export function ContextDrawer({
   const [loadedPdfPages, setLoadedPdfPages] = useState<number | null>(null);
   const [slideJumpInput, setSlideJumpInput] = useState<string>('1');
   const [pdfZoom, setPdfZoom] = useState<number>(1);
+  const [textSideOpen, setTextSideOpen] = useState<boolean>(true);
+  const panelRef = useRef<HTMLDivElement | null>(null);
   const baseUrl = import.meta.env.BASE_URL;
 
   // Resolve initial PPT deck & exact slide number (1-to-1 with PDF page)
@@ -137,60 +143,9 @@ export function ContextDrawer({
     }
   }, [target, resolvedPptBase?.docFile, resolvedPptBase?.slideNum]);
 
-  useEffect(() => {
-    if (!target) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [target, onClose]);
-
-  // Textbook Word context slice with paragraph stepping
-  const textbookSlice = useMemo(() => {
-    if (!target || target.kind !== 'textbook' || !corpus) return null;
-    const baseIdx = corpus.findIndex((r) => r.id === target.corpusId);
-    if (baseIdx === -1) return null;
-    const baseDoc = corpus[baseIdx].docFile;
-    const docRecords = corpus.filter((r) => r.docFile === baseDoc);
-    const baseLocalIdx = docRecords.findIndex((r) => r.id === target.corpusId);
-    if (baseLocalIdx === -1) return null;
-
-    const curIdx = Math.max(0, Math.min(docRecords.length - 1, baseLocalIdx + stepOffset));
-    const current = docRecords[curIdx];
-    const start = Math.max(0, curIdx - 4);
-    const end = Math.min(docRecords.length, curIdx + 5);
-    return {
-      current,
-      neighbors: docRecords.slice(start, end),
-      canPrev: curIdx > 0,
-      canNext: curIdx < docRecords.length - 1,
-    };
-  }, [target, corpus, stepOffset]);
-
-  // Extracted text for the active PPT slide (for copy & search context below the visual slide)
-  const activeSlideTextRec = useMemo(() => {
-    if (!resolvedPptBase || !pptCorpus) return null;
-    return (
-      pptCorpus.find(
-        (r) => r.docFile === resolvedPptBase.docFile && r.slideNum === activeSlideNum,
-      ) ?? null
-    );
-  }, [resolvedPptBase, pptCorpus, activeSlideNum]);
-
-  // Extracted text for the active Notes/Handout PDF page (when viewing 考研笔记 92页 or 计网讲义 20页)
-  const activeNotePageRec = useMemo(() => {
-    if (!target || target.kind !== 'pdf' || !target.docKey || !notesCorpus) return null;
-    return (
-      notesCorpus.find((r) => r.docKey === target.docKey && r.pageNum === activeSlideNum) ?? null
-    );
-  }, [target, notesCorpus, activeSlideNum]);
-
-  if (!target) return null;
-
-  const isTextbook = target.kind === 'textbook';
-  const isPpt = target.kind === 'ppt';
-  const isPdf = target.kind === 'pdf';
+  const isTextbook = target?.kind === 'textbook';
+  const isPpt = target?.kind === 'ppt';
+  const isPdf = target?.kind === 'pdf';
   const pptPdfInfo = resolvedPptBase ? PPT_PDF_MAP[resolvedPptBase.docFile] : undefined;
   const totalSlides = isPdf
     ? loadedPdfPages ?? target.totalPages ?? 1
@@ -201,6 +156,107 @@ export function ContextDrawer({
     setActiveSlideNum(clamped);
     setSlideJumpInput(String(clamped));
   };
+
+  const textbookSlice = useMemo(() => {
+    if (!target || target.kind !== 'textbook' || !corpus) return null;
+    const baseIdx = corpus.findIndex((r) => r.id === target.corpusId);
+    if (baseIdx < 0) return null;
+    const curIdx = Math.max(0, Math.min(corpus.length - 1, baseIdx + stepOffset));
+    const current = corpus[curIdx];
+    const start = Math.max(0, curIdx - 3);
+    const end = Math.min(corpus.length, curIdx + 4);
+    const neighbors = corpus.slice(start, end);
+    return {
+      current,
+      neighbors,
+      canPrev: curIdx > 0,
+      canNext: curIdx < corpus.length - 1,
+    };
+  }, [target, corpus, stepOffset]);
+
+  const activeSlideTextRec = useMemo(() => {
+    if (!isPpt || !pptCorpus || !resolvedPptBase) return null;
+    return (
+      pptCorpus.find(
+        (r) => r.docFile === resolvedPptBase.docFile && r.slideNum === activeSlideNum,
+      ) ?? null
+    );
+  }, [isPpt, pptCorpus, resolvedPptBase, activeSlideNum]);
+
+  const activeNotePageRec = useMemo(() => {
+    if (!isPdf || !notesCorpus || !target.docKey) return null;
+    return (
+      notesCorpus.find(
+        (r) => r.docKey === target.docKey && r.pageNum === activeSlideNum,
+      ) ?? null
+    );
+  }, [isPdf, notesCorpus, target, activeSlideNum]);
+
+  useEffect(() => {
+    if (!target) return;
+    const prevFocus = document.activeElement as HTMLElement | null;
+    const panel = panelRef.current;
+    // Move initial focus inside modal cleanly
+    window.requestAnimationFrame(() => {
+      const closeBtn = panel?.querySelector<HTMLElement>('[data-drawer-close]');
+      closeBtn?.focus();
+    });
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      // Focus trap for Tab
+      if (e.key === 'Tab' && panel) {
+        const focusables = Array.from(
+          panel.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        ).filter((el) => el.offsetParent !== null);
+        if (focusables.length > 0) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      }
+      // ArrowLeft / ArrowRight for PPT/PDF paging
+      const ae = document.activeElement as HTMLElement | null;
+      const inInput =
+        ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT');
+      if (!inInput && (isPpt || isPdf)) {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          setActiveSlideNum((p) => {
+            const np = Math.max(1, p - 1);
+            setSlideJumpInput(String(np));
+            return np;
+          });
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          setActiveSlideNum((p) => {
+            const np = Math.min(totalSlides, p + 1);
+            setSlideJumpInput(String(np));
+            return np;
+          });
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      prevFocus?.focus?.();
+    };
+  }, [target, isPpt, isPdf, totalSlides, onClose]);
+
+  if (!target) return null;
 
   const handleCopy = async (text: string) => {
     try {
@@ -214,6 +270,7 @@ export function ContextDrawer({
       document.body.removeChild(ta);
     }
     setCopied(true);
+    onCopied?.('已复制本页文字');
     window.setTimeout(() => setCopied(false), 1800);
   };
 
@@ -237,14 +294,21 @@ export function ContextDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="drawer-panel drawer-panel--wide">
+      <div
+        ref={panelRef}
+        className={
+          (isPpt || isPdf) && textSideOpen && (activeSlideTextRec || activeNotePageRec)
+            ? 'drawer-panel drawer-panel--xl'
+            : 'drawer-panel drawer-panel--wide'
+        }
+      >
         <header className="drawer-header">
-          <div>
+          <div className="drawer-header__main">
             <h2 className="study-block__title drawer-title-row">
               {isPpt ? (
                 <>
                   <Presentation size={16} aria-hidden="true" />
-                  <span>PPT 原版幻灯片定位</span>
+                  <span>PPT 原版幻灯片</span>
                 </>
               ) : isPdf ? (
                 <>
@@ -254,24 +318,27 @@ export function ContextDrawer({
               ) : (
                 <>
                   <BookOpen size={16} aria-hidden="true" />
-                  <span>教材原文上下文定位</span>
+                  <span>教材原文上下文</span>
                 </>
               )}
             </h2>
 
             {isTextbook && textbookSlice && (
               <div className="drawer-submeta">
-                <span>{textbookSlice.current.docFile}</span>
-                <span>{textbookSlice.current.chapter}</span>
-                <span>{textbookSlice.current.section}</span>
-                <span>{textbookSlice.current.page}</span>
+                <span className="cite-filename" title={textbookSlice.current.docFile}>
+                  {textbookSlice.current.docFile}
+                </span>
+                <span>{textbookSlice.current.section || textbookSlice.current.chapter}</span>
+                <span className="num">{textbookSlice.current.page}</span>
               </div>
             )}
 
             {isPpt && resolvedPptBase && (
               <div className="drawer-submeta">
-                <span>{resolvedPptBase.docFile}</span>
-                <span>
+                <span className="cite-filename" title={resolvedPptBase.docFile}>
+                  {resolvedPptBase.docFile}
+                </span>
+                <span className="num">
                   第 {activeSlideNum} / {totalSlides} 页
                 </span>
                 {activeSlideTextRec && <span>{activeSlideTextRec.chapter}</span>}
@@ -280,8 +347,12 @@ export function ContextDrawer({
 
             {isPdf && (
               <div className="drawer-submeta">
-                {target.subtitle && <span>{target.subtitle}</span>}
-                <span>
+                {target.subtitle && (
+                  <span className="cite-filename" title={target.subtitle}>
+                    {target.subtitle}
+                  </span>
+                )}
+                <span className="num">
                   第 {activeSlideNum} / {totalSlides} 页
                 </span>
                 {activeNotePageRec && <span>{activeNotePageRec.chapter}</span>}
@@ -289,15 +360,29 @@ export function ContextDrawer({
             )}
           </div>
 
-          <button
-            type="button"
-            className="btn btn--quiet btn--sm"
-            onClick={onClose}
-            aria-label="关闭定位面板"
-          >
-            <X size={16} aria-hidden="true" />
-            <span>关闭</span>
-          </button>
+          <div className="drawer-header__btns">
+            {(isPpt || isPdf) && (activeSlideTextRec || activeNotePageRec) && (
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                aria-expanded={textSideOpen}
+                onClick={() => setTextSideOpen((v) => !v)}
+              >
+                {textSideOpen ? <PanelRightClose size={14} aria-hidden="true" /> : <PanelRightOpen size={14} aria-hidden="true" />}
+                <span>{textSideOpen ? '收起文字栏' : '本页文字'}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              data-drawer-close
+              className="btn btn--secondary btn--sm"
+              onClick={onClose}
+              aria-label="关闭定位面板"
+            >
+              <X size={15} aria-hidden="true" />
+              <span>关闭</span>
+            </button>
+          </div>
         </header>
 
         <div className="drawer-body">
@@ -534,43 +619,52 @@ export function ContextDrawer({
                 </div>
               </div>
 
-              {/* REAL VISUAL POWERPOINT SLIDE CANVAS */}
-              {pptPdfInfo ? (
-                <div className="drawer-visual-slide">
-                  <PdfSlideCanvas
-                    pdfUrl={`${baseUrl}${pptPdfInfo.pdfUrl}`}
-                    pageNum={activeSlideNum}
-                    zoom={pdfZoom}
-                    onLoadedPageCount={setLoadedPdfPages}
-                  />
+              {/* REAL VISUAL POWERPOINT SLIDE CANVAS + COLLAPSIBLE TEXT SIDE PANEL */}
+              <div
+                className={
+                  textSideOpen && activeSlideTextRec
+                    ? 'drawer-split drawer-split--with-aside'
+                    : 'drawer-split'
+                }
+              >
+                <div className="drawer-split__canvas">
+                  {pptPdfInfo ? (
+                    <div className="drawer-visual-slide">
+                      <PdfSlideCanvas
+                        pdfUrl={`${baseUrl}${pptPdfInfo.pdfUrl}`}
+                        pageNum={activeSlideNum}
+                        zoom={pdfZoom}
+                        onLoadedPageCount={setLoadedPdfPages}
+                      />
+                    </div>
+                  ) : (
+                    <div className="state-panel">
+                      <p>当前文件（{resolvedPptBase.docFile}）为文本文档，请查看右侧提取原文或下载原件。</p>
+                    </div>
+                  )}
                 </div>
-              ) : (
-                <div className="state-panel">
-                  <p>当前文件（{resolvedPptBase.docFile}）为文本文档，直接查看下方提取原文或下载原件。</p>
-                </div>
-              )}
 
-              {/* Copyable extracted text of this exact slide right underneath */}
-              {activeSlideTextRec && (
-                <div className="context-para context-para--target" style={{ marginTop: 'var(--space-md)' }}>
-                  <div className="context-para__meta drawer-text-head">
-                    <span>
-                      本页可复制文字（{activeSlideTextRec.docFile} 第 {activeSlideTextRec.slideNum} 页）
-                    </span>
-                    <button
-                      type="button"
-                      className="btn btn--quiet btn--sm"
-                      onClick={() => handleCopy(activeSlideTextRec.text)}
-                    >
-                      {copied ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
-                      <span>{copied ? '已复制本页文字' : '复制本页文字'}</span>
-                    </button>
-                  </div>
-                  <p className="drawer-slide-text">
-                    <HighlightedText text={activeSlideTextRec.text} highlight={target.highlight} />
-                  </p>
-                </div>
-              )}
+                {activeSlideTextRec && textSideOpen && (
+                  <aside className="drawer-text-aside" aria-label="本页可复制文字">
+                    <div className="drawer-text-head">
+                      <span>
+                        本页可复制文字（第 {activeSlideTextRec.slideNum} 页）
+                      </span>
+                      <button
+                        type="button"
+                        className="btn btn--secondary btn--sm"
+                        onClick={() => handleCopy(activeSlideTextRec.text)}
+                      >
+                        {copied ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
+                        <span>{copied ? '已复制' : '复制文字'}</span>
+                      </button>
+                    </div>
+                    <p className="drawer-slide-text">
+                      <HighlightedText text={activeSlideTextRec.text} highlight={target.highlight} />
+                    </p>
+                  </aside>
+                )}
+              </div>
             </>
           )}
 
@@ -659,35 +753,45 @@ export function ContextDrawer({
                 </div>
               </div>
 
-              <div className="drawer-visual-slide">
-                <PdfSlideCanvas
-                  pdfUrl={`${baseUrl}${target.pdfUrl}`}
-                  pageNum={activeSlideNum}
-                  zoom={pdfZoom}
-                  onLoadedPageCount={setLoadedPdfPages}
-                />
-              </div>
-
-              {activeNotePageRec && activeNotePageRec.text && (
-                <div className="context-para context-para--target" style={{ marginTop: 'var(--space-md)' }}>
-                  <div className="context-para__meta drawer-text-head">
-                    <span>
-                      本页可复制文字（{activeNotePageRec.docLabel} 第 {activeNotePageRec.pageNum} 页）
-                    </span>
-                    <button
-                      type="button"
-                      className="btn btn--quiet btn--sm"
-                      onClick={() => handleCopy(activeNotePageRec.text)}
-                    >
-                      {copied ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
-                      <span>{copied ? '已复制本页文字' : '复制本页文字'}</span>
-                    </button>
+              <div
+                className={
+                  textSideOpen && activeNotePageRec && activeNotePageRec.text
+                    ? 'drawer-split drawer-split--with-aside'
+                    : 'drawer-split'
+                }
+              >
+                <div className="drawer-split__canvas">
+                  <div className="drawer-visual-slide">
+                    <PdfSlideCanvas
+                      pdfUrl={`${baseUrl}${target.pdfUrl}`}
+                      pageNum={activeSlideNum}
+                      zoom={pdfZoom}
+                      onLoadedPageCount={setLoadedPdfPages}
+                    />
                   </div>
-                  <p className="drawer-slide-text">
-                    <HighlightedText text={activeNotePageRec.text} highlight={target.highlight} />
-                  </p>
                 </div>
-              )}
+
+                {activeNotePageRec && activeNotePageRec.text && textSideOpen && (
+                  <aside className="drawer-text-aside" aria-label="本页可复制文字">
+                    <div className="drawer-text-head">
+                      <span>
+                        本页可复制文字（第 {activeNotePageRec.pageNum} 页）
+                      </span>
+                      <button
+                        type="button"
+                        className="btn btn--secondary btn--sm"
+                        onClick={() => handleCopy(activeNotePageRec.text)}
+                      >
+                        {copied ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
+                        <span>{copied ? '已复制' : '复制文字'}</span>
+                      </button>
+                    </div>
+                    <p className="drawer-slide-text">
+                      <HighlightedText text={activeNotePageRec.text} highlight={target.highlight} />
+                    </p>
+                  </aside>
+                )}
+              </div>
             </>
           )}
         </div>

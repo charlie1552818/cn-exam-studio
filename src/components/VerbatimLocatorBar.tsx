@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { BookOpen, Check, Copy } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { BookOpen, Check, ChevronDown, Copy, X } from 'lucide-react';
 import type { TextbookLocator, VerbatimCitation } from '../types';
 
 export function HighlightedText({
@@ -25,75 +25,142 @@ export function HighlightedText({
   );
 }
 
+/**
+ * Compact mono citation chip with a click-to-open popover showing the full file name,
+ * Word Ctrl+F search prefix, and Copy / Open Textbook Context actions.
+ * When `compactParaOnly` is true (consecutive quotes sharing page/section), renders `¶492` only.
+ */
 export function LocatorBar({
   locator,
   onOpenContext,
+  compactParaOnly = false,
+  onCopied,
 }: {
   locator: TextbookLocator;
   onOpenContext: (corpusId: string, highlight?: string) => void;
+  compactParaOnly?: boolean;
+  onCopied?: (msg: string) => void;
 }) {
+  const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onDocClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(locator.searchPrefix);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Fallback for non-HTTPS clipboard
       const ta = document.createElement('textarea');
       ta.value = locator.searchPrefix;
       document.body.appendChild(ta);
       ta.select();
       document.execCommand('copy');
       document.body.removeChild(ta);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
     }
+    setCopied(true);
+    onCopied?.('已复制段首');
+    window.setTimeout(() => setCopied(false), 1800);
   };
 
-  const docBadge =
+  const pageLabel = locator.page || (locator.sourceKind === 'ch6_ppt' ? `S${locator.paraIndex}` : '教材');
+  const secLabel = locator.section || locator.chapter;
+  const showSub =
+    locator.subHeading &&
+    locator.subHeading.trim() !== '' &&
+    locator.subHeading.trim() !== secLabel.trim() &&
+    locator.subHeading.trim() !== locator.chapter.trim();
+
+  const chipText = compactParaOnly
+    ? `¶${locator.paraIndex}${showSub ? ` · ${locator.subHeading}` : ''}`
+    : `${pageLabel} · ${secLabel} · ¶${locator.paraIndex}`;
+
+  const docTitle =
     locator.sourceKind === 'word_textbook'
-      ? `Word 正文 ${locator.docFile} 第 ${locator.paraIndex} 段`
-      : `课件原文 ${locator.docFile} 第 ${locator.paraIndex} 页`;
+      ? `教材 Word · 第 ${locator.paraIndex} 段`
+      : `第6章课件 · 第 ${locator.paraIndex} 页`;
 
   return (
-    <div className="locator-bar">
-      <div className="locator-bar__coords">
-        <span className="locator-coord">{locator.chapter}</span>
-        <span className="locator-coord">{locator.section}</span>
-        <span className="locator-coord">小标题：{locator.subHeading}</span>
-        <span className="locator-coord">{locator.page}</span>
-        <span className="locator-coord">{docBadge}</span>
-      </div>
-      <div className="locator-bar__search">
-        <div>
-          <span>
-            {locator.sourceKind === 'word_textbook'
-              ? 'Word 可直接搜索段首：'
-              : '课件可搜索首句：'}
-          </span>
-          <code className="word-prefix">{locator.searchPrefix}</code>
+    <div ref={wrapRef} className="cite-chip-wrap">
+      <button
+        type="button"
+        className="cite-chip"
+        aria-expanded={open}
+        title={`${locator.docFile} (${pageLabel} · ${secLabel}) — 点击查看段首与原文上下文`}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <BookOpen size={12} aria-hidden="true" />
+        <span className="cite-chip__label">{chipText}</span>
+        <ChevronDown size={12} aria-hidden="true" />
+      </button>
+
+      {open && (
+        <div className="cite-popover" role="dialog" aria-label="教材定位详情">
+          <div className="cite-popover__head">
+            <span className="cite-popover__title">{docTitle}</span>
+            <button
+              type="button"
+              className="btn-icon btn-icon--sm"
+              aria-label="关闭定位气泡"
+              onClick={() => setOpen(false)}
+            >
+              <X size={13} aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="cite-popover__meta">
+            <span>{locator.chapter}</span>
+            <span>{secLabel}</span>
+            {showSub && <span>{locator.subHeading}</span>}
+          </div>
+
+          <div className="cite-popover__file" title={locator.docFile}>
+            <span>文件：</span>
+            <code className="cite-filename">{locator.docFile}</code>
+          </div>
+
+          <div className="cite-popover__prefix">
+            <span className="cite-popover__prefix-lbl">
+              {locator.sourceKind === 'word_textbook' ? 'Word Ctrl+F 搜索段首' : '课件搜索首句'}
+            </span>
+            <code className="word-prefix">{locator.searchPrefix}</code>
+          </div>
+
+          <div className="cite-popover__actions">
+            <button type="button" className="btn btn--secondary btn--sm" onClick={handleCopy}>
+              {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+              <span>{copied ? '已复制' : '复制搜索段首'}</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn--primary btn--sm"
+              onClick={() => {
+                setOpen(false);
+                onOpenContext(locator.corpusId);
+              }}
+            >
+              <BookOpen size={13} aria-hidden="true" />
+              <span>原书上下文</span>
+            </button>
+          </div>
         </div>
-        <div className="locator-actions">
-          <button
-            type="button"
-            className="btn btn--quiet btn--sm"
-            onClick={handleCopy}
-          >
-            {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-            <span>{copied ? '已复制段首' : '复制搜索段首'}</span>
-          </button>
-          <button
-            type="button"
-            className="btn btn--accent-outline btn--sm"
-            onClick={() => onOpenContext(locator.corpusId)}
-          >
-            <BookOpen size={14} aria-hidden="true" />
-            <span>原书上下文</span>
-          </button>
-        </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -101,15 +168,21 @@ export function LocatorBar({
 export function VerbatimCitationBlock({
   citation,
   onOpenContext,
+  compactParaOnly = false,
+  onCopied,
 }: {
   citation: VerbatimCitation;
   onOpenContext: (corpusId: string, highlight?: string) => void;
+  compactParaOnly?: boolean;
+  onCopied?: (msg: string) => void;
 }) {
   return (
-    <div className="verbatim-cite-block">
-      <strong className="verbatim-cite-quote">「{citation.quote}」</strong>
+    <div className="role-quote">
+      <strong className="role-quote__text">「{citation.quote}」</strong>
       <LocatorBar
         locator={citation}
+        compactParaOnly={compactParaOnly}
+        onCopied={onCopied}
         onOpenContext={(id) => onOpenContext(id, citation.quote)}
       />
     </div>

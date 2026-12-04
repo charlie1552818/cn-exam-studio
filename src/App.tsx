@@ -1,5 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BookOpen, ClipboardCheck, Layers, Network, Search } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  BookOpen,
+  Check,
+  ClipboardCheck,
+  Layers,
+  Moon,
+  Network,
+  Search,
+  Sun,
+} from 'lucide-react';
 import rawStudyData from './data/studyData.json';
 import type {
   ContextDrawerTarget,
@@ -27,8 +36,23 @@ import { ContextDrawer } from './components/ContextDrawer';
 const studyData = rawStudyData as StudyData;
 const STORAGE_KEY = 'cn-exam-studio-annotations-v1';
 const MOCK_STORAGE_KEY = 'cn-exam-studio-mock-v1';
+const THEME_STORAGE_KEY = 'cn-exam-studio-theme';
 
 type WorkspaceView = 'framework' | 'knowledge' | 'problems' | 'mockbank' | 'reader';
+type ThemeMode = 'light' | 'dark';
+
+function getInitialTheme(): ThemeMode {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // Ignore storage error
+  }
+  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
+    return 'dark';
+  }
+  return 'light';
+}
 
 function readUrlParams() {
   const params = new URLSearchParams(window.location.search);
@@ -157,8 +181,56 @@ export default function App() {
   const [extraLoading, setExtraLoading] = useState<boolean>(false);
   const [extraError, setExtraError] = useState<string | null>(null);
 
-  // Unified Context Drawer state (Textbook Word OR PPT Slide)
+  // Unified Context Drawer state (Textbook Word OR PPT Slide OR PDF)
   const [drawerTarget, setDrawerTarget] = useState<ContextDrawerTarget | null>(null);
+
+  // Theme & Toast & Progress Popover
+  const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
+  const [scrolled, setScrolled] = useState(false);
+  const [progressOpen, setProgressOpen] = useState(false);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const progressRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore quota errors
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 6);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!progressOpen) return;
+    const onDoc = (e: MouseEvent) => {
+      if (progressRef.current && !progressRef.current.contains(e.target as Node)) {
+        setProgressOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setProgressOpen(false);
+    };
+    document.addEventListener('mousedown', onDoc);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDoc);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [progressOpen]);
+
+  const showToast = useCallback((msg: string) => {
+    setToastMsg(msg);
+    window.setTimeout(() => {
+      setToastMsg((prev) => (prev === msg ? null : prev));
+    }, 1800);
+  }, []);
 
   // Sync URL query params
   useEffect(() => {
@@ -790,14 +862,63 @@ export default function App() {
     [userState.solvedProblems],
   );
 
+  const notesPct = totalNotesCount > 0 ? Math.round((checkedNotesCount / totalNotesCount) * 100) : 0;
+  const solvedPct =
+    studyData.problems.length > 0
+      ? Math.round((solvedCount / studyData.problems.length) * 100)
+      : 0;
+
+  const navItems: Array<{
+    id: WorkspaceView;
+    label: string;
+    shortLabel: string;
+    icon: typeof Network;
+  }> = [
+    { id: 'framework', label: '知识框架', shortLabel: '框架', icon: Network },
+    { id: 'knowledge', label: '考纲精读', shortLabel: '考纲', icon: BookOpen },
+    { id: 'problems', label: '真题精讲', shortLabel: '精讲', icon: ClipboardCheck },
+    { id: 'mockbank', label: '题库刷题', shortLabel: '刷题', icon: Layers },
+    { id: 'reader', label: '资料定位', shortLabel: '资料', icon: Search },
+  ];
+
+  const compactHeaderMeta: Record<
+    Exclude<WorkspaceView, 'framework' | 'mockbank'>,
+    { title: string; subtitle: string; stats: Array<{ val: string; label: string }> }
+  > = {
+    knowledge: {
+      title: '考纲精读与旁批注',
+      subtitle: '左栏核对教材第 9 版逐字原文，右栏抄写朱批旁批注（PPT 优先口径）。',
+      stats: [
+        { val: `${checkedNotesCount}/${totalNotesCount}`, label: '已抄批注' },
+        { val: String(studyData.knowledgeCards.length), label: '精读卡组' },
+      ],
+    },
+    problems: {
+      title: '真题与必做分步精讲',
+      subtitle: '先识别读题触发点，再区分原文定义与推导起点，收尾配齐标准答案。',
+      stats: [
+        { val: `${solvedCount}/${studyData.problems.length}`, label: '已掌握' },
+        { val: String(studyData.meta.verifiedQuotesCount), label: '核对引文' },
+      ],
+    },
+    reader: {
+      title: '全库资料定位检索',
+      subtitle: '统一检索教材 Word（4,775 段）、23 份 PPT（4,816 页）与笔记讲义（112 页）。',
+      stats: [
+        { val: '9,703', label: '可检索页段' },
+        { val: `${checkedNotesCount}/${totalNotesCount}`, label: '已抄批注' },
+      ],
+    },
+  };
+
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-workspace">
         跳至复习工作区
       </a>
 
-      {/* Single sticky top chrome with 5 rhythmic 4-char tabs */}
-      <header className="topbar">
+      {/* Sticky Top Chrome */}
+      <header className={scrolled ? 'topbar topbar--scrolled' : 'topbar'}>
         <div className="topbar__inner">
           <div className="brand">
             <a
@@ -810,114 +931,117 @@ export default function App() {
             >
               计网精读工作台
             </a>
-            <span className="brand__sub">框架导图、原版PPT与真题题库</span>
           </div>
 
           <nav className="primary-tabs" role="tablist" aria-label="复习工作台主视图">
-            <button
-              type="button"
-              role="tab"
-              className="primary-tab"
-              aria-selected={activeView === 'framework'}
-              onClick={() => setActiveView('framework')}
-            >
-              <Network size={15} aria-hidden="true" />
-              <span>知识框架</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              className="primary-tab"
-              aria-selected={activeView === 'knowledge'}
-              onClick={() => setActiveView('knowledge')}
-            >
-              <BookOpen size={15} aria-hidden="true" />
-              <span>考纲精读</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              className="primary-tab"
-              aria-selected={activeView === 'problems'}
-              onClick={() => setActiveView('problems')}
-            >
-              <ClipboardCheck size={15} aria-hidden="true" />
-              <span>真题精讲</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              className="primary-tab"
-              aria-selected={activeView === 'mockbank'}
-              onClick={() => setActiveView('mockbank')}
-            >
-              <Layers size={15} aria-hidden="true" />
-              <span>题库刷题</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              className="primary-tab"
-              aria-selected={activeView === 'reader'}
-              onClick={() => setActiveView('reader')}
-            >
-              <Search size={15} aria-hidden="true" />
-              <span>资料定位</span>
-            </button>
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  id={`tab-${item.id}`}
+                  type="button"
+                  role="tab"
+                  className="primary-tab"
+                  aria-selected={activeView === item.id}
+                  aria-controls={`panel-${item.id}`}
+                  onClick={() => setActiveView(item.id)}
+                >
+                  <Icon size={15} aria-hidden="true" />
+                  <span className="primary-tab__full">{item.label}</span>
+                  <span className="primary-tab__short" aria-hidden="true">
+                    {item.shortLabel}
+                  </span>
+                </button>
+              );
+            })}
           </nav>
 
           <div className="topbar__meta">
-            <div className="progress-pill">
-              <span>已抄批注</span>
-              <span className="progress-pill__num">
-                {checkedNotesCount}/{totalNotesCount}
-              </span>
+            <div ref={progressRef} className="progress-widget-wrap">
+              <button
+                type="button"
+                className="progress-widget"
+                aria-expanded={progressOpen}
+                aria-label={`复习进度：已抄批注 ${checkedNotesCount}/${totalNotesCount}，已掌握真题 ${solvedCount}/${studyData.problems.length}`}
+                onClick={() => setProgressOpen((v) => !v)}
+              >
+                <span className="progress-widget__row">
+                  <span className="progress-widget__lbl">批注</span>
+                  <span className="progress-widget__bar" aria-hidden="true">
+                    <span className="progress-widget__fill" style={{ width: `${notesPct}%` }} />
+                  </span>
+                  <span className="progress-pill__num">
+                    {checkedNotesCount}/{totalNotesCount}
+                  </span>
+                </span>
+                <span className="progress-widget__row">
+                  <span className="progress-widget__lbl">真题</span>
+                  <span className="progress-widget__bar" aria-hidden="true">
+                    <span
+                      className="progress-widget__fill progress-widget__fill--ok"
+                      style={{ width: `${solvedPct}%` }}
+                    />
+                  </span>
+                  <span className="progress-pill__num">
+                    {solvedCount}/{studyData.problems.length}
+                  </span>
+                </span>
+              </button>
+
+              {progressOpen && (
+                <div className="progress-popover" role="dialog" aria-label="复习进度详情">
+                  <div className="progress-popover__item">
+                    <span>教材旁批注抄录</span>
+                    <strong className="num">
+                      {checkedNotesCount} / {totalNotesCount}（{notesPct}%）
+                    </strong>
+                  </div>
+                  <div className="progress-popover__item">
+                    <span>真题与必做掌握</span>
+                    <strong className="num">
+                      {solvedCount} / {studyData.problems.length}（{solvedPct}%）
+                    </strong>
+                  </div>
+                  <p className="progress-popover__hint">所有进度与个人批注均自动保存在当前浏览器本机。</p>
+                </div>
+              )}
             </div>
-            <div className="progress-pill">
-              <span>已掌握真题</span>
-              <span className="progress-pill__num">
-                {solvedCount}/{studyData.problems.length}
-              </span>
-            </div>
+
+            <button
+              type="button"
+              className="btn-icon"
+              aria-label={theme === 'dark' ? '切换浅色纸桌模式' : '切换深色夜读模式'}
+              title={theme === 'dark' ? '切换浅色纸桌模式' : '切换深色夜读模式'}
+              onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+            >
+              {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+            </button>
           </div>
         </div>
       </header>
 
       <main id="main-workspace" className="workspace">
-        {activeView !== 'framework' && activeView !== 'mockbank' && (
-          <section className="ledger-strip" aria-label="课程考试范围与语料统计">
-            <div>
-              <h1 className="ledger-strip__title">
-                计算机网络期末精读与真题旁批注工作台
-              </h1>
-              <p className="ledger-strip__desc">
-                严格基于你的课程文件夹（复习大纲、复习(2).pptx、01–06.pptx、广工 2022–2023 A 卷、教材第 9 版 Word 正文与 60 套模拟卷合集）。每条教材引文逐字核对并附 Word 搜索段首，清晰区分原文定义与推导起点。
-              </p>
+        {(activeView === 'knowledge' || activeView === 'problems' || activeView === 'reader') && (
+          <section className="compact-header" aria-label="当前视图概览">
+            <div className="compact-header__copy">
+              <h1 className="compact-header__title">{compactHeaderMeta[activeView].title}</h1>
+              <p className="compact-header__sub">{compactHeaderMeta[activeView].subtitle}</p>
             </div>
-
-            <div className="exam-stats" aria-label="真实收录统计">
-              <div className="exam-stat">
-                <span className="exam-stat__val">{studyData.meta.verifiedQuotesCount}</span>
-                <span className="exam-stat__label">逐字核对引文条数</span>
-              </div>
-              <div className="exam-stat">
-                <span className="exam-stat__val">{studyData.problems.length}</span>
-                <span className="exam-stat__label">真题与随堂全解题</span>
-              </div>
-              <div className="exam-stat">
-                <span className="exam-stat__val">3,393</span>
-                <span className="exam-stat__label">全库刷题总题量</span>
-              </div>
-              <div className="exam-stat">
-                <span className="exam-stat__val">9,703</span>
-                <span className="exam-stat__label">可检索教材/PPT/笔记</span>
-              </div>
+            <div className="compact-header__stats">
+              {compactHeaderMeta[activeView].stats.map((st) => (
+                <div key={st.label} className="compact-stat">
+                  <span className="compact-stat__val num">{st.val}</span>
+                  <span className="compact-stat__lbl">{st.label}</span>
+                </div>
+              ))}
             </div>
           </section>
         )}
 
         {activeView === 'framework' && (
-          <KnowledgeFramework
+          <div id="panel-framework" role="tabpanel" aria-labelledby="tab-framework">
+            <KnowledgeFramework
             chapters={studyData.chapters}
             cards={studyData.knowledgeCards}
             problems={studyData.problems}
@@ -935,9 +1059,11 @@ export default function App() {
             onOpenPptRef={handleOpenPptRef}
             onOpenPdf={handleOpenPdf}
           />
+          </div>
         )}
 
         {activeView === 'knowledge' && (
+          <div id="panel-knowledge" role="tabpanel" aria-labelledby="tab-knowledge">
           <KnowledgeStudio
             chapters={studyData.chapters}
             cards={studyData.knowledgeCards}
@@ -953,9 +1079,11 @@ export default function App() {
             onOpenPptRef={handleOpenPptRef}
             onJumpToProblem={handleJumpToProblem}
           />
+          </div>
         )}
 
         {activeView === 'problems' && (
+          <div id="panel-problems" role="tabpanel" aria-labelledby="tab-problems">
           <ProblemWalkthrough
             chapters={studyData.chapters}
             problems={studyData.problems}
@@ -975,9 +1103,11 @@ export default function App() {
             onOpenContext={handleOpenContext}
             onOpenPptRef={handleOpenPptRef}
           />
+          </div>
         )}
 
         {activeView === 'mockbank' && (
+          <div id="panel-mockbank" role="tabpanel" aria-labelledby="tab-mockbank">
           <MockExamBank
             dataset={mockDataset}
             loading={mockLoading}
@@ -1009,9 +1139,11 @@ export default function App() {
             onJumpToReaderSearch={handleJumpToReaderSearch}
             onJumpToDeepProblem={handleJumpToProblem}
           />
+          </div>
         )}
 
         {activeView === 'reader' && (
+          <div id="panel-reader" role="tabpanel" aria-labelledby="tab-reader">
           <TextbookReader
             corpus={corpus}
             loading={corpusLoading}
@@ -1036,8 +1168,36 @@ export default function App() {
             onOpenPptRef={handleOpenPptRef}
             onOpenPdf={handleOpenPdf}
           />
+          </div>
         )}
       </main>
+
+      {/* Mobile Bottom Tab Bar (<768px) */}
+      <nav className="mobile-bottom-nav" aria-label="移动端主导航">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const active = activeView === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className="mobile-bottom-nav__btn"
+              aria-current={active ? 'page' : undefined}
+              onClick={() => setActiveView(item.id)}
+            >
+              <Icon size={18} aria-hidden="true" />
+              <span>{item.shortLabel}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      {toastMsg && (
+        <div className="toast-pill" role="status" aria-live="polite">
+          <Check size={14} aria-hidden="true" />
+          <span>{toastMsg}</span>
+        </div>
+      )}
 
       <ContextDrawer
         target={drawerTarget}
@@ -1050,6 +1210,7 @@ export default function App() {
         pptError={pptError}
         onRetryPpt={fetchPptCorpus}
         notesCorpus={notesCorpus}
+        onCopied={showToast}
         onClose={() => setDrawerTarget(null)}
       />
     </div>

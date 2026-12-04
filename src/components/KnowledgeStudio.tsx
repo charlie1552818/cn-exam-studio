@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, BookMarked, Check, Presentation } from 'lucide-react';
+import { ArrowUpRight, Check, List, Presentation } from 'lucide-react';
 import type { Chapter, KnowledgeCard, Problem, UserAnnotationState } from '../types';
 import { HighlightedText, LocatorBar } from './VerbatimLocatorBar';
 import { parsePptRefChips } from '../utils/pptRefParser';
@@ -61,6 +61,8 @@ export function KnowledgeStudio({
     ? chapters.find((ch) => ch.id === activeCard.chapterId)
     : chapters.find((ch) => ch.id === selectedChapter);
 
+  const [mobileIndexOpen, setMobileIndexOpen] = useState(false);
+
   const problemMap = useMemo(() => {
     const m = new Map<string, Problem>();
     problems.forEach((p) => m.set(p.id, p));
@@ -71,14 +73,14 @@ export function KnowledgeStudio({
     <div>
       {/* Chapter filter bar */}
       <div className="filter-bar">
-        <div className="chapter-tabs" role="group" aria-label="按章节筛选考纲精读卡片">
+        <div className="chip-scroll-row" role="group" aria-label="按章节筛选考纲精读卡片" style={{ flex: '1 1 auto' }}>
           <button
             type="button"
             className="chapter-chip"
             aria-pressed={selectedChapter === 'all'}
             onClick={() => onSelectChapter('all')}
           >
-            全部 6 章（{cards.length} 组精读）
+            全部 6 章 ({cards.length})
           </button>
           {chapters.map((ch) => (
             <button
@@ -92,14 +94,27 @@ export function KnowledgeStudio({
             </button>
           ))}
         </div>
-        {activeChapterObj && (
-          <span className="tag">{activeChapterObj.recommendedExercises}</span>
-        )}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
+          {activeChapterObj && (
+            <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-muted)' }}>
+              {activeChapterObj.recommendedExercises}
+            </span>
+          )}
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm mobile-index-toggle"
+            aria-expanded={mobileIndexOpen}
+            onClick={() => setMobileIndexOpen((o) => !o)}
+          >
+            <List size={14} aria-hidden="true" />
+            {mobileIndexOpen ? '收起目录' : '目录'}
+          </button>
+        </div>
       </div>
 
       {/* Workbench two-column grid */}
       <div className="workbench-grid">
-        <aside className="index-rail" aria-label="考纲精读目录">
+        <aside className={`index-rail ${mobileIndexOpen ? '' : 'index-rail--desktop'}`} aria-label="考纲精读目录">
           <div className="rail-search">
             <label htmlFor="kc-search" className="visually-hidden">
               筛选考纲知识点或关键词
@@ -223,50 +238,59 @@ export function KnowledgeStudio({
                     const noteKey = `${activeCard.id}-a-${idx}`;
                     const isChecked = !!userState.checkedIds[noteKey];
                     const customNote = userState.customNotes[noteKey] ?? '';
-                    return (
-                      <article key={noteKey} className="folio-row">
-                        <div className="folio-passage">
-                          <p className="folio-text">
-                            <HighlightedText
-                              text={anc.fullText}
-                              highlight={anc.highlight}
-                            />
-                          </p>
-                          <LocatorBar
-                            locator={anc}
-                            onOpenContext={(id) => onOpenContext(id, anc.highlight)}
-                          />
-                        </div>
-
-                        <aside className="folio-margin" aria-label="教材旁批注">
-                          <div className="margin-head">
-                            <span className="margin-label">
-                              <BookMarked size={13} aria-hidden="true" style={{ display: 'inline', verticalAlign: '-2px', marginRight: '4px' }} />
-                              建议写在该段书旁
-                            </span>
-                            <label className="check-toggle">
-                              <input
-                                type="checkbox"
-                                checked={isChecked}
-                                onChange={() => onToggleChecked(noteKey)}
+                    const prevAnc = idx > 0 ? activeCard.anchors[idx - 1] : null;
+                      const isSameAsPrev =
+                        !!prevAnc &&
+                        prevAnc.page === anc.page &&
+                        prevAnc.section === anc.section;
+                      return (
+                        <article key={noteKey} className="folio-row">
+                          <div className="folio-passage">
+                            <div className="role-quote">
+                              <p className="folio-text">
+                                <HighlightedText
+                                  text={anc.fullText}
+                                  highlight={anc.highlight}
+                                />
+                              </p>
+                              <LocatorBar
+                                locator={anc}
+                                compactParaOnly={isSameAsPrev}
+                                onOpenContext={(id) => onOpenContext(id, anc.highlight)}
                               />
-                              <span>{isChecked ? '已抄到书上' : '标记已抄'}</span>
-                            </label>
+                            </div>
                           </div>
-                          <p className="margin-note-body">{anc.marginNote}</p>
-                          <label htmlFor={`note-${noteKey}`} className="visually-hidden">
-                            补充我的个人旁批注
-                          </label>
-                          <textarea
-                            id={`note-${noteKey}`}
-                            className="personal-note-input"
-                            placeholder="补充我自己的易错提醒或页码记号（自动保存在本机）…"
-                            value={customNote}
-                            onChange={(e) => onUpdateCustomNote(noteKey, e.target.value)}
-                          />
-                        </aside>
-                      </article>
-                    );
+
+                          <aside className="folio-margin" aria-label="教材旁批注">
+                            <div className="margin-head">
+                              <span className="margin-label">
+                                <span className="margin-badge-char" aria-hidden="true">批</span>
+                                <span>建议写在该段书旁</span>
+                              </span>
+                              <label className="check-toggle">
+                                <input
+                                  type="checkbox"
+                                  checked={isChecked}
+                                  onChange={() => onToggleChecked(noteKey)}
+                                />
+                                <span>{isChecked ? '已抄到书上' : '标记已抄'}</span>
+                              </label>
+                            </div>
+                            <p className="margin-note-body">{anc.marginNote}</p>
+                            <label htmlFor={`note-${noteKey}`} className="visually-hidden">
+                              补充我的个人旁批注
+                            </label>
+                            <textarea
+                              id={`note-${noteKey}`}
+                              className="personal-note-input"
+                              placeholder="补充我自己的易错提醒或页码记号…"
+                              value={customNote}
+                              onChange={(e) => onUpdateCustomNote(noteKey, e.target.value)}
+                            />
+                            <div className="autosave-hint">已自动保存到本机</div>
+                          </aside>
+                        </article>
+                      );
                   })}
                 </div>
               </div>

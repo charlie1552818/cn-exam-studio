@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowUpRight,
   BookOpen,
+  Check,
+  ChevronDown,
   ClipboardCheck,
   Download,
   ExternalLink,
@@ -360,6 +363,8 @@ export function KnowledgeFramework({
   const [activeMapId, setActiveMapId] = useState<string>('overview');
   const [zoomPct, setZoomPct] = useState<number>(100);
   const [materialCategory, setMaterialCategory] = useState<string>('all');
+  const [materialSearch, setMaterialSearch] = useState<string>('');
+  const [openMoreMenuId, setOpenMoreMenuId] = useState<string | null>(null);
 
   const baseUrl = import.meta.env.BASE_URL;
   const activeMap = useMemo(
@@ -390,11 +395,30 @@ export function KnowledgeFramework({
     return list;
   }, [manifest]);
 
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    if (!manifest) return counts;
+    for (const f of manifest.files) {
+      counts[f.category] = (counts[f.category] ?? 0) + 1;
+    }
+    return counts;
+  }, [manifest]);
+
   const filteredFiles = useMemo(() => {
     if (!manifest) return [];
-    if (materialCategory === 'all') return manifest.files;
-    return manifest.files.filter((f) => f.category === materialCategory);
-  }, [manifest, materialCategory]);
+    const byCat =
+      materialCategory === 'all'
+        ? manifest.files
+        : manifest.files.filter((f) => f.category === materialCategory);
+    const q = materialSearch.trim().toLowerCase();
+    if (!q) return byCat;
+    return byCat.filter(
+      (f) =>
+        f.title.toLowerCase().includes(q) ||
+        f.fileName.toLowerCase().includes(q) ||
+        f.note.toLowerCase().includes(q),
+    );
+  }, [manifest, materialCategory, materialSearch]);
 
   const chapterMap = useMemo(() => {
     const m: Record<string, Chapter> = {};
@@ -406,27 +430,28 @@ export function KnowledgeFramework({
     <section aria-label="计算机网络知识框架与本地资料库">
       <div className="ledger-strip">
         <div>
-          <h1 className="ledger-strip__title">计算机网络知识框架、思维导图与全套本地资料库</h1>
+          <h1 className="ledger-strip__title">计算机网络知识框架</h1>
           <p className="ledger-strip__desc">
-            自底向上按五层体系结构梳理赖粤班 PPT 考纲与谢希仁第 9 版全书主线。内置 <strong>7 幅 R 4.6.1 矢量思维导图</strong> 与 <strong>6 份共 64 页高清手写批注思维图谱</strong>，并已完整托管 <strong>{manifest ? manifest.totalFiles : 47} 份课程原件</strong>（含教材 Word、全套 23 份 PPT 共 4,794 页、92 页考研笔记、20 页核心讲义、真题与 64 套/库刷题原件），全部支持站内高清翻页与全文检索。
+            按五层体系结构梳理赖粤班 PPT 考纲与谢希仁第 9 版全书主线，内置 7 幅 R 矢量思维导图、64 页高清手写图谱与{' '}
+            {manifest ? manifest.totalFiles : 47} 份课程原件。
           </p>
         </div>
         <div className="exam-stats" aria-label="知识框架与资料库统计">
           <div className="exam-stat">
-            <span className="exam-stat__val">{manifest?.atlasPagesTotal ?? 64}</span>
-            <span className="exam-stat__label">高清手写图谱页数</span>
+            <span className="exam-stat__val">{manifest?.atlasPagesTotal ?? 64} 页</span>
+            <span className="exam-stat__label">手写图谱</span>
           </div>
           <div className="exam-stat">
-            <span className="exam-stat__val">{manifest ? manifest.totalFiles : 47}</span>
-            <span className="exam-stat__label">已上传课程原件</span>
+            <span className="exam-stat__val">{manifest ? manifest.totalFiles : 47} 份</span>
+            <span className="exam-stat__label">课程原件</span>
           </div>
           <div className="exam-stat">
             <span className="exam-stat__val">{manifest ? manifest.pptSlidesIndexed.toLocaleString() : '4,753'}</span>
-            <span className="exam-stat__label">已索引 PPT 幻灯片</span>
+            <span className="exam-stat__label">PPT 索引页</span>
           </div>
           <div className="exam-stat">
             <span className="exam-stat__val">{manifest ? `${manifest.totalSizeMB} MB` : '219 MB'}</span>
-            <span className="exam-stat__label">托管原件总容量</span>
+            <span className="exam-stat__label">原件总容量</span>
           </div>
         </div>
       </div>
@@ -436,95 +461,100 @@ export function KnowledgeFramework({
         <div className="fw-section__head">
           <div>
             <h2 id="mindmap-studio-heading" className="fw-section__title">
-              一、R 语言绘制矢量思维导图（SVG 无损缩放 / 支持 Affinity 编辑）
+              一、矢量思维导图
             </h2>
             <p className="fw-section__sub">{activeMap.caption}</p>
           </div>
-          <div className="fw-zoom-bar">
-            <button
-              type="button"
-              className="btn btn--quiet btn--sm"
-              onClick={() => setZoomPct((z) => Math.max(75, z - 25))}
-              disabled={zoomPct <= 75}
-              aria-label="缩小思维导图"
-            >
-              <ZoomOut size={14} aria-hidden="true" />
-            </button>
-            <span className="fw-zoom-val">{zoomPct}%</span>
-            <button
-              type="button"
-              className="btn btn--quiet btn--sm"
-              onClick={() => setZoomPct((z) => Math.min(200, z + 25))}
-              disabled={zoomPct >= 200}
-              aria-label="放大思维导图"
-            >
-              <ZoomIn size={14} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className="btn btn--quiet btn--sm"
-              onClick={() => setZoomPct(100)}
-            >
-              适应宽度
-            </button>
-            <a
-              className="btn btn--quiet btn--sm"
-              href={`${baseUrl}mindmaps/${activeMap.file}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <ExternalLink size={13} aria-hidden="true" />
-              新窗口看大图
-            </a>
-            <a
-              className="btn btn--primary btn--sm"
-              href={`${baseUrl}mindmaps/${activeMap.file}`}
-              download={activeMap.file}
-            >
-              <Download size={13} aria-hidden="true" />
-              下载 SVG 原图
-            </a>
+        </div>
+
+        <div className="fw-card" style={{ padding: 'var(--space-md)', border: 'var(--rule-hair) solid var(--color-rule)' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-sm)', marginBottom: 'var(--space-sm)' }}>
+            <div className="chip-scroll-row" role="tablist" aria-label="选择思维导图章节">
+              {MIND_MAPS.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  role="tab"
+                  className="chapter-chip"
+                  aria-selected={activeMapId === m.id}
+                  onClick={() => {
+                    setActiveMapId(m.id);
+                    setZoomPct(100);
+                  }}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="fw-zoom-bar">
+              <button
+                type="button"
+                className="btn btn--quiet btn--sm"
+                onClick={() => setZoomPct((z) => Math.max(75, z - 25))}
+                disabled={zoomPct <= 75}
+                aria-label="缩小思维导图"
+              >
+                <ZoomOut size={14} aria-hidden="true" />
+              </button>
+              <span className="fw-zoom-val">{zoomPct}%</span>
+              <button
+                type="button"
+                className="btn btn--quiet btn--sm"
+                onClick={() => setZoomPct((z) => Math.min(200, z + 25))}
+                disabled={zoomPct >= 200}
+                aria-label="放大思维导图"
+              >
+                <ZoomIn size={14} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="btn btn--quiet btn--sm"
+                onClick={() => setZoomPct(100)}
+              >
+                适应宽度
+              </button>
+              <a
+                className="btn btn--quiet btn--sm"
+                href={`${baseUrl}mindmaps/${activeMap.file}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <ExternalLink size={13} aria-hidden="true" />
+                新窗口看大图
+              </a>
+              <a
+                className="btn btn--secondary btn--sm"
+                href={`${baseUrl}mindmaps/${activeMap.file}`}
+                download={activeMap.file}
+              >
+                <Download size={13} aria-hidden="true" />
+                下载 SVG 原图
+              </a>
+            </div>
           </div>
-        </div>
 
-        <div className="chapter-tabs fw-map-tabs" role="tablist" aria-label="选择思维导图章节">
-          {MIND_MAPS.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              role="tab"
-              className="chapter-chip"
-              aria-selected={activeMapId === m.id}
-              onClick={() => {
-                setActiveMapId(m.id);
-                setZoomPct(100);
-              }}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="mindmap-viewport">
-          <div className="mindmap-canvas" style={{ width: `${zoomPct}%` }}>
-            <img
-              src={`${baseUrl}mindmaps/${activeMap.file}`}
-              alt={activeMap.caption}
-              className="mindmap-img"
-            />
+          <div className="mindmap-viewport" style={{ minHeight: '62vh' }}>
+            <div className="mindmap-canvas" style={{ width: `${zoomPct}%` }}>
+              <img
+                src={`${baseUrl}mindmaps/${activeMap.file}`}
+                alt={activeMap.caption}
+                className="mindmap-img"
+              />
+            </div>
           </div>
         </div>
 
         {/* High-Res Handwritten Mind-Map Atlases (64 pages) + Study Notes & Handout Direct Launch Strip */}
-        <div className="direct-locate-bar" style={{ marginTop: 'var(--space-md)' }}>
-          <span className="direct-locate-bar__label">高清手写批注思维图谱（站内缩放直看）：</span>
+        <div className="direct-locate-bar" style={{ marginTop: 'var(--space-md)', flexWrap: 'wrap', gap: 'var(--space-xs)' }}>
+          <span className="direct-locate-bar__label">手写图谱与笔记直看：</span>
           {(['ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6'] as const).map((cid, idx) => {
             const atlas = manifest?.atlases?.[cid] ?? ATLAS_FALLBACK[cid];
             return (
               <button
                 key={cid}
                 type="button"
-                className="btn btn--accent-outline btn--sm"
+                className="btn btn--secondary btn--sm"
                 onClick={() =>
                   onOpenPdf({
                     kind: 'pdf',
@@ -539,13 +569,13 @@ export function KnowledgeFramework({
                 }
               >
                 <FileText size={13} aria-hidden="true" />
-                第{idx + 1}章图谱（{atlas.pages}页）
+                第{idx + 1}章图谱 ({atlas.pages}页)
               </button>
             );
           })}
           <button
             type="button"
-            className="btn btn--quiet btn--sm"
+            className="btn btn--secondary btn--sm"
             onClick={() =>
               onOpenPdf({
                 kind: 'pdf',
@@ -561,11 +591,11 @@ export function KnowledgeFramework({
             }
           >
             <BookOpen size={13} aria-hidden="true" />
-            考研笔记（92页）
+            考研笔记 (92页)
           </button>
           <button
             type="button"
-            className="btn btn--quiet btn--sm"
+            className="btn btn--secondary btn--sm"
             onClick={() =>
               onOpenPdf({
                 kind: 'pdf',
@@ -581,9 +611,9 @@ export function KnowledgeFramework({
             }
           >
             <BookOpen size={13} aria-hidden="true" />
-            核心讲义（20页）
+            核心讲义 (20页)
           </button>
-          <button type="button" className="btn btn--quiet btn--sm" onClick={onJumpToNotesSearch}>
+          <button type="button" className="btn btn--tertiary btn--sm" onClick={onJumpToNotesSearch}>
             <Search size={13} aria-hidden="true" />
             全文搜笔记与讲义
           </button>
@@ -595,11 +625,48 @@ export function KnowledgeFramework({
         <div className="fw-section__head">
           <div>
             <h2 id="chapter-blueprint-heading" className="fw-section__title">
-              二、第 1~6 章核心知识框架、必背公式与题库直达
+              二、五层模型与第 1-6 章框架
             </h2>
             <p className="fw-section__sub">
-              每章直接串联对应的考纲精读卡、A 卷/大纲深度精讲、60 套单题刷题及原始 PPT / Word 文件。
+              点击五层协议栈任意一层，直接定位至对应章节考纲主线、必背公式与刷题入口。
             </p>
+          </div>
+        </div>
+
+        <div className="layer-stack" aria-label="五层协议栈快速导航">
+          {[
+            { id: 'ch6', layer: '应用层', chapter: '第 6 章', summary: 'DNS / HTTP / SMTP / FTP 端口与报文交互' },
+            { id: 'ch5', layer: '运输层', chapter: '第 5 章', summary: 'UDP / TCP 三次握手 / 可靠传输 / 拥塞控制' },
+            { id: 'ch4', layer: '网络层', chapter: '第 4 章', summary: 'IPv4 划分子网与 CIDR / ARP / RIP / OSPF / BGP' },
+            { id: 'ch3', layer: '数据链路层', chapter: '第 3 章', summary: 'CRC 检错 / CSMA/CD / 透明传输 / 交换机自学习' },
+            { id: 'ch2', layer: '物理层', chapter: '第 2 章', summary: '奈氏准则 / 香农公式 / 编码与复用' },
+          ].map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className="layer-stack__row"
+              onClick={() => {
+                document.getElementById(`fw-chapter-${item.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
+                <span className={`layer-badge layer-badge--${item.id}`}>{item.layer}</span>
+                <strong>{item.chapter}</strong>
+              </span>
+              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-muted)' }}>{item.summary}</span>
+            </button>
+          ))}
+          <div className="layer-stack__caption">
+            <span>第 1 章 体系结构总纲（性能指标与五层模型基础）</span>
+            <button
+              type="button"
+              className="btn btn--tertiary btn--sm"
+              onClick={() => {
+                document.getElementById('fw-chapter-ch1')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+            >
+              跳到第 1 章
+            </button>
           </div>
         </div>
 
@@ -611,19 +678,26 @@ export function KnowledgeFramework({
             const firstAnchor = chCards[0]?.anchors[0];
             const tbFile = fileById[bp.textbookFileId];
             const pptFileObj = fileById[bp.pptFileId];
+            const cleanChapterTitle = ch ? ch.title.replace(/^第\s*\d+\s*章\s*/, '') : '';
+            const atlas = manifest?.atlases?.[bp.chapterId] ?? ATLAS_FALLBACK[bp.chapterId];
+            const kyPage = KAOYAN_START_PAGE[bp.chapterId] ?? 1;
+            const hoPage = HANDOUT_START_PAGE[bp.chapterId] ?? 1;
+            const isMoreOpen = openMoreMenuId === bp.chapterId;
 
             return (
-              <article key={bp.chapterId} className="fw-chapter-card">
+              <article key={bp.chapterId} id={`fw-chapter-${bp.chapterId}`} className="fw-chapter-card">
                 <header className="fw-chapter-card__head">
                   <div className="fw-chapter-card__title-row">
-                    <span className="tag tag--ink">{bp.layerTag}</span>
+                    <span className={`layer-badge ${bp.chapterId !== 'ch1' ? `layer-badge--${bp.chapterId}` : ''}`}>
+                      {bp.layerTag}
+                    </span>
                     <h3 className="fw-chapter-card__title">
-                      {ch ? `第 ${ch.num} 章 ${ch.title}` : bp.chapterId}
+                      {ch ? `第 ${ch.num} 章 ${cleanChapterTitle}` : bp.chapterId}
                     </h3>
                   </div>
                   <div className="fw-chapter-card__counts">
                     <span className="tag">{chCards.length} 张考纲卡</span>
-                    <span className="tag">{chProblems.length} 道深度精讲</span>
+                    <span className="tag">{chProblems.length} 道精讲</span>
                     <span className="tag tag--accent">{bp.pptFile}</span>
                   </div>
                 </header>
@@ -640,17 +714,20 @@ export function KnowledgeFramework({
 
                   <div className="fw-col">
                     <div className="fw-col__label">必背公式与考场防坑</div>
-                    <div className="fw-formulas">
+                    <div className="fw-formulas role-derive">
                       {bp.formulas.map((f, idx) => (
                         <div key={idx} className="fw-formula-row">
                           <RichInline text={f} />
                         </div>
                       ))}
                     </div>
-                    <p className="fw-trap-note">
-                      <strong>高频易错提示：</strong>
-                      {bp.examTraps}
-                    </p>
+                    <div className="fw-trap-note role-warn" style={{ marginTop: 'var(--space-xs)' }}>
+                      <AlertTriangle size={15} aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px', color: 'var(--color-warn-ink)' }} />
+                      <p style={{ margin: 0, fontSize: 'var(--text-xs)' }}>
+                        <strong>高频易错：</strong>
+                        {bp.examTraps}
+                      </p>
+                    </div>
                   </div>
                 </div>
 
@@ -663,17 +740,42 @@ export function KnowledgeFramework({
                     <Layers size={13} aria-hidden="true" />
                     按本章单题刷题
                   </button>
-                  {(() => {
-                    const atlas = manifest?.atlases?.[bp.chapterId] ?? ATLAS_FALLBACK[bp.chapterId];
-                    const kyPage = KAOYAN_START_PAGE[bp.chapterId] ?? 1;
-                    const hoPage = HANDOUT_START_PAGE[bp.chapterId] ?? 1;
-                    return (
-                      <>
+                  <button
+                    type="button"
+                    className="btn btn--secondary btn--sm"
+                    onClick={() => onJumpToChapterCards(bp.chapterId)}
+                  >
+                    <BookOpen size={13} aria-hidden="true" />
+                    精读考纲卡 ({chCards.length})
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--secondary btn--sm"
+                    onClick={() => onJumpToChapterProblems(bp.chapterId)}
+                  >
+                    <ClipboardCheck size={13} aria-hidden="true" />
+                    看本章精讲 ({chProblems.length})
+                  </button>
+
+                  <div className="more-menu-wrap">
+                    <button
+                      type="button"
+                      className="btn btn--quiet btn--sm"
+                      aria-expanded={isMoreOpen}
+                      onClick={() => setOpenMoreMenuId(isMoreOpen ? null : bp.chapterId)}
+                    >
+                      更多资料
+                      <ChevronDown size={13} aria-hidden="true" />
+                    </button>
+                    {isMoreOpen && (
+                      <div className="more-menu-popover" role="menu">
                         {atlas && (
                           <button
                             type="button"
-                            className="btn btn--accent-outline btn--sm"
-                            onClick={() =>
+                            className="more-menu-item"
+                            role="menuitem"
+                            onClick={() => {
+                              setOpenMoreMenuId(null);
                               onOpenPdf({
                                 kind: 'pdf',
                                 pdfUrl: atlas.pdfUrl,
@@ -683,17 +785,19 @@ export function KnowledgeFramework({
                                 totalPages: atlas.pages,
                                 downloadUrl: atlas.pdfUrl,
                                 downloadName: atlas.fileName,
-                              })
-                            }
+                              });
+                            }}
                           >
-                            <FileText size={13} aria-hidden="true" />
-                            高清手写图谱（{atlas.pages}页）
+                            <span>高清手写图谱</span>
+                            <span style={{ color: 'var(--color-muted)' }}>{atlas.pages}页</span>
                           </button>
                         )}
                         <button
                           type="button"
-                          className="btn btn--quiet btn--sm"
-                          onClick={() =>
+                          className="more-menu-item"
+                          role="menuitem"
+                          onClick={() => {
+                            setOpenMoreMenuId(null);
                             onOpenPdf({
                               kind: 'pdf',
                               pdfUrl: 'materials/notes/kaoyan-notes-92p.pdf',
@@ -704,16 +808,18 @@ export function KnowledgeFramework({
                               downloadUrl: 'materials/notes/kaoyan-notes-92p.pdf',
                               downloadName: '计算机网络考研笔记【92页】.pdf',
                               docKey: 'notes-kaoyan-92p',
-                            })
-                          }
+                            });
+                          }}
                         >
-                          <BookOpen size={13} aria-hidden="true" />
-                          考研笔记 P{kyPage}
+                          <span>考研笔记</span>
+                          <span style={{ color: 'var(--color-muted)' }}>P{kyPage}</span>
                         </button>
                         <button
                           type="button"
-                          className="btn btn--quiet btn--sm"
-                          onClick={() =>
+                          className="more-menu-item"
+                          role="menuitem"
+                          onClick={() => {
+                            setOpenMoreMenuId(null);
                             onOpenPdf({
                               kind: 'pdf',
                               pdfUrl: 'materials/notes/lecture-handout-20p.pdf',
@@ -724,69 +830,63 @@ export function KnowledgeFramework({
                               downloadUrl: 'materials/notes/lecture-handout-20p.pdf',
                               downloadName: '计算机网络讲义【20页】.pdf',
                               docKey: 'notes-handout-20p',
-                            })
-                          }
+                            });
+                          }}
                         >
-                          <BookOpen size={13} aria-hidden="true" />
-                          20页讲义 P{hoPage}
+                          <span>核心讲义</span>
+                          <span style={{ color: 'var(--color-muted)' }}>P{hoPage}</span>
                         </button>
-                      </>
-                    );
-                  })()}
-                  <button
-                    type="button"
-                    className="btn btn--quiet btn--sm"
-                    onClick={() => onJumpToChapterCards(bp.chapterId)}
-                  >
-                    <BookOpen size={13} aria-hidden="true" />
-                    精读考纲卡（{chCards.length}）
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn--quiet btn--sm"
-                    onClick={() => onJumpToChapterProblems(bp.chapterId)}
-                  >
-                    <ClipboardCheck size={13} aria-hidden="true" />
-                    看本章精讲（{chProblems.length}）
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn--quiet btn--sm"
-                    onClick={() => onJumpToReaderDoc(bp.pptFile, true)}
-                  >
-                    <Search size={13} aria-hidden="true" />
-                    检索 {bp.pptFile} 全文
-                  </button>
-                  {firstAnchor && (
-                    <button
-                      type="button"
-                      className="btn btn--quiet btn--sm"
-                      onClick={() => onOpenContext(firstAnchor.corpusId, firstAnchor.highlight)}
-                    >
-                      <FileText size={13} aria-hidden="true" />
-                      翻看本章教材原文
-                    </button>
-                  )}
-                  {pptFileObj && (
-                    <a
-                      className="btn btn--quiet btn--sm"
-                      href={`${baseUrl}${pptFileObj.urlPath}`}
-                      download={pptFileObj.fileName}
-                    >
-                      <Download size={13} aria-hidden="true" />
-                      下载 {bp.pptFile}
-                    </a>
-                  )}
-                  {tbFile && (
-                    <a
-                      className="btn btn--quiet btn--sm"
-                      href={`${baseUrl}${tbFile.urlPath}`}
-                      download={tbFile.fileName}
-                    >
-                      <Download size={13} aria-hidden="true" />
-                      下载教材 Word
-                    </a>
-                  )}
+                        <button
+                          type="button"
+                          className="more-menu-item"
+                          role="menuitem"
+                          onClick={() => {
+                            setOpenMoreMenuId(null);
+                            onJumpToReaderDoc(bp.pptFile, true);
+                          }}
+                        >
+                          <span>检索 {bp.pptFile} 全文</span>
+                        </button>
+                        {firstAnchor && (
+                          <button
+                            type="button"
+                            className="more-menu-item"
+                            role="menuitem"
+                            onClick={() => {
+                              setOpenMoreMenuId(null);
+                              onOpenContext(firstAnchor.corpusId, firstAnchor.highlight);
+                            }}
+                          >
+                            <span>翻看本章教材原文</span>
+                          </button>
+                        )}
+                        {pptFileObj && (
+                          <a
+                            className="more-menu-item"
+                            role="menuitem"
+                            href={`${baseUrl}${pptFileObj.urlPath}`}
+                            download={pptFileObj.fileName}
+                            onClick={() => setOpenMoreMenuId(null)}
+                          >
+                            <span>下载 {bp.pptFile}</span>
+                            <Download size={12} aria-hidden="true" />
+                          </a>
+                        )}
+                        {tbFile && (
+                          <a
+                            className="more-menu-item"
+                            role="menuitem"
+                            href={`${baseUrl}${tbFile.urlPath}`}
+                            download={tbFile.fileName}
+                            onClick={() => setOpenMoreMenuId(null)}
+                          >
+                            <span>下载教材 Word</span>
+                            <Download size={12} aria-hidden="true" />
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </article>
             );
@@ -799,10 +899,10 @@ export function KnowledgeFramework({
         <div className="fw-section__head">
           <div>
             <h2 id="cheatsheet-heading" className="fw-section__title">
-              三、跨章高频对照速查表（五层设备隔离域与熟知端口）
+              三、跨章高频对照速查表
             </h2>
             <p className="fw-section__sub">
-              选择、填空与综合拓扑题最高频的跨章综合考点，考前 5 分钟速扫一遍即可保底。
+              五层设备隔离域与熟知端口，选择、填空与综合拓扑题考前速扫保底。
             </p>
           </div>
         </div>
@@ -819,17 +919,20 @@ export function KnowledgeFramework({
               </tr>
             </thead>
             <tbody>
-              {LAYER_COMPARE_ROWS.map((row) => (
-                <tr key={row.layer}>
-                  <td>
-                    <strong>{row.layer}</strong>
-                  </td>
-                  <td>{row.pdu}</td>
-                  <td>{row.protocols}</td>
-                  <td>{row.device}</td>
-                  <td>{row.domain}</td>
-                </tr>
-              ))}
+              {LAYER_COMPARE_ROWS.map((row, rIdx) => {
+                const badgeCls = ['layer-badge--ch2', 'layer-badge--ch3', 'layer-badge--ch4', 'layer-badge--ch5', 'layer-badge--ch6'][rIdx] ?? '';
+                return (
+                  <tr key={row.layer}>
+                    <td>
+                      <span className={`layer-badge ${badgeCls}`}>{row.layer}</span>
+                    </td>
+                    <td>{row.pdu}</td>
+                    <td>{row.protocols}</td>
+                    <td>{row.device}</td>
+                    <td>{row.domain}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -852,7 +955,7 @@ export function KnowledgeFramework({
                   </td>
                   <td>{row.transport}</td>
                   <td>
-                    <code className="inline-code">{row.port}</code>
+                    <span className="port-pill">{row.port}</span>
                   </td>
                   <td>{row.role}</td>
                 </tr>
@@ -862,15 +965,15 @@ export function KnowledgeFramework({
         </div>
       </section>
 
-      {/* 4. Uploaded Local Course Materials Archive (31 Files) */}
+      {/* 4. Uploaded Local Course Materials Archive */}
       <section className="fw-section" aria-labelledby="materials-archive-heading">
         <div className="fw-section__head">
           <div>
             <h2 id="materials-archive-heading" className="fw-section__title">
-              四、课程本地原始资料库（{manifest ? manifest.totalFiles : 47} 份教材、全套 23 份 PPT、手写图谱、笔记讲义与题库原件）
+              四、课程本地原始资料库
             </h2>
             <p className="fw-section__sub">
-              全部 {manifest ? manifest.totalFiles : 47} 份课程原件均已托管至线上站点，支持任意设备站内高清翻页预览、全文检索、直达刷题或离线下载。
+              共 {manifest ? manifest.totalFiles : 47} 份课程原件（教材 Word、全套 23 份 PPT、手写图谱、笔记讲义与题库），支持站内预览、全文检索或下载。
             </p>
           </div>
         </div>
@@ -893,26 +996,37 @@ export function KnowledgeFramework({
 
         {!manifestLoading && !manifestError && manifest && (
           <>
-            <div className="chapter-tabs fw-map-tabs" role="group" aria-label="按资料分类筛选">
-              <button
-                type="button"
-                className="chapter-chip"
-                aria-pressed={materialCategory === 'all'}
-                onClick={() => setMaterialCategory('all')}
-              >
-                全部原件（{manifest.totalFiles}）
-              </button>
-              {categories.map((cat) => (
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-sm)', marginBottom: 'var(--space-sm)' }}>
+              <div className="chip-scroll-row" role="group" aria-label="按资料分类筛选" style={{ flex: '1 1 420px' }}>
                 <button
-                  key={cat}
                   type="button"
                   className="chapter-chip"
-                  aria-pressed={materialCategory === cat}
-                  onClick={() => setMaterialCategory(cat)}
+                  aria-pressed={materialCategory === 'all'}
+                  onClick={() => setMaterialCategory('all')}
                 >
-                  {cat}
+                  全部原件 ({manifest.totalFiles})
                 </button>
-              ))}
+                {categories.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    className="chapter-chip"
+                    aria-pressed={materialCategory === cat}
+                    onClick={() => setMaterialCategory(cat)}
+                  >
+                    {cat} ({categoryCounts[cat] ?? 0})
+                  </button>
+                ))}
+              </div>
+              <input
+                type="search"
+                className="search-input"
+                placeholder="筛选文件名或说明..."
+                value={materialSearch}
+                onChange={(e) => setMaterialSearch(e.target.value)}
+                aria-label="筛选本地资料"
+                style={{ width: 'min(260px, 100%)', minHeight: '36px' }}
+              />
             </div>
 
             <div className="exam-table-scroll">
@@ -922,7 +1036,7 @@ export function KnowledgeFramework({
                     <th>文件名称与说明</th>
                     <th>格式</th>
                     <th>大小</th>
-                    <th>站内索引</th>
+                    <th>索引</th>
                     <th>操作</th>
                   </tr>
                 </thead>
@@ -942,24 +1056,28 @@ export function KnowledgeFramework({
                         <td>
                           <div className="mat-title">{f.title}</div>
                           <div className="mat-sub">
-                            <code className="inline-code">{f.fileName}</code>
+                            <code className="inline-code" title={f.fileName} style={{ maxWidth: '28ch', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'inline-block', verticalAlign: 'bottom' }}>
+                              {f.fileName}
+                            </code>
                             <span>{f.note}</span>
                           </div>
                         </td>
                         <td>
                           <span className="tag">{f.ext.toUpperCase()}</span>
                         </td>
-                        <td className="mat-size">{f.sizeLabel}</td>
+                        <td className="mat-size" style={{ whiteSpace: 'nowrap' }}>{f.sizeLabel}</td>
                         <td>
                           {f.indexed ? (
-                            <span className="tag tag--ok">已入库定位</span>
+                            <span title="已入库定位" style={{ color: 'var(--color-success)', display: 'inline-flex', alignItems: 'center' }}>
+                              <Check size={15} aria-label="已入库定位" />
+                            </span>
                           ) : (
                             <span className="tag">扫描原件</span>
                           )}
                         </td>
                         <td>
                           <div className="mat-actions">
-                            <a className="btn btn--primary btn--sm" href={href} download={f.fileName}>
+                            <a className="btn btn--secondary btn--sm" href={href} download={f.fileName}>
                               <Download size={12} aria-hidden="true" />
                               下载
                             </a>
@@ -970,7 +1088,7 @@ export function KnowledgeFramework({
                                 onClick={() => onOpenPptRef(f.fileName, 1)}
                               >
                                 <Presentation size={12} aria-hidden="true" />
-                                站内看幻灯片
+                                幻灯片
                               </button>
                             )}
                             {isPdfFile && (
@@ -991,7 +1109,7 @@ export function KnowledgeFramework({
                                 }
                               >
                                 <FileText size={12} aria-hidden="true" />
-                                站内预览
+                                预览
                               </button>
                             )}
                             {extraBankPaper !== undefined && (
@@ -1001,7 +1119,7 @@ export function KnowledgeFramework({
                                 onClick={() => onJumpToExtraBank(extraBankPaper)}
                               >
                                 <Layers size={12} aria-hidden="true" />
-                                去刷本题库
+                                刷题
                               </button>
                             )}
                             {canPreview && (
@@ -1012,7 +1130,7 @@ export function KnowledgeFramework({
                                 rel="noreferrer"
                               >
                                 <ExternalLink size={12} aria-hidden="true" />
-                                新窗口看
+                                新窗口
                               </a>
                             )}
                             {isPptOrSyl && (
@@ -1022,7 +1140,7 @@ export function KnowledgeFramework({
                                 onClick={() => onJumpToReaderDoc(f.fileName, true)}
                               >
                                 <ArrowUpRight size={12} aria-hidden="true" />
-                                搜每页正文
+                                搜正文
                               </button>
                             )}
                             {isWordBook && f.id !== 'tb-full' && (
@@ -1032,7 +1150,7 @@ export function KnowledgeFramework({
                                 onClick={() => onJumpToReaderDoc(f.fileName, false)}
                               >
                                 <ArrowUpRight size={12} aria-hidden="true" />
-                                搜原文段落
+                                搜原文
                               </button>
                             )}
                             {noteDocKey && (
@@ -1042,7 +1160,7 @@ export function KnowledgeFramework({
                                 onClick={onJumpToNotesSearch}
                               >
                                 <ArrowUpRight size={12} aria-hidden="true" />
-                                全文搜笔记
+                                搜笔记
                               </button>
                             )}
                           </div>

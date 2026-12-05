@@ -30,7 +30,20 @@ export interface VerbatimCitation extends TextbookLocator {
 export interface CardAnchor extends TextbookLocator {
   fullText: string;
   highlight: string;
+  highlights?: string[];
   marginNote: string;
+  importance?: 'core' | 'high' | 'trap';
+}
+
+export interface CuratedCorpusHighlight {
+  corpusId: string;
+  checkKey: string;
+  cardId: string;
+  cardTitle: string;
+  highlight: string;
+  highlights?: string[];
+  marginNote: string;
+  importance?: 'core' | 'high' | 'trap';
 }
 
 export interface KnowledgeCard {

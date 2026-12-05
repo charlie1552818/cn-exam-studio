@@ -6,22 +6,82 @@ import { RichInline } from './RichExamContent';
 export function HighlightedText({
   text,
   highlight,
+  highlights,
 }: {
   text: string;
   highlight?: string;
+  highlights?: string[];
 }) {
-  if (!highlight) {
-    return <>{text}</>;
+  const phrases = Array.from(
+    new Set(
+      [
+        ...(highlight?.trim() ? [highlight] : []),
+        ...(highlights ?? []).filter((h) => Boolean(h && h.trim())),
+      ],
+    ),
+  );
+
+  if (phrases.length === 0) {
+    return <RichInline text={text} />;
   }
-  const idx = text.indexOf(highlight);
-  if (idx === -1) {
-    return <>{text}</>;
+
+  const lowerText = text.toLowerCase();
+  const rawRanges: Array<{ start: number; end: number }> = [];
+
+  for (const phrase of phrases) {
+    let idx = text.indexOf(phrase);
+    if (idx !== -1) {
+      rawRanges.push({ start: idx, end: idx + phrase.length });
+    } else {
+      const lowerPhrase = phrase.trim().toLowerCase();
+      if (lowerPhrase) {
+        idx = lowerText.indexOf(lowerPhrase);
+        if (idx !== -1) {
+          rawRanges.push({ start: idx, end: idx + lowerPhrase.length });
+        }
+      }
+    }
   }
+
+  if (rawRanges.length === 0) {
+    return <RichInline text={text} />;
+  }
+
+  rawRanges.sort((a, b) => a.start - b.start || b.end - a.end);
+  const merged: Array<{ start: number; end: number }> = [];
+  for (const r of rawRanges) {
+    const prev = merged[merged.length - 1];
+    if (!prev || r.start > prev.end) {
+      merged.push({ ...r });
+    } else if (r.end > prev.end) {
+      prev.end = r.end;
+    }
+  }
+
+  const nodes: Array<{ text: string; mark: boolean }> = [];
+  let cursor = 0;
+  for (const r of merged) {
+    if (r.start > cursor) {
+      nodes.push({ text: text.slice(cursor, r.start), mark: false });
+    }
+    nodes.push({ text: text.slice(r.start, r.end), mark: true });
+    cursor = r.end;
+  }
+  if (cursor < text.length) {
+    nodes.push({ text: text.slice(cursor), mark: false });
+  }
+
   return (
     <>
-      {text.slice(0, idx)}
-      <mark className="verbatim-mark">{highlight}</mark>
-      {text.slice(idx + highlight.length)}
+      {nodes.map((seg, i) =>
+        seg.mark ? (
+          <mark key={i} className="verbatim-mark">
+            <RichInline text={seg.text} />
+          </mark>
+        ) : (
+          <RichInline key={i} text={seg.text} />
+        ),
+      )}
     </>
   );
 }

@@ -16,6 +16,7 @@ import {
 import type {
   ContextDrawerTarget,
   CorpusRecord,
+  CuratedCorpusHighlight,
   NotesCorpusRecord,
   PptCorpusRecord,
 } from '../types';
@@ -33,6 +34,9 @@ interface Props {
   pptError: string | null;
   onRetryPpt: () => void;
   notesCorpus: NotesCorpusRecord[] | null;
+  curatedHighlightMap?: Record<string, CuratedCorpusHighlight>;
+  checkedIds?: Record<string, boolean>;
+  onToggleChecked?: (key: string) => void;
   onCopied?: (msg: string) => void;
   onClose: () => void;
 }
@@ -85,6 +89,9 @@ export function ContextDrawer({
   pptError,
   onRetryPpt,
   notesCorpus,
+  curatedHighlightMap,
+  checkedIds,
+  onToggleChecked,
   onCopied,
   onClose,
 }: Props) {
@@ -488,12 +495,21 @@ export function ContextDrawer({
 
               {textbookSlice.neighbors.map((rec) => {
                 const isTarget = rec.id === textbookSlice.current.id;
+                const curated = curatedHighlightMap?.[rec.id];
+                const isChecked = curated ? Boolean(checkedIds?.[curated.checkKey]) : false;
+                const curatedPhrases = curated
+                  ? [curated.highlight, ...(curated.highlights ?? [])]
+                  : undefined;
                 return (
                   <div
                     key={rec.id}
-                    className={
-                      isTarget ? 'context-para context-para--target' : 'context-para'
-                    }
+                    className={[
+                      'context-para',
+                      isTarget ? 'context-para--target' : '',
+                      curated ? 'context-para--curated' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
                   >
                     <div className="context-para__meta">
                       {rec.sourceKind === 'word_textbook'
@@ -501,14 +517,43 @@ export function ContextDrawer({
                         : `第 ${rec.paraIndex} 页`}{' '}
                       | {rec.page} | {rec.section || rec.chapter}
                       {isTarget ? ' [当前定位段落]' : ''}
+                      {curated ? ' · ★ 必勾考点' : ''}
                     </div>
                     <p style={{ maxWidth: 'none' }}>
-                      {isTarget ? (
-                        <HighlightedText text={rec.text} highlight={target.highlight} />
+                      {isTarget || curated ? (
+                        <HighlightedText
+                          text={rec.text}
+                          highlight={isTarget ? target.highlight : curated?.highlight}
+                          highlights={curatedPhrases}
+                        />
                       ) : (
                         rec.text
                       )}
                     </p>
+                    {curated && (
+                      <div className="reader-margin-strip">
+                        <div className="reader-margin-strip__text">
+                          <span className="reader-margin-strip__badge">
+                            {curated.importance === 'core'
+                              ? '★ 必背核心'
+                              : curated.importance === 'trap'
+                                ? '⚠ 易错防坑'
+                                : '高频考点'}
+                          </span>
+                          <span>{curated.marginNote}</span>
+                        </div>
+                        {onToggleChecked && (
+                          <button
+                            type="button"
+                            className={isChecked ? 'btn btn--secondary btn--xs' : 'btn btn--gold btn--xs'}
+                            onClick={() => onToggleChecked(curated.checkKey)}
+                          >
+                            {isChecked ? <Check size={12} aria-hidden="true" /> : null}
+                            <span>{isChecked ? '已勾到书上' : '标记已勾'}</span>
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
                 );
               })}

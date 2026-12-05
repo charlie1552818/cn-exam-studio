@@ -3,6 +3,7 @@ import { BookOpen, Check, Copy, Download, FileText, Presentation } from 'lucide-
 import type {
   ContextDrawerTarget,
   CorpusRecord,
+  CuratedCorpusHighlight,
   KnowledgeCard,
   NotesCorpusRecord,
   PptCorpusRecord,
@@ -10,6 +11,7 @@ import type {
   UserAnnotationState,
 } from '../types';
 import { RichInline } from './RichExamContent';
+import { HighlightedText } from './VerbatimLocatorBar';
 import { ScrollStrip } from './UiPrimitives';
 
 type ReaderSubTab = 'search' | 'ppt' | 'notesPdf' | 'notes';
@@ -28,6 +30,7 @@ interface Props {
   cards: KnowledgeCard[];
   problems: Problem[];
   userState: UserAnnotationState;
+  curatedHighlightMap?: Record<string, CuratedCorpusHighlight>;
   initialQuery?: string;
   initialSubTab?: ReaderSubTab;
   initialDocFilter?: string;
@@ -111,6 +114,7 @@ export function TextbookReader({
   cards,
   problems,
   userState,
+  curatedHighlightMap,
   initialQuery,
   initialSubTab,
   initialDocFilter,
@@ -135,6 +139,7 @@ export function TextbookReader({
   const [notesPdfDocFilter, setNotesPdfDocFilter] = useState<string>('all');
   const [notesPdfChapter, setNotesPdfChapter] = useState<string>('all');
   const [noteStatusFilter, setNoteStatusFilter] = useState<'all' | 'todo' | 'done'>('all');
+  const [onlyCurated, setOnlyCurated] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [searchLimit, setSearchLimit] = useState(60);
   const [pptLimit, setPptLimit] = useState(60);
@@ -142,7 +147,7 @@ export function TextbookReader({
 
   useEffect(() => {
     setSearchLimit(60);
-  }, [query, docFilter]);
+  }, [query, docFilter, onlyCurated]);
 
   useEffect(() => {
     setPptLimit(60);
@@ -216,19 +221,28 @@ export function TextbookReader({
     });
   }, [allNotes, noteStatusFilter]);
 
+  const curatedCountInDoc = useMemo(() => {
+    if (!corpus || !curatedHighlightMap) return 0;
+    return corpus.filter(
+      (r) => (docFilter === 'all' || r.docFile === docFilter) && Boolean(curatedHighlightMap[r.id]),
+    ).length;
+  }, [corpus, curatedHighlightMap, docFilter]);
+
   const allSearchMatches = useMemo(() => {
     if (!corpus) return [];
     const q = query.trim().toLowerCase();
     return corpus.filter((r) => {
       if (docFilter !== 'all' && r.docFile !== docFilter) return false;
+      if (onlyCurated && !curatedHighlightMap?.[r.id]) return false;
       if (!q) return true;
       return (
         r.text.toLowerCase().includes(q) ||
         r.section.toLowerCase().includes(q) ||
-        r.subHeading.toLowerCase().includes(q)
+        r.subHeading.toLowerCase().includes(q) ||
+        (curatedHighlightMap?.[r.id]?.marginNote.toLowerCase().includes(q) ?? false)
       );
     });
-  }, [corpus, query, docFilter]);
+  }, [corpus, query, docFilter, onlyCurated, curatedHighlightMap]);
 
   const searchResults = useMemo(
     () => allSearchMatches.slice(0, searchLimit),
@@ -412,6 +426,16 @@ export function TextbookReader({
                   {opt.label}
                 </button>
               ))}
+              {curatedHighlightMap && (
+                <button
+                  type="button"
+                  className={onlyCurated ? 'chapter-chip chip--gold chip--active' : 'chapter-chip chip--gold'}
+                  aria-pressed={onlyCurated}
+                  onClick={() => setOnlyCurated((v) => !v)}
+                >
+                  ★ 仅看必勾考点段 ({curatedCountInDoc})
+                </button>
+              )}
             </div>
           </div>
 
@@ -461,16 +485,58 @@ export function TextbookReader({
                 <div className="reader-card" style={{ padding: 'var(--space-lg)', border: 'var(--rule-hair) solid var(--color-rule)' }}>
                   {searchResults.map((rec) => {
                     const isFigureDesc = /^[（(].*[）)]$/.test(rec.text.trim());
+                    const curated = curatedHighlightMap?.[rec.id];
+                    const isChecked = curated ? Boolean(userState.checkedIds[curated.checkKey]) : false;
                     return (
-                      <div key={rec.id} className={isFigureDesc ? 'reader-figure-note' : 'reader-book-para'}>
+                      <div
+                        key={rec.id}
+                        className={[
+                          isFigureDesc ? 'reader-figure-note' : 'reader-book-para',
+                          curated ? 'reader-curated-para' : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}
+                      >
                         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 'var(--space-md)' }}>
                           <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--space-sm)', minWidth: 0, flex: 1 }}>
                             <span style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)', color: 'var(--color-muted)', flexShrink: 0, minWidth: '72px' }}>
                               {rec.page || '—'} · ¶{rec.paraIndex}
                             </span>
-                            <p style={{ margin: 0, fontFamily: isFigureDesc ? 'var(--font-sans)' : 'var(--font-serif)', fontSize: isFigureDesc ? 'var(--text-xs)' : 'var(--text-md)', lineHeight: 1.85 }}>
-                              <RichInline text={rec.text} />
-                            </p>
+                            <div style={{ minWidth: 0, flex: 1 }}>
+                              <p style={{ margin: 0, fontFamily: isFigureDesc ? 'var(--font-sans)' : 'var(--font-serif)', fontSize: isFigureDesc ? 'var(--text-xs)' : 'var(--text-md)', lineHeight: 1.85 }}>
+                                {curated ? (
+                                  <HighlightedText
+                                    text={rec.text}
+                                    highlight={curated.highlight}
+                                    highlights={curated.highlights}
+                                  />
+                                ) : (
+                                  <RichInline text={rec.text} />
+                                )}
+                              </p>
+                              {curated && (
+                                <div className="reader-margin-strip">
+                                  <div className="reader-margin-strip__text">
+                                    <span className="reader-margin-strip__badge">
+                                      {curated.importance === 'core'
+                                        ? '★ 必背核心'
+                                        : curated.importance === 'trap'
+                                          ? '⚠ 易错防坑'
+                                          : '高频考点'}
+                                    </span>
+                                    <span>{curated.marginNote}</span>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    className={isChecked ? 'btn btn--secondary btn--xs' : 'btn btn--gold btn--xs'}
+                                    onClick={() => onToggleChecked(curated.checkKey)}
+                                  >
+                                    {isChecked ? <Check size={12} aria-hidden="true" /> : null}
+                                    <span>{isChecked ? '已勾到书上' : '标记已勾'}</span>
+                                  </button>
+                                </div>
+                              )}
+                            </div>
                           </div>
                           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2xs)', flexShrink: 0 }}>
                             <button
@@ -485,7 +551,7 @@ export function TextbookReader({
                             <button
                               type="button"
                               className="btn btn--quiet btn--sm"
-                              onClick={() => onOpenContext(rec.id)}
+                              onClick={() => onOpenContext(rec.id, curated?.highlight)}
                             >
                               <BookOpen size={13} aria-hidden="true" />
                               <span>上下文</span>
@@ -499,11 +565,45 @@ export function TextbookReader({
               ) : (
                 searchResults.map((rec) => {
                   const isFigureDesc = /^[（(].*[）)]$/.test(rec.text.trim());
+                  const curated = curatedHighlightMap?.[rec.id];
+                  const isChecked = curated ? Boolean(userState.checkedIds[curated.checkKey]) : false;
+                  const mergedHighlights = curated
+                    ? [curated.highlight, ...(curated.highlights ?? [])]
+                    : undefined;
                   return (
-                    <article key={rec.id} className="reader-result role-quote">
+                    <article
+                      key={rec.id}
+                      className={curated ? 'reader-result role-quote reader-curated-para' : 'reader-result role-quote'}
+                    >
                       <p className={isFigureDesc ? 'reader-figure-note' : 'folio-text'}>
-                        <RichInline text={rec.text} highlight={query.trim()} />
+                        <HighlightedText
+                          text={rec.text}
+                          highlight={query.trim()}
+                          highlights={mergedHighlights}
+                        />
                       </p>
+                      {curated && (
+                        <div className="reader-margin-strip">
+                          <div className="reader-margin-strip__text">
+                            <span className="reader-margin-strip__badge">
+                              {curated.importance === 'core'
+                                ? '★ 必背核心'
+                                : curated.importance === 'trap'
+                                  ? '⚠ 易错防坑'
+                                  : '高频考点'}
+                            </span>
+                            <span>{curated.marginNote}</span>
+                          </div>
+                          <button
+                            type="button"
+                            className={isChecked ? 'btn btn--secondary btn--xs' : 'btn btn--gold btn--xs'}
+                            onClick={() => onToggleChecked(curated.checkKey)}
+                          >
+                            {isChecked ? <Check size={12} aria-hidden="true" /> : null}
+                            <span>{isChecked ? '已勾到书上' : '标记已勾'}</span>
+                          </button>
+                        </div>
+                      )}
                       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-xs)', marginTop: 'var(--space-xs)' }}>
                         <span className="cite-chip" style={{ cursor: 'default' }}>
                           {rec.chapter} · {rec.section || '本章导言'} · {rec.page || '—'} · ¶{rec.paraIndex}
@@ -524,7 +624,7 @@ export function TextbookReader({
                           <button
                             type="button"
                             className="btn btn--accent-outline btn--sm"
-                            onClick={() => onOpenContext(rec.id, query.trim() || undefined)}
+                            onClick={() => onOpenContext(rec.id, query.trim() || curated?.highlight)}
                           >
                             <BookOpen size={14} aria-hidden="true" />
                             <span>看上下文</span>
@@ -725,6 +825,16 @@ export function TextbookReader({
                   {opt.label}
                 </button>
               ))}
+              {curatedHighlightMap && (
+                <button
+                  type="button"
+                  className={onlyCurated ? 'chapter-chip chip--gold chip--active' : 'chapter-chip chip--gold'}
+                  aria-pressed={onlyCurated}
+                  onClick={() => setOnlyCurated((v) => !v)}
+                >
+                  ★ 仅看必勾考点段 ({curatedCountInDoc})
+                </button>
+              )}
             </div>
           </div>
 

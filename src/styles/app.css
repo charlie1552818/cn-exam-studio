@@ -3720,12 +3720,14 @@ a.btn--quiet:hover {
 }
 
 .verbatim-mark {
-  background: var(--color-textbook-mark);
+  background: linear-gradient(180deg, var(--color-textbook-mark-top) 0%, var(--color-textbook-mark) 100%);
   color: var(--color-textbook-mark-ink);
-  border-bottom: 0;
-  border-radius: var(--radius-chip);
-  padding: 0 var(--space-2xs);
+  border-bottom: 2px solid var(--color-textbook-mark-border);
+  border-radius: 0;
+  padding: 1px 4px;
   font-weight: 600;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 .stem-well,
@@ -6108,4 +6110,398 @@ a.btn--accent-outline:hover {
 
 .select-input:hover {
   border-color: var(--color-border-strong);
+}
+
+/* ============================================================================
+   Guided Textbook Highlighter ("勾教材" Golden-Orange Walkthrough System)
+   ============================================================================ */
+.guide-bar {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-gold-accent);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.guide-bar__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.guide-bar__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+}
+
+.guide-bar__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-15);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.guide-bar__title-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background: linear-gradient(135deg, var(--color-gold-accent-bright), var(--color-gold-accent));
+  border: 1px solid var(--color-gold-border);
+  flex-shrink: 0;
+}
+
+.guide-bar__stat {
+  font-size: var(--text-13);
+  font-weight: 600;
+  color: var(--color-gold-ink);
+}
+
+.guide-bar__sub {
+  font-size: var(--text-12);
+  color: var(--color-text-3);
+}
+
+.guide-bar__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mode-switch {
+  display: inline-flex;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-2);
+  box-shadow: var(--shadow-xs);
+}
+
+.mode-switch__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  font-size: var(--text-13);
+  font-weight: 600;
+  color: var(--color-text-2);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.mode-switch__btn:hover {
+  color: var(--color-text);
+  background: var(--color-surface-3);
+}
+
+.mode-switch__btn[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.btn--gold {
+  background: linear-gradient(180deg, var(--color-gold-accent-bright) 0%, var(--color-gold-accent) 100%);
+  color: #FFFFFF;
+  border: 1px solid var(--color-gold-accent);
+  box-shadow: var(--shadow-sm);
+  font-weight: 600;
+}
+
+.btn--gold:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.btn--gold:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.guide-progress-track {
+  width: 100%;
+  height: 7px;
+  background: var(--color-gold-track);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.guide-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-gold-accent) 0%, var(--color-gold-accent-bright) 100%);
+  transition: width 260ms var(--ease-out);
+}
+
+.guide-bar__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.guide-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.chip--gold {
+  border-color: var(--color-gold-border);
+  color: var(--color-gold-ink);
+  background: var(--color-gold-soft);
+}
+
+.chip--gold:hover {
+  border-color: var(--color-gold-accent);
+}
+
+.chip--gold[aria-pressed="true"],
+.chip--gold.chip--active {
+  background: var(--color-gold-accent);
+  border-color: var(--color-gold-accent);
+  color: #FFFFFF;
+}
+
+/* Importance Badges on Textbook Passages */
+.folio-passage__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px dashed var(--color-textbook-border);
+}
+
+.folio-passage__badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.folio-page-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  font-weight: 700;
+  background: var(--color-surface);
+  border: 1px solid var(--color-textbook-border);
+  color: var(--color-text);
+}
+
+.imp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  font-size: var(--text-12);
+  font-weight: 600;
+  border: 1px solid transparent;
+  line-height: 1.35;
+}
+
+.imp-pill--core {
+  background: var(--color-gold-soft);
+  border-color: var(--color-gold-border);
+  color: var(--color-gold-ink);
+}
+
+.imp-pill--trap {
+  background: var(--color-error-soft);
+  border-color: var(--color-error-border);
+  color: var(--color-error);
+}
+
+.imp-pill--high {
+  background: var(--color-surface);
+  border-color: var(--color-border-strong);
+  color: var(--color-text-2);
+}
+
+.folio-quick-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: var(--text-12);
+  color: var(--color-text-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+}
+
+.folio-quick-copy:hover {
+  border-color: var(--color-gold-accent);
+  color: var(--color-gold-ink);
+}
+
+.folio-row--checked .folio-passage .role-quote {
+  border-left: 3px solid var(--color-gold-accent);
+}
+
+.folio-row--checked .folio-margin {
+  border-left: 3px solid var(--color-success);
+}
+
+.folio-row--flash {
+  outline: 2px solid var(--color-gold-accent-bright);
+  outline-offset: 4px;
+  background: var(--color-gold-soft);
+  transition: outline-color 400ms var(--ease-out), background 400ms var(--ease-out);
+}
+
+.rail-item__bar {
+  display: block;
+  width: 100%;
+  height: 3px;
+  background: var(--color-gold-track);
+  margin-top: 6px;
+  overflow: hidden;
+}
+
+.rail-item__bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--color-gold-accent);
+  transition: width 220ms var(--ease-out);
+}
+
+/* Full-Book Page-by-Page Walkthrough Layout */
+.walkthrough-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.walkthrough-chapter-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+}
+
+.walkthrough-chapter-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-surface-2);
+  border-bottom: 2px solid var(--color-gold-accent);
+}
+
+.walkthrough-chapter-band__title {
+  font-size: var(--text-16);
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.walkthrough-chapter-band__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-13);
+  color: var(--color-gold-ink);
+  font-weight: 600;
+}
+
+.walkthrough-sec-block {
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
+.walkthrough-sec-block:first-of-type {
+  border-top: 0;
+}
+
+.walkthrough-sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.walkthrough-sec-head__left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.walkthrough-sec-head__title {
+  font-size: var(--text-15);
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0;
+}
+
+/* Reader & ContextDrawer Curated Golden-Orange Margin Strips */
+.reader-curated-para {
+  border-left: 3px solid var(--color-gold-accent);
+  padding-left: var(--space-3);
+  background: linear-gradient(90deg, var(--color-gold-soft) 0%, transparent 45%);
+}
+
+.reader-margin-strip {
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-gold-soft);
+  border: 1px solid var(--color-gold-border);
+  border-left: 3px solid var(--color-gold-accent);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-13);
+  line-height: 1.6;
+  color: var(--color-text);
+}
+
+.reader-margin-strip__text {
+  flex: 1;
+  min-width: 220px;
+}
+
+.reader-margin-strip__badge {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 5px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--color-gold-accent);
+  color: #FFFFFF;
+}
+
+.context-para--curated {
+  border-left: 3px solid var(--color-gold-accent);
+}
+
+@media (max-width: 767px) {
+  .guide-bar {
+    padding: var(--space-3) var(--space-4);
+  }
+  .walkthrough-chapter-band,
+  .walkthrough-sec-block {
+    padding: var(--space-3);
+  }
 }

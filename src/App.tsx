@@ -13,6 +13,7 @@ import rawStudyData from './data/studyData.json';
 import type {
   ContextDrawerTarget,
   CorpusRecord,
+  CuratedCorpusHighlight,
   ExtraBanksDataset,
   MaterialsManifest,
   MockAttemptRecord,
@@ -425,6 +426,16 @@ export default function App() {
       ...prev,
       checkedIds: { ...prev.checkedIds, [key]: !prev.checkedIds[key] },
     }));
+  }, []);
+
+  const handleBatchSetChecked = useCallback((keys: string[], checked: boolean) => {
+    setUserState((prev) => {
+      const nextChecked = { ...prev.checkedIds };
+      for (const k of keys) {
+        nextChecked[k] = checked;
+      }
+      return { ...prev, checkedIds: nextChecked };
+    });
   }, []);
 
   const handleUpdateCustomNote = useCallback((key: string, note: string) => {
@@ -882,6 +893,27 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
+  const curatedHighlightMap = useMemo(() => {
+    const map: Record<string, CuratedCorpusHighlight> = {};
+    for (const card of studyData.knowledgeCards) {
+      card.anchors.forEach((anc, idx) => {
+        if (!map[anc.corpusId]) {
+          map[anc.corpusId] = {
+            corpusId: anc.corpusId,
+            checkKey: `${card.id}-a-${idx}`,
+            cardId: card.id,
+            cardTitle: card.title,
+            highlight: anc.highlight,
+            highlights: anc.highlights,
+            marginNote: anc.marginNote,
+            importance: anc.importance,
+          };
+        }
+      });
+    }
+    return map;
+  }, []);
+
   const totalNotesCount = useMemo(() => {
     const cardNotes = studyData.knowledgeCards.reduce((sum, c) => sum + c.anchors.length, 0);
     const probNotes = studyData.problems.reduce((sum, p) => sum + p.annotationBundle.length, 0);
@@ -922,10 +954,10 @@ export default function App() {
     { title: string; subtitle: string; stats: Array<{ val: string; label: string }> }
   > = {
     knowledge: {
-      title: '考纲精读与旁批注',
-      subtitle: '左栏核对教材第 9 版逐字原文，右栏抄写朱批旁批注（PPT 优先口径）。',
+      title: '考纲精读与全书勾教材',
+      subtitle: '全书第 1～6 章 24 节 / 249 处必考原句金橙色高亮，支持「按节精读」与「全书逐页带过」逐段勾书。',
       stats: [
-        { val: `${checkedNotesCount}/${totalNotesCount}`, label: '已抄批注' },
+        { val: `${checkedNotesCount}/${totalNotesCount}`, label: '已勾批注' },
         { val: String(studyData.knowledgeCards.length), label: '精读卡组' },
       ],
     },
@@ -1122,10 +1154,12 @@ export default function App() {
             onSelectChapter={setSelectedChapter}
             onSelectCard={setSelectedCardId}
             onToggleChecked={handleToggleChecked}
+            onBatchSetChecked={handleBatchSetChecked}
             onUpdateCustomNote={handleUpdateCustomNote}
             onOpenContext={handleOpenContext}
             onOpenPptRef={handleOpenPptRef}
             onJumpToProblem={handleJumpToProblem}
+            onCopied={showToast}
           />
           </div>
         )}
@@ -1206,6 +1240,7 @@ export default function App() {
             cards={studyData.knowledgeCards}
             problems={studyData.problems}
             userState={userState}
+            curatedHighlightMap={curatedHighlightMap}
             initialQuery={readerSeedQuery}
             initialSubTab={readerSeedSubTab}
             initialDocFilter={readerSeedDoc}
@@ -1259,6 +1294,9 @@ export default function App() {
         pptError={pptError}
         onRetryPpt={fetchPptCorpus}
         notesCorpus={notesCorpus}
+        curatedHighlightMap={curatedHighlightMap}
+        checkedIds={userState.checkedIds}
+        onToggleChecked={handleToggleChecked}
         onCopied={showToast}
         onClose={() => setDrawerTarget(null)}
       />

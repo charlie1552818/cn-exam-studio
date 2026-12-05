@@ -101,11 +101,19 @@
   --color-info-soft: #E6DEC9;
   --color-info-border: #BDB199;
 
-  /* Textbook quote tokens */
-  --color-textbook-bg: #F3EBDA;
-  --color-textbook-border: #D2C09A;
-  --color-textbook-mark: #EBD490;
+  /* Textbook quote & golden-orange highlighter tokens */
+  --color-textbook-bg: #F5EDD9;
+  --color-textbook-border: #D4BE92;
+  --color-textbook-mark: rgba(245, 146, 26, 0.38);
+  --color-textbook-mark-top: rgba(255, 198, 66, 0.24);
+  --color-textbook-mark-border: #D97706;
   --color-textbook-mark-ink: #1B1A17;
+  --color-gold-accent: #C96A08;
+  --color-gold-accent-bright: #EA8415;
+  --color-gold-soft: #FDF0D5;
+  --color-gold-border: #DF9B43;
+  --color-gold-ink: #8C4706;
+  --color-gold-track: #E4D7BC;
 
   /* Viewer & overlay tokens */
   --color-light-canvas: #FAF6EC;
@@ -243,10 +251,18 @@
   --color-derive-ink: #F1ECE1;
   --color-derive-well: rgba(241, 236, 225, 0.08);
 
-  --color-textbook-bg: #272116;
-  --color-textbook-border: #55472D;
-  --color-textbook-mark: rgba(234, 185, 90, 0.34);
-  --color-textbook-mark-ink: #FAF3E3;
+  --color-textbook-bg: #262015;
+  --color-textbook-border: #5C4B2E;
+  --color-textbook-mark: rgba(245, 152, 34, 0.38);
+  --color-textbook-mark-top: rgba(255, 198, 72, 0.20);
+  --color-textbook-mark-border: #F59E0B;
+  --color-textbook-mark-ink: #FFF7E6;
+  --color-gold-accent: #F59E0B;
+  --color-gold-accent-bright: #FBBF24;
+  --color-gold-soft: rgba(245, 158, 11, 0.16);
+  --color-gold-border: rgba(245, 158, 11, 0.52);
+  --color-gold-ink: #FCD34D;
+  --color-gold-track: #352E23;
 
   --color-viewer-canvas: #1A1815;
   --color-dot-grid: #CFC6B4;

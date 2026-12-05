@@ -131,9 +131,9 @@ export function RichInline({ text, highlight }: { text: string; highlight?: stri
       | { kind: 'code'; val: string }
       | { kind: 'math'; val: string; display: boolean }
     > = [];
-    // Match $$...$$, $...$, **...**, `...`, or bare LaTeX spans like \text{cwnd} = 1\text{ MSS} or \sum \text{...} > \text{...}
+    // Match $$...$$, $...$, **...**, `...`, or bare LaTeX spans like \text{cwnd} = 1\text{ MSS} or 2\tau
     const re =
-      /\$\$([^$]+)\$\$|\$([^$\n]+)\$|\*\*([^*]+)\*\*|`([^`]+)`|(\\(?:text|sum|frac|times|le|ge|neq|approx|to|rightarrow|alpha|beta|gamma|delta|lambda|mu|sigma|omega|log|min|max|mathbf|mathrm)\b(?:\\[a-zA-Z]+|\{[^{}]*\}|[0-9a-zA-Z_^{}()+\-*/=<>.,\s])*)/g;
+      /\$\$([^$]+)\$\$|\$([^$\n]+)\$|\*\*([^*]+)\*\*|`([^`]+)`|(\\(?:text|sum|frac|times|le|ge|neq|approx|to|rightarrow|alpha|beta|gamma|delta|lambda|mu|sigma|omega|tau|sim|pm|circ|log|min|max|mathbf|mathrm)\b(?:\\[a-zA-Z]+|\{[^{}]*\}|[0-9a-zA-Z_^{}()+\-*/=<>.,\s])*)/g;
     let last = 0;
     let m: RegExpExecArray | null;
 

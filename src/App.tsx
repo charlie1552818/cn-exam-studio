@@ -1131,6 +1131,7 @@ export default function App() {
             onRetryManifest={fetchManifest}
             onJumpToChapterCards={handleJumpToChapterCards}
             onJumpToChapterProblems={handleJumpToChapterProblems}
+            onJumpToProblem={handleJumpToProblem}
             onJumpToChapterQuiz={handleJumpToChapterQuiz}
             onJumpToExtraBank={handleJumpToExtraBank}
             onJumpToReaderDoc={handleJumpToReaderDoc}

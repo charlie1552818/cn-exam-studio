@@ -20,6 +20,7 @@ import { CwndChart, ManchesterDiagram, TopologyDiagram } from './InteractiveDiag
 import { buildShuffledOptions, mapOrigKeysToDisplay } from '../utils/optionShuffle';
 import { LocatorBar, VerbatimCitationBlock } from './VerbatimLocatorBar';
 import { parsePptRefChips } from '../utils/pptRefParser';
+import { RichExamContent } from './RichExamContent';
 
 type SelfRating = 'mastered' | 'fuzzy' | 'missed';
 const RATING_LABELS: Record<SelfRating, string> = {
@@ -57,7 +58,37 @@ interface Props {
   onOpenPptRef: (docFile: string, slideNum: number, highlight?: string) => void;
 }
 
-type SourceCategory = 'all' | 'exam_a' | 'ppt_mcq' | 'tb_calc';
+type SourceCategory =
+  | 'all'
+  | 't14'
+  | 'topic_bw'
+  | 'topic_nyq'
+  | 'topic_crc'
+  | 'topic_rto'
+  | 'exam_a'
+  | 'ppt_mcq'
+  | 'tb_calc';
+
+const T14_PROBLEM_IDS = new Set([
+  'tb-calc-t105',
+  'tb-calc-t107',
+  'tb-calc-t113',
+  'tb-calc-shannon',
+  'tb-calc-t301',
+  'tb-calc-t308',
+  'tb-calc-t312',
+  'tb-calc-t313',
+  'tb-calc-t315',
+  'tb-calc-t405',
+  'tb-calc-t413',
+  'tb-calc-t414',
+  'tb-calc-t427',
+  'tb-calc-t437',
+]);
+const TOPIC_BW_IDS = new Set(['tb-calc-t101', 'tb-calc-t105', 'tb-calc-t107', 'tb-calc-t113', 'exam-a-calc1']);
+const TOPIC_NYQ_IDS = new Set(['tb-calc-t201', 'tb-calc-t202', 'tb-calc-shannon', 'tb-calc-cdma']);
+const TOPIC_CRC_IDS = new Set(['tb-calc-t301', 'exam-a-calc2']);
+const TOPIC_RTO_IDS = new Set(['tb-calc-t512', 'exam-a-calc3']);
 
 async function copyText(str: string): Promise<boolean> {
   try {
@@ -109,6 +140,11 @@ export function ProblemWalkthrough({
   const visibleProblems = useMemo(() => {
     return problems.filter((p) => {
       if (selectedChapter !== 'all' && p.chapterId !== selectedChapter) return false;
+      if (sourceCat === 't14' && !T14_PROBLEM_IDS.has(p.id)) return false;
+      if (sourceCat === 'topic_bw' && !TOPIC_BW_IDS.has(p.id)) return false;
+      if (sourceCat === 'topic_nyq' && !TOPIC_NYQ_IDS.has(p.id)) return false;
+      if (sourceCat === 'topic_crc' && !TOPIC_CRC_IDS.has(p.id)) return false;
+      if (sourceCat === 'topic_rto' && !TOPIC_RTO_IDS.has(p.id)) return false;
       if (sourceCat === 'exam_a' && !p.id.startsWith('exam-a-')) return false;
       if (sourceCat === 'ppt_mcq' && p.type !== 'mcq') return false;
       if (sourceCat === 'tb_calc' && !p.id.startsWith('tb-calc-')) return false;
@@ -405,7 +441,9 @@ export function ProblemWalkthrough({
                   </div>
                 )}
 
-                <p className="walkthrough-prose">{opt.teacherWalkthrough}</p>
+                <div className="walkthrough-prose">
+                  <RichExamContent markdown={opt.teacherWalkthrough} />
+                </div>
 
                 <div className="step-margin-strip">
                   <strong>对应教材旁批注：</strong>
@@ -457,7 +495,9 @@ export function ProblemWalkthrough({
                   </div>
                 )}
 
-                <p className="walkthrough-prose">{st.teacherWalkthrough}</p>
+                <div className="walkthrough-prose">
+                  <RichExamContent markdown={st.teacherWalkthrough} />
+                </div>
 
                 <div className="step-margin-strip">
                   <strong>写到教材对应处的旁批注：</strong>
@@ -590,7 +630,9 @@ export function ProblemWalkthrough({
             <p>答案已折叠，点击上方「揭晓考场标准答案与收尾复盘」核对得分点。</p>
           </div>
         ) : (
-          <div className="answer-sheet role-answer">{prob.examReadyAnswer}</div>
+          <div className="answer-sheet role-answer">
+            <RichExamContent markdown={prob.examReadyAnswer} />
+          </div>
         )}
       </div>
 
@@ -810,7 +852,9 @@ export function ProblemWalkthrough({
               </div>
             </div>
 
-            <div className="answer-sheet">{prob.examReadyAnswer}</div>
+            <div className="answer-sheet">
+              <RichExamContent markdown={prob.examReadyAnswer} />
+            </div>
 
             {!isMcq && (
               <div className="self-rate-row">
@@ -858,6 +902,46 @@ export function ProblemWalkthrough({
             onClick={() => setSourceCat('all')}
           >
             全部 {problems.length} 题
+          </button>
+          <button
+            type="button"
+            className={sourceCat === 't14' ? 'chapter-chip chip--gold chip--active' : 'chapter-chip chip--gold'}
+            aria-pressed={sourceCat === 't14'}
+            onClick={() => setSourceCat('t14')}
+          >
+            ★ 指定教材 T 题 ({problems.filter((p) => T14_PROBLEM_IDS.has(p.id)).length})
+          </button>
+          <button
+            type="button"
+            className="chapter-chip"
+            aria-pressed={sourceCat === 'topic_bw'}
+            onClick={() => setSourceCat('topic_bw')}
+          >
+            带宽与时延 ({problems.filter((p) => TOPIC_BW_IDS.has(p.id)).length})
+          </button>
+          <button
+            type="button"
+            className="chapter-chip"
+            aria-pressed={sourceCat === 'topic_nyq'}
+            onClick={() => setSourceCat('topic_nyq')}
+          >
+            奈氏与香农 ({problems.filter((p) => TOPIC_NYQ_IDS.has(p.id)).length})
+          </button>
+          <button
+            type="button"
+            className="chapter-chip"
+            aria-pressed={sourceCat === 'topic_crc'}
+            onClick={() => setSourceCat('topic_crc')}
+          >
+            CRC 校验 ({problems.filter((p) => TOPIC_CRC_IDS.has(p.id)).length})
+          </button>
+          <button
+            type="button"
+            className="chapter-chip"
+            aria-pressed={sourceCat === 'topic_rto'}
+            onClick={() => setSourceCat('topic_rto')}
+          >
+            RTO 计时 ({problems.filter((p) => TOPIC_RTO_IDS.has(p.id)).length})
           </button>
           <button
             type="button"
@@ -1063,16 +1147,20 @@ export function ProblemWalkthrough({
                     </div>
                   </div>
                   <div className="stem-well" style={{ border: 0, padding: 0, background: 'transparent' }}>
-                    {studyMode === 'practice' &&
-                    activeProblem.type === 'mcq' &&
-                    activeProblem.options &&
-                    activeProblem.options.length > 0
-                      ? activeProblem.stem
-                          .split('\n')
-                          .filter((line) => !/^\s*[A-D]\.\s/.test(line))
-                          .join('\n')
-                          .trim()
-                      : activeProblem.stem}
+                    <RichExamContent
+                      markdown={
+                        studyMode === 'practice' &&
+                        activeProblem.type === 'mcq' &&
+                        activeProblem.options &&
+                        activeProblem.options.length > 0
+                          ? activeProblem.stem
+                              .split('\n')
+                              .filter((line) => !/^\s*[A-D]\.\s/.test(line))
+                              .join('\n')
+                              .trim()
+                          : activeProblem.stem
+                      }
+                    />
                   </div>
                 </div>
                 {renderDiagram(activeProblem)}

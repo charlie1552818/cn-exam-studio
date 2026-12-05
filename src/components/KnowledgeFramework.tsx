@@ -436,6 +436,7 @@ interface KnowledgeFrameworkProps {
   onRetryManifest: () => void;
   onJumpToChapterCards: (chapterId: string) => void;
   onJumpToChapterProblems: (chapterId: string) => void;
+  onJumpToProblem?: (problemId: string) => void;
   onJumpToChapterQuiz: (chapterId: string) => void;
   onJumpToExtraBank: (paperId: number) => void;
   onJumpToReaderDoc: (docFile: string, isPpt: boolean) => void;
@@ -455,6 +456,7 @@ export function KnowledgeFramework({
   onRetryManifest,
   onJumpToChapterCards,
   onJumpToChapterProblems,
+  onJumpToProblem,
   onJumpToChapterQuiz,
   onJumpToExtraBank,
   onJumpToReaderDoc,
@@ -558,6 +560,94 @@ export function KnowledgeFramework({
           </div>
         </div>
       </div>
+
+      {/* 0. Five High-Yield Calculation Special Topic Sprint Cards */}
+      <section className="fw-section" aria-labelledby="calc-topics-heading">
+        <div className="fw-section__head">
+          <div>
+            <h2 id="calc-topics-heading" className="fw-section__title">
+              重点计算专题特训（主攻计算大题 + 配套选择/判断/填空 · 含 14 道指定教材 T 题）
+            </h2>
+            <p className="fw-section__sub">
+              涵盖 T1-05/07/13、T2-03、T3-01/08/12/13/15、T4-05/13/14/27/37 全套教材母题，以及带宽时延、奈奎斯特/香农、CRC、RTO 四大必考计算专题。
+            </p>
+          </div>
+        </div>
+
+        <div className="topic-sprint-grid">
+          {[
+            {
+              paperId: -31,
+              pid: 'tb-calc-t107',
+              tag: '专题一 · 15 题',
+              title: '带宽、时延与传输效率计算',
+              meta: '9 计算 + 4 单选 + 1 判断 + 1 填空',
+              desc: '覆盖 T1-05 封装效率、T1-07 传播=发送反求带宽、T1-13 串行瓶颈吞吐量、时延带宽积、利用率公式与 RTT 有效数据率。',
+            },
+            {
+              paperId: -32,
+              pid: 'tb-calc-shannon',
+              tag: '专题二 · 15 题',
+              title: '奈奎斯特准则 & 香农公式',
+              meta: '9 计算 + 4 单选 + 1 多选 + 1 判断',
+              desc: '覆盖 T2-01/02/03、2W·log2(V)、dB↔S/N 换算、奈氏与香农联合限速取小值、64-QAM 与曼彻斯特最小带宽。',
+            },
+            {
+              paperId: -33,
+              pid: 'tb-calc-t301',
+              tag: '专题三 · 15 题',
+              title: 'CRC 循环冗余校验与检错',
+              meta: '8 计算 + 5 单选 + 2 判断',
+              desc: '覆盖 T3-01/02 逐位模 2 异或除法、多项式缺项补 0、接收端验错、1/2 位翻转检错与“无差错接受 ≠ 可靠传输”。',
+            },
+            {
+              paperId: -34,
+              pid: 'tb-calc-t512',
+              tag: '专题四 · 15 题',
+              title: 'TCP 超时重传时间 RTO 与 Karn',
+              meta: '8 计算 + 5 单选 + 2 判断',
+              desc: '覆盖 T5-12(5-33)/T5-13/T5-29、RFC 6298 第 9 版“旧 RTT_S 算新 RTT_D”标准口径、三轮全参数精算与修正 Karn 翻倍退避。',
+            },
+            {
+              paperId: -35,
+              pid: 'tb-calc-t405',
+              tag: '专题五 · 18 题',
+              title: '教材 14 道指定母题通关专卷',
+              meta: '14 指定原题 + 4 同源单选',
+              desc: '一卷集齐 T1-05/07/13、T2-03、T3-01/08/12/13/15、T4-05/13/14/27/37（含原教材图 4-76、交换机自学习表与 RIP 更新表）。',
+            },
+          ].map((tp) => (
+            <article key={tp.paperId} className="topic-sprint-card">
+              <div className="topic-sprint-card__head">
+                <span className="imp-pill imp-pill--core">{tp.tag}</span>
+                <span className="topic-sprint-card__meta num">{tp.meta}</span>
+              </div>
+              <h3 className="topic-sprint-card__title">{tp.title}</h3>
+              <p className="topic-sprint-card__desc">{tp.desc}</p>
+              <div className="topic-sprint-card__actions">
+                <button
+                  type="button"
+                  className="btn btn--gold btn--sm"
+                  onClick={() => onJumpToExtraBank(tp.paperId)}
+                >
+                  <Layers size={13} aria-hidden="true" />
+                  <span>进入本专题刷题</span>
+                </button>
+                {onJumpToProblem && (
+                  <button
+                    type="button"
+                    className="btn btn--secondary btn--sm"
+                    onClick={() => onJumpToProblem(tp.pid)}
+                  >
+                    <ClipboardCheck size={13} aria-hidden="true" />
+                    <span>看分步精讲</span>
+                  </button>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
 
       {/* 1. R Vector Mind Map Studio */}
       <section className="fw-section" aria-labelledby="mindmap-studio-heading">

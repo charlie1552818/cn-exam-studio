@@ -61,10 +61,11 @@ import {
 
 type PdfOpenTarget = Extract<ContextDrawerTarget, { kind: 'pdf' }>;
 type WorkspaceMode = 'focus' | 'list';
-type FocusDeck = 'real' | 'ppt' | 'extra' | 'paper' | 'highfreq' | 'wrong' | 'bookmark' | 'chapter';
+type FocusDeck = 'real' | 'topic' | 'ppt' | 'extra' | 'paper' | 'highfreq' | 'wrong' | 'bookmark' | 'chapter';
 type QuizRuleMode = 'instant' | 'exam';
 type ListMode = 'real' | 'ppt' | 'extra' | 'highfreq' | 'search' | 'papers';
 type ExtraBankFilter = 'all' | 'bank1' | 'bank2' | 'bank5' | 'bank7';
+type TopicDeckFilter = 'all' | 'topic-bw' | 'topic-nyq' | 'topic-crc' | 'topic-rto' | 'topic-t14';
 type PptDeckFilter =
   | 'all'
   | 'ppt-gap'
@@ -276,10 +277,10 @@ function buildRealExamBank(problems: Problem[]): {
     },
     {
       id: -2,
-      title: 'PPT 随堂选择与大纲必做专卷',
+      title: 'PPT 随堂选择与教材指定必做专卷',
       questionCount: mustDoIds.length,
       totalScore: 100,
-      typeSummary: '单选 6 + 计算/综合 8',
+      typeSummary: `单选 ${realQuestions.filter((q) => q.paperId === -2 && q.type === '单选题').length} + 计算/综合 ${realQuestions.filter((q) => q.paperId === -2 && q.type !== '单选题').length}`,
       diagramCount: 1,
       questionIds: mustDoIds,
     },
@@ -305,6 +306,11 @@ function formatPaperShortLabel(q: MockQuestion): string {
   if (q.paperId === -28) return `补充PPT(1-6章) 第${q.num}题`;
   if (q.paperId === -29) return `补充PPT(7-9章) 第${q.num}题`;
   if (q.paperId === -30) return `教材/PPT补盲 第${q.num}题`;
+  if (q.paperId === -31) return `带宽专题 第${q.num}题`;
+  if (q.paperId === -32) return `奈氏/香农专题 第${q.num}题`;
+  if (q.paperId === -33) return `CRC专题 第${q.num}题`;
+  if (q.paperId === -34) return `RTO专题 第${q.num}题`;
+  if (q.paperId === -35) return `教材14题专题 第${q.num}题`;
   return `试卷${String(q.paperId).padStart(2, '0')} 第${q.num}题`;
 }
 
@@ -568,6 +574,7 @@ export function MockExamBank({
   const [selectedPaperId, setSelectedPaperId] = useState<number>(initialPaperId ?? -1);
   const [extraBankFilter, setExtraBankFilter] = useState<ExtraBankFilter>('all');
   const [pptDeckFilter, setPptDeckFilter] = useState<PptDeckFilter>('all');
+  const [topicDeckFilter, setTopicDeckFilter] = useState<TopicDeckFilter>('all');
   const [chapterFilter, setChapterFilter] = useState<string>(
     initialChapterFilter && initialChapterFilter !== 'all' ? initialChapterFilter : 'ch1',
   );
@@ -620,8 +627,20 @@ export function MockExamBank({
   useEffect(() => {
     if (initialPaperId !== undefined) {
       setWorkspaceMode('focus');
-      setFocusDeck('paper');
-      setSelectedPaperId(initialPaperId);
+      const topicMap: Record<number, TopicDeckFilter> = {
+        [-31]: 'topic-bw',
+        [-32]: 'topic-nyq',
+        [-33]: 'topic-crc',
+        [-34]: 'topic-rto',
+        [-35]: 'topic-t14',
+      };
+      if (topicMap[initialPaperId]) {
+        setFocusDeck('topic');
+        setTopicDeckFilter(topicMap[initialPaperId]);
+      } else {
+        setFocusDeck('paper');
+        setSelectedPaperId(initialPaperId);
+      }
       setTypeFilter('all');
       setFocusIndex(0);
     } else if (initialChapterFilter && initialChapterFilter !== 'all') {
@@ -650,12 +669,19 @@ export function MockExamBank({
 
   const { realQuestions, realPapers } = useMemo(() => buildRealExamBank(problems), [problems]);
   const allExtraDatasetQuestions = useMemo(() => extraDataset?.questions ?? [], [extraDataset]);
+  const topicQuestions = useMemo(
+    () => allExtraDatasetQuestions.filter((q) => q.sourceBankId?.startsWith('topic-')),
+    [allExtraDatasetQuestions],
+  );
   const pptQuestions = useMemo(
     () => allExtraDatasetQuestions.filter((q) => q.sourceBankId?.startsWith('ppt-')),
     [allExtraDatasetQuestions],
   );
   const extraQuestions = useMemo(
-    () => allExtraDatasetQuestions.filter((q) => !q.sourceBankId?.startsWith('ppt-')),
+    () =>
+      allExtraDatasetQuestions.filter(
+        (q) => !q.sourceBankId?.startsWith('ppt-') && !q.sourceBankId?.startsWith('topic-'),
+      ),
     [allExtraDatasetQuestions],
   );
   const extraPapers = useMemo(() => extraDataset?.papers ?? [], [extraDataset]);
@@ -793,14 +819,27 @@ export function MockExamBank({
       ? selectedPaperId
       : focusDeck === 'real'
         ? -100
-        : focusDeck === 'ppt'
-          ? -150
-          : focusDeck === 'extra'
-            ? -200
-            : 0;
+        : focusDeck === 'topic'
+          ? -130
+          : focusDeck === 'ppt'
+            ? -150
+            : focusDeck === 'extra'
+              ? -200
+              : 0;
 
   const activeDeckTitle = useMemo(() => {
     if (focusDeck === 'real') return '广工真题与必做专练';
+    if (focusDeck === 'topic') {
+      const names: Record<TopicDeckFilter, string> = {
+        all: '重点计算专题特训（5 大核心专题 · 主攻计算 + 配套巩固）',
+        'topic-bw': '【专题一】带宽、时延与传输效率计算特训',
+        'topic-nyq': '【专题二】奈奎斯特准则 & 香农公式计算特训',
+        'topic-crc': '【专题三】CRC 循环冗余校验与差错检测特训',
+        'topic-rto': '【专题四】TCP 超时重传时间 RTO 与 Karn 算法特训',
+        'topic-t14': '【专题五】教材 14 道指定母题通关专卷（T1~T4）',
+      };
+      return names[topicDeckFilter];
+    }
     if (focusDeck === 'ppt') {
       return pptDeckFilter === 'ppt-gap'
         ? '教材与 PPT 盲区补全专练'
@@ -813,7 +852,7 @@ export function MockExamBank({
     if (focusDeck === 'bookmark') return '收藏夹专练';
     const ch = chapters.find((c) => c.id === chapterFilter);
     return ch ? (ch.title.startsWith('第') ? ch.title : `第${ch.num}章 ${ch.title}`) : '按章节专练';
-  }, [focusDeck, pptDeckFilter, activePaper, chapters, chapterFilter]);
+  }, [focusDeck, topicDeckFilter, pptDeckFilter, activePaper, chapters, chapterFilter]);
 
   const currentRound = useMemo(() => {
     return practiceState.paperRounds[deckPaperKey] ?? 1;
@@ -822,11 +861,13 @@ export function MockExamBank({
   const examRoundKey = `${focusDeck}-${
     focusDeck === 'paper'
       ? selectedPaperId
-      : focusDeck === 'ppt'
-        ? pptDeckFilter
-        : focusDeck === 'extra'
-          ? extraBankFilter
-          : chapterFilter
+      : focusDeck === 'topic'
+        ? topicDeckFilter
+        : focusDeck === 'ppt'
+          ? pptDeckFilter
+          : focusDeck === 'extra'
+            ? extraBankFilter
+            : chapterFilter
   }-r${currentRound}`;
   const isExamHandedIn = Boolean(examHandedInMap[examRoundKey]);
 
@@ -835,6 +876,11 @@ export function MockExamBank({
     let pool: MockQuestion[];
     if (focusDeck === 'real') {
       pool = realQuestions;
+    } else if (focusDeck === 'topic') {
+      pool =
+        topicDeckFilter === 'all'
+          ? topicQuestions
+          : topicQuestions.filter((q) => q.sourceBankId === topicDeckFilter);
     } else if (focusDeck === 'ppt') {
       pool =
         pptDeckFilter === 'all'
@@ -869,6 +915,8 @@ export function MockExamBank({
     });
   }, [
     realQuestions,
+    topicQuestions,
+    topicDeckFilter,
     pptQuestions,
     pptDeckFilter,
     extraQuestions,
@@ -1091,6 +1139,8 @@ export function MockExamBank({
     });
   }, [
     realQuestions,
+    topicQuestions,
+    topicDeckFilter,
     pptQuestions,
     pptDeckFilter,
     extraQuestions,
@@ -2406,6 +2456,7 @@ export function MockExamBank({
           {(
             [
               ['real', '广工真题与必做', realQuestions.length],
+              ['topic', '★ 计算专题特训', extraLoading ? null : topicQuestions.length],
               ['ppt', 'PPT 与教材补盲', extraLoading ? null : pptQuestions.length],
               ['paper', '按套卷刷题', allPapers.length],
               ['extra', '扩展专项题库', extraLoading ? null : extraQuestions.length],
@@ -2517,6 +2568,42 @@ export function MockExamBank({
                     <ArrowRight size={16} aria-hidden="true" />
                   </button>
                 </>
+              )}
+
+              {focusDeck === 'topic' && (
+                <ScrollStrip role="group" ariaLabel="选择重点计算专题" className="toolbar-row__strip">
+                  {(
+                    [
+                      ['all', `全部 5 大计算专题 (${topicQuestions.length})`],
+                      ['topic-bw', `① 带宽与时延 (${extraDataset?.summary.bankCounts['topic-bw'] ?? 0})`],
+                      ['topic-nyq', `② 奈奎斯特 & 香农 (${extraDataset?.summary.bankCounts['topic-nyq'] ?? 0})`],
+                      ['topic-crc', `③ CRC 循环冗余 (${extraDataset?.summary.bankCounts['topic-crc'] ?? 0})`],
+                      ['topic-rto', `④ RTO 超时重传 (${extraDataset?.summary.bankCounts['topic-rto'] ?? 0})`],
+                      ['topic-t14', `⑤ 教材 14 道指定母题 (${extraDataset?.summary.bankCounts['topic-t14'] ?? 0})`],
+                    ] as Array<[TopicDeckFilter, string]>
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className={
+                        id === 'topic-t14'
+                          ? topicDeckFilter === id
+                            ? 'chip chip--gold chip--active'
+                            : 'chip chip--gold'
+                          : topicDeckFilter === id
+                            ? 'chip chip--active'
+                            : 'chip'
+                      }
+                      aria-pressed={topicDeckFilter === id}
+                      onClick={() => {
+                        setTopicDeckFilter(id);
+                        setFocusIndex(0);
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </ScrollStrip>
               )}
 
               {focusDeck === 'ppt' && (

@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useState } from 'react';
+import { ZoomIn, X } from 'lucide-react';
 import katex from 'katex';
 
 let mermaidInitialized = false;
@@ -196,12 +197,96 @@ export function RichInline({ text, highlight }: { text: string; highlight?: stri
 
 type Block =
   | { kind: 'heading'; text: string }
+  | { kind: 'image'; alt: string; src: string }
   | { kind: 'mermaid'; code: string }
   | { kind: 'code'; lang: string; code: string }
   | { kind: 'table'; headers: string[]; rows: string[][] }
   | { kind: 'list'; items: Array<{ indent: number; text: string }> }
   | { kind: 'quote'; lines: string[] }
   | { kind: 'para'; text: string };
+
+const IMG_LINE_RE = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/;
+
+function resolveMediaUrl(rawSrc: string): string {
+  if (/^(https?:|data:|blob:|\/)/i.test(rawSrc)) {
+    return rawSrc;
+  }
+  const base = import.meta.env.BASE_URL || '/';
+  return `${base.endsWith('/') ? base : `${base}/`}${rawSrc.replace(/^\.?\//, '')}`;
+}
+
+function ExamImageFigure({ alt, src }: { alt: string; src: string }) {
+  const [zoomed, setZoomed] = useState(false);
+  const resolvedSrc = useMemo(() => resolveMediaUrl(src), [src]);
+
+  useEffect(() => {
+    if (!zoomed) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoomed(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [zoomed]);
+
+  return (
+    <>
+      <figure className="rich-exam__figure">
+        <div className="rich-exam__figure-head">
+          <span className="rich-exam__figure-label">{alt || 'PPT 原页图示'}</span>
+          <button
+            type="button"
+            className="btn btn--quiet btn--sm"
+            onClick={() => setZoomed(true)}
+            aria-label="放大查看原图"
+          >
+            <ZoomIn size={13} aria-hidden="true" />
+            <span>放大看图</span>
+          </button>
+        </div>
+        <button
+          type="button"
+          className="rich-exam__figure-btn"
+          onClick={() => setZoomed(true)}
+          title="点击放大查看高清原图"
+        >
+          <img
+            src={resolvedSrc}
+            alt={alt || 'PPT 原页图示'}
+            className="rich-exam__img"
+            loading="lazy"
+          />
+        </button>
+      </figure>
+
+      {zoomed && (
+        <div
+          className="exam-img-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={alt || '原图放大预览'}
+          onClick={() => setZoomed(false)}
+        >
+          <div className="exam-img-lightbox__inner" onClick={(e) => e.stopPropagation()}>
+            <div className="exam-img-lightbox__bar">
+              <span className="exam-img-lightbox__title">{alt || 'PPT 原页图示'}</span>
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                onClick={() => setZoomed(false)}
+              >
+                <X size={14} aria-hidden="true" />
+                <span>关闭 (ESC)</span>
+              </button>
+            </div>
+            <div className="exam-img-lightbox__body">
+              <img src={resolvedSrc} alt={alt || 'PPT 原页图示'} className="exam-img-lightbox__img" />
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
 
 function splitTableRow(line: string): string[] {
   const trimmed = line.trim().replace(/^\|/, '').replace(/\|$/, '');
@@ -243,6 +328,14 @@ function parseBlocks(markdown: string): Block[] {
       } else {
         blocks.push({ kind: 'code', lang, code });
       }
+      continue;
+    }
+
+    // Markdown image on its own line: ![alt](src)
+    const imgMatch = trimmed.match(IMG_LINE_RE);
+    if (imgMatch) {
+      blocks.push({ kind: 'image', alt: imgMatch[1].trim(), src: imgMatch[2].trim() });
+      i += 1;
       continue;
     }
 
@@ -298,6 +391,7 @@ function parseBlocks(markdown: string): Block[] {
       i < lines.length &&
       lines[i].trim() !== '' &&
       !lines[i].trim().startsWith('```') &&
+      !IMG_LINE_RE.test(lines[i].trim()) &&
       !/^#{2,5}\s+/.test(lines[i].trim()) &&
       !lines[i].trim().startsWith('|') &&
       !/^\s*[-*]\s+/.test(lines[i]) &&
@@ -324,6 +418,9 @@ export function RichExamContent({ markdown }: { markdown: string }) {
               <RichInline text={block.text} />
             </h4>
           );
+        }
+        if (block.kind === 'image') {
+          return <ExamImageFigure key={idx} alt={block.alt} src={block.src} />;
         }
         if (block.kind === 'mermaid') {
           return <MermaidDiagram key={idx} code={block.code} />;

@@ -61,10 +61,21 @@ import {
 
 type PdfOpenTarget = Extract<ContextDrawerTarget, { kind: 'pdf' }>;
 type WorkspaceMode = 'focus' | 'list';
-type FocusDeck = 'real' | 'extra' | 'paper' | 'highfreq' | 'wrong' | 'bookmark' | 'chapter';
+type FocusDeck = 'real' | 'ppt' | 'extra' | 'paper' | 'highfreq' | 'wrong' | 'bookmark' | 'chapter';
 type QuizRuleMode = 'instant' | 'exam';
-type ListMode = 'real' | 'extra' | 'highfreq' | 'search' | 'papers';
+type ListMode = 'real' | 'ppt' | 'extra' | 'highfreq' | 'search' | 'papers';
 type ExtraBankFilter = 'all' | 'bank1' | 'bank2' | 'bank5' | 'bank7';
+type PptDeckFilter =
+  | 'all'
+  | 'ppt-01'
+  | 'ppt-02'
+  | 'ppt-03'
+  | 'ppt-04'
+  | 'ppt-05'
+  | 'ppt-06'
+  | 'ppt-review'
+  | 'ppt-sup-16'
+  | 'ppt-sup-79';
 type SelfRating = 'mastered' | 'fuzzy' | 'missed';
 
 const ALL_TYPES: Array<{ id: 'all' | 'objective' | MockQuestionType; label: string }> = [
@@ -283,6 +294,15 @@ function formatPaperShortLabel(q: MockQuestion): string {
   if (q.paperId === -12) return `题库2 第${q.num}题`;
   if (q.paperId === -15) return `题库5 第${q.num}题`;
   if (q.paperId === -17) return `题库7 第${q.num}题`;
+  if (q.paperId === -21) return `01.pptx 第${q.num}题`;
+  if (q.paperId === -22) return `02.pptx 第${q.num}题`;
+  if (q.paperId === -23) return `03.pptx 第${q.num}题`;
+  if (q.paperId === -24) return `04.pptx 第${q.num}题`;
+  if (q.paperId === -25) return `05.pptx 第${q.num}题`;
+  if (q.paperId === -26) return `06.pptx 第${q.num}题`;
+  if (q.paperId === -27) return `复习(2)PPT 第${q.num}题`;
+  if (q.paperId === -28) return `补充PPT(1-6章) 第${q.num}题`;
+  if (q.paperId === -29) return `补充PPT(7-9章) 第${q.num}题`;
   return `试卷${String(q.paperId).padStart(2, '0')} 第${q.num}题`;
 }
 
@@ -545,6 +565,7 @@ export function MockExamBank({
   const [quizRuleMode, setQuizRuleMode] = useState<QuizRuleMode>('instant');
   const [selectedPaperId, setSelectedPaperId] = useState<number>(initialPaperId ?? -1);
   const [extraBankFilter, setExtraBankFilter] = useState<ExtraBankFilter>('all');
+  const [pptDeckFilter, setPptDeckFilter] = useState<PptDeckFilter>('all');
   const [chapterFilter, setChapterFilter] = useState<string>(
     initialChapterFilter && initialChapterFilter !== 'all' ? initialChapterFilter : 'ch1',
   );
@@ -626,7 +647,15 @@ export function MockExamBank({
   }, [problems]);
 
   const { realQuestions, realPapers } = useMemo(() => buildRealExamBank(problems), [problems]);
-  const extraQuestions = useMemo(() => extraDataset?.questions ?? [], [extraDataset]);
+  const allExtraDatasetQuestions = useMemo(() => extraDataset?.questions ?? [], [extraDataset]);
+  const pptQuestions = useMemo(
+    () => allExtraDatasetQuestions.filter((q) => q.sourceBankId?.startsWith('ppt-')),
+    [allExtraDatasetQuestions],
+  );
+  const extraQuestions = useMemo(
+    () => allExtraDatasetQuestions.filter((q) => !q.sourceBankId?.startsWith('ppt-')),
+    [allExtraDatasetQuestions],
+  );
   const extraPapers = useMemo(() => extraDataset?.papers ?? [], [extraDataset]);
 
   const allPapers = useMemo<MockPaper[]>(() => {
@@ -634,8 +663,8 @@ export function MockExamBank({
   }, [realPapers, extraPapers, dataset]);
 
   const allQuestions = useMemo<MockQuestion[]>(() => {
-    return [...realQuestions, ...extraQuestions, ...(dataset?.questions ?? [])];
-  }, [realQuestions, extraQuestions, dataset]);
+    return [...realQuestions, ...allExtraDatasetQuestions, ...(dataset?.questions ?? [])];
+  }, [realQuestions, allExtraDatasetQuestions, dataset]);
 
   const questionById = useMemo(() => {
     const m = new Map<string, MockQuestion>();
@@ -762,12 +791,15 @@ export function MockExamBank({
       ? selectedPaperId
       : focusDeck === 'real'
         ? -100
-        : focusDeck === 'extra'
-          ? -200
-          : 0;
+        : focusDeck === 'ppt'
+          ? -150
+          : focusDeck === 'extra'
+            ? -200
+            : 0;
 
   const activeDeckTitle = useMemo(() => {
     if (focusDeck === 'real') return '广工真题与必做专练';
+    if (focusDeck === 'ppt') return '本地 PPT 课件例题与随堂题';
     if (focusDeck === 'extra') return '扩展专项题库专练';
     if (focusDeck === 'paper' && activePaper) return activePaper.title;
     if (focusDeck === 'highfreq') return '高频母题专练';
@@ -782,7 +814,13 @@ export function MockExamBank({
   }, [deckPaperKey, practiceState.paperRounds]);
 
   const examRoundKey = `${focusDeck}-${
-    focusDeck === 'paper' ? selectedPaperId : focusDeck === 'extra' ? extraBankFilter : chapterFilter
+    focusDeck === 'paper'
+      ? selectedPaperId
+      : focusDeck === 'ppt'
+        ? pptDeckFilter
+        : focusDeck === 'extra'
+          ? extraBankFilter
+          : chapterFilter
   }-r${currentRound}`;
   const isExamHandedIn = Boolean(examHandedInMap[examRoundKey]);
 
@@ -791,6 +829,11 @@ export function MockExamBank({
     let pool: MockQuestion[];
     if (focusDeck === 'real') {
       pool = realQuestions;
+    } else if (focusDeck === 'ppt') {
+      pool =
+        pptDeckFilter === 'all'
+          ? pptQuestions
+          : pptQuestions.filter((q) => q.sourceBankId === pptDeckFilter);
     } else if (focusDeck === 'extra') {
       pool =
         extraBankFilter === 'all'
@@ -820,6 +863,8 @@ export function MockExamBank({
     });
   }, [
     realQuestions,
+    pptQuestions,
+    pptDeckFilter,
     extraQuestions,
     extraBankFilter,
     focusDeck,
@@ -994,6 +1039,11 @@ export function MockExamBank({
     let pool: MockQuestion[];
     if (listMode === 'real') {
       pool = realQuestions;
+    } else if (listMode === 'ppt') {
+      pool =
+        pptDeckFilter === 'all'
+          ? pptQuestions
+          : pptQuestions.filter((q) => q.sourceBankId === pptDeckFilter);
     } else if (listMode === 'extra') {
       pool =
         extraBankFilter === 'all'
@@ -1035,6 +1085,8 @@ export function MockExamBank({
     });
   }, [
     realQuestions,
+    pptQuestions,
+    pptDeckFilter,
     extraQuestions,
     extraBankFilter,
     allQuestions,
@@ -1867,7 +1919,11 @@ export function MockExamBank({
                 }
               >
                 <FileText size={13} aria-hidden="true" />
-                <span>原卷 PDF P{q.sourcePdf.pageNum}</span>
+                <span>
+                  {q.sourceBankId?.startsWith('ppt-')
+                    ? `原 PPT 视图 P${q.sourcePdf.pageNum}`
+                    : `原卷 PDF P${q.sourcePdf.pageNum}`}
+                </span>
               </button>
             )}
             {(q.pptAnchors ?? []).slice(0, 2).map((pa, idx) => (
@@ -2062,8 +2118,8 @@ export function MockExamBank({
         <div className="page-header__main">
           <h1>在线刷题 · 广工真题与题库</h1>
           <p className="page-header__sub">
-            {realQuestions.length} 道广工真题与必做 + 4 套扩展专项题库 + 60 套模拟卷，共{' '}
-            {statsReady ? allQuestions.length.toLocaleString() : '3,394'} 题，支持自动乱序、防剧透与原文直达。
+            {realQuestions.length} 道广工真题与必做 + {!extraLoading ? `${pptQuestions.length} 道本地 PPT 全量例题（含原页图解）+ ` : ''}4 套扩展专项题库 + 60 套模拟卷，共{' '}
+            {statsReady ? allQuestions.length.toLocaleString() : '3,600+'} 题，支持自动乱序、防剧透与原文直达。
           </p>
         </div>
         <div className="page-header__meta">
@@ -2344,6 +2400,7 @@ export function MockExamBank({
           {(
             [
               ['real', '广工真题与必做', realQuestions.length],
+              ['ppt', 'PPT 课件例题', extraLoading ? null : pptQuestions.length],
               ['paper', '按套卷刷题', allPapers.length],
               ['extra', '扩展专项题库', extraLoading ? null : extraQuestions.length],
               ['highfreq', '高频母题', dataset.summary.repeatedUnique],
@@ -2456,6 +2513,38 @@ export function MockExamBank({
                 </>
               )}
 
+              {focusDeck === 'ppt' && (
+                <ScrollStrip role="group" ariaLabel="选择本地 PPT 课件" className="toolbar-row__strip">
+                  {(
+                    [
+                      ['all', `全部 23 份 PPT (${pptQuestions.length})`],
+                      ['ppt-01', `01.pptx (${extraDataset?.summary.bankCounts['ppt-01'] ?? 0})`],
+                      ['ppt-02', `02.pptx (${extraDataset?.summary.bankCounts['ppt-02'] ?? 0})`],
+                      ['ppt-03', `03.pptx (${extraDataset?.summary.bankCounts['ppt-03'] ?? 0})`],
+                      ['ppt-04', `04.pptx (${extraDataset?.summary.bankCounts['ppt-04'] ?? 0})`],
+                      ['ppt-05', `05.pptx (${extraDataset?.summary.bankCounts['ppt-05'] ?? 0})`],
+                      ['ppt-06', `06.pptx (${extraDataset?.summary.bankCounts['ppt-06'] ?? 0})`],
+                      ['ppt-review', `复习(2) (${extraDataset?.summary.bankCounts['ppt-review'] ?? 0})`],
+                      ['ppt-sup-16', `补充1–6章 (${extraDataset?.summary.bankCounts['ppt-sup-16'] ?? 0})`],
+                      ['ppt-sup-79', `补充7–9章 (${extraDataset?.summary.bankCounts['ppt-sup-79'] ?? 0})`],
+                    ] as Array<[PptDeckFilter, string]>
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className={pptDeckFilter === id ? 'chip chip--active' : 'chip'}
+                      aria-pressed={pptDeckFilter === id}
+                      onClick={() => {
+                        setPptDeckFilter(id);
+                        setFocusIndex(0);
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </ScrollStrip>
+              )}
+
               {focusDeck === 'extra' && (
                 <ScrollStrip role="group" ariaLabel="选择扩展题库来源" className="toolbar-row__strip">
                   {(
@@ -2526,7 +2615,10 @@ export function MockExamBank({
             </div>
 
             <div className="paper-picker-bar__right">
-              {(focusDeck === 'paper' || focusDeck === 'extra' || focusDeck === 'chapter') && (
+              {(focusDeck === 'paper' ||
+                focusDeck === 'ppt' ||
+                focusDeck === 'extra' ||
+                focusDeck === 'chapter') && (
                 <select
                   className="select-input"
                   aria-label="筛选题型"
@@ -2563,6 +2655,7 @@ export function MockExamBank({
               {(
                 [
                   ['real', `广工真题与必做 (${realQuestions.length})`],
+                  ['ppt', `PPT 课件例题 (${pptQuestions.length})`],
                   ['extra', `扩展题库4套 (${extraQuestions.length.toLocaleString()})`],
                   ['highfreq', `高频母题 (${dataset.summary.repeatedUnique})`],
                   ['search', `全库检索 (${allQuestions.length.toLocaleString()})`],
@@ -2896,7 +2989,11 @@ export function MockExamBank({
                           }
                         >
                           <FileText size={13} aria-hidden="true" />
-                          <span>原卷 PDF P{q.sourcePdf.pageNum}</span>
+                          <span>
+                  {q.sourceBankId?.startsWith('ppt-')
+                    ? `原 PPT 视图 P${q.sourcePdf.pageNum}`
+                    : `原卷 PDF P${q.sourcePdf.pageNum}`}
+                </span>
                         </button>
                       )}
                       {(q.pptAnchors ?? []).slice(0, 2).map((pa, idx) => (

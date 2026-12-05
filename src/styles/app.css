@@ -1660,6 +1660,105 @@ a.btn--quiet:hover {
   color: var(--color-muted);
 }
 
+.rich-exam__figure {
+  margin: var(--space-xs) 0;
+  border: var(--rule-hair) solid var(--color-rule-2);
+  background: var(--color-paper-2);
+  padding: var(--space-xs) var(--space-sm) var(--space-sm);
+  box-shadow: var(--shadow-sm);
+}
+
+.rich-exam__figure-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xs);
+  padding-bottom: var(--space-2xs);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.rich-exam__figure-label {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.rich-exam__figure-btn {
+  display: block;
+  width: 100%;
+  padding: var(--space-2xs);
+  border: var(--rule-hair) solid var(--color-rule);
+  background: #ffffff;
+  cursor: zoom-in;
+  text-align: center;
+}
+
+.rich-exam__figure-btn:hover {
+  border-color: var(--color-ink);
+}
+
+.rich-exam__img {
+  display: block;
+  max-width: 100%;
+  max-height: 460px;
+  width: auto;
+  height: auto;
+  margin-inline: auto;
+}
+
+.exam-img-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(18, 17, 15, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+}
+
+.exam-img-lightbox__inner {
+  width: min(1160px, 96vw);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule-2);
+  box-shadow: var(--shadow-lg);
+}
+
+.exam-img-lightbox__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-md);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper-2);
+}
+
+.exam-img-lightbox__title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.exam-img-lightbox__body {
+  overflow: auto;
+  padding: var(--space-md);
+  background: #ffffff;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.exam-img-lightbox__img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
 .katex-inline-wrap {
   display: inline-block;
   vertical-align: baseline;

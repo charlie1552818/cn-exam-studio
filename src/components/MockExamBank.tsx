@@ -67,6 +67,7 @@ type ListMode = 'real' | 'ppt' | 'extra' | 'highfreq' | 'search' | 'papers';
 type ExtraBankFilter = 'all' | 'bank1' | 'bank2' | 'bank5' | 'bank7';
 type PptDeckFilter =
   | 'all'
+  | 'ppt-gap'
   | 'ppt-01'
   | 'ppt-02'
   | 'ppt-03'
@@ -303,6 +304,7 @@ function formatPaperShortLabel(q: MockQuestion): string {
   if (q.paperId === -27) return `复习(2)PPT 第${q.num}题`;
   if (q.paperId === -28) return `补充PPT(1-6章) 第${q.num}题`;
   if (q.paperId === -29) return `补充PPT(7-9章) 第${q.num}题`;
+  if (q.paperId === -30) return `教材/PPT补盲 第${q.num}题`;
   return `试卷${String(q.paperId).padStart(2, '0')} 第${q.num}题`;
 }
 
@@ -799,7 +801,11 @@ export function MockExamBank({
 
   const activeDeckTitle = useMemo(() => {
     if (focusDeck === 'real') return '广工真题与必做专练';
-    if (focusDeck === 'ppt') return '本地 PPT 课件例题与随堂题';
+    if (focusDeck === 'ppt') {
+      return pptDeckFilter === 'ppt-gap'
+        ? '教材与 PPT 盲区补全专练'
+        : '本地 PPT 课件例题与教材补盲';
+    }
     if (focusDeck === 'extra') return '扩展专项题库专练';
     if (focusDeck === 'paper' && activePaper) return activePaper.title;
     if (focusDeck === 'highfreq') return '高频母题专练';
@@ -807,7 +813,7 @@ export function MockExamBank({
     if (focusDeck === 'bookmark') return '收藏夹专练';
     const ch = chapters.find((c) => c.id === chapterFilter);
     return ch ? (ch.title.startsWith('第') ? ch.title : `第${ch.num}章 ${ch.title}`) : '按章节专练';
-  }, [focusDeck, activePaper, chapters, chapterFilter]);
+  }, [focusDeck, pptDeckFilter, activePaper, chapters, chapterFilter]);
 
   const currentRound = useMemo(() => {
     return practiceState.paperRounds[deckPaperKey] ?? 1;
@@ -2400,7 +2406,7 @@ export function MockExamBank({
           {(
             [
               ['real', '广工真题与必做', realQuestions.length],
-              ['ppt', 'PPT 课件例题', extraLoading ? null : pptQuestions.length],
+              ['ppt', 'PPT 与教材补盲', extraLoading ? null : pptQuestions.length],
               ['paper', '按套卷刷题', allPapers.length],
               ['extra', '扩展专项题库', extraLoading ? null : extraQuestions.length],
               ['highfreq', '高频母题', dataset.summary.repeatedUnique],
@@ -2514,10 +2520,11 @@ export function MockExamBank({
               )}
 
               {focusDeck === 'ppt' && (
-                <ScrollStrip role="group" ariaLabel="选择本地 PPT 课件" className="toolbar-row__strip">
+                <ScrollStrip role="group" ariaLabel="选择本地 PPT 课件与教材补盲" className="toolbar-row__strip">
                   {(
                     [
-                      ['all', `全部 23 份 PPT (${pptQuestions.length})`],
+                      ['all', `全部 PPT 与补盲 (${pptQuestions.length})`],
+                      ['ppt-gap', `★ 教材/PPT补盲 (${extraDataset?.summary.bankCounts['ppt-gap'] ?? 0})`],
                       ['ppt-01', `01.pptx (${extraDataset?.summary.bankCounts['ppt-01'] ?? 0})`],
                       ['ppt-02', `02.pptx (${extraDataset?.summary.bankCounts['ppt-02'] ?? 0})`],
                       ['ppt-03', `03.pptx (${extraDataset?.summary.bankCounts['ppt-03'] ?? 0})`],
@@ -2655,7 +2662,7 @@ export function MockExamBank({
               {(
                 [
                   ['real', `广工真题与必做 (${realQuestions.length})`],
-                  ['ppt', `PPT 课件例题 (${pptQuestions.length})`],
+                  ['ppt', `PPT 与教材补盲 (${pptQuestions.length})`],
                   ['extra', `扩展题库4套 (${extraQuestions.length.toLocaleString()})`],
                   ['highfreq', `高频母题 (${dataset.summary.repeatedUnique})`],
                   ['search', `全库检索 (${allQuestions.length.toLocaleString()})`],
@@ -2789,7 +2796,7 @@ export function MockExamBank({
                   setListPage(1);
                 }}
               >
-                勘误核对 ({dataset.summary.errataCount ?? 51})
+                勘误核对 ({uniqueQuestions.filter((q) => Boolean(q.errata)).length})
               </button>
               <button
                 type="button"

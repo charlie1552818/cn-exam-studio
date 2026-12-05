@@ -168,7 +168,7 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
     sections: [
       '1.2 互联网组成（边缘 C/S 与 P2P、核心路由器）',
       '1.3 三种交换方式（电路 / 报文 / 分组交换）',
-      '1.5 网络分类（按地理范围 PAN / LAN / MAN / WAN 标尺）',
+      '1.5 网络分类与拓扑（PAN/LAN/MAN/WAN；星形 / 总线形 / 环形 / 树形 / 网状 / 混合型六种形状对比）',
       '1.6 性能指标（速率、带宽、吞吐量、四类时延、时延带宽积）',
       '1.7 协议体系结构（OSI 七层、TCP/IP 四层、五层封装、协议三要素、实体与 SAP）',
     ],
@@ -378,6 +378,51 @@ const ROUTING_AND_FORMAT_ROWS = [
     rule: '教育 .edu · 商业 .com · 政府 .gov · 非营利 .org · 网络服务 .net；邮箱：用户名@域名',
     keyPoint: '域名自右向左级别递增；电子邮件格式为 用户名@邮件服务器域名（如 leedy168@126.com）；远程管设备用 SNMP（UDP 161/162）',
     pitfall: '勿把用户名与域名顺序写反或漏 @；勿将 SNMP（简单网络管理协议）与 SMTP（简单邮件传送协议 TCP 25）混淆',
+  },
+];
+
+const TOPOLOGY_COMPARE_ROWS = [
+  {
+    shape: '星形拓扑（Star）',
+    feature: '所有站点经独立点对点链路连至中央节点（交换机 / 集线器）',
+    pros: '结构简单、增删节点方便、单条链路或终端故障不影响其他站点',
+    cons: '中央节点存在单点故障风险（中心宕机则全网瘫痪），线缆总用量较大',
+    examples: '现代交换式以太网、校园/办公接入局域网（01.pptx P31/34、教材 P65）',
+  },
+  {
+    shape: '总线形拓扑（Bus）',
+    feature: '所有站点共享一条公共传输干线，总线两端须接终端匹配器吸收信号反射',
+    pros: '所需电缆最少、安装扩充简便、成本低',
+    cons: '干线任一点断路会导致全网瘫痪；多站共享信道易碰撞（需 CSMA/CD）',
+    examples: '早期粗/细同轴电缆以太网 10BASE5 / 10BASE2（01.pptx P31–33、教材 P53）',
+  },
+  {
+    shape: '环形拓扑（Ring）',
+    feature: '各节点通过点对点链路首尾相连构成闭合单向或双向环路',
+    pros: '路径固定无路由开销、配合令牌传递可实现无碰撞公平发送',
+    cons: '单环任一节点或链路故障将中断全网（双环可自愈）；增删节点复杂',
+    examples: '令牌环网（IEEE 802.5）、FDDI 双环光纤骨干网（01.pptx P31/36、教材 P53）',
+  },
+  {
+    shape: '树形拓扑（Tree）',
+    feature: '多级星形层级互连（根节点 → 汇聚节点 → 接入叶节点），呈层次分叉',
+    pros: '易于按层次平滑扩展、集中管理，叶节点故障隔离在局部支路',
+    cons: '越高层节点（尤其是根节点）对全网影响越大，高层链路易成瓶颈',
+    examples: '大型校园网 / 企业网的核心层—汇聚层—接入层三级架构（01.pptx P38–39）',
+  },
+  {
+    shape: '网状拓扑（Mesh）',
+    feature: '节点间存在多条冗余链路（n 节点全网状需 n(n−1)/2 条链路，广域网多用部分网状）',
+    pros: '可靠性与容错能力最高，单链路故障可动态绕行，多路径分担流量防拥塞',
+    cons: '链路建设成本高、布线与路由协议控制最复杂',
+    examples: '互联网核心骨干网 / 广域网路由器互联（01.pptx P31/40、教材 P14）',
+  },
+  {
+    shape: '混合型拓扑（Hybrid）',
+    feature: '按业务与地理需求将星形、总线形、环形、树形或网状组合互联',
+    pros: '兼顾核心骨干的高可靠性与边缘接入的低成本和易扩展性',
+    cons: '网络规划、异构设备互联与跨网段排错复杂度高于单一拓扑',
+    examples: '现代大型企业网 / 城域网（骨干网状 + 汇聚树形 + 接入星形）',
   },
 ];
 
@@ -960,7 +1005,7 @@ export function KnowledgeFramework({
               三、跨章高频对照速查表
             </h2>
             <p className="fw-section__sub">
-              五层设备隔离域、熟知端口、三层四表防混与 RIP/OSPF 及高频格式防坑，选择、填空与综合拓扑题考前速扫保底。
+              五层设备隔离域、熟知端口、三层四表防混、RIP/OSPF 格式防坑与 6 种网络拓扑结构全对照，选择、填空与综合拓扑题考前速扫保底。
             </p>
           </div>
         </div>
@@ -1047,7 +1092,7 @@ export function KnowledgeFramework({
           </table>
         </div>
 
-        <div className="exam-table-scroll">
+        <div className="exam-table-scroll fw-table-gap">
           <table className="bundle-table exam-md-table">
             <thead>
               <tr>
@@ -1066,6 +1111,33 @@ export function KnowledgeFramework({
                   <td>{row.rule}</td>
                   <td>{row.keyPoint}</td>
                   <td>{row.pitfall}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="exam-table-scroll">
+          <table className="bundle-table exam-md-table">
+            <thead>
+              <tr>
+                <th>网络拓扑形状（6 种）</th>
+                <th>物理 / 逻辑结构特征</th>
+                <th>核心优点</th>
+                <th>主要缺点 / 风险</th>
+                <th>典型实例与课件定位</th>
+              </tr>
+            </thead>
+            <tbody>
+              {TOPOLOGY_COMPARE_ROWS.map((row) => (
+                <tr key={row.shape}>
+                  <td>
+                    <strong>{row.shape}</strong>
+                  </td>
+                  <td>{row.feature}</td>
+                  <td>{row.pros}</td>
+                  <td>{row.cons}</td>
+                  <td>{row.examples}</td>
                 </tr>
               ))}
             </tbody>

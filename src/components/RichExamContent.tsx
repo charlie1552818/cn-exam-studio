@@ -215,7 +215,7 @@ function resolveMediaUrl(rawSrc: string): string {
   return `${base.endsWith('/') ? base : `${base}/`}${rawSrc.replace(/^\.?\//, '')}`;
 }
 
-function ExamImageFigure({ alt, src }: { alt: string; src: string }) {
+export function ExamImageFigure({ alt, src }: { alt: string; src: string }) {
   const [zoomed, setZoomed] = useState(false);
   const resolvedSrc = useMemo(() => resolveMediaUrl(src), [src]);
 
@@ -232,7 +232,7 @@ function ExamImageFigure({ alt, src }: { alt: string; src: string }) {
     <>
       <figure className="rich-exam__figure">
         <div className="rich-exam__figure-head">
-          <span className="rich-exam__figure-label">{alt || 'PPT 原页图示'}</span>
+          <span className="rich-exam__figure-label">{alt || '原卷图示'}</span>
           <button
             type="button"
             className="btn btn--quiet btn--sm"
@@ -251,7 +251,7 @@ function ExamImageFigure({ alt, src }: { alt: string; src: string }) {
         >
           <img
             src={resolvedSrc}
-            alt={alt || 'PPT 原页图示'}
+            alt={alt || '原卷图示'}
             className="rich-exam__img"
             loading="lazy"
           />
@@ -268,7 +268,7 @@ function ExamImageFigure({ alt, src }: { alt: string; src: string }) {
         >
           <div className="exam-img-lightbox__inner" onClick={(e) => e.stopPropagation()}>
             <div className="exam-img-lightbox__bar">
-              <span className="exam-img-lightbox__title">{alt || 'PPT 原页图示'}</span>
+              <span className="exam-img-lightbox__title">{alt || '原卷图示'}</span>
               <button
                 type="button"
                 className="btn btn--secondary btn--sm"
@@ -279,7 +279,7 @@ function ExamImageFigure({ alt, src }: { alt: string; src: string }) {
               </button>
             </div>
             <div className="exam-img-lightbox__body">
-              <img src={resolvedSrc} alt={alt || 'PPT 原页图示'} className="exam-img-lightbox__img" />
+              <img src={resolvedSrc} alt={alt || '原卷图示'} className="exam-img-lightbox__img" />
             </div>
           </div>
         </div>

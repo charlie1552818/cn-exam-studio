@@ -174,7 +174,11 @@ export function RichInline({ text, highlight }: { text: string; highlight?: stri
           return <span key={idx}>{renderHighlightedSegment(node.val, highlight)}</span>;
         }
         if (node.kind === 'bold') {
-          return <strong key={idx}>{renderHighlightedSegment(node.val, highlight)}</strong>;
+          return (
+            <strong key={idx}>
+              <RichInline text={node.val} highlight={highlight} />
+            </strong>
+          );
         }
         if (node.kind === 'code') {
           return (

@@ -20,7 +20,7 @@ import { CwndChart, ManchesterDiagram, TopologyDiagram } from './InteractiveDiag
 import { buildShuffledOptions, mapOrigKeysToDisplay } from '../utils/optionShuffle';
 import { LocatorBar, VerbatimCitationBlock } from './VerbatimLocatorBar';
 import { parsePptRefChips } from '../utils/pptRefParser';
-import { RichExamContent } from './RichExamContent';
+import { RichExamContent, RichInline } from './RichExamContent';
 
 type SelfRating = 'mastered' | 'fuzzy' | 'missed';
 const RATING_LABELS: Record<SelfRating, string> = {
@@ -437,7 +437,7 @@ export function ProblemWalkthrough({
                 {opt.kind === 'derivation' && opt.derivedFromDefinition && (
                   <div className="derive-banner">
                     <strong>【从此步开始是推导】</strong> 推导依据定义：
-                    {opt.derivedFromDefinition}
+                    <RichInline text={opt.derivedFromDefinition} />
                   </div>
                 )}
 
@@ -491,7 +491,7 @@ export function ProblemWalkthrough({
                 {st.kind === 'derivation' && st.derivedFromDefinition && (
                   <div className="derive-banner">
                     <strong>【从此步开始是推导】</strong> 推导依据定义：
-                    {st.derivedFromDefinition}
+                    <RichInline text={st.derivedFromDefinition} />
                   </div>
                 )}
 

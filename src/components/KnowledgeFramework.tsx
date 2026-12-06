@@ -1,16 +1,16 @@
 import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
-  ArrowUpRight,
+  ArrowRight,
   BookOpen,
-  Check,
   ChevronDown,
   ClipboardCheck,
   Download,
   ExternalLink,
   FileText,
+  FolderOpen,
+  Highlighter,
   Layers,
-  Presentation,
   Search,
   ZoomIn,
   ZoomOut,
@@ -21,6 +21,7 @@ import type {
   KnowledgeCard,
   MaterialsManifest,
   Problem,
+  UserAnnotationState,
 } from '../types';
 import { RichInline } from './RichExamContent';
 
@@ -83,13 +84,6 @@ const HANDOUT_START_PAGE: Record<string, number> = {
   ch6: 19,
 };
 
-const BANK_ID_TO_PAPER: Record<string, number> = {
-  'bank1-xie-81p': -11,
-  'bank2-23ch-56p': -12,
-  'bank5-final-mock': -15,
-  'bank7-comp-30p': -17,
-};
-
 interface MindMapItem {
   id: string;
   label: string;
@@ -150,10 +144,16 @@ const MIND_MAPS: MindMapItem[] = [
   },
 ];
 
+interface SectionLinkSpec {
+  label: string;
+  cardId: string;
+  corpusId: string;
+}
+
 interface ChapterBlueprint {
   chapterId: string;
   layerTag: string;
-  sections: string[];
+  sections: SectionLinkSpec[];
   formulas: string[];
   examTraps: string;
   pptFile: string;
@@ -166,11 +166,31 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
     chapterId: 'ch1',
     layerTag: '全书总纲与体系结构',
     sections: [
-      '1.2 互联网组成（边缘 C/S 与 P2P、核心路由器）',
-      '1.3 三种交换方式（电路 / 报文 / 分组交换）',
-      '1.5 网络分类与拓扑（PAN/LAN/MAN/WAN；星形 / 总线形 / 环形 / 树形 / 网状 / 混合型六种形状对比）',
-      '1.6 性能指标（速率、带宽、吞吐量、四类时延、时延带宽积）',
-      '1.7 协议体系结构（OSI 七层、TCP/IP 四层、五层封装、协议三要素、实体与 SAP）',
+      {
+        label: '1.1–1.2 互联网基本特点（连通性/共享）、internet vs Internet 与三级 ISP/IXP',
+        cardId: 'kc-ch1-internet',
+        corpusId: 'Ch1-3-P25',
+      },
+      {
+        label: '1.3 边缘部分（C/S 与 P2P）与三种交换方式（电路 / 报文 / 分组交换）',
+        cardId: 'kc-ch1-switching',
+        corpusId: 'Ch1-3-P149',
+      },
+      {
+        label: '1.5 网络分类（PAN/LAN/MAN/WAN/接入网 AN）与 6 种拓扑形状对比',
+        cardId: 'kc-ch1-metrics',
+        corpusId: 'Ch1-3-P316',
+      },
+      {
+        label: '1.6 性能指标（速率、带宽、吞吐量、四类时延、RTT、利用率公式与时延带宽积）',
+        cardId: 'kc-ch1-metrics',
+        corpusId: 'Ch1-3-P336',
+      },
+      {
+        label: '1.7 协议体系结构（OSI 七层、TCP/IP 四层、五层封装、协议三要素、实体与 SAP）',
+        cardId: 'kc-ch1-arch',
+        corpusId: 'Ch1-3-P466',
+      },
     ],
     formulas: [
       '发送时延 $t_{\\text{send}} = L / C$，传播时延 $t_{\\text{prop}} = d / v$',
@@ -186,10 +206,31 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
     chapterId: 'ch2',
     layerTag: '第 1 层 物理层（比特流）',
     sections: [
-      '2.1 物理层四大特性（机械、电气、功能、过程）',
-      '2.2 信道极限容量（奈氏准则与香农公式）与基带编码（曼彻斯特 / 差分曼彻斯特）',
-      '2.3 导引型与非导引型传输媒体（双绞线、同轴电缆、单/多模光纤）',
-      '2.4 信道复用技术（FDM / TDM / STDM / WDM / CDMA 正交码片）',
+      {
+        label: '2.1 物理层四大特性（机械、电气、功能、过程）',
+        cardId: 'kc-ch2-concepts-media',
+        corpusId: 'Ch1-3-P711',
+      },
+      {
+        label: '2.2 信道极限容量（奈氏准则与香农公式）与基带/带通调制（曼彻斯特 / AM·FM·PM）',
+        cardId: 'kc-ch2-coding-capacity',
+        corpusId: 'Ch1-3-P762',
+      },
+      {
+        label: '2.3 导引型与非导引型传输媒体（双绞线、同轴电缆、单/多模光纤、同步卫星）',
+        cardId: 'kc-ch2-concepts-media',
+        corpusId: 'Ch1-3-P814',
+      },
+      {
+        label: '2.4–2.5 信道复用技术（FDM / TDM / STDM / WDM / OFDM / CDMA 正交码片）与 SONET/SDH',
+        cardId: 'kc-ch2-multiplexing',
+        corpusId: 'Ch1-3-P921',
+      },
+      {
+        label: '2.6 宽带接入技术（FTTx / 无源光网络 PON · ADSL DMT · HFC 有线电视网）',
+        cardId: 'kc-ch2-access',
+        corpusId: 'Ch1-3-P971',
+      },
     ],
     formulas: [
       '奈氏准则：$C = 2W\\log_2 V$；香农公式：$C = W\\log_2(1 + S/N)$',
@@ -204,10 +245,31 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
     chapterId: 'ch3',
     layerTag: '第 2 层 数据链路层（数据帧）',
     sections: [
-      '3.1 三个基本问题（封装成帧、透明传输：字节/零比特填充、差错检测 CRC）',
-      '3.2 点对点协议 PPP（不可靠无确认、LCP/NCP、动态获 IP）',
-      '3.3 以太网 CSMA/CD（载波监听、碰撞检测、争用期 51.2μs、最短帧长 64B、指数退避）',
-      '3.4–3.5 MAC 硬件地址、以太网交换机自学习算法、冲突域/广播域与 VLAN',
+      {
+        label: '3.1 三个基本问题（封装成帧、透明传输：字节/零比特填充、差错检测 CRC）',
+        cardId: 'kc-ch3-basics',
+        corpusId: 'Ch1-3-P1096',
+      },
+      {
+        label: '3.2 点对点协议 PPP（不可靠无确认、MTU 定义、LCP/NCP、0x7E 填充）',
+        cardId: 'kc-ch3-ppp-eth',
+        corpusId: 'Ch1-3-P1231',
+      },
+      {
+        label: '3.3 以太网 CSMA/CD（载波监听、碰撞检测、争用期 51.2μs、最短帧长 64B、指数退避）',
+        cardId: 'kc-ch3-ppp-eth',
+        corpusId: 'Ch1-3-P1382',
+      },
+      {
+        label: '3.3.4–3.4 MAC 帧格式、集线器 vs 交换机自学习、STP 生成树与 VLAN 802.1Q',
+        cardId: 'kc-ch3-mac-switch',
+        corpusId: 'Ch1-3-P1461',
+      },
+      {
+        label: '3.5 高速以太网（100BASE-T、吉比特载波延伸与分组突发、10GbE 全双工）',
+        cardId: 'kc-ch3-highspeed',
+        corpusId: 'Ch1-3-P1662',
+      },
     ],
     formulas: [
       'CRC：生成多项式阶数 $n \\Rightarrow$ 数据补 $n$ 个 $0$ 做模 2 除法（异或）$\\Rightarrow$ $n$ 位余数即 FCS',
@@ -222,10 +284,31 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
     chapterId: 'ch4',
     layerTag: '第 3 层 网络层（IP 数据报 / 分组）',
     sections: [
-      '4.2 IPv4 分类、CIDR 无分类编址、VLSM 变长子网划分与最长前缀匹配（LPM）',
-      '4.2 IP 数据报首部（20B）与分片计算（MTU、8B 倍数、片偏移 ÷8、MF/DF）',
-      '4.2–4.3 IP 与 MAC 地址区别、ARP 四种典型情况（PPT 重点）与 ICMP（ping / traceroute）',
-      '4.5–4.9 路由协议（RIP / OSPF / BGP）、NAT 专用地址、VPN 与 IPv6',
+      {
+        label: '4.1 虚拟互连网络、分类 IP 与特殊地址、IP 与 MAC 区别、ARP 高速缓存四种情况',
+        cardId: 'kc-ch4-ip-mac-arp',
+        corpusId: 'Ch4_Part1-P92',
+      },
+      {
+        label: '4.1.4–4.2 CIDR/VLSM 子网划分、IP 首部(20B)与分片、路由器最长前缀匹配转发',
+        cardId: 'kc-ch4-cidr-forwarding',
+        corpusId: 'Ch4_Part1-P173',
+      },
+      {
+        label: '4.3–4.4 ICMP（PING 回送 / Traceroute TTL）与 DHCP 四报文租约（T1/T2）',
+        cardId: 'kc-ch4-icmp-dhcp',
+        corpusId: 'Ch4_Part1-P545',
+      },
+      {
+        label: '4.5–4.6 IPv6 零压缩/双栈隧道 与 路由协议（RIP 15 跳 / OSPF 区域 / BGP 路径向量）',
+        cardId: 'kc-ch4-routing-ipv6',
+        corpusId: 'Ch4_Part1-P1163',
+      },
+      {
+        label: '4.7–4.9 路由器控制/数据平面与三种交换结构、IP 多播与 RFC1918 私网/VPN/NAPT',
+        cardId: 'kc-ch4-router-nat',
+        corpusId: 'Ch4_Part1-P1542',
+      },
     ],
     formulas: [
       'CIDR `/n` 地址数 $= 2^{32-n}$，可用主机数 $= 2^{32-n}-2$（全 0 网络地址、全 1 广播地址保留）',
@@ -241,10 +324,26 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
     chapterId: 'ch5',
     layerTag: '第 4 层 运输层（TCP 报文段 / UDP 用户数据报）',
     sections: [
-      '5.1–5.3 进程复用分用、端口、面向连接（TCP）vs 无连接（UDP）与 12B 伪首部',
-      '5.4–5.6 TCP 首部、序号/确认号字节流计算、滑动窗口与 RTO 自适应重传（Karn）',
-      '5.7–5.8 流量控制（rwnd 与零窗口持续计时器）与拥塞控制（慢开始/拥塞避免/快重传/快恢复）',
-      '5.9 TCP 三次握手建立连接与四次挥手释放连接（TIME-WAIT = 2MSL）',
+      {
+        label: '5.1–5.4 进程复用分用、熟知端口、UDP(8B+12B 伪首部) vs TCP 五大特点与面向字节流',
+        cardId: 'kc-ch5-udp-tcp-basics',
+        corpusId: 'Ch5-P91',
+      },
+      {
+        label: '5.5–5.6 TCP 首部(20B)、三报文握手防旧 SYN 与四报文释放（TIME-WAIT = 2MSL / 保活）',
+        cardId: 'kc-ch5-tcp-conn',
+        corpusId: 'Ch5-P407',
+      },
+      {
+        label: '5.7 停止等待 ARQ、以字节为单位滑动窗口、RTO 自适应重传（9版口径）与 SACK/Karn',
+        cardId: 'kc-ch5-arq-rto-sack',
+        corpusId: 'Ch5-P401',
+      },
+      {
+        label: '5.8–5.9 流量控制（rwnd/Nagle/糊涂窗口）与拥塞控制（慢启动/拥塞避免/快重传/快恢复）',
+        cardId: 'kc-ch5-flow-congestion',
+        corpusId: 'Ch5-P741',
+      },
     ],
     formulas: [
       '$\\text{RTT}_S^{\\text{新}} = 0.875\\,\\text{RTT}_S^{\\text{旧}} + 0.125\\,\\text{RTT}$；$\\text{RTT}_D^{\\text{新}} = 0.75\\,\\text{RTT}_D^{\\text{旧}} + 0.25|\\text{RTT}_S^{\\text{旧}}-\\text{RTT}|$',
@@ -259,10 +358,26 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
     chapterId: 'ch6',
     layerTag: '第 5 层 应用层（应用报文）',
     sections: [
-      '6.1 DNS 域名系统（树状层次结构、UDP 53、递归查询 vs 迭代查询、高速缓存）',
-      '6.2 FTP 文件传送（控制连接 21 全程保持、数据连接 20 按需建立、主进程派生架构）',
-      '6.3 万维网 WWW 与 HTTP（TCP 80、URL、非持续/持续流水线连接、Cookie/Session、代理缓存）',
-      '6.4–6.7 电子邮件（SMTP 25 / POP3 110 / IMAP 143 / MIME）、DHCP、SNMP 与 Socket 调用',
+      {
+        label: '6.1–6.2 DNS 域名树/区/13 根服务器/递归与迭代查询、FTP 双连接(21/20)与 TFTP(UDP 69)',
+        cardId: 'kc-ch6-dns-ftp-http',
+        corpusId: '06-S6',
+      },
+      {
+        label: '6.4 万维网 URL、HTTP/1.1 持续流水线连接、Web 代理缓存、Cookie 与活动文档',
+        cardId: 'kc-ch6-www-mail',
+        corpusId: '06-S52',
+      },
+      {
+        label: '6.5 电子邮件（SMTP 25 推送、POP3 110 / IMAP 143 联机拉取、MIME 扩充与邮箱格式）',
+        cardId: 'kc-ch6-www-mail',
+        corpusId: '06-S134',
+      },
+      {
+        label: '6.6–6.9 DHCP 中继代理、SNMP(UDP 161/162)、TCP Socket 调用顺序与 P2P 比特洪流',
+        cardId: 'kc-ch6-dhcp-snmp-socket',
+        corpusId: '06-S162',
+      },
     ],
     formulas: [
       'HTTP/1.0 非持续连接每对象耗 $2\\,\\text{RTT}$（1 TCP + 1 HTTP）；HTTP/1.1 持续流水线可复用 TCP 并发请求',
@@ -279,6 +394,9 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
 const LAYER_COMPARE_ROWS = [
   {
     layer: '5. 应用层',
+    chapterId: 'ch6',
+    cardId: 'kc-ch6-dns-ftp-http',
+    corpusId: '06-S6',
     pdu: '报文（Message）',
     protocols: 'HTTP、DNS、FTP、SMTP、POP3、IMAP、DHCP、SNMP',
     device: '网关 / 应用代理',
@@ -286,6 +404,9 @@ const LAYER_COMPARE_ROWS = [
   },
   {
     layer: '4. 运输层',
+    chapterId: 'ch5',
+    cardId: 'kc-ch5-udp-tcp-basics',
+    corpusId: 'Ch5-P91',
     pdu: 'TCP 报文段 / UDP 用户数据报',
     protocols: 'TCP（可靠面向连接）、UDP（无连接高效）',
     device: '端系统内核协议栈',
@@ -293,6 +414,9 @@ const LAYER_COMPARE_ROWS = [
   },
   {
     layer: '3. 网络层',
+    chapterId: 'ch4',
+    cardId: 'kc-ch4-ip-mac-arp',
+    corpusId: 'Ch4_Part1-P92',
     pdu: 'IP 数据报 / 分组（Packet）',
     protocols: 'IPv4/IPv6、ARP、ICMP、IGMP、RIP、OSPF、BGP、NAT',
     device: '路由器、三层交换机',
@@ -300,6 +424,9 @@ const LAYER_COMPARE_ROWS = [
   },
   {
     layer: '2. 数据链路层',
+    chapterId: 'ch3',
+    cardId: 'kc-ch3-mac-switch',
+    corpusId: 'Ch1-3-P1548',
     pdu: '数据帧（Frame）',
     protocols: 'PPP、CSMA/CD（802.3）、802.11、VLAN（802.1Q）',
     device: '以太网交换机、网桥、网卡',
@@ -307,6 +434,9 @@ const LAYER_COMPARE_ROWS = [
   },
   {
     layer: '1. 物理层',
+    chapterId: 'ch2',
+    cardId: 'kc-ch2-concepts-media',
+    corpusId: 'Ch1-3-P711',
     pdu: '比特流（Bit）',
     protocols: '曼彻斯特编码、FDM/TDM/STDM/WDM/CDMA、双绞线/光纤',
     device: '中继器、集线器（Hub）',
@@ -315,16 +445,16 @@ const LAYER_COMPARE_ROWS = [
 ];
 
 const PORT_TABLE_ROWS = [
-  { proto: 'FTP（控制 / 数据）', transport: 'TCP', port: '21 / 20', role: '带外双连接文件传送' },
-  { proto: 'SSH / Telnet', transport: 'TCP', port: '22 / 23', role: '加密远程登录 / 明文远程终端' },
-  { proto: 'SMTP', transport: 'TCP', port: '25', role: '邮件推送发送（7 位 ASCII + MIME）' },
-  { proto: 'DNS', transport: 'UDP（区域传送用 TCP）', port: '53', role: '域名与 IP 地址层次解析' },
-  { proto: 'DHCP', transport: 'UDP', port: '67（服）/ 68（客）', role: '广播动态分配 IP/掩码/网关/DNS' },
-  { proto: 'TFTP', transport: 'UDP', port: '69', role: '简单文件传送（小而轻量）' },
-  { proto: 'HTTP / HTTPS', transport: 'TCP', port: '80 / 443', role: '万维网超文本传输（无状态 + Cookie）' },
-  { proto: 'POP3 / IMAP', transport: 'TCP', port: '110 / 143', role: '从邮件服务器拉取/同步邮件' },
-  { proto: 'SNMP', transport: 'UDP', port: '161 / 162', role: '网络设备管理（162 用于 Trap 告警）' },
-  { proto: 'BGP / RIP', transport: 'TCP / UDP', port: '179 / 520', role: 'AS 间路径向量 / AS 内距离向量路由' },
+  { proto: 'FTP（控制 / 数据）', transport: 'TCP', port: '21 / 20', role: '带外双连接文件传送', chapterId: 'ch6', cardId: 'kc-ch6-dns-ftp-http', corpusId: '06-S34' },
+  { proto: 'SSH / Telnet', transport: 'TCP', port: '22 / 23', role: '加密远程登录 / 明文远程终端', chapterId: 'ch5', cardId: 'kc-ch5-udp-tcp-basics', corpusId: 'Ch5-P103' },
+  { proto: 'SMTP', transport: 'TCP', port: '25', role: '邮件推送发送（7 位 ASCII + MIME）', chapterId: 'ch6', cardId: 'kc-ch6-www-mail', corpusId: '06-S134' },
+  { proto: 'DNS', transport: 'UDP（区域传送用 TCP）', port: '53', role: '域名与 IP 地址层次解析', chapterId: 'ch6', cardId: 'kc-ch6-dns-ftp-http', corpusId: '06-S6' },
+  { proto: 'DHCP', transport: 'UDP', port: '67（服）/ 68（客）', role: '广播动态分配 IP/掩码/网关/DNS', chapterId: 'ch4', cardId: 'kc-ch4-icmp-dhcp', corpusId: 'Ch4_Part1-P672' },
+  { proto: 'TFTP', transport: 'UDP', port: '69', role: '简单文件传送（小而轻量）', chapterId: 'ch6', cardId: 'kc-ch6-dns-ftp-http', corpusId: '06-S39' },
+  { proto: 'HTTP / HTTPS', transport: 'TCP', port: '80 / 443', role: '万维网超文本传输（无状态 + Cookie）', chapterId: 'ch6', cardId: 'kc-ch6-www-mail', corpusId: '06-S72' },
+  { proto: 'POP3 / IMAP', transport: 'TCP', port: '110 / 143', role: '从邮件服务器拉取/同步邮件', chapterId: 'ch6', cardId: 'kc-ch6-www-mail', corpusId: '06-S147' },
+  { proto: 'SNMP', transport: 'UDP', port: '161 / 162', role: '网络设备管理（162 用于 Trap 告警）', chapterId: 'ch6', cardId: 'kc-ch6-dhcp-snmp-socket', corpusId: '06-S207' },
+  { proto: 'BGP / RIP', transport: 'TCP / UDP', port: '179 / 520', role: 'AS 间路径向量 / AS 内距离向量路由', chapterId: 'ch4', cardId: 'kc-ch4-routing-ipv6', corpusId: 'Ch4_Part1-P1163' },
 ];
 
 const THREE_LAYER_TABLES_ROWS = [
@@ -333,24 +463,36 @@ const THREE_LAYER_TABLES_ROWS = [
     layerDevice: '网络层 · 路由器',
     mapping: '目的网络（前缀） → 下一跳 & 输出接口',
     pitfall: '网络层转发分组的核心依据（教材 4.7.1 说明讨论原理时转发表与路由表通称“路由表”）',
+    chapterId: 'ch4',
+    cardId: 'kc-ch4-cidr-forwarding',
+    corpusId: 'Ch4_Part1-P430',
   },
   {
     name: 'MAC 地址表（帧交换表）',
     layerDevice: '数据链路层 · 以太网交换机',
     mapping: '目的 MAC 地址 → 交换机输出端口',
     pitfall: '交换机通过自学习算法动态建立，仅用于局域网内按 MAC 帧转发，不是网络层选路表',
+    chapterId: 'ch3',
+    cardId: 'kc-ch3-mac-switch',
+    corpusId: 'Ch1-3-P1561',
   },
   {
     name: 'ARP 高速缓存',
     layerDevice: '网络层辅助 · 主机 / 路由器',
     mapping: '本局域网 IP 地址 → MAC 硬件地址',
     pitfall: '仅用于封装链路层帧时查目的 MAC 地址，表项有生存时间，不决定跨网路由下一跳',
+    chapterId: 'ch4',
+    cardId: 'kc-ch4-ip-mac-arp',
+    corpusId: 'Ch4_Part1-P310',
   },
   {
     name: '传输层端口 / 端口号',
     layerDevice: '运输层 · 端系统内核协议栈',
     mapping: '16 位端口号 → 本机应用层进程',
     pitfall: '实现应用进程间复用与分用（0~1023 为熟知端口），不参与路由器转发数据包',
+    chapterId: 'ch5',
+    cardId: 'kc-ch5-udp-tcp-basics',
+    corpusId: 'Ch5-P103',
   },
 ];
 
@@ -360,24 +502,36 @@ const ROUTING_AND_FORMAT_ROWS = [
     rule: 'RIP：距离向量（UDP 520）；OSPF：链路状态 Dijkstra（直接封装在 IP 数据报，协议号 89）',
     keyPoint: 'RIP 仅与相邻路由器交换整个路由表，最大跳数 15（16 不可达）；OSPF 洪泛发送相邻链路状态，收敛快、无“坏消息传得慢”',
     pitfall: '勿误选“RIP 收敛更快”“OSPF 使用 UDP/TCP 封装”或把二者当成 AS 间外部网关协议（均为 AS 内 IGP）',
+    chapterId: 'ch4',
+    cardId: 'kc-ch4-routing-ipv6',
+    corpusId: 'Ch4_Part1-P1293',
   },
   {
     topic: '合法公网主机 IP 四步排雷',
     rule: '4 段十进制、每段 0~255、非保留/非私网段、主机号非全 0 且非全 1',
     keyPoint: '排除 0.x.x.x（本网）、127.x.x.x（环回）、224~255（组播/保留）及 RFC1918 私网（10/8、172.16~31/12、192.168/16）',
     pitfall: '常见干扰项：单段 >255（如 809/309）、5 段格式、默认掩码下 .255 广播地址、或把 192.168.x.x 当公网主机 IP',
+    chapterId: 'ch4',
+    cardId: 'kc-ch4-ip-mac-arp',
+    corpusId: 'Ch4_Part1-P158',
   },
   {
     topic: 'URL 写法与非默认端口',
     rule: '<协议>://<主机>:<端口>/<路径>（例：http://www.abc.com:8080/index.html）',
     keyPoint: 'HTTP 默认 80、HTTPS 默认 443 可省；非默认端口（如 :8080）必须显式写出，分隔符须用正斜杠 /',
     pitfall: '勿省略非默认端口 :8080、勿把 // 写成 \\\\、勿漏写协议与主机间的双斜杠',
+    chapterId: 'ch6',
+    cardId: 'kc-ch6-www-mail',
+    corpusId: '06-S52',
   },
   {
     topic: '顶级域名 gTLD & 邮箱 / 网管防混',
     rule: '教育 .edu · 商业 .com · 政府 .gov · 非营利 .org · 网络服务 .net；邮箱：用户名@域名',
     keyPoint: '域名自右向左级别递增；电子邮件格式为 用户名@邮件服务器域名（如 leedy168@126.com）；远程管设备用 SNMP（UDP 161/162）',
     pitfall: '勿把用户名与域名顺序写反或漏 @；勿将 SNMP（简单网络管理协议）与 SMTP（简单邮件传送协议 TCP 25）混淆',
+    chapterId: 'ch6',
+    cardId: 'kc-ch6-www-mail',
+    corpusId: '06-S141',
   },
 ];
 
@@ -388,6 +542,9 @@ const TOPOLOGY_COMPARE_ROWS = [
     pros: '结构简单、增删节点方便、单条链路或终端故障不影响其他站点',
     cons: '中央节点存在单点故障风险（中心宕机则全网瘫痪），线缆总用量较大',
     examples: '现代交换式以太网、校园/办公接入局域网（01.pptx P31/34、教材 P65）',
+    chapterId: 'ch3',
+    cardId: 'kc-ch3-mac-switch',
+    corpusId: 'Ch1-3-P1535',
   },
   {
     shape: '总线形拓扑（Bus）',
@@ -395,6 +552,9 @@ const TOPOLOGY_COMPARE_ROWS = [
     pros: '所需电缆最少、安装扩充简便、成本低',
     cons: '干线任一点断路会导致全网瘫痪；多站共享信道易碰撞（需 CSMA/CD）',
     examples: '早期粗/细同轴电缆以太网 10BASE5 / 10BASE2（01.pptx P31–33、教材 P53）',
+    chapterId: 'ch3',
+    cardId: 'kc-ch3-ppp-eth',
+    corpusId: 'Ch1-3-P1382',
   },
   {
     shape: '环形拓扑（Ring）',
@@ -402,6 +562,9 @@ const TOPOLOGY_COMPARE_ROWS = [
     pros: '路径固定无路由开销、配合令牌传递可实现无碰撞公平发送',
     cons: '单环任一节点或链路故障将中断全网（双环可自愈）；增删节点复杂',
     examples: '令牌环网（IEEE 802.5）、FDDI 双环光纤骨干网（01.pptx P31/36、教材 P53）',
+    chapterId: 'ch1',
+    cardId: 'kc-ch1-switching',
+    corpusId: 'Ch1-3-P182',
   },
   {
     shape: '树形拓扑（Tree）',
@@ -409,6 +572,9 @@ const TOPOLOGY_COMPARE_ROWS = [
     pros: '易于按层次平滑扩展、集中管理，叶节点故障隔离在局部支路',
     cons: '越高层节点（尤其是根节点）对全网影响越大，高层链路易成瓶颈',
     examples: '大型校园网 / 企业网的核心层—汇聚层—接入层三级架构（01.pptx P38–39）',
+    chapterId: 'ch2',
+    cardId: 'kc-ch2-access',
+    corpusId: 'Ch1-3-P1022',
   },
   {
     shape: '网状拓扑（Mesh）',
@@ -416,6 +582,9 @@ const TOPOLOGY_COMPARE_ROWS = [
     pros: '可靠性与容错能力最高，单链路故障可动态绕行，多路径分担流量防拥塞',
     cons: '链路建设成本高、布线与路由协议控制最复杂',
     examples: '互联网核心骨干网 / 广域网路由器互联（01.pptx P31/40、教材 P14）',
+    chapterId: 'ch1',
+    cardId: 'kc-ch1-switching',
+    corpusId: 'Ch1-3-P182',
   },
   {
     shape: '混合型拓扑（Hybrid）',
@@ -423,6 +592,9 @@ const TOPOLOGY_COMPARE_ROWS = [
     pros: '兼顾核心骨干的高可靠性与边缘接入的低成本和易扩展性',
     cons: '网络规划、异构设备互联与跨网段排错复杂度高于单一拓扑',
     examples: '现代大型企业网 / 城域网（骨干网状 + 汇聚树形 + 接入星形）',
+    chapterId: 'ch1',
+    cardId: 'kc-ch1-internet',
+    corpusId: 'Ch1-3-P25',
   },
 ];
 
@@ -430,19 +602,23 @@ interface KnowledgeFrameworkProps {
   chapters: Chapter[];
   cards: KnowledgeCard[];
   problems: Problem[];
+  userState: UserAnnotationState;
   manifest: MaterialsManifest | null;
-  manifestLoading: boolean;
-  manifestError: string | null;
-  onRetryManifest: () => void;
   onJumpToChapterCards: (chapterId: string) => void;
+  onJumpToHighlightGuide: (opts: {
+    chapterId: string;
+    cardId?: string;
+    corpusId?: string;
+    mode?: 'cards' | 'book';
+  }) => void;
   onJumpToChapterProblems: (chapterId: string) => void;
   onJumpToProblem?: (problemId: string) => void;
   onJumpToChapterQuiz: (chapterId: string) => void;
   onJumpToExtraBank: (paperId: number) => void;
   onJumpToReaderDoc: (docFile: string, isPpt: boolean) => void;
   onJumpToNotesSearch: () => void;
+  onJumpToMaterialsArchive: () => void;
   onOpenContext: (corpusId: string, highlight?: string) => void;
-  onOpenPptRef: (docFile: string, slideNum: number, highlight?: string) => void;
   onOpenPdf: (target: PdfOpenTarget) => void;
 }
 
@@ -450,25 +626,22 @@ export function KnowledgeFramework({
   chapters,
   cards,
   problems,
+  userState,
   manifest,
-  manifestLoading,
-  manifestError,
-  onRetryManifest,
   onJumpToChapterCards,
+  onJumpToHighlightGuide,
   onJumpToChapterProblems,
   onJumpToProblem,
   onJumpToChapterQuiz,
   onJumpToExtraBank,
   onJumpToReaderDoc,
   onJumpToNotesSearch,
+  onJumpToMaterialsArchive,
   onOpenContext,
-  onOpenPptRef,
   onOpenPdf,
 }: KnowledgeFrameworkProps) {
   const [activeMapId, setActiveMapId] = useState<string>('overview');
   const [zoomPct, setZoomPct] = useState<number>(100);
-  const [materialCategory, setMaterialCategory] = useState<string>('all');
-  const [materialSearch, setMaterialSearch] = useState<string>('');
   const [openMoreMenuId, setOpenMoreMenuId] = useState<string | null>(null);
 
   const baseUrl = import.meta.env.BASE_URL;
@@ -487,43 +660,40 @@ export function KnowledgeFramework({
     return m;
   }, [manifest]);
 
-  const categories = useMemo(() => {
-    if (!manifest) return [];
-    const seen = new Set<string>();
-    const list: string[] = [];
-    for (const f of manifest.files) {
-      if (!seen.has(f.category)) {
-        seen.add(f.category);
-        list.push(f.category);
-      }
-    }
-    return list;
-  }, [manifest]);
+  const cardById = useMemo(() => {
+    const m: Record<string, KnowledgeCard> = {};
+    for (const c of cards) m[c.id] = c;
+    return m;
+  }, [cards]);
 
-  const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    if (!manifest) return counts;
-    for (const f of manifest.files) {
-      counts[f.category] = (counts[f.category] ?? 0) + 1;
+  const cardProgress = useMemo(() => {
+    const m: Record<string, { done: number; total: number }> = {};
+    for (const c of cards) {
+      const done = c.anchors.filter((_, idx) => Boolean(userState.checkedIds[`${c.id}-a-${idx}`])).length;
+      m[c.id] = { done, total: c.anchors.length };
     }
-    return counts;
-  }, [manifest]);
+    return m;
+  }, [cards, userState.checkedIds]);
 
-  const filteredFiles = useMemo(() => {
-    if (!manifest) return [];
-    const byCat =
-      materialCategory === 'all'
-        ? manifest.files
-        : manifest.files.filter((f) => f.category === materialCategory);
-    const q = materialSearch.trim().toLowerCase();
-    if (!q) return byCat;
-    return byCat.filter(
-      (f) =>
-        f.title.toLowerCase().includes(q) ||
-        f.fileName.toLowerCase().includes(q) ||
-        f.note.toLowerCase().includes(q),
-    );
-  }, [manifest, materialCategory, materialSearch]);
+  const chapterProgress = useMemo(() => {
+    const m: Record<string, { done: number; total: number }> = {};
+    for (const ch of chapters) {
+      const chCards = cards.filter((c) => c.chapterId === ch.id);
+      const total = chCards.reduce((s, c) => s + c.anchors.length, 0);
+      const done = chCards.reduce((s, c) => s + (cardProgress[c.id]?.done ?? 0), 0);
+      m[ch.id] = { done, total };
+    }
+    return m;
+  }, [chapters, cards, cardProgress]);
+
+  const totalBookAnchors = useMemo(
+    () => cards.reduce((s, c) => s + c.anchors.length, 0),
+    [cards],
+  );
+  const totalBookDone = useMemo(
+    () => Object.values(cardProgress).reduce((s, p) => s + p.done, 0),
+    [cardProgress],
+  );
 
   const chapterMap = useMemo(() => {
     const m: Record<string, Chapter> = {};
@@ -736,6 +906,108 @@ export function KnowledgeFramework({
               />
             </div>
           </div>
+
+          {/* Clickable Framework Nodes -> Direct Golden-Orange Guided Textbook Walkthrough */}
+          <div className="fw-node-strip" aria-label="本图可点击节点直达书上金橙高亮批注">
+            <div className="fw-node-strip__head">
+              <span className="fw-node-strip__title">
+                <Highlighter size={14} aria-hidden="true" />
+                <span>
+                  {activeMap.chapterId === 'all'
+                    ? '点选任意章框，直接进入「全书逐页带过」过完书上金橙色高亮批注'
+                    : '点选本图任意知识模块框，直达书上对应金橙色高亮段落并顺着带过全章'}
+                </span>
+              </span>
+              <button
+                type="button"
+                className="btn btn--gold btn--xs"
+                onClick={() =>
+                  onJumpToHighlightGuide({
+                    chapterId: activeMap.chapterId,
+                    mode: 'book',
+                  })
+                }
+              >
+                <Highlighter size={12} aria-hidden="true" />
+                <span>
+                  {activeMap.chapterId === 'all'
+                    ? `一键带过全书 249 处高亮 (${totalBookDone}/${totalBookAnchors})`
+                    : `从头带过本章全部高亮 (${chapterProgress[activeMap.chapterId]?.done ?? 0}/${chapterProgress[activeMap.chapterId]?.total ?? 0})`}
+                </span>
+              </button>
+            </div>
+
+            <div className="fw-node-box-grid">
+              {activeMap.chapterId === 'all'
+                ? chapters.map((ch) => {
+                    const prog = chapterProgress[ch.id] ?? { done: 0, total: 0 };
+                    const pct = prog.total > 0 ? Math.round((prog.done / prog.total) * 100) : 0;
+                    return (
+                      <button
+                        key={ch.id}
+                        type="button"
+                        className="fw-node-box"
+                        onClick={() =>
+                          onJumpToHighlightGuide({
+                            chapterId: ch.id,
+                            mode: 'book',
+                          })
+                        }
+                      >
+                        <span className="fw-node-box__top">
+                          <strong>
+                            {ch.title.startsWith('第') ? ch.title : `第 ${ch.num} 章 ${ch.title}`}
+                          </strong>
+                          <span className="fw-node-box__arrow" aria-hidden="true">
+                            直达勾书 <ArrowRight size={12} />
+                          </span>
+                        </span>
+                        <span className="fw-node-box__meta num">
+                          已勾 {prog.done} / {prog.total} 处金橙高亮（{pct}%）
+                        </span>
+                        <span className="rail-item__bar" aria-hidden="true">
+                          <span className="rail-item__bar-fill" style={{ width: `${pct}%` }} />
+                        </span>
+                      </button>
+                    );
+                  })
+                : cards
+                    .filter((c) => c.chapterId === activeMap.chapterId)
+                    .map((card) => {
+                      const prog = cardProgress[card.id] ?? { done: 0, total: card.anchors.length };
+                      const pct = prog.total > 0 ? Math.round((prog.done / prog.total) * 100) : 0;
+                      const firstCid = card.anchors[0]?.corpusId;
+                      return (
+                        <button
+                          key={card.id}
+                          type="button"
+                          className="fw-node-box"
+                          onClick={() =>
+                            onJumpToHighlightGuide({
+                              chapterId: card.chapterId,
+                              cardId: card.id,
+                              corpusId: firstCid,
+                              mode: 'book',
+                            })
+                          }
+                        >
+                          <span className="fw-node-box__top">
+                            <strong>{card.title}</strong>
+                            <span className="fw-node-box__arrow" aria-hidden="true">
+                              带过高亮 <ArrowRight size={12} />
+                            </span>
+                          </span>
+                          <span className="fw-node-box__meta num">
+                            {card.syllabusTag} · 已勾 {prog.done}/{prog.total} 处
+                          </span>
+                          <span className="rail-item__bar" aria-hidden="true">
+                            <span className="rail-item__bar-fill" style={{ width: `${pct}%` }} />
+                          </span>
+                        </button>
+                      );
+                    })}
+            </div>
+          </div>
         </div>
 
         {/* High-Res Handwritten Mind-Map Atlases (64 pages) + Study Notes & Handout Direct Launch Strip */}
@@ -810,6 +1082,10 @@ export function KnowledgeFramework({
             <Search size={13} aria-hidden="true" />
             全文搜笔记与讲义
           </button>
+          <button type="button" className="btn btn--secondary btn--sm" onClick={onJumpToMaterialsArchive}>
+            <FolderOpen size={13} aria-hidden="true" />
+            47 份原始资料库（已迁至资料定位）
+          </button>
         </div>
       </section>
 
@@ -833,33 +1109,72 @@ export function KnowledgeFramework({
             { id: 'ch4', layer: '网络层', chapter: '第 4 章', summary: 'IPv4 划分子网与 CIDR / ARP / RIP / OSPF / BGP' },
             { id: 'ch3', layer: '数据链路层', chapter: '第 3 章', summary: 'CRC 检错 / CSMA/CD / 透明传输 / 交换机自学习' },
             { id: 'ch2', layer: '物理层', chapter: '第 2 章', summary: '奈氏准则 / 香农公式 / 编码与复用' },
-          ].map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="layer-stack__row"
-              onClick={() => {
-                document.getElementById(`fw-chapter-${item.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }}
-            >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
-                <span className={`layer-badge layer-badge--${item.id}`}>{item.layer}</span>
-                <strong>{item.chapter}</strong>
-              </span>
-              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-muted)' }}>{item.summary}</span>
-            </button>
-          ))}
+          ].map((item) => {
+            const prog = chapterProgress[item.id] ?? { done: 0, total: 0 };
+            return (
+              <div key={item.id} className="layer-stack__row-wrap">
+                <button
+                  type="button"
+                  className="layer-stack__row"
+                  onClick={() => {
+                    document.getElementById(`fw-chapter-${item.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                >
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
+                    <span className={`layer-badge layer-badge--${item.id}`}>{item.layer}</span>
+                    <strong>{item.chapter}</strong>
+                  </span>
+                  <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-muted)' }}>{item.summary}</span>
+                </button>
+                <button
+                  type="button"
+                  className="fw-table-link"
+                  title={`进入${item.chapter}全书金橙色高亮批注带过`}
+                  onClick={() =>
+                    onJumpToHighlightGuide({
+                      chapterId: item.id,
+                      mode: 'book',
+                    })
+                  }
+                >
+                  <Highlighter size={12} aria-hidden="true" />
+                  <span className="num">
+                    带过高亮 {prog.done}/{prog.total}
+                  </span>
+                  <ArrowRight size={12} aria-hidden="true" />
+                </button>
+              </div>
+            );
+          })}
           <div className="layer-stack__caption">
-            <span>第 1 章 体系结构总纲（性能指标与五层模型基础）</span>
-            <button
-              type="button"
-              className="btn btn--tertiary btn--sm"
-              onClick={() => {
-                document.getElementById('fw-chapter-ch1')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }}
-            >
-              跳到第 1 章
-            </button>
+            <span>第 1 章 体系结构总纲（性能指标、三种交换与 6 种拓扑基础）</span>
+            <div style={{ display: 'inline-flex', flexWrap: 'wrap', gap: 'var(--space-xs)' }}>
+              <button
+                type="button"
+                className="btn btn--tertiary btn--sm"
+                onClick={() => {
+                  document.getElementById('fw-chapter-ch1')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+              >
+                跳到第 1 章框
+              </button>
+              <button
+                type="button"
+                className="fw-table-link"
+                onClick={() =>
+                  onJumpToHighlightGuide({
+                    chapterId: 'ch1',
+                    mode: 'book',
+                  })
+                }
+              >
+                <Highlighter size={12} aria-hidden="true" />
+                <span className="num">
+                  带过第 1 章高亮 {chapterProgress.ch1?.done ?? 0}/{chapterProgress.ch1?.total ?? 0}
+                </span>
+                <ArrowRight size={12} aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -897,11 +1212,40 @@ export function KnowledgeFramework({
 
                 <div className="fw-chapter-grid">
                   <div className="fw-col">
-                    <div className="fw-col__label">教材与 PPT 章节主线</div>
-                    <ul className="fw-bullets">
-                      {bp.sections.map((sec, idx) => (
-                        <li key={idx}>{sec}</li>
-                      ))}
+                    <div className="fw-col__label">
+                      教材与 PPT 章节主线（点任意一条直达书上金橙色高亮批注带过）
+                    </div>
+                    <ul className="fw-bullets fw-bullets--linked">
+                      {bp.sections.map((sec, idx) => {
+                        const cProg = cardProgress[sec.cardId];
+                        const cardObj = cardById[sec.cardId];
+                        return (
+                          <li key={idx}>
+                            <button
+                              type="button"
+                              className="fw-bullet-link"
+                              title={`点击直达「${cardObj?.title ?? sec.label}」对应的教材金橙色高亮段落`}
+                              onClick={() =>
+                                onJumpToHighlightGuide({
+                                  chapterId: bp.chapterId,
+                                  cardId: sec.cardId,
+                                  corpusId: sec.corpusId,
+                                  mode: 'book',
+                                })
+                              }
+                            >
+                              <Highlighter size={13} className="fw-bullet-link__icon" aria-hidden="true" />
+                              <span className="fw-bullet-link__text">{sec.label}</span>
+                              {cProg && (
+                                <span className="fw-bullet-link__badge num">
+                                  {cProg.done}/{cProg.total} 处
+                                  <ArrowRight size={11} aria-hidden="true" />
+                                </span>
+                              )}
+                            </button>
+                          </li>
+                        );
+                      })}
                     </ul>
                   </div>
 
@@ -927,6 +1271,22 @@ export function KnowledgeFramework({
                 <div className="fw-chapter-actions">
                   <button
                     type="button"
+                    className="btn btn--gold btn--sm"
+                    onClick={() =>
+                      onJumpToHighlightGuide({
+                        chapterId: bp.chapterId,
+                        mode: 'book',
+                      })
+                    }
+                  >
+                    <Highlighter size={13} aria-hidden="true" />
+                    <span>
+                      带过本章金橙高亮 ({chapterProgress[bp.chapterId]?.done ?? 0}/
+                      {chapterProgress[bp.chapterId]?.total ?? 0})
+                    </span>
+                  </button>
+                  <button
+                    type="button"
                     className="btn btn--primary btn--sm"
                     onClick={() => onJumpToChapterQuiz(bp.chapterId)}
                   >
@@ -939,7 +1299,7 @@ export function KnowledgeFramework({
                     onClick={() => onJumpToChapterCards(bp.chapterId)}
                   >
                     <BookOpen size={13} aria-hidden="true" />
-                    精读考纲卡 ({chCards.length})
+                    按节精读 ({chCards.length})
                   </button>
                   <button
                     type="button"
@@ -1109,6 +1469,7 @@ export function KnowledgeFramework({
                 <th>核心协议</th>
                 <th>典型互连设备</th>
                 <th>冲突域 / 广播域与核心职责</th>
+                <th>书上高亮</th>
               </tr>
             </thead>
             <tbody>
@@ -1123,6 +1484,23 @@ export function KnowledgeFramework({
                     <td>{row.protocols}</td>
                     <td>{row.device}</td>
                     <td>{row.domain}</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="fw-table-link"
+                        onClick={() =>
+                          onJumpToHighlightGuide({
+                            chapterId: row.chapterId,
+                            cardId: row.cardId,
+                            corpusId: row.corpusId,
+                            mode: 'book',
+                          })
+                        }
+                      >
+                        <span>高亮</span>
+                        <ArrowRight size={11} aria-hidden="true" />
+                      </button>
+                    </td>
                   </tr>
                 );
               })}
@@ -1138,6 +1516,7 @@ export function KnowledgeFramework({
                 <th>底层运输协议</th>
                 <th>熟知端口号</th>
                 <th>考场核心辨析要点</th>
+                <th>书上高亮</th>
               </tr>
             </thead>
             <tbody>
@@ -1151,6 +1530,23 @@ export function KnowledgeFramework({
                     <span className="port-pill">{row.port}</span>
                   </td>
                   <td>{row.role}</td>
+                  <td>
+                    <button
+                      type="button"
+                      className="fw-table-link"
+                      onClick={() =>
+                        onJumpToHighlightGuide({
+                          chapterId: row.chapterId,
+                          cardId: row.cardId,
+                          corpusId: row.corpusId,
+                          mode: 'book',
+                        })
+                      }
+                    >
+                      <span>高亮</span>
+                      <ArrowRight size={11} aria-hidden="true" />
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -1165,6 +1561,7 @@ export function KnowledgeFramework({
                 <th>所在层次与设备</th>
                 <th>核心映射关系</th>
                 <th>考场防混排雷</th>
+                <th>书上高亮</th>
               </tr>
             </thead>
             <tbody>
@@ -1176,6 +1573,23 @@ export function KnowledgeFramework({
                   <td>{row.layerDevice}</td>
                   <td>{row.mapping}</td>
                   <td>{row.pitfall}</td>
+                  <td>
+                    <button
+                      type="button"
+                      className="fw-table-link"
+                      onClick={() =>
+                        onJumpToHighlightGuide({
+                          chapterId: row.chapterId,
+                          cardId: row.cardId,
+                          corpusId: row.corpusId,
+                          mode: 'book',
+                        })
+                      }
+                    >
+                      <span>高亮</span>
+                      <ArrowRight size={11} aria-hidden="true" />
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -1190,6 +1604,7 @@ export function KnowledgeFramework({
                 <th>正确口径 / 规范格式</th>
                 <th>核心特征与原理依据</th>
                 <th>高频陷阱排雷</th>
+                <th>书上高亮</th>
               </tr>
             </thead>
             <tbody>
@@ -1201,6 +1616,23 @@ export function KnowledgeFramework({
                   <td>{row.rule}</td>
                   <td>{row.keyPoint}</td>
                   <td>{row.pitfall}</td>
+                  <td>
+                    <button
+                      type="button"
+                      className="fw-table-link"
+                      onClick={() =>
+                        onJumpToHighlightGuide({
+                          chapterId: row.chapterId,
+                          cardId: row.cardId,
+                          corpusId: row.corpusId,
+                          mode: 'book',
+                        })
+                      }
+                    >
+                      <span>高亮</span>
+                      <ArrowRight size={11} aria-hidden="true" />
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -1216,6 +1648,7 @@ export function KnowledgeFramework({
                 <th>核心优点</th>
                 <th>主要缺点 / 风险</th>
                 <th>典型实例与课件定位</th>
+                <th>书上高亮</th>
               </tr>
             </thead>
             <tbody>
@@ -1228,210 +1661,28 @@ export function KnowledgeFramework({
                   <td>{row.pros}</td>
                   <td>{row.cons}</td>
                   <td>{row.examples}</td>
+                  <td>
+                    <button
+                      type="button"
+                      className="fw-table-link"
+                      onClick={() =>
+                        onJumpToHighlightGuide({
+                          chapterId: row.chapterId,
+                          cardId: row.cardId,
+                          corpusId: row.corpusId,
+                          mode: 'book',
+                        })
+                      }
+                    >
+                      <span>高亮</span>
+                      <ArrowRight size={11} aria-hidden="true" />
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </section>
-
-      {/* 4. Uploaded Local Course Materials Archive */}
-      <section className="fw-section" aria-labelledby="materials-archive-heading">
-        <div className="fw-section__head">
-          <div>
-            <h2 id="materials-archive-heading" className="fw-section__title">
-              四、课程本地原始资料库
-            </h2>
-            <p className="fw-section__sub">
-              共 {manifest ? manifest.totalFiles : 47} 份课程原件（教材 Word、全套 23 份 PPT、手写图谱、笔记讲义与题库），支持站内预览、全文检索或下载。
-            </p>
-          </div>
-        </div>
-
-        {manifestLoading && (
-          <div className="skeleton-stack" aria-busy="true">
-            <div className="skeleton-line" style={{ width: '60%' }} />
-            <div className="skeleton-line" style={{ width: '85%' }} />
-          </div>
-        )}
-
-        {!manifestLoading && manifestError && (
-          <div className="state-panel state-panel--error" role="alert">
-            <p>资料清单加载失败（{manifestError}）。</p>
-            <button type="button" className="btn btn--primary btn--sm" onClick={onRetryManifest}>
-              重试加载
-            </button>
-          </div>
-        )}
-
-        {!manifestLoading && !manifestError && manifest && (
-          <>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-sm)', marginBottom: 'var(--space-sm)' }}>
-              <div className="chip-scroll-row" role="group" aria-label="按资料分类筛选" style={{ flex: '1 1 420px' }}>
-                <button
-                  type="button"
-                  className="chapter-chip"
-                  aria-pressed={materialCategory === 'all'}
-                  onClick={() => setMaterialCategory('all')}
-                >
-                  全部原件 ({manifest.totalFiles})
-                </button>
-                {categories.map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    className="chapter-chip"
-                    aria-pressed={materialCategory === cat}
-                    onClick={() => setMaterialCategory(cat)}
-                  >
-                    {cat} ({categoryCounts[cat] ?? 0})
-                  </button>
-                ))}
-              </div>
-              <input
-                type="search"
-                className="search-input"
-                placeholder="筛选文件名或说明..."
-                value={materialSearch}
-                onChange={(e) => setMaterialSearch(e.target.value)}
-                aria-label="筛选本地资料"
-                style={{ width: 'min(260px, 100%)', minHeight: '36px' }}
-              />
-            </div>
-
-            <div className="materials-grid">
-              {filteredFiles.map((f) => {
-                const href = `${baseUrl}${f.urlPath}`;
-                const isPdfFile = f.ext === 'pdf';
-                const isPptDeck = f.ext === 'pptx' || f.ext === 'ppt';
-                const canPreview = isPdfFile || f.ext === 'md';
-                const isPptOrSyl = isPptDeck || f.fileName === '复习大纲.doc';
-                const isWordBook = f.category.includes('教材 Word');
-                const extraBankPaper = BANK_ID_TO_PAPER[f.id];
-                const noteDocKey =
-                  f.id === 'notes-kaoyan-92p' || f.id === 'notes-handout-20p' ? f.id : undefined;
-                const ftClass = isPdfFile
-                  ? 'file-type-badge--pdf'
-                  : isPptDeck
-                    ? 'file-type-badge--ppt'
-                    : f.ext === 'doc' || f.ext === 'docx'
-                      ? 'file-type-badge--docx'
-                      : 'file-type-badge--img';
-
-                return (
-                  <article key={f.id} className="material-card">
-                    <div className="material-card__head">
-                      <span className={`file-type-badge ${ftClass}`}>{f.ext.toUpperCase()}</span>
-                      <div className="material-card__meta">
-                        <h3 className="material-card__title">{f.title}</h3>
-                        <div className="material-card__sub">
-                          <code className="inline-code" title={f.fileName}>
-                            {f.fileName}
-                          </code>
-                          <span className="num">{f.sizeLabel}</span>
-                          {f.indexed ? (
-                            <span title="已入库定位" style={{ color: 'var(--color-success)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                              <Check size={14} aria-hidden="true" />
-                              <span>已索引</span>
-                            </span>
-                          ) : (
-                            <span className="tag">扫描原件</span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {f.note && <p className="material-card__note">{f.note}</p>}
-
-                    <div className="material-card__actions">
-                      <a className="btn btn--secondary btn--sm" href={href} download={f.fileName}>
-                        <Download size={13} aria-hidden="true" />
-                        下载
-                      </a>
-                      {isPptDeck && (
-                        <button
-                          type="button"
-                          className="btn btn--accent-outline btn--sm"
-                          onClick={() => onOpenPptRef(f.fileName, 1)}
-                        >
-                          <Presentation size={13} aria-hidden="true" />
-                          幻灯片
-                        </button>
-                      )}
-                      {isPdfFile && (
-                        <button
-                          type="button"
-                          className="btn btn--accent-outline btn--sm"
-                          onClick={() =>
-                            onOpenPdf({
-                              kind: 'pdf',
-                              pdfUrl: f.urlPath,
-                              title: f.title,
-                              subtitle: f.fileName,
-                              pageNum: 1,
-                              downloadUrl: f.urlPath,
-                              downloadName: f.fileName,
-                              docKey: noteDocKey,
-                            })
-                          }
-                        >
-                          <FileText size={13} aria-hidden="true" />
-                          预览
-                        </button>
-                      )}
-                      {extraBankPaper !== undefined && (
-                        <button
-                          type="button"
-                          className="btn btn--accent-outline btn--sm"
-                          onClick={() => onJumpToExtraBank(extraBankPaper)}
-                        >
-                          <Layers size={13} aria-hidden="true" />
-                          刷题
-                        </button>
-                      )}
-                      {canPreview && (
-                        <a className="btn btn--quiet btn--sm" href={href} target="_blank" rel="noreferrer">
-                          <ExternalLink size={13} aria-hidden="true" />
-                          新窗口
-                        </a>
-                      )}
-                      {isPptOrSyl && (
-                        <button
-                          type="button"
-                          className="btn btn--quiet btn--sm"
-                          onClick={() => onJumpToReaderDoc(f.fileName, true)}
-                        >
-                          <ArrowUpRight size={13} aria-hidden="true" />
-                          搜正文
-                        </button>
-                      )}
-                      {isWordBook && f.id !== 'tb-full' && (
-                        <button
-                          type="button"
-                          className="btn btn--quiet btn--sm"
-                          onClick={() => onJumpToReaderDoc(f.fileName, false)}
-                        >
-                          <ArrowUpRight size={13} aria-hidden="true" />
-                          搜原文
-                        </button>
-                      )}
-                      {noteDocKey && (
-                        <button
-                          type="button"
-                          className="btn btn--quiet btn--sm"
-                          onClick={onJumpToNotesSearch}
-                        >
-                          <ArrowUpRight size={13} aria-hidden="true" />
-                          搜笔记
-                        </button>
-                      )}
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </>
-        )}
       </section>
     </section>
   );

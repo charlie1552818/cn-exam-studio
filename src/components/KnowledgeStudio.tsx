@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,6 +16,7 @@ import {
 import type {
   CardAnchor,
   Chapter,
+  GuideJumpTarget,
   KnowledgeCard,
   Problem,
   UserAnnotationState,
@@ -30,6 +31,7 @@ interface Props {
   problems: Problem[];
   selectedChapter: string;
   selectedCardId: string;
+  guideJumpTarget?: GuideJumpTarget | null;
   userState: UserAnnotationState;
   onSelectChapter: (chId: string) => void;
   onSelectCard: (cardId: string) => void;
@@ -77,6 +79,7 @@ export function KnowledgeStudio({
   problems,
   selectedChapter,
   selectedCardId,
+  guideJumpTarget,
   userState,
   onSelectChapter,
   onSelectCard,
@@ -347,12 +350,105 @@ export function KnowledgeStudio({
         if (el) {
           el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
-      }, 60);
+      }, 90);
     });
     window.setTimeout(() => {
       setFlashKey((cur) => (cur === noteKey ? null : cur));
-    }, 2200);
+    }, 2400);
   }, []);
+
+  // Respond to precision hyperlinks from KnowledgeFramework (mind-map boxes, chapter bullets, cheatsheet rows)
+  useEffect(() => {
+    if (!guideJumpTarget) return;
+    const nextMode: StudyMode = guideJumpTarget.mode ?? 'book';
+    setStudyMode(nextMode);
+    setStatusFilter('all');
+    setFilterText('');
+
+    const targetList = scopedOrderedAnchors;
+    if (targetList.length === 0) return;
+
+    let targetIdx = -1;
+    if (guideJumpTarget.corpusId) {
+      targetIdx = targetList.findIndex(
+        (e) =>
+          e.anchor.corpusId === guideJumpTarget.corpusId &&
+          (!guideJumpTarget.cardId || e.card.id === guideJumpTarget.cardId),
+      );
+      if (targetIdx === -1) {
+        targetIdx = targetList.findIndex((e) => e.anchor.corpusId === guideJumpTarget.corpusId);
+      }
+    }
+    if (targetIdx === -1 && guideJumpTarget.cardId) {
+      targetIdx = targetList.findIndex((e) => e.card.id === guideJumpTarget.cardId);
+    }
+    if (targetIdx === -1) {
+      // Default to first unchecked passage in scope (or very first passage)
+      targetIdx = targetList.findIndex((e) => !userState.checkedIds[e.noteKey]);
+      if (targetIdx === -1) targetIdx = 0;
+    }
+
+    const hit = targetList[targetIdx];
+    if (!hit) return;
+
+    if (nextMode === 'book' && targetIdx >= bookVisibleLimit) {
+      setBookVisibleLimit(targetIdx + 30);
+    } else if (nextMode === 'cards' && hit.card.id !== selectedCardId) {
+      onSelectCard(hit.card.id);
+    }
+
+    if (guideJumpTarget.corpusId || guideJumpTarget.cardId) {
+      triggerScrollFlash(hit.noteKey);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setFlashKey(hit.noteKey);
+      window.setTimeout(() => {
+        setFlashKey((cur) => (cur === hit.noteKey ? null : cur));
+      }, 2200);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [guideJumpTarget?.nonce]);
+
+  const handleCheckAndAdvance = useCallback(
+    (entry: OrderedAnchorEntry) => {
+      if (!userState.checkedIds[entry.noteKey]) {
+        onToggleChecked(entry.noteKey);
+      }
+      const curIdx = scopedOrderedAnchors.findIndex((e) => e.noteKey === entry.noteKey);
+      const nextEntry =
+        curIdx >= 0 && curIdx + 1 < scopedOrderedAnchors.length
+          ? scopedOrderedAnchors[curIdx + 1]
+          : null;
+      if (!nextEntry) {
+        onCopied?.('本范围最后一处高亮已勾完！');
+        return;
+      }
+      if (studyMode === 'cards') {
+        if (nextEntry.card.id !== activeCard?.id) {
+          onSelectCard(nextEntry.card.id);
+        }
+        triggerScrollFlash(nextEntry.noteKey);
+      } else {
+        const idxInFiltered = filteredBookEntries.findIndex((e) => e.noteKey === nextEntry.noteKey);
+        if (idxInFiltered >= bookVisibleLimit) {
+          setBookVisibleLimit(idxInFiltered + 25);
+        }
+        triggerScrollFlash(nextEntry.noteKey);
+      }
+    },
+    [
+      userState.checkedIds,
+      onToggleChecked,
+      scopedOrderedAnchors,
+      onCopied,
+      studyMode,
+      activeCard?.id,
+      onSelectCard,
+      triggerScrollFlash,
+      filteredBookEntries,
+      bookVisibleLimit,
+    ],
+  );
 
   const handleJumpNextUnchecked = useCallback(() => {
     const nextItem = scopedOrderedAnchors.find((e) => !userState.checkedIds[e.noteKey]);
@@ -493,7 +589,18 @@ export function KnowledgeStudio({
             value={customNote}
             onChange={(e) => onUpdateCustomNote(noteKey, e.target.value)}
           />
-          <div className="autosave-hint">输入即自动保存到本机</div>
+          <div className="margin-foot-row">
+            <span className="autosave-hint">输入即自动保存到本机</span>
+            <button
+              type="button"
+              className="fw-table-link"
+              title="标记本段已勾并平滑滚动到书本下一处金橙高亮"
+              onClick={() => handleCheckAndAdvance(entry)}
+            >
+              <span>{isChecked ? '看下一处高亮' : '勾完跳下一处'}</span>
+              <ArrowRight size={11} aria-hidden="true" />
+            </button>
+          </div>
         </aside>
       </article>
     );

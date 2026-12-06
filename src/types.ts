@@ -46,6 +46,14 @@ export interface CuratedCorpusHighlight {
   importance?: 'core' | 'high' | 'trap';
 }
 
+export interface GuideJumpTarget {
+  chapterId: string;
+  cardId?: string;
+  corpusId?: string;
+  mode?: 'cards' | 'book';
+  nonce: number;
+}
+
 export interface KnowledgeCard {
   id: string;
   chapterId: string;

@@ -15,6 +15,7 @@ import type {
   CorpusRecord,
   CuratedCorpusHighlight,
   ExtraBanksDataset,
+  GuideJumpTarget,
   MaterialsManifest,
   MockAttemptRecord,
   MockExamDataset,
@@ -151,12 +152,14 @@ export default function App() {
   // Cross-view deep links
   const [readerSeedQuery, setReaderSeedQuery] = useState<string>('');
   const [readerSeedSubTab, setReaderSeedSubTab] = useState<
-    'search' | 'ppt' | 'notesPdf' | 'notes' | undefined
+    'search' | 'ppt' | 'notesPdf' | 'archive' | 'notes' | undefined
   >(undefined);
   const [readerSeedDoc, setReaderSeedDoc] = useState<string | undefined>(undefined);
+  const [readerJumpNonce, setReaderJumpNonce] = useState<number>(0);
   const [mockSeedChapter, setMockSeedChapter] = useState<string | undefined>(undefined);
   const [mockSeedPaperId, setMockSeedPaperId] = useState<number | undefined>(undefined);
   const [mockJumpNonce, setMockJumpNonce] = useState<number>(0);
+  const [guideJumpTarget, setGuideJumpTarget] = useState<GuideJumpTarget | null>(null);
 
   // Lazy-loaded datasets
   const [corpus, setCorpus] = useState<CorpusRecord[] | null>(null);
@@ -410,7 +413,12 @@ export default function App() {
   }, [activeView, extraDataset, extraLoading, extraError, fetchExtraBanks]);
 
   useEffect(() => {
-    if (activeView === 'framework' && !manifest && !manifestLoading && !manifestError) {
+    if (
+      (activeView === 'framework' || activeView === 'reader') &&
+      !manifest &&
+      !manifestLoading &&
+      !manifestError
+    ) {
       void fetchManifest();
     }
   }, [activeView, manifest, manifestLoading, manifestError, fetchManifest]);
@@ -889,9 +897,48 @@ export default function App() {
     setReaderSeedQuery('');
     setReaderSeedDoc(undefined);
     setReaderSeedSubTab('notesPdf');
+    setReaderJumpNonce((n) => n + 1);
     setActiveView('reader');
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
+
+  const handleJumpToMaterialsArchive = useCallback(() => {
+    setReaderSeedQuery('');
+    setReaderSeedDoc(undefined);
+    setReaderSeedSubTab('archive');
+    setReaderJumpNonce((n) => n + 1);
+    setActiveView('reader');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleJumpToHighlightGuide = useCallback(
+    (opts: {
+      chapterId: string;
+      cardId?: string;
+      corpusId?: string;
+      mode?: 'cards' | 'book';
+    }) => {
+      setSelectedChapter(opts.chapterId);
+      if (opts.cardId) {
+        setSelectedCardId(opts.cardId);
+      } else if (opts.chapterId !== 'all') {
+        const first = studyData.knowledgeCards.find((c) => c.chapterId === opts.chapterId);
+        if (first) setSelectedCardId(first.id);
+      }
+      setGuideJumpTarget({
+        chapterId: opts.chapterId,
+        cardId: opts.cardId,
+        corpusId: opts.corpusId,
+        mode: opts.mode ?? 'book',
+        nonce: Date.now(),
+      });
+      setActiveView('knowledge');
+      if (!opts.corpusId && !opts.cardId) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    },
+    [],
+  );
 
   const curatedHighlightMap = useMemo(() => {
     const map: Record<string, CuratedCorpusHighlight> = {};
@@ -970,11 +1017,11 @@ export default function App() {
       ],
     },
     reader: {
-      title: '全库资料定位检索',
-      subtitle: '统一检索教材 Word（4,775 段）、23 份 PPT（4,816 页）与笔记讲义（112 页）。',
+      title: '全库资料定位与原始资料库',
+      subtitle: '统一检索教材 Word（4,775 段）、23 份 PPT（4,816 页）、笔记讲义（112 页）与 47 份本地课程原件。',
       stats: [
         { val: '9,703', label: '可检索页段' },
-        { val: `${checkedNotesCount}/${totalNotesCount}`, label: '已抄批注' },
+        { val: `${manifest ? manifest.totalFiles : 47}`, label: '课程原件' },
       ],
     },
   };
@@ -1125,19 +1172,18 @@ export default function App() {
             chapters={studyData.chapters}
             cards={studyData.knowledgeCards}
             problems={studyData.problems}
+            userState={userState}
             manifest={manifest}
-            manifestLoading={manifestLoading}
-            manifestError={manifestError}
-            onRetryManifest={fetchManifest}
             onJumpToChapterCards={handleJumpToChapterCards}
+            onJumpToHighlightGuide={handleJumpToHighlightGuide}
             onJumpToChapterProblems={handleJumpToChapterProblems}
             onJumpToProblem={handleJumpToProblem}
             onJumpToChapterQuiz={handleJumpToChapterQuiz}
             onJumpToExtraBank={handleJumpToExtraBank}
             onJumpToReaderDoc={handleJumpToReaderDoc}
             onJumpToNotesSearch={handleJumpToNotesSearch}
+            onJumpToMaterialsArchive={handleJumpToMaterialsArchive}
             onOpenContext={handleOpenContext}
-            onOpenPptRef={handleOpenPptRef}
             onOpenPdf={handleOpenPdf}
           />
           </div>
@@ -1151,6 +1197,7 @@ export default function App() {
             problems={studyData.problems}
             selectedChapter={selectedChapter}
             selectedCardId={selectedCardId}
+            guideJumpTarget={guideJumpTarget}
             userState={userState}
             onSelectChapter={setSelectedChapter}
             onSelectCard={setSelectedCardId}
@@ -1242,9 +1289,14 @@ export default function App() {
             problems={studyData.problems}
             userState={userState}
             curatedHighlightMap={curatedHighlightMap}
+            manifest={manifest}
+            manifestLoading={manifestLoading}
+            manifestError={manifestError}
+            onRetryManifest={fetchManifest}
             initialQuery={readerSeedQuery}
             initialSubTab={readerSeedSubTab}
             initialDocFilter={readerSeedDoc}
+            initialJumpNonce={readerJumpNonce}
             onRetryLoad={fetchCorpus}
             onRetryPptLoad={fetchPptCorpus}
             onRetryNotesLoad={fetchNotesCorpus}
@@ -1252,6 +1304,7 @@ export default function App() {
             onOpenContext={handleOpenContext}
             onOpenPptRef={handleOpenPptRef}
             onOpenPdf={handleOpenPdf}
+            onJumpToExtraBank={handleJumpToExtraBank}
           />
           </div>
         )}

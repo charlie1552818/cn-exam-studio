@@ -1018,10 +1018,10 @@ export default function App() {
     },
     reader: {
       title: '全库资料定位与原始资料库',
-      subtitle: '统一检索教材 Word（4,775 段）、23 份 PPT（4,816 页）、笔记讲义（112 页）与 47 份本地课程原件。',
+      subtitle: '统一检索教材 Word（4,775 段）、23 份 PPT（4,816 页）、教案/大纲/笔记/408 真题（470 页）与 112 份本地课程原件。',
       stats: [
-        { val: '9,703', label: '可检索页段' },
-        { val: `${manifest ? manifest.totalFiles : 47}`, label: '课程原件' },
+        { val: '10,061', label: '可检索页段' },
+        { val: `${manifest ? manifest.totalFiles : 112}`, label: '课程原件' },
       ],
     },
   };

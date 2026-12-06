@@ -33,6 +33,18 @@ const BANK_ID_TO_PAPER: Record<string, number> = {
   'bank2-23ch-56p': -12,
   'bank5-final-mock': -15,
   'bank7-comp-30p': -17,
+  'ninth-408-2026': -41,
+  'ninth-solutions-9ed': -43,
+};
+
+const NOTE_DOC_KEY_MAP: Record<string, string> = {
+  'notes-kaoyan-92p': 'notes-kaoyan-92p',
+  'notes-handout-20p': 'notes-handout-20p',
+  'ninth-408-2026': 'kaoyan-408',
+  'ninth-solutions-9ed': 'solutions-9ed',
+  'ninth-syllabus-9ed': 'syllabus-9ed',
+  'ninth-lesson-plan-9ed': 'lesson-plan-9ed',
+  'ninth-ideology-9ed': 'ideology-9ed',
 };
 
 interface Props {
@@ -98,7 +110,7 @@ const PPT_DECK_GROUPS: Array<{
     ],
   },
   {
-    label: '分章补充课件（9份）',
+    label: '谢希仁第9版配套 PPT（第1~9章 · 9份）',
     items: [
       { key: '第1章.pptx', label: '第1章.pptx' },
       { key: '第2章.pptx', label: '第2章.pptx' },
@@ -436,9 +448,9 @@ export function TextbookReader({
             aria-selected={subTab === 'notesPdf'}
             onClick={() => setSubTab('notesPdf')}
           >
-            <span>考研笔记与讲义</span>
+            <span>笔记、教案与大纲</span>
             <span className="underline-tab__count num">
-              {notesCorpus ? notesCorpus.length : 112}
+              {notesCorpus ? notesCorpus.length : 470}
             </span>
           </button>
           <button
@@ -450,7 +462,7 @@ export function TextbookReader({
           >
             <span>课程原始资料库</span>
             <span className="underline-tab__count num">
-              {manifest ? manifest.totalFiles : 47}
+              {manifest ? manifest.totalFiles : 112}
             </span>
           </button>
           <button
@@ -876,26 +888,41 @@ export function TextbookReader({
 
       {subTab === 'notesPdf' && (
         <div>
-          <div className="reader-toolbar">
-            <div>
-              <label htmlFor="notes-pdf-search-input" className="visually-hidden">
-                在 92 页考研笔记与 20 页核心讲义中全文搜索
-              </label>
-              <input
-                id="notes-pdf-search-input"
-                type="search"
-                className="text-input"
-                placeholder="搜考研笔记或20页讲义（如：奈氏准则、滑动窗口、OSPF、拥塞避免、DNS）"
-                value={notesPdfQuery}
-                onChange={(e) => setNotesPdfQuery(e.target.value)}
-              />
+          <div className="archive-filter-panel">
+            <div className="archive-filter-panel__top">
+              <div>
+                <h2 className="study-block__title" style={{ margin: 0 }}>
+                  教案、大纲、408 真题与考研笔记全文检索（{notesCorpus ? notesCorpus.length : 470} 页）
+                </h2>
+                <p className="diagram-caption" style={{ marginTop: '4px' }}>
+                  覆盖谢希仁第 9 版教学大纲、273 页官方教案、课程思政、官方习题解答、408 历年真题（含 2026）及考研笔记讲义，点「查看原版该页」直达高清 PDF。
+                </p>
+              </div>
+              <div style={{ width: 'min(360px, 100%)', flexShrink: 0 }}>
+                <label htmlFor="notes-pdf-search-input" className="visually-hidden">
+                  在 470 页教案、大纲、408 真题与考研笔记中全文搜索
+                </label>
+                <input
+                  id="notes-pdf-search-input"
+                  type="search"
+                  className="text-input search-input"
+                  placeholder="搜任意关键词（如：2026、拥塞避免、OSPF、奈氏准则、思政）"
+                  value={notesPdfQuery}
+                  onChange={(e) => setNotesPdfQuery(e.target.value)}
+                />
+              </div>
             </div>
 
-            <div className="chapter-tabs" role="group" aria-label="按笔记或讲义筛选">
+            <div className="archive-cat-chips" role="group" aria-label="按文档来源筛选">
               {[
-                { key: 'all', label: '全部（112页）' },
-                { key: 'notes-kaoyan-92p', label: '考研笔记（92页）' },
-                { key: 'notes-handout-20p', label: '核心讲义（20页）' },
+                { key: 'all', label: `全部文档 (${notesCorpus ? notesCorpus.length : 470}页)` },
+                { key: 'kaoyan-408', label: '408 考研真题含2026 (36页)' },
+                { key: 'solutions-9ed', label: '第9版官方习题解答 (18页)' },
+                { key: 'lesson-plan-9ed', label: '第9版官方教案 (273页)' },
+                { key: 'syllabus-9ed', label: '第9版教学大纲 (7页)' },
+                { key: 'ideology-9ed', label: '第9版课程思政 (24页)' },
+                { key: 'notes-kaoyan-92p', label: '考研笔记 (92页)' },
+                { key: 'notes-handout-20p', label: '核心讲义 (20页)' },
               ].map((opt) => (
                 <button
                   key={opt.key}
@@ -908,28 +935,28 @@ export function TextbookReader({
                 </button>
               ))}
             </div>
-          </div>
 
-          <div className="chapter-tabs" role="group" aria-label="按章节筛选笔记讲义" style={{ marginBottom: 'var(--space-md)' }}>
-            {[
-              { key: 'all', label: '全书章节' },
-              { key: 'ch1', label: '第1章 概述' },
-              { key: 'ch2', label: '第2章 物理层' },
-              { key: 'ch3', label: '第3章 链路层' },
-              { key: 'ch4', label: '第4章 网络层' },
-              { key: 'ch5', label: '第5章 传输层' },
-              { key: 'ch6', label: '第6章 应用层' },
-            ].map((ch) => (
-              <button
-                key={ch.key}
-                type="button"
-                className="chapter-chip"
-                aria-pressed={notesPdfChapter === ch.key}
-                onClick={() => setNotesPdfChapter(ch.key)}
-              >
-                {ch.label}
-              </button>
-            ))}
+            <div className="archive-cat-chips" role="group" aria-label="按章节筛选文档">
+              {[
+                { key: 'all', label: '全书章节' },
+                { key: 'ch1', label: '第1章 概述' },
+                { key: 'ch2', label: '第2章 物理层' },
+                { key: 'ch3', label: '第3章 链路层' },
+                { key: 'ch4', label: '第4章 网络层' },
+                { key: 'ch5', label: '第5章 传输层' },
+                { key: 'ch6', label: '第6章 应用层' },
+              ].map((ch) => (
+                <button
+                  key={ch.key}
+                  type="button"
+                  className="chapter-chip"
+                  aria-pressed={notesPdfChapter === ch.key}
+                  onClick={() => setNotesPdfChapter(ch.key)}
+                >
+                  {ch.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {notesLoading && (
@@ -961,7 +988,7 @@ export function TextbookReader({
                   setNotesPdfChapter('all');
                 }}
               >
-                清空条件查看全部 112 页
+                清空条件查看全部 {notesCorpus ? notesCorpus.length : 470} 页
               </button>
             </div>
           )}
@@ -1043,10 +1070,10 @@ export function TextbookReader({
             <div className="archive-filter-panel__top">
               <div>
                 <h2 className="study-block__title" style={{ margin: 0 }}>
-                  课程本地原始资料库（{manifest ? manifest.totalFiles : 47} 份原件）
+                  课程本地原始资料库（{manifest ? manifest.totalFiles : 112} 份原件）
                 </h2>
                 <p className="diagram-caption" style={{ marginTop: '4px' }}>
-                  完整收录教材 Word、全套 23 份 PPT、手写思维图谱、考研笔记讲义、历年真题与 60 套模拟试卷原件，支持站内预览、全文检索与原件下载。
+                  完整收录谢希仁第 9 版教材 Word、23 份 PPT、官方教案/教学大纲/课程思政/重点习题解答、408 历年考研真题（含 2026）、手写思维图谱与 60 套模拟试卷单套原卷 PDF。
                 </p>
               </div>
               <div style={{ width: 'min(300px, 100%)', flexShrink: 0 }}>
@@ -1128,13 +1155,13 @@ export function TextbookReader({
               {filteredArchiveFiles.map((f) => {
                 const href = `${baseUrl}${f.urlPath}`;
                 const isPdfFile = f.ext === 'pdf';
+                const previewPdf = f.previewPdfUrl ?? (isPdfFile ? f.urlPath : undefined);
                 const isPptDeck = f.ext === 'pptx' || f.ext === 'ppt';
                 const canPreview = isPdfFile || f.ext === 'md';
                 const isPptOrSyl = isPptDeck || f.fileName === '复习大纲.doc';
                 const isWordBook = f.category.includes('教材 Word');
-                const extraBankPaper = BANK_ID_TO_PAPER[f.id];
-                const noteDocKey =
-                  f.id === 'notes-kaoyan-92p' || f.id === 'notes-handout-20p' ? f.id : undefined;
+                const extraBankPaper = f.paperId ?? BANK_ID_TO_PAPER[f.id];
+                const noteDocKey = NOTE_DOC_KEY_MAP[f.id];
                 const ftClass = isPdfFile
                   ? 'file-type-badge--pdf'
                   : isPptDeck
@@ -1191,14 +1218,14 @@ export function TextbookReader({
                           幻灯片
                         </button>
                       )}
-                      {isPdfFile && (
+                      {previewPdf && (
                         <button
                           type="button"
                           className="btn btn--accent-outline btn--sm"
                           onClick={() =>
                             onOpenPdf({
                               kind: 'pdf',
-                              pdfUrl: f.urlPath,
+                              pdfUrl: previewPdf,
                               title: f.title,
                               subtitle: f.fileName,
                               pageNum: 1,
@@ -1209,7 +1236,7 @@ export function TextbookReader({
                           }
                         >
                           <FileText size={13} aria-hidden="true" />
-                          预览
+                          {isPdfFile ? '预览' : '预览 PDF'}
                         </button>
                       )}
                       {extraBankPaper !== undefined && onJumpToExtraBank && (
@@ -1267,7 +1294,7 @@ export function TextbookReader({
                           }}
                         >
                           <ArrowUpRight size={13} aria-hidden="true" />
-                          搜笔记
+                          全文检索
                         </button>
                       )}
                     </div>

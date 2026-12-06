@@ -346,10 +346,12 @@ export interface CourseMaterialFile {
   title: string;
   fileName: string;
   urlPath: string;
+  previewPdfUrl?: string;
   ext: string;
   sizeBytes: number;
   sizeLabel: string;
-  chapterId: string;
+  chapterId?: string;
+  paperId?: number;
   indexed: boolean;
   note: string;
 }

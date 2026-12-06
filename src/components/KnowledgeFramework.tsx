@@ -708,7 +708,7 @@ export function KnowledgeFramework({
           <h1 className="ledger-strip__title">计算机网络知识框架</h1>
           <p className="ledger-strip__desc">
             按五层体系结构梳理赖粤班 PPT 考纲与谢希仁第 9 版全书主线，内置 7 幅 R 矢量思维导图、64 页高清手写图谱与{' '}
-            {manifest ? manifest.totalFiles : 47} 份课程原件。
+            {manifest ? manifest.totalFiles : 112} 份课程原件（含第 9 版教案/大纲/习题解答与 408 历年真题）。
           </p>
         </div>
         <div className="exam-stats" aria-label="知识框架与资料库统计">
@@ -717,7 +717,7 @@ export function KnowledgeFramework({
             <span className="exam-stat__label">手写图谱</span>
           </div>
           <div className="exam-stat">
-            <span className="exam-stat__val">{manifest ? manifest.totalFiles : 47} 份</span>
+            <span className="exam-stat__val">{manifest ? manifest.totalFiles : 112} 份</span>
             <span className="exam-stat__label">课程原件</span>
           </div>
           <div className="exam-stat">
@@ -725,7 +725,7 @@ export function KnowledgeFramework({
             <span className="exam-stat__label">PPT 索引页</span>
           </div>
           <div className="exam-stat">
-            <span className="exam-stat__val">{manifest ? `${manifest.totalSizeMB} MB` : '219 MB'}</span>
+            <span className="exam-stat__val">{manifest ? `${manifest.totalSizeMB} MB` : '276.7 MB'}</span>
             <span className="exam-stat__label">原件总容量</span>
           </div>
         </div>
@@ -1078,13 +1078,69 @@ export function KnowledgeFramework({
             <BookOpen size={13} aria-hidden="true" />
             核心讲义 (20页)
           </button>
-          <button type="button" className="btn btn--tertiary btn--sm" onClick={onJumpToNotesSearch}>
-            <Search size={13} aria-hidden="true" />
-            全文搜笔记与讲义
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={() => onJumpToExtraBank(-41)}
+          >
+            <Layers size={13} aria-hidden="true" />
+            408 考研真题含2026 (72题)
           </button>
-          <button type="button" className="btn btn--secondary btn--sm" onClick={onJumpToMaterialsArchive}>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={() => onJumpToExtraBank(-43)}
+          >
+            <BookOpen size={13} aria-hidden="true" />
+            第9版重点习题解答 (147题)
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={() =>
+              onOpenPdf({
+                kind: 'pdf',
+                pdfUrl: 'materials/ninth-ed/lesson-plan-9ed.pdf',
+                title: '谢希仁《计算机网络》（第9版）官方完整教案（273页）',
+                subtitle: '教案-计算机网络（46+10）.doc',
+                pageNum: 1,
+                totalPages: 273,
+                downloadUrl: 'materials/ninth-ed/lesson-plan-9ed.doc',
+                downloadName: '谢希仁《计算机网络》（第9版）教案-计算机网络（46+10）.doc',
+                docKey: 'lesson-plan-9ed',
+              })
+            }
+          >
+            <FileText size={13} aria-hidden="true" />
+            第9版教案 (273页)
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={() =>
+              onOpenPdf({
+                kind: 'pdf',
+                pdfUrl: 'materials/ninth-ed/syllabus-9ed.pdf',
+                title: '谢希仁《计算机网络》（第9版）教学大纲（52+12）',
+                subtitle: '教学大纲-计算机网络（52+12）.doc',
+                pageNum: 1,
+                totalPages: 7,
+                downloadUrl: 'materials/ninth-ed/syllabus-9ed.doc',
+                downloadName: '谢希仁《计算机网络》（第9版）教学大纲-计算机网络（52+12）.doc',
+                docKey: 'syllabus-9ed',
+              })
+            }
+          >
+            <FileText size={13} aria-hidden="true" />
+            第9版大纲 (7页)
+          </button>
+          <button type="button" className="btn btn--secondary btn--sm" onClick={onJumpToNotesSearch}>
+            <Search size={13} aria-hidden="true" />
+            全文搜教案与笔记 (470页)
+          </button>
+          <button type="button" className="btn btn--primary btn--sm" onClick={onJumpToMaterialsArchive}>
             <FolderOpen size={13} aria-hidden="true" />
-            47 份原始资料库（已迁至资料定位）
+            {manifest ? manifest.totalFiles : 112} 份原始资料库
           </button>
         </div>
       </section>

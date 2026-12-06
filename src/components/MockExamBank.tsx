@@ -61,10 +61,11 @@ import {
 
 type PdfOpenTarget = Extract<ContextDrawerTarget, { kind: 'pdf' }>;
 type WorkspaceMode = 'focus' | 'list';
-type FocusDeck = 'real' | 'topic' | 'ppt' | 'extra' | 'paper' | 'highfreq' | 'wrong' | 'bookmark' | 'chapter';
+type FocusDeck = 'real' | 'kaoyan' | 'topic' | 'ppt' | 'extra' | 'paper' | 'highfreq' | 'wrong' | 'bookmark' | 'chapter';
 type QuizRuleMode = 'instant' | 'exam';
-type ListMode = 'real' | 'ppt' | 'extra' | 'highfreq' | 'search' | 'papers';
+type ListMode = 'real' | 'kaoyan' | 'ppt' | 'extra' | 'highfreq' | 'search' | 'papers';
 type ExtraBankFilter = 'all' | 'bank1' | 'bank2' | 'bank5' | 'bank7';
+type KaoyanDeckFilter = 'all' | 'kaoyan-408-mcq' | 'kaoyan-408-big' | 'kaoyan-sol-9ed';
 type TopicDeckFilter = 'all' | 'topic-bw' | 'topic-nyq' | 'topic-crc' | 'topic-rto' | 'topic-t14';
 type PptDeckFilter =
   | 'all'
@@ -311,6 +312,9 @@ function formatPaperShortLabel(q: MockQuestion): string {
   if (q.paperId === -33) return `CRC专题 第${q.num}题`;
   if (q.paperId === -34) return `RTO专题 第${q.num}题`;
   if (q.paperId === -35) return `教材14题专题 第${q.num}题`;
+  if (q.paperId === -41) return `408真题单选 第${q.num}题`;
+  if (q.paperId === -42) return `408综合大题 第${q.num}题`;
+  if (q.paperId === -43) return `第9版习题解答 第${q.num}题`;
   return `试卷${String(q.paperId).padStart(2, '0')} 第${q.num}题`;
 }
 
@@ -573,6 +577,7 @@ export function MockExamBank({
   const [quizRuleMode, setQuizRuleMode] = useState<QuizRuleMode>('instant');
   const [selectedPaperId, setSelectedPaperId] = useState<number>(initialPaperId ?? -1);
   const [extraBankFilter, setExtraBankFilter] = useState<ExtraBankFilter>('all');
+  const [kaoyanDeckFilter, setKaoyanDeckFilter] = useState<KaoyanDeckFilter>('all');
   const [pptDeckFilter, setPptDeckFilter] = useState<PptDeckFilter>('all');
   const [topicDeckFilter, setTopicDeckFilter] = useState<TopicDeckFilter>('all');
   const [chapterFilter, setChapterFilter] = useState<string>(
@@ -634,9 +639,17 @@ export function MockExamBank({
         [-34]: 'topic-rto',
         [-35]: 'topic-t14',
       };
+      const kaoyanMap: Record<number, KaoyanDeckFilter> = {
+        [-41]: 'kaoyan-408-mcq',
+        [-42]: 'kaoyan-408-big',
+        [-43]: 'kaoyan-sol-9ed',
+      };
       if (topicMap[initialPaperId]) {
         setFocusDeck('topic');
         setTopicDeckFilter(topicMap[initialPaperId]);
+      } else if (kaoyanMap[initialPaperId]) {
+        setFocusDeck('kaoyan');
+        setKaoyanDeckFilter(kaoyanMap[initialPaperId]);
       } else {
         setFocusDeck('paper');
         setSelectedPaperId(initialPaperId);
@@ -669,6 +682,10 @@ export function MockExamBank({
 
   const { realQuestions, realPapers } = useMemo(() => buildRealExamBank(problems), [problems]);
   const allExtraDatasetQuestions = useMemo(() => extraDataset?.questions ?? [], [extraDataset]);
+  const kaoyanQuestions = useMemo(
+    () => allExtraDatasetQuestions.filter((q) => q.sourceBankId?.startsWith('kaoyan-')),
+    [allExtraDatasetQuestions],
+  );
   const topicQuestions = useMemo(
     () => allExtraDatasetQuestions.filter((q) => q.sourceBankId?.startsWith('topic-')),
     [allExtraDatasetQuestions],
@@ -680,7 +697,10 @@ export function MockExamBank({
   const extraQuestions = useMemo(
     () =>
       allExtraDatasetQuestions.filter(
-        (q) => !q.sourceBankId?.startsWith('ppt-') && !q.sourceBankId?.startsWith('topic-'),
+        (q) =>
+          !q.sourceBankId?.startsWith('ppt-') &&
+          !q.sourceBankId?.startsWith('topic-') &&
+          !q.sourceBankId?.startsWith('kaoyan-'),
       ),
     [allExtraDatasetQuestions],
   );
@@ -819,16 +839,27 @@ export function MockExamBank({
       ? selectedPaperId
       : focusDeck === 'real'
         ? -100
-        : focusDeck === 'topic'
-          ? -130
-          : focusDeck === 'ppt'
-            ? -150
-            : focusDeck === 'extra'
-              ? -200
-              : 0;
+        : focusDeck === 'kaoyan'
+          ? -120
+          : focusDeck === 'topic'
+            ? -130
+            : focusDeck === 'ppt'
+              ? -150
+              : focusDeck === 'extra'
+                ? -200
+                : 0;
 
   const activeDeckTitle = useMemo(() => {
     if (focusDeck === 'real') return '广工真题与必做专练';
+    if (focusDeck === 'kaoyan') {
+      const names: Record<KaoyanDeckFilter, string> = {
+        all: '408 考研真题（含 2026）与谢希仁第 9 版官方习题解答',
+        'kaoyan-408-mcq': '408 历年考研真题单选题汇编（2009–2026年 · 63题）',
+        'kaoyan-408-big': '408 历年考研综合应用大题（含 2026 年 · 9大题）',
+        'kaoyan-sol-9ed': '谢希仁第 9 版官方重点习题解答全集（T1~T9 · 147题）',
+      };
+      return names[kaoyanDeckFilter];
+    }
     if (focusDeck === 'topic') {
       const names: Record<TopicDeckFilter, string> = {
         all: '重点计算专题特训（5 大核心专题 · 主攻计算 + 配套巩固）',
@@ -852,7 +883,7 @@ export function MockExamBank({
     if (focusDeck === 'bookmark') return '收藏夹专练';
     const ch = chapters.find((c) => c.id === chapterFilter);
     return ch ? (ch.title.startsWith('第') ? ch.title : `第${ch.num}章 ${ch.title}`) : '按章节专练';
-  }, [focusDeck, topicDeckFilter, pptDeckFilter, activePaper, chapters, chapterFilter]);
+  }, [focusDeck, kaoyanDeckFilter, topicDeckFilter, pptDeckFilter, activePaper, chapters, chapterFilter]);
 
   const currentRound = useMemo(() => {
     return practiceState.paperRounds[deckPaperKey] ?? 1;
@@ -861,13 +892,15 @@ export function MockExamBank({
   const examRoundKey = `${focusDeck}-${
     focusDeck === 'paper'
       ? selectedPaperId
-      : focusDeck === 'topic'
-        ? topicDeckFilter
-        : focusDeck === 'ppt'
-          ? pptDeckFilter
-          : focusDeck === 'extra'
-            ? extraBankFilter
-            : chapterFilter
+      : focusDeck === 'kaoyan'
+        ? kaoyanDeckFilter
+        : focusDeck === 'topic'
+          ? topicDeckFilter
+          : focusDeck === 'ppt'
+            ? pptDeckFilter
+            : focusDeck === 'extra'
+              ? extraBankFilter
+              : chapterFilter
   }-r${currentRound}`;
   const isExamHandedIn = Boolean(examHandedInMap[examRoundKey]);
 
@@ -876,6 +909,11 @@ export function MockExamBank({
     let pool: MockQuestion[];
     if (focusDeck === 'real') {
       pool = realQuestions;
+    } else if (focusDeck === 'kaoyan') {
+      pool =
+        kaoyanDeckFilter === 'all'
+          ? kaoyanQuestions
+          : kaoyanQuestions.filter((q) => q.sourceBankId === kaoyanDeckFilter);
     } else if (focusDeck === 'topic') {
       pool =
         topicDeckFilter === 'all'
@@ -915,6 +953,8 @@ export function MockExamBank({
     });
   }, [
     realQuestions,
+    kaoyanQuestions,
+    kaoyanDeckFilter,
     topicQuestions,
     topicDeckFilter,
     pptQuestions,
@@ -1093,6 +1133,11 @@ export function MockExamBank({
     let pool: MockQuestion[];
     if (listMode === 'real') {
       pool = realQuestions;
+    } else if (listMode === 'kaoyan') {
+      pool =
+        kaoyanDeckFilter === 'all'
+          ? kaoyanQuestions
+          : kaoyanQuestions.filter((q) => q.sourceBankId === kaoyanDeckFilter);
     } else if (listMode === 'ppt') {
       pool =
         pptDeckFilter === 'all'
@@ -1139,6 +1184,8 @@ export function MockExamBank({
     });
   }, [
     realQuestions,
+    kaoyanQuestions,
+    kaoyanDeckFilter,
     topicQuestions,
     topicDeckFilter,
     pptQuestions,
@@ -2174,8 +2221,8 @@ export function MockExamBank({
         <div className="page-header__main">
           <h1>在线刷题 · 广工真题与题库</h1>
           <p className="page-header__sub">
-            {realQuestions.length} 道广工真题与必做 + {!extraLoading ? `${pptQuestions.length} 道本地 PPT 全量例题（含原页图解）+ ` : ''}4 套扩展专项题库 + 60 套模拟卷，共{' '}
-            {statsReady ? allQuestions.length.toLocaleString() : '3,600+'} 题，支持自动乱序、防剧透与原文直达。
+            {realQuestions.length} 道广工真题与必做 + {!extraLoading ? `${kaoyanQuestions.length} 道 408 考研真题（含 2026）与第 9 版官方习题解答 + ${pptQuestions.length} 道本地 PPT 例题 + ` : ''}4 套扩展题库 + 60 套模拟卷（每套附原卷 PDF），共{' '}
+            {statsReady ? allQuestions.length.toLocaleString() : '4,000+'} 题，支持自动乱序、防剧透与原文直达。
           </p>
         </div>
         <div className="page-header__meta">
@@ -2456,7 +2503,8 @@ export function MockExamBank({
           {(
             [
               ['real', '广工真题与必做', realQuestions.length],
-              ['topic', '★ 计算专题特训', extraLoading ? null : topicQuestions.length],
+              ['kaoyan', '408 真题与第9版解答', extraLoading ? null : kaoyanQuestions.length],
+              ['topic', '计算专题特训', extraLoading ? null : topicQuestions.length],
               ['ppt', 'PPT 与教材补盲', extraLoading ? null : pptQuestions.length],
               ['paper', '按套卷刷题', allPapers.length],
               ['extra', '扩展专项题库', extraLoading ? null : extraQuestions.length],
@@ -2567,7 +2615,87 @@ export function MockExamBank({
                   >
                     <ArrowRight size={16} aria-hidden="true" />
                   </button>
+                  {activePaper && activePaper.id >= 1 && activePaper.id <= 60 && (
+                    <button
+                      type="button"
+                      className="btn btn--secondary btn--sm"
+                      onClick={() => {
+                        const pdfUrl = `materials/mock60-pdfs/paper-${String(activePaper.id).padStart(2, '0')}.pdf`;
+                        onOpenPdf({
+                          kind: 'pdf',
+                          pdfUrl,
+                          title: `${activePaper.title}（原卷 PDF 含答案）`,
+                          subtitle: `计算机网络试卷${activePaper.id}.pdf`,
+                          pageNum: 1,
+                          downloadUrl: pdfUrl,
+                          downloadName: `计算机网络试卷${activePaper.id}.pdf`,
+                        });
+                      }}
+                    >
+                      <FileText size={14} aria-hidden="true" />
+                      <span>查看本套原卷 PDF</span>
+                    </button>
+                  )}
                 </>
+              )}
+
+              {focusDeck === 'kaoyan' && (
+                <ScrollStrip role="group" ariaLabel="选择 408 真题或第9版官方习题解答" className="toolbar-row__strip">
+                  {(
+                    [
+                      ['all', `全部 (${kaoyanQuestions.length})`],
+                      ['kaoyan-408-mcq', `408 历年单选 · 含2026 (${extraDataset?.summary.bankCounts['kaoyan-408-mcq'] ?? 63})`],
+                      ['kaoyan-408-big', `408 综合应用大题 (${extraDataset?.summary.bankCounts['kaoyan-408-big'] ?? 9})`],
+                      ['kaoyan-sol-9ed', `第9版官方重点习题解答 T1~T9 (${extraDataset?.summary.bankCounts['kaoyan-sol-9ed'] ?? 147})`],
+                    ] as Array<[KaoyanDeckFilter, string]>
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className={kaoyanDeckFilter === id ? 'chip chip--active' : 'chip'}
+                      aria-pressed={kaoyanDeckFilter === id}
+                      onClick={() => {
+                        setKaoyanDeckFilter(id);
+                        setFocusIndex(0);
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className="btn btn--secondary btn--sm"
+                    onClick={() =>
+                      onOpenPdf({
+                        kind: 'pdf',
+                        pdfUrl:
+                          kaoyanDeckFilter === 'kaoyan-sol-9ed'
+                            ? 'materials/ninth-ed/solutions-9ed.pdf'
+                            : 'materials/ninth-ed/408-past-exams-2026.pdf',
+                        title:
+                          kaoyanDeckFilter === 'kaoyan-sol-9ed'
+                            ? '谢希仁第9版重点习题解答（18页 PDF）'
+                            : '计算机 408 历年考研真题汇编（含2026 · 36页 PDF）',
+                        subtitle:
+                          kaoyanDeckFilter === 'kaoyan-sol-9ed'
+                            ? 'solutions-9ed.pdf'
+                            : '408-past-exams-2026.pdf',
+                        pageNum: 1,
+                        downloadUrl:
+                          kaoyanDeckFilter === 'kaoyan-sol-9ed'
+                            ? 'materials/ninth-ed/solutions-9ed.docx'
+                            : 'materials/ninth-ed/408-past-exams-2026.pdf',
+                        downloadName:
+                          kaoyanDeckFilter === 'kaoyan-sol-9ed'
+                            ? '谢希仁《计算机网络》（第9版）重点习题解答.docx'
+                            : '谢希仁《计算机网络》（第9版）历年考研真题汇编及答案解析（计算机408统考 含2026年真题）.pdf',
+                      })
+                    }
+                  >
+                    <FileText size={14} aria-hidden="true" />
+                    <span>{kaoyanDeckFilter === 'kaoyan-sol-9ed' ? '看官方解答 PDF' : '看 408 原卷 PDF'}</span>
+                  </button>
+                </ScrollStrip>
               )}
 
               {focusDeck === 'topic' && (
@@ -2749,6 +2877,7 @@ export function MockExamBank({
               {(
                 [
                   ['real', `广工真题与必做 (${realQuestions.length})`],
+                  ['kaoyan', `408 真题与第9版解答 (${kaoyanQuestions.length})`],
                   ['ppt', `PPT 与教材补盲 (${pptQuestions.length})`],
                   ['extra', `扩展题库4套 (${extraQuestions.length.toLocaleString()})`],
                   ['highfreq', `高频母题 (${dataset.summary.repeatedUnique})`],

@@ -732,14 +732,15 @@ export function KnowledgeFramework({
       </div>
 
       {/* 0. Five High-Yield Calculation Special Topic Sprint Cards */}
+      {/* 0. Twelve Core Exam Special Topic Sprint Cards (Ch1-Ch5 Exam Scope + PPT Figures) */}
       <section className="fw-section" aria-labelledby="calc-topics-heading">
         <div className="fw-section__head">
           <div>
             <h2 id="calc-topics-heading" className="fw-section__title">
-              重点计算专题特训（主攻计算大题 + 配套选择/判断/填空 · 含 14 道指定教材 T 题）
+              12 大核心考纲专题特训（仅第 1–5 章考纲 · 含 21 道指定教材母题 + PPT 原图）
             </h2>
             <p className="fw-section__sub">
-              涵盖 T1-05/07/13、T2-03、T3-01/08/12/13/15、T4-05/13/14/27/37 全套教材母题，以及带宽时延、奈奎斯特/香农、CRC、RTO 四大必考计算专题。
+              已按考纲清除第 5 章之外、4.7～4.9 与码分复用题目；统一曼彻斯特编码为「低→高(↑)=1，高→低(↓)=0」；全量配齐 TCP 状态机/握手挥手/滑动窗口/拥塞控制、路由聚合合并网/RIP、集线器 vs 交换机、IP–MAC 逐跳交互与四层协议首部原图。
             </p>
           </div>
         </div>
@@ -748,48 +749,104 @@ export function KnowledgeFramework({
           {[
             {
               paperId: -31,
-              pid: 'tb-calc-t107',
-              tag: '专题一 · 15 题',
-              title: '带宽、时延与传输效率计算',
-              meta: '9 计算 + 4 单选 + 1 判断 + 1 填空',
-              desc: '覆盖 T1-05 封装效率、T1-07 传播=发送反求带宽、T1-13 串行瓶颈吞吐量、时延带宽积、利用率公式与 RTT 有效数据率。',
+              pid: 'tb-calc-t113',
+              tag: '专题一 · 18 题',
+              title: '带宽、时延与吞吐量（含 T1-03/05/07/11/13）',
+              meta: '计算大题 + 选择判断',
+              desc: '覆盖 T1-03 发送/传播时延对比、T1-05 封装效率、T1-07 反求带宽、T1-11 分组流水线时延与 T1-13 串行瓶颈吞吐量。',
             },
             {
               paperId: -32,
-              pid: 'tb-calc-shannon',
-              tag: '专题二 · 15 题',
-              title: '奈奎斯特准则 & 香农公式',
-              meta: '9 计算 + 4 单选 + 1 多选 + 1 判断',
-              desc: '覆盖 T2-01/02/03、2W·log2(V)、dB↔S/N 换算、奈氏与香农联合限速取小值、64-QAM 与曼彻斯特最小带宽。',
+              pid: 'exam-a-calc2',
+              tag: '专题二 · 17 题',
+              title: '奈奎斯特、香农与曼彻斯特编码（低→高=1）',
+              meta: '含 T2-01/02/03 · 统一约定',
+              desc: '固定统一曼彻斯特编码「低→高(↑)=1，高→低(↓)=0」，覆盖 2W·log2(V)、dB↔S/N 换算、香农增量 T2-03 与波特率计算。',
             },
             {
               paperId: -33,
               pid: 'tb-calc-t301',
               tag: '专题三 · 15 题',
-              title: 'CRC 循环冗余校验与检错',
-              meta: '8 计算 + 5 单选 + 2 判断',
-              desc: '覆盖 T3-01/02 逐位模 2 异或除法、多项式缺项补 0、接收端验错、1/2 位翻转检错与“无差错接受 ≠ 可靠传输”。',
+              title: 'CRC 循环冗余校验与差错检测',
+              meta: '含 T3-01/02 · 模 2 除法',
+              desc: '覆盖逐位模 2 异或除法、多项式缺项补 0、接收端验错、1/2 位翻转检错与“无差错接受 ≠ 可靠传输”。',
+            },
+            {
+              paperId: -36,
+              pid: 'tb-calc-t312',
+              tag: '专题四 · 8 题',
+              title: '集线器 vs 交换机（自学习/碰撞域/吞吐量）',
+              meta: '含 T3-12/13/15 + PPT原图',
+              desc: '对比物理层集线器共享带宽与二层交换机独享带宽、碰撞域/广播域隔离、源学目的转自学习表与学院网最大吞吐量。',
+            },
+            {
+              paperId: -37,
+              pid: 'exam-a-comp1',
+              tag: '专题五 · 7 题',
+              title: 'IP 地址与硬件地址 (MAC) 逐跳交互与 ARP',
+              meta: '含 H1→R1→R2→H2 PPT原图',
+              desc: '掌握端到端源/目的 IP 不变 vs 逐跳源/目的 MAC 改写、ARP 广播请求与单播响应及四种典型解析场景。',
+            },
+            {
+              paperId: -38,
+              pid: 'tb-calc-t404',
+              tag: '专题六 · 8 题',
+              title: 'IPv4 TTL、分片片偏移与子网划分/VLSM',
+              meta: '含 T4-04/05/13/14 + PPT原图',
+              desc: '攻克 TTL 逐跳减 1 与 ICMP 超时、分片载荷必为 8B 倍数与片偏移计算、30.138.118/23 变长子网划分二叉树。',
+            },
+            {
+              paperId: -39,
+              pid: 'tb-calc-t437',
+              tag: '专题七 · 8 题',
+              title: '路由查找、最长前缀、合并网聚合与 RIP',
+              meta: '含 T4-02/27/37 + PPT原图',
+              desc: '精算路由器 CIDR 合并网/路由聚合（防路由黑洞）、最长前缀逐位匹配、默认路由兜底与 RIP 距离向量表更新。',
             },
             {
               paperId: -34,
-              pid: 'tb-calc-t512',
-              tag: '专题四 · 15 题',
-              title: 'TCP 超时重传时间 RTO 与 Karn',
-              meta: '8 计算 + 5 单选 + 2 判断',
-              desc: '覆盖 T5-12(5-33)/T5-13/T5-29、RFC 6298 第 9 版“旧 RTT_S 算新 RTT_D”标准口径、三轮全参数精算与修正 Karn 翻倍退避。',
+              pid: 'tb-calc-t513',
+              tag: '专题八 · 19 题',
+              title: 'TCP 停止等待、超时重传、连续 ARQ 与 RTO',
+              meta: '含 T5-12/13 + PPT原图',
+              desc: '涵盖停止等待确认丢失/迟到与信道利用率、连续 ARQ 累积确认、T5-13 RTT_S 递推平滑、RFC 6298 RTO 与 Karn 退避。',
+            },
+            {
+              paperId: -44,
+              pid: 'tb-calc-t517',
+              tag: '专题九 · 8 题',
+              title: 'TCP 序号/确认号、rwnd 滑动窗口与 cwnd 拥塞',
+              meta: '含 T5-14/17/32 + PPT原图',
+              desc: '吃透字节序号与 ack 精算、T5-32 窗口 8 步演化（忽略迟到 ACK）、swnd=min(rwnd,cwnd)、T5-14 慢启动与 T5-17 快恢复。',
+            },
+            {
+              paperId: -45,
+              pid: 'tb-calc-t534',
+              tag: '专题十 · 8 题',
+              title: 'TCP 三次握手、四次挥手与有限状态机',
+              meta: '含 T5-34 + 完整状态机原图',
+              desc: '内嵌 PPT 三报文握手、四报文挥手与 11 状态有限状态机全图，深挖 SYN/FIN 序号消耗、2MSL 与 SYN-RCVD→CLOSING。',
+            },
+            {
+              paperId: -46,
+              pid: 'tb-calc-t105',
+              tag: '专题十一 · 8 题',
+              title: '各层协议首部全景（MAC / IPv4 / UDP / TCP）',
+              meta: '1-4-8 单位口诀 + 四层首部原图',
+              desc: '一网打尽以太网 MAC 帧、IPv4 20B、UDP 8B+伪首部与 TCP 20B 首部字段位数、计量单位、协议号与校验和范围对比。',
             },
             {
               paperId: -35,
               pid: 'tb-calc-t405',
-              tag: '专题五 · 18 题',
-              title: '教材 14 道指定母题通关专卷',
-              meta: '14 指定原题 + 4 同源单选',
-              desc: '一卷集齐 T1-05/07/13、T2-03、T3-01/08/12/13/15、T4-05/13/14/27/37（含原教材图 4-76、交换机自学习表与 RIP 更新表）。',
+              tag: '专题十二 · 26 题',
+              title: '教材指定 21 道核心母题总通关专卷（T1~T5）',
+              meta: '21 指定 T 题全覆 + 同源单选',
+              desc: '一卷集齐 T1-03/05/07/11/13、T2-02/03、T3-01/08/12/13/15、T4-04/05/13/14/27/37、T5-12/13/14/17/32/34！',
             },
           ].map((tp) => (
             <article key={tp.paperId} className="topic-sprint-card">
               <div className="topic-sprint-card__head">
-                <span className="imp-pill imp-pill--core">{tp.tag}</span>
+                <span className="tag tag--ink">{tp.tag}</span>
                 <span className="topic-sprint-card__meta num">{tp.meta}</span>
               </div>
               <h3 className="topic-sprint-card__title">{tp.title}</h3>
@@ -797,11 +854,11 @@ export function KnowledgeFramework({
               <div className="topic-sprint-card__actions">
                 <button
                   type="button"
-                  className="btn btn--gold btn--sm"
+                  className="btn btn--primary btn--sm"
                   onClick={() => onJumpToExtraBank(tp.paperId)}
                 >
                   <Layers size={13} aria-hidden="true" />
-                  <span>进入本专题刷题</span>
+                  <span>进入专题刷题</span>
                 </button>
                 {onJumpToProblem && (
                   <button
@@ -1084,7 +1141,7 @@ export function KnowledgeFramework({
             onClick={() => onJumpToExtraBank(-41)}
           >
             <Layers size={13} aria-hidden="true" />
-            408 考研真题含2026 (72题)
+            408 考研真题含2026 (65题)
           </button>
           <button
             type="button"
@@ -1092,7 +1149,7 @@ export function KnowledgeFramework({
             onClick={() => onJumpToExtraBank(-43)}
           >
             <BookOpen size={13} aria-hidden="true" />
-            第9版重点习题解答 (147题)
+            第9版重点习题解答 T1~T5 (109题)
           </button>
           <button
             type="button"

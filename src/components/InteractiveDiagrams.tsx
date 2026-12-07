@@ -3,35 +3,17 @@ import { ExamImageFigure } from './RichExamContent';
 
 /**
  * 1. Original GDUT 2022-2023 Paper A Calc Q2 Manchester Waveform (cropped directly from Page 2 PDF)
+ *    Unified Fixed Convention (IEEE 802.3): Low->High (↑) = 1, High->Low (↓) = 0
  */
 export function ManchesterDiagram() {
-  const [convention, setConvention] = useState<'xie' | 'ieee'>('xie');
-
-  const bitStr = convention === 'xie' ? '010011001011' : '101100110100';
-  const remainder = convention === 'xie' ? '00111' : '10101';
+  const bitStr = '101100110100';
+  const remainder = '10101';
 
   return (
     <div className="diagram-frame">
       <div className="diagram-head">
         <span className="step-title">原卷波形图（广工 2022~2023 A 卷第 2 页 · 计算题 2，12 位周期）</span>
-        <div className="seg-group" role="group" aria-label="曼彻斯特编码约定切换">
-          <button
-            type="button"
-            className="seg-btn"
-            aria-pressed={convention === 'xie'}
-            onClick={() => setConvention('xie')}
-          >
-            教材默认（向上=0 向下=1）
-          </button>
-          <button
-            type="button"
-            className="seg-btn"
-            aria-pressed={convention === 'ieee'}
-            onClick={() => setConvention('ieee')}
-          >
-            反定义（向上=1 向下=0）
-          </button>
-        </div>
+        <span className="badge badge--accent">统一约定：低→高（↑）= 1 · 高→低（↓）= 0</span>
       </div>
 
       <ExamImageFigure
@@ -40,8 +22,9 @@ export function ManchesterDiagram() {
       />
 
       <p className="diagram-caption">
-        12 位中点跳变依次为：↑ ↓ ↑ ↑ ↓ ↓ ↑ ↑ ↓ ↑ ↓ ↓；当前约定译码比特串：
-        <strong className="num">{bitStr}</strong>，模 2 除以生成多项式除数{' '}
+        固定按 IEEE 802.3 曼彻斯特编码规则（<strong>低电平→高电平 ↑ 表示 1，高电平→低电平 ↓ 表示 0</strong>）：
+        12 位中点跳变依次为 ↑ ↓ ↑ ↑ ↓ ↓ ↑ ↑ ↓ ↑ ↓ ↓，译码比特串为{' '}
+        <strong className="num">{bitStr}</strong>；模 2 除以生成多项式除数{' '}
         <strong className="num">P = 101001</strong>（G(x) = x^5 + x^3 + 1），余数{' '}
         <strong className="num">R = {remainder} ≠ 0</strong>，判定传输存在比特差错。
       </p>

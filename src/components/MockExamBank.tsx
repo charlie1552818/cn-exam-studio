@@ -66,7 +66,20 @@ type QuizRuleMode = 'instant' | 'exam';
 type ListMode = 'real' | 'kaoyan' | 'ppt' | 'extra' | 'highfreq' | 'search' | 'papers';
 type ExtraBankFilter = 'all' | 'bank1' | 'bank2' | 'bank5' | 'bank7';
 type KaoyanDeckFilter = 'all' | 'kaoyan-408-mcq' | 'kaoyan-408-big' | 'kaoyan-sol-9ed';
-type TopicDeckFilter = 'all' | 'topic-bw' | 'topic-nyq' | 'topic-crc' | 'topic-rto' | 'topic-t14';
+type TopicDeckFilter =
+  | 'all'
+  | 'topic-bw'
+  | 'topic-nyq'
+  | 'topic-crc'
+  | 'topic-hub-sw'
+  | 'topic-ip-mac'
+  | 'topic-ip-frag'
+  | 'topic-route'
+  | 'topic-rto'
+  | 'topic-tcp-wnd'
+  | 'topic-tcp-fsm'
+  | 'topic-headers'
+  | 'topic-t14';
 type PptDeckFilter =
   | 'all'
   | 'ppt-gap'
@@ -75,10 +88,8 @@ type PptDeckFilter =
   | 'ppt-03'
   | 'ppt-04'
   | 'ppt-05'
-  | 'ppt-06'
   | 'ppt-review'
-  | 'ppt-sup-16'
-  | 'ppt-sup-79';
+  | 'ppt-sup-16';
 type SelfRating = 'mastered' | 'fuzzy' | 'missed';
 
 const ALL_TYPES: Array<{ id: 'all' | 'objective' | MockQuestionType; label: string }> = [
@@ -307,14 +318,21 @@ function formatPaperShortLabel(q: MockQuestion): string {
   if (q.paperId === -28) return `补充PPT(1-6章) 第${q.num}题`;
   if (q.paperId === -29) return `补充PPT(7-9章) 第${q.num}题`;
   if (q.paperId === -30) return `教材/PPT补盲 第${q.num}题`;
-  if (q.paperId === -31) return `带宽专题 第${q.num}题`;
-  if (q.paperId === -32) return `奈氏/香农专题 第${q.num}题`;
+  if (q.paperId === -31) return `带宽时延专题 第${q.num}题`;
+  if (q.paperId === -32) return `奈氏香农曼码专题 第${q.num}题`;
   if (q.paperId === -33) return `CRC专题 第${q.num}题`;
-  if (q.paperId === -34) return `RTO专题 第${q.num}题`;
-  if (q.paperId === -35) return `教材14题专题 第${q.num}题`;
+  if (q.paperId === -34) return `TCP停等/RTO专题 第${q.num}题`;
+  if (q.paperId === -35) return `教材21题母题 第${q.num}题`;
+  if (q.paperId === -36) return `集线器/交换机专题 第${q.num}题`;
+  if (q.paperId === -37) return `IP与MAC交互专题 第${q.num}题`;
+  if (q.paperId === -38) return `TTL分片子网专题 第${q.num}题`;
+  if (q.paperId === -39) return `路由聚合与RIP专题 第${q.num}题`;
   if (q.paperId === -41) return `408真题单选 第${q.num}题`;
   if (q.paperId === -42) return `408综合大题 第${q.num}题`;
   if (q.paperId === -43) return `第9版习题解答 第${q.num}题`;
+  if (q.paperId === -44) return `TCP序号窗口拥塞 第${q.num}题`;
+  if (q.paperId === -45) return `TCP握手挥手状态机 第${q.num}题`;
+  if (q.paperId === -46) return `各层协议首部专题 第${q.num}题`;
   return `试卷${String(q.paperId).padStart(2, '0')} 第${q.num}题`;
 }
 
@@ -638,6 +656,13 @@ export function MockExamBank({
         [-33]: 'topic-crc',
         [-34]: 'topic-rto',
         [-35]: 'topic-t14',
+        [-36]: 'topic-hub-sw',
+        [-37]: 'topic-ip-mac',
+        [-38]: 'topic-ip-frag',
+        [-39]: 'topic-route',
+        [-44]: 'topic-tcp-wnd',
+        [-45]: 'topic-tcp-fsm',
+        [-46]: 'topic-headers',
       };
       const kaoyanMap: Record<number, KaoyanDeckFilter> = {
         [-41]: 'kaoyan-408-mcq',
@@ -791,6 +816,7 @@ export function MockExamBank({
     });
 
     const byChapter = chapters
+      .filter((ch) => ch.id !== 'ch6')
       .map((ch) => {
         const list = uniqueQuestions.filter((q) => q.chapterId === ch.id);
         let attempted = 0;
@@ -862,12 +888,19 @@ export function MockExamBank({
     }
     if (focusDeck === 'topic') {
       const names: Record<TopicDeckFilter, string> = {
-        all: '重点计算专题特训（5 大核心专题 · 主攻计算 + 配套巩固）',
-        'topic-bw': '【专题一】带宽、时延与传输效率计算特训',
-        'topic-nyq': '【专题二】奈奎斯特准则 & 香农公式计算特训',
-        'topic-crc': '【专题三】CRC 循环冗余校验与差错检测特训',
-        'topic-rto': '【专题四】TCP 超时重传时间 RTO 与 Karn 算法特训',
-        'topic-t14': '【专题五】教材 14 道指定母题通关专卷（T1~T4）',
+        all: '12 大核心考纲专题特训（仅第 1–5 章考纲 · 含 PPT 原图）',
+        'topic-bw': '【专题一】带宽、时延与吞吐量（含 T1-03/05/07/11/13）',
+        'topic-nyq': '【专题二】奈奎斯特、香农与曼彻斯特编码（低→高=1）',
+        'topic-crc': '【专题三】CRC 循环冗余校验与差错检测',
+        'topic-hub-sw': '【专题四】集线器 vs 以太网交换机（自学习/碰撞域/吞吐量）',
+        'topic-ip-mac': '【专题五】IP 地址与硬件地址 (MAC) 逐跳交互与 ARP',
+        'topic-ip-frag': '【专题六】IPv4 TTL、分片片偏移与子网划分/VLSM',
+        'topic-route': '【专题七】路由查找、最长前缀、路由器合并网与 RIP',
+        'topic-rto': '【专题八】TCP 停止等待、超时重传、连续 ARQ 与 RTO/Karn',
+        'topic-tcp-wnd': '【专题九】TCP 序号/确认号、rwnd 滑动窗口与 cwnd 拥塞控制',
+        'topic-tcp-fsm': '【专题十】TCP 三次握手、四次挥手与有限状态机',
+        'topic-headers': '【专题十一】各层协议首部全景（MAC / IPv4 / UDP / TCP）',
+        'topic-t14': '【专题十二】教材指定 21 道核心母题总通关专卷（T1~T5）',
       };
       return names[topicDeckFilter];
     }
@@ -2511,7 +2544,7 @@ export function MockExamBank({
               ['highfreq', '高频母题', dataset.summary.repeatedUnique],
               ['wrong', '错题重刷', wrongUniqueCount],
               ['bookmark', '收藏专练', bookmarkedUniqueCount],
-              ['chapter', '按章节刷题', chapters.length],
+              ['chapter', '按章节刷题', chapters.filter((ch) => ch.id !== 'ch6').length],
               ['list', '全库检索', allQuestions.length],
             ] as Array<[FocusDeck | 'list', string, number | null]>
           ).map(([id, label, count]) => {
@@ -2646,7 +2679,7 @@ export function MockExamBank({
                       ['all', `全部 (${kaoyanQuestions.length})`],
                       ['kaoyan-408-mcq', `408 历年单选 · 含2026 (${extraDataset?.summary.bankCounts['kaoyan-408-mcq'] ?? 63})`],
                       ['kaoyan-408-big', `408 综合应用大题 (${extraDataset?.summary.bankCounts['kaoyan-408-big'] ?? 9})`],
-                      ['kaoyan-sol-9ed', `第9版官方重点习题解答 T1~T9 (${extraDataset?.summary.bankCounts['kaoyan-sol-9ed'] ?? 147})`],
+                      ['kaoyan-sol-9ed', `第9版官方重点习题解答 T1~T5 (${extraDataset?.summary.bankCounts['kaoyan-sol-9ed'] ?? 109})`],
                     ] as Array<[KaoyanDeckFilter, string]>
                   ).map(([id, label]) => (
                     <button
@@ -2699,29 +2732,28 @@ export function MockExamBank({
               )}
 
               {focusDeck === 'topic' && (
-                <ScrollStrip role="group" ariaLabel="选择重点计算专题" className="toolbar-row__strip">
+                <div className="archive-cat-chips" role="group" aria-label="选择 12 大考纲核心专题" style={{ width: '100%' }}>
                   {(
                     [
-                      ['all', `全部 5 大计算专题 (${topicQuestions.length})`],
-                      ['topic-bw', `① 带宽与时延 (${extraDataset?.summary.bankCounts['topic-bw'] ?? 0})`],
-                      ['topic-nyq', `② 奈奎斯特 & 香农 (${extraDataset?.summary.bankCounts['topic-nyq'] ?? 0})`],
-                      ['topic-crc', `③ CRC 循环冗余 (${extraDataset?.summary.bankCounts['topic-crc'] ?? 0})`],
-                      ['topic-rto', `④ RTO 超时重传 (${extraDataset?.summary.bankCounts['topic-rto'] ?? 0})`],
-                      ['topic-t14', `⑤ 教材 14 道指定母题 (${extraDataset?.summary.bankCounts['topic-t14'] ?? 0})`],
+                      ['all', `全部 12 大专题 (${topicQuestions.length})`],
+                      ['topic-bw', `① 带宽时延/T1-13 (${extraDataset?.summary.bankCounts['topic-bw'] ?? 0})`],
+                      ['topic-nyq', `② 奈氏香农/曼码 (${extraDataset?.summary.bankCounts['topic-nyq'] ?? 0})`],
+                      ['topic-crc', `③ CRC 校验 (${extraDataset?.summary.bankCounts['topic-crc'] ?? 0})`],
+                      ['topic-hub-sw', `④ 集线器vs交换机 (${extraDataset?.summary.bankCounts['topic-hub-sw'] ?? 0})`],
+                      ['topic-ip-mac', `⑤ IP与MAC交互 (${extraDataset?.summary.bankCounts['topic-ip-mac'] ?? 0})`],
+                      ['topic-ip-frag', `⑥ TTL分片/子网 (${extraDataset?.summary.bankCounts['topic-ip-frag'] ?? 0})`],
+                      ['topic-route', `⑦ 路由聚合与RIP (${extraDataset?.summary.bankCounts['topic-route'] ?? 0})`],
+                      ['topic-rto', `⑧ TCP停等/重传/RTO (${extraDataset?.summary.bankCounts['topic-rto'] ?? 0})`],
+                      ['topic-tcp-wnd', `⑨ TCP序号/窗口/拥塞 (${extraDataset?.summary.bankCounts['topic-tcp-wnd'] ?? 0})`],
+                      ['topic-tcp-fsm', `⑩ 握手挥手/状态机 (${extraDataset?.summary.bankCounts['topic-tcp-fsm'] ?? 0})`],
+                      ['topic-headers', `⑪ 各层协议首部 (${extraDataset?.summary.bankCounts['topic-headers'] ?? 0})`],
+                      ['topic-t14', `⑫ 21道指定母题 (${extraDataset?.summary.bankCounts['topic-t14'] ?? 0})`],
                     ] as Array<[TopicDeckFilter, string]>
                   ).map(([id, label]) => (
                     <button
                       key={id}
                       type="button"
-                      className={
-                        id === 'topic-t14'
-                          ? topicDeckFilter === id
-                            ? 'chip chip--gold chip--active'
-                            : 'chip chip--gold'
-                          : topicDeckFilter === id
-                            ? 'chip chip--active'
-                            : 'chip'
-                      }
+                      className={topicDeckFilter === id ? 'chip chip--active' : 'chip'}
                       aria-pressed={topicDeckFilter === id}
                       onClick={() => {
                         setTopicDeckFilter(id);
@@ -2731,7 +2763,7 @@ export function MockExamBank({
                       {label}
                     </button>
                   ))}
-                </ScrollStrip>
+                </div>
               )}
 
               {focusDeck === 'ppt' && (
@@ -2739,16 +2771,14 @@ export function MockExamBank({
                   {(
                     [
                       ['all', `全部 PPT 与补盲 (${pptQuestions.length})`],
-                      ['ppt-gap', `★ 教材/PPT补盲 (${extraDataset?.summary.bankCounts['ppt-gap'] ?? 0})`],
+                      ['ppt-gap', `教材/PPT补盲 (${extraDataset?.summary.bankCounts['ppt-gap'] ?? 0})`],
                       ['ppt-01', `01.pptx (${extraDataset?.summary.bankCounts['ppt-01'] ?? 0})`],
                       ['ppt-02', `02.pptx (${extraDataset?.summary.bankCounts['ppt-02'] ?? 0})`],
                       ['ppt-03', `03.pptx (${extraDataset?.summary.bankCounts['ppt-03'] ?? 0})`],
                       ['ppt-04', `04.pptx (${extraDataset?.summary.bankCounts['ppt-04'] ?? 0})`],
                       ['ppt-05', `05.pptx (${extraDataset?.summary.bankCounts['ppt-05'] ?? 0})`],
-                      ['ppt-06', `06.pptx (${extraDataset?.summary.bankCounts['ppt-06'] ?? 0})`],
                       ['ppt-review', `复习(2) (${extraDataset?.summary.bankCounts['ppt-review'] ?? 0})`],
-                      ['ppt-sup-16', `补充1–6章 (${extraDataset?.summary.bankCounts['ppt-sup-16'] ?? 0})`],
-                      ['ppt-sup-79', `补充7–9章 (${extraDataset?.summary.bankCounts['ppt-sup-79'] ?? 0})`],
+                      ['ppt-sup-16', `补充1–5章 (${extraDataset?.summary.bankCounts['ppt-sup-16'] ?? 0})`],
                     ] as Array<[PptDeckFilter, string]>
                   ).map(([id, label]) => (
                     <button
@@ -2796,7 +2826,7 @@ export function MockExamBank({
 
               {focusDeck === 'chapter' && (
                 <ScrollStrip role="group" ariaLabel="选择刷题章节" className="toolbar-row__strip">
-                  {chapters.map((ch) => (
+                  {chapters.filter((ch) => ch.id !== 'ch6').map((ch) => (
                     <button
                       key={ch.id}
                       type="button"
@@ -2961,7 +2991,7 @@ export function MockExamBank({
                 >
                   所有章节
                 </button>
-                {chapters.map((ch) => (
+                {chapters.filter((ch) => ch.id !== 'ch6').map((ch) => (
                   <button
                     key={ch.id}
                     type="button"

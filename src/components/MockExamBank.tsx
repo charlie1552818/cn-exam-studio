@@ -30,6 +30,16 @@ import {
   XCircle,
 } from 'lucide-react';
 import { buildShuffledOptions, mapOrigKeysToDisplay } from '../utils/optionShuffle';
+import {
+  composeStandardExam,
+  EXAM_CALC_COUNT,
+  EXAM_CALC_SCORE,
+  EXAM_MCQ_COUNT,
+  EXAM_MCQ_SCORE,
+  EXAM_TOTAL_SCORE,
+  exportComposedExamMarkdown,
+  type ComposePreset,
+} from '../utils/examComposer';
 import type {
   Chapter,
   ContextDrawerTarget,
@@ -61,7 +71,7 @@ import {
 
 type PdfOpenTarget = Extract<ContextDrawerTarget, { kind: 'pdf' }>;
 type WorkspaceMode = 'focus' | 'list';
-type FocusDeck = 'real' | 'kaoyan' | 'topic' | 'ppt' | 'extra' | 'paper' | 'highfreq' | 'wrong' | 'bookmark' | 'chapter';
+type FocusDeck = 'real' | 'compose' | 'kaoyan' | 'topic' | 'ppt' | 'extra' | 'paper' | 'highfreq' | 'wrong' | 'bookmark' | 'chapter';
 type QuizRuleMode = 'instant' | 'exam';
 type ListMode = 'real' | 'kaoyan' | 'ppt' | 'extra' | 'highfreq' | 'search' | 'papers';
 type ExtraBankFilter = 'all' | 'bank1' | 'bank2' | 'bank5' | 'bank7';
@@ -302,6 +312,11 @@ function buildRealExamBank(problems: Problem[]): {
 }
 
 function formatPaperShortLabel(q: MockQuestion): string {
+  if (q.paperId === -500) {
+    return q.num <= EXAM_MCQ_COUNT
+      ? `标准卷 · 选择第${q.num}题`
+      : `标准卷 · 计算第${q.num - EXAM_MCQ_COUNT}题`;
+  }
   if (q.paperId === -1) return `真题 A卷 第${q.num}题`;
   if (q.paperId === -2) return `PPT/大纲必做 第${q.num}题`;
   if (q.paperId === -11) return `题库1 第${q.num}题`;
@@ -586,13 +601,20 @@ export function MockExamBank({
 }: MockExamBankProps) {
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>('focus');
   const [focusDeck, setFocusDeck] = useState<FocusDeck>(
-    initialPaperId !== undefined
-      ? 'paper'
-      : initialChapterFilter && initialChapterFilter !== 'all'
-        ? 'chapter'
-        : 'real',
+    initialPaperId === -500
+      ? 'compose'
+      : initialPaperId !== undefined
+        ? 'paper'
+        : initialChapterFilter && initialChapterFilter !== 'all'
+          ? 'chapter'
+          : 'real',
   );
   const [quizRuleMode, setQuizRuleMode] = useState<QuizRuleMode>('instant');
+  const [composePreset, setComposePreset] = useState<ComposePreset>('balanced');
+  const [composeSeed, setComposeSeed] = useState<number>(101);
+  const [composeCalcScores, setComposeCalcScores] = useState<Record<string, number>>({});
+  const practiceStateRef = useRef<MockPracticeState>(practiceState);
+  practiceStateRef.current = practiceState;
   const [selectedPaperId, setSelectedPaperId] = useState<number>(initialPaperId ?? -1);
   const [extraBankFilter, setExtraBankFilter] = useState<ExtraBankFilter>('all');
   const [kaoyanDeckFilter, setKaoyanDeckFilter] = useState<KaoyanDeckFilter>('all');
@@ -669,7 +691,9 @@ export function MockExamBank({
         [-42]: 'kaoyan-408-big',
         [-43]: 'kaoyan-sol-9ed',
       };
-      if (topicMap[initialPaperId]) {
+      if (initialPaperId === -500) {
+        setFocusDeck('compose');
+      } else if (topicMap[initialPaperId]) {
         setFocusDeck('topic');
         setTopicDeckFilter(topicMap[initialPaperId]);
       } else if (kaoyanMap[initialPaperId]) {
@@ -738,6 +762,11 @@ export function MockExamBank({
   const allQuestions = useMemo<MockQuestion[]>(() => {
     return [...realQuestions, ...allExtraDatasetQuestions, ...(dataset?.questions ?? [])];
   }, [realQuestions, allExtraDatasetQuestions, dataset]);
+
+  const composedExam = useMemo(
+    () => composeStandardExam(allQuestions, composePreset, composeSeed, practiceStateRef.current),
+    [allQuestions, composePreset, composeSeed],
+  );
 
   const questionById = useMemo(() => {
     const m = new Map<string, MockQuestion>();
@@ -861,21 +890,26 @@ export function MockExamBank({
   const activePaper = allPapers[activePaperIndex] ?? null;
 
   const deckPaperKey =
-    focusDeck === 'paper'
-      ? selectedPaperId
-      : focusDeck === 'real'
-        ? -100
-        : focusDeck === 'kaoyan'
-          ? -120
-          : focusDeck === 'topic'
-            ? -130
-            : focusDeck === 'ppt'
-              ? -150
-              : focusDeck === 'extra'
-                ? -200
-                : 0;
+    focusDeck === 'compose'
+      ? -500
+      : focusDeck === 'paper'
+        ? selectedPaperId
+        : focusDeck === 'real'
+          ? -100
+          : focusDeck === 'kaoyan'
+            ? -120
+            : focusDeck === 'topic'
+              ? -130
+              : focusDeck === 'ppt'
+                ? -150
+                : focusDeck === 'extra'
+                  ? -200
+                  : 0;
 
   const activeDeckTitle = useMemo(() => {
+    if (focusDeck === 'compose') {
+      return `考场标准组卷 #${composeSeed}（${EXAM_MCQ_COUNT}选×${EXAM_MCQ_SCORE}分 + ${EXAM_CALC_COUNT}算×${EXAM_CALC_SCORE}分 = ${EXAM_TOTAL_SCORE}分）`;
+    }
     if (focusDeck === 'real') return '广工真题与必做专练';
     if (focusDeck === 'kaoyan') {
       const names: Record<KaoyanDeckFilter, string> = {
@@ -916,29 +950,34 @@ export function MockExamBank({
     if (focusDeck === 'bookmark') return '收藏夹专练';
     const ch = chapters.find((c) => c.id === chapterFilter);
     return ch ? (ch.title.startsWith('第') ? ch.title : `第${ch.num}章 ${ch.title}`) : '按章节专练';
-  }, [focusDeck, kaoyanDeckFilter, topicDeckFilter, pptDeckFilter, activePaper, chapters, chapterFilter]);
+  }, [focusDeck, composeSeed, kaoyanDeckFilter, topicDeckFilter, pptDeckFilter, activePaper, chapters, chapterFilter]);
 
   const currentRound = useMemo(() => {
     return practiceState.paperRounds[deckPaperKey] ?? 1;
   }, [deckPaperKey, practiceState.paperRounds]);
 
   const examRoundKey = `${focusDeck}-${
-    focusDeck === 'paper'
-      ? selectedPaperId
-      : focusDeck === 'kaoyan'
-        ? kaoyanDeckFilter
-        : focusDeck === 'topic'
-          ? topicDeckFilter
-          : focusDeck === 'ppt'
-            ? pptDeckFilter
-            : focusDeck === 'extra'
-              ? extraBankFilter
-              : chapterFilter
+    focusDeck === 'compose'
+      ? `${composePreset}-${composeSeed}`
+      : focusDeck === 'paper'
+        ? selectedPaperId
+        : focusDeck === 'kaoyan'
+          ? kaoyanDeckFilter
+          : focusDeck === 'topic'
+            ? topicDeckFilter
+            : focusDeck === 'ppt'
+              ? pptDeckFilter
+              : focusDeck === 'extra'
+                ? extraBankFilter
+                : chapterFilter
   }-r${currentRound}`;
   const isExamHandedIn = Boolean(examHandedInMap[examRoundKey]);
 
   // Build focused single-question deck
   const focusQuestions = useMemo(() => {
+    if (focusDeck === 'compose') {
+      return composedExam.questions;
+    }
     let pool: MockQuestion[];
     if (focusDeck === 'real') {
       pool = realQuestions;
@@ -985,6 +1024,7 @@ export function MockExamBank({
       return item.type === typeFilter;
     });
   }, [
+    composedExam.questions,
     realQuestions,
     kaoyanQuestions,
     kaoyanDeckFilter,
@@ -1032,6 +1072,61 @@ export function MockExamBank({
     }
     return { answered, objDone, objCorrect, objWrong, objTotal };
   }, [focusQuestions, practiceState]);
+
+  const getComposedCalcScore = useCallback(
+    (q: MockQuestion): number | undefined => {
+      const scoreKey = `${composeSeed}:${q.dedupeKey}`;
+      if (composeCalcScores[scoreKey] !== undefined) return composeCalcScores[scoreKey];
+      const rating = practiceState.selfRatings[q.dedupeKey];
+      if (rating === 'mastered') return EXAM_CALC_SCORE;
+      if (rating === 'fuzzy') return Math.round(EXAM_CALC_SCORE / 2);
+      if (rating === 'missed') return 0;
+      return undefined;
+    },
+    [composeSeed, composeCalcScores, practiceState.selfRatings],
+  );
+
+  const composeScoreStats = useMemo(() => {
+    const mcqs = composedExam.questions.slice(0, composedExam.mcqCount);
+    const calcs = composedExam.questions.slice(composedExam.mcqCount);
+    let mcqDone = 0;
+    let mcqCorrect = 0;
+    let mcqWrong = 0;
+    for (const q of mcqs) {
+      const g = getGradeResult(q, practiceState);
+      if (g === 'correct') {
+        mcqDone += 1;
+        mcqCorrect += 1;
+      } else if (g === 'wrong') {
+        mcqDone += 1;
+        mcqWrong += 1;
+      }
+    }
+    let calcGradedCount = 0;
+    let calcPoints = 0;
+    for (const q of calcs) {
+      const sc = getComposedCalcScore(q);
+      if (sc !== undefined) {
+        calcGradedCount += 1;
+        calcPoints += sc;
+      }
+    }
+    const mcqPoints = mcqCorrect * EXAM_MCQ_SCORE;
+    const mcqMax = composedExam.mcqCount * EXAM_MCQ_SCORE;
+    const calcMax = composedExam.calcCount * EXAM_CALC_SCORE;
+    return {
+      mcqDone,
+      mcqCorrect,
+      mcqWrong,
+      mcqPoints,
+      mcqMax,
+      calcGradedCount,
+      calcPoints,
+      calcMax,
+      totalPoints: mcqPoints + calcPoints,
+      totalMax: mcqMax + calcMax,
+    };
+  }, [composedExam, practiceState, getComposedCalcScore]);
 
   const goPrev = useCallback(() => {
     setFocusIndex((i) => Math.max(0, i - 1));
@@ -1254,7 +1349,14 @@ export function MockExamBank({
     const sub = onSubmitExamRound(deckPaperKey, currentRound, focusQuestions, activeDeckTitle);
     setExamHandedInMap((prev) => ({ ...prev, [examRoundKey]: true }));
     setLastSubmission(sub);
-    showToast(`已结算第 ${sub.round} 轮 · 正确率 ${getSubAccuracyPct(sub)}%`);
+    if (focusDeck === 'compose') {
+      const mcqPts = sub.objectiveCorrect * EXAM_MCQ_SCORE;
+      showToast(
+        `已交卷结算 · 选择题 ${mcqPts}/${composedExam.mcqCount * EXAM_MCQ_SCORE} 分（请核对第 21–26 题计算题并勾选 10 分自评）`,
+      );
+    } else {
+      showToast(`已结算第 ${sub.round} 轮 · 正确率 ${getSubAccuracyPct(sub)}%`);
+    }
   };
 
   const handleBeginFreshRound = () => {
@@ -1263,12 +1365,53 @@ export function MockExamBank({
       deckPaperKey,
       focusQuestions.map((q) => q.dedupeKey),
     );
+    if (focusDeck === 'compose') {
+      setComposeCalcScores((prev) => {
+        const next = { ...prev };
+        for (const q of composedExam.questions) {
+          delete next[`${composeSeed}:${q.dedupeKey}`];
+        }
+        return next;
+      });
+    }
     setDeckShuffleNonce((n) => n + 1);
     setRevealedMap({});
     setHistoryOpenMap({});
     setLastSubmission(null);
     setFocusIndex(0);
     showToast(`已开启第 ${currentRound + 1} 轮，选项已重新乱序`);
+  };
+
+  const handleRecomposeExam = (nextPreset?: ComposePreset) => {
+    const presetToUse = nextPreset ?? composePreset;
+    const nextSeed = composeSeed + 1 + Math.floor(Math.random() * 7);
+    const nextExam = composeStandardExam(allQuestions, presetToUse, nextSeed, practiceStateRef.current);
+    onStartNewRound(
+      -500,
+      nextExam.questions.map((q) => q.dedupeKey),
+    );
+    setComposePreset(presetToUse);
+    setComposeSeed(nextSeed);
+    setDeckShuffleNonce((n) => n + 1);
+    setRevealedMap({});
+    setHistoryOpenMap({});
+    setLastSubmission(null);
+    setFocusIndex(0);
+    showToast(
+      `已组新卷 #${nextSeed}（${EXAM_MCQ_COUNT}选×${EXAM_MCQ_SCORE}分 + ${EXAM_CALC_COUNT}算×${EXAM_CALC_SCORE}分 = ${EXAM_TOTAL_SCORE}分）`,
+    );
+  };
+
+  const handleExportComposedExam = () => {
+    const md = exportComposedExamMarkdown(composedExam);
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `计网考场标准模拟卷_${composeSeed}_20选6算100分.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`已导出 100 分标准模拟卷 #${composeSeed} (.md)`);
   };
 
   const handleJumpIntoFocus = (q: MockQuestion) => {
@@ -1444,19 +1587,90 @@ export function MockExamBank({
 
   const renderAnswerSheet = (onSelectCell?: () => void) => {
     const allowShowAnswer = quizRuleMode === 'instant' || isExamHandedIn;
+    const isCompose = focusDeck === 'compose';
     const objPct =
       deckStats.objTotal > 0 ? Math.round((deckStats.objDone / deckStats.objTotal) * 100) : 0;
+
+    const renderSheetCell = (item: MockQuestion, idx: number, isCalcSlot = false) => {
+      const isCur = idx === safeFocusIndex;
+      const sel = practiceState.selectedOptions[item.dedupeKey] ?? [];
+      const note = practiceState.selfNotes[item.dedupeKey]?.trim() ?? '';
+      const rating = practiceState.selfRatings[item.dedupeKey];
+      const calcSc = isCalcSlot ? getComposedCalcScore(item) : undefined;
+      const g = allowShowAnswer ? getGradeResult(item, practiceState) : 'ungraded';
+      const hasAns = sel.length > 0 || note.length > 0 || Boolean(rating) || calcSc !== undefined;
+      const isOk =
+        g === 'correct' ||
+        (allowShowAnswer && (isCalcSlot ? calcSc !== undefined && calcSc >= 6 : rating === 'mastered'));
+      const isWrong =
+        g === 'wrong' ||
+        (allowShowAnswer && (isCalcSlot ? calcSc !== undefined && calcSc < 6 : rating === 'missed'));
+      const isPending = !isOk && !isWrong && hasAns;
+
+      let cls = 'sheet-cell num';
+      if (isCalcSlot) cls += ' sheet-cell--calc';
+      if (isCur) cls += ' sheet-cell--active';
+      if (isOk) cls += ' sheet-cell--ok';
+      else if (isWrong) cls += ' sheet-cell--wrong';
+      else if (isPending) cls += ' sheet-cell--picked';
+
+      const displayType = isCalcSlot ? '计算题 · 10分' : isCompose ? '选择题 · 2分' : item.type;
+      const statusLabel =
+        allowShowAnswer && isCalcSlot && calcSc !== undefined
+          ? `自评 ${calcSc}/10分`
+          : isOk
+            ? '正确'
+            : isWrong
+              ? '错误'
+              : isPending
+                ? '已答待交'
+                : '未作答';
+
+      return (
+        <button
+          key={item.id}
+          type="button"
+          className={cls}
+          aria-current={isCur ? 'true' : undefined}
+          aria-label={`第 ${idx + 1} 题（${displayType}，${statusLabel}）`}
+          title={`第 ${idx + 1} 题 · ${displayType} · ${statusLabel}`}
+          onClick={() => {
+            setFocusIndex(idx);
+            onSelectCell?.();
+          }}
+        >
+          <span>{idx + 1}</span>
+          {allowShowAnswer && isCalcSlot && calcSc !== undefined ? (
+            <span className="sheet-cell__pts num">{calcSc}分</span>
+          ) : (
+            <>
+              {isOk && <Check size={10} className="sheet-cell__mark" aria-hidden="true" />}
+              {isWrong && <X size={10} className="sheet-cell__mark" aria-hidden="true" />}
+              {isPending && <span className="sheet-cell__dot" aria-hidden="true" />}
+            </>
+          )}
+        </button>
+      );
+    };
 
     return (
       <div className="sheet-card">
         <div className="sheet-card__head">
           <div>
-            <strong>答题卡</strong>
+            <strong>{isCompose ? '考场标准答题卡' : '答题卡'}</strong>
             <span className="sheet-card__sub num">
-              {focusQuestions.length} 题 · 第 {currentRound} 轮
+              {isCompose
+                ? `${focusQuestions.length} 题 · 满分 ${composeScoreStats.totalMax} 分 · 卷 #${composeSeed}`
+                : `${focusQuestions.length} 题 · 第 ${currentRound} 轮`}
             </span>
           </div>
-          {deckStats.objTotal > 0 ? (
+          {isCompose ? (
+            <span className="badge badge--ink num">
+              {allowShowAnswer
+                ? `${composeScoreStats.totalPoints}/${composeScoreStats.totalMax}分`
+                : `已答 ${deckStats.answered}/${focusQuestions.length}`}
+            </span>
+          ) : deckStats.objTotal > 0 ? (
             <span className="badge badge--accent num">
               已判 {deckStats.objDone}/{deckStats.objTotal}
             </span>
@@ -1467,67 +1681,76 @@ export function MockExamBank({
           )}
         </div>
 
-        {deckStats.objTotal > 0 && (
-          <div className="sheet-progress">
-            <div className="mini-progress mini-progress--md">
-              <span className="mini-progress__fill" style={{ width: `${objPct}%` }} />
+        {isCompose ? (
+          <div className="compose-score-box" aria-label="考场标准卷100分计分板">
+            <div className="compose-score-box__row">
+              <span>一、选择题（{composedExam.mcqCount}×{EXAM_MCQ_SCORE}分）</span>
+              <strong className="num">
+                {allowShowAnswer ? composeScoreStats.mcqPoints : '—'} / {composeScoreStats.mcqMax} 分
+              </strong>
             </div>
-            <span className="sheet-progress__meta num">
-              {allowShowAnswer ? (
-                <>
-                  对 {deckStats.objCorrect} 题 · 错 {deckStats.objWrong} 题
-                  {deckStats.objDone > 0
-                    ? ` · 实时 ${Math.round((deckStats.objCorrect / deckStats.objDone) * 100)}%`
-                    : ''}
-                </>
-              ) : (
-                <>本轮已答 {deckStats.answered} / {focusQuestions.length} 题（交卷后出分）</>
-              )}
-            </span>
+            <div className="compose-score-box__row">
+              <span>二、计算题（{composedExam.calcCount}×{EXAM_CALC_SCORE}分）</span>
+              <strong className="num">
+                {allowShowAnswer ? composeScoreStats.calcPoints : '—'} / {composeScoreStats.calcMax} 分
+              </strong>
+            </div>
+            <div className="compose-score-box__total">
+              <span>标准卷总分</span>
+              <strong className="num">
+                {allowShowAnswer ? composeScoreStats.totalPoints : '待交卷'} / {composeScoreStats.totalMax} 分
+              </strong>
+            </div>
           </div>
+        ) : (
+          deckStats.objTotal > 0 && (
+            <div className="sheet-progress">
+              <div className="mini-progress mini-progress--md">
+                <span className="mini-progress__fill" style={{ width: `${objPct}%` }} />
+              </div>
+              <span className="sheet-progress__meta num">
+                {allowShowAnswer ? (
+                  <>
+                    对 {deckStats.objCorrect} 题 · 错 {deckStats.objWrong} 题
+                    {deckStats.objDone > 0
+                      ? ` · 实时 ${Math.round((deckStats.objCorrect / deckStats.objDone) * 100)}%`
+                      : ''}
+                  </>
+                ) : (
+                  <>本轮已答 {deckStats.answered} / {focusQuestions.length} 题（交卷后出分）</>
+                )}
+              </span>
+            </div>
+          )
         )}
 
-        <div className="sheet-grid" role="grid" aria-label="题号跳转答题卡">
-          {focusQuestions.map((item, idx) => {
-            const isCur = idx === safeFocusIndex;
-            const sel = practiceState.selectedOptions[item.dedupeKey] ?? [];
-            const note = practiceState.selfNotes[item.dedupeKey]?.trim() ?? '';
-            const rating = practiceState.selfRatings[item.dedupeKey];
-            const g = allowShowAnswer ? getGradeResult(item, practiceState) : 'ungraded';
-            const hasAns = sel.length > 0 || note.length > 0 || Boolean(rating);
-            const isOk = g === 'correct' || (allowShowAnswer && rating === 'mastered');
-            const isWrong = g === 'wrong' || (allowShowAnswer && rating === 'missed');
-            const isPending = !isOk && !isWrong && hasAns;
+        {isCompose ? (
+          <>
+            <div className="sheet-section-title">
+              <span>一、选择题（1–{composedExam.mcqCount}）</span>
+              <span className="num">2分/题 · 共{composeScoreStats.mcqMax}分</span>
+            </div>
+            <div className="sheet-grid sheet-grid--part" role="grid" aria-label="选择题答题卡">
+              {focusQuestions
+                .slice(0, composedExam.mcqCount)
+                .map((item, idx) => renderSheetCell(item, idx, false))}
+            </div>
 
-            let cls = 'sheet-cell num';
-            if (isCur) cls += ' sheet-cell--active';
-            if (isOk) cls += ' sheet-cell--ok';
-            else if (isWrong) cls += ' sheet-cell--wrong';
-            else if (isPending) cls += ' sheet-cell--picked';
-
-            const statusLabel = isOk ? '正确' : isWrong ? '错误' : isPending ? '已答待交' : '未作答';
-
-            return (
-              <button
-                key={item.id}
-                type="button"
-                className={cls}
-                aria-current={isCur ? 'true' : undefined}
-                aria-label={`第 ${idx + 1} 题（${item.type}，${statusLabel}）`}
-                title={`第 ${idx + 1} 题 · ${item.type} · ${statusLabel}`}
-                onClick={() => {
-                  setFocusIndex(idx);
-                  onSelectCell?.();
-                }}
-              >
-                <span>{idx + 1}</span>
-                {isOk && <Check size={10} className="sheet-cell__mark" aria-hidden="true" />}
-                {isWrong && <X size={10} className="sheet-cell__mark" aria-hidden="true" />}
-                {isPending && <span className="sheet-cell__dot" aria-hidden="true" />}
-              </button>
-            );
-          })}
-        </div>
+            <div className="sheet-section-title">
+              <span>二、计算题（{composedExam.mcqCount + 1}–{focusQuestions.length}）</span>
+              <span className="num">10分/题 · 共{composeScoreStats.calcMax}分</span>
+            </div>
+            <div className="sheet-grid sheet-grid--part sheet-grid--calc" role="grid" aria-label="计算题答题卡">
+              {focusQuestions
+                .slice(composedExam.mcqCount)
+                .map((item, idx) => renderSheetCell(item, composedExam.mcqCount + idx, true))}
+            </div>
+          </>
+        ) : (
+          <div className="sheet-grid" role="grid" aria-label="题号跳转答题卡">
+            {focusQuestions.map((item, idx) => renderSheetCell(item, idx, false))}
+          </div>
+        )}
 
         <div className="sheet-legend" aria-label="答题卡状态图例">
           <span className="sheet-legend__item">
@@ -1666,16 +1889,31 @@ export function MockExamBank({
                 <div className="badge-row">
                   <span
                     className={
-                      getSubAccuracyPct(lastSubmission) >= 85
+                      (focusDeck === 'compose'
+                        ? composeScoreStats.totalPoints
+                        : getSubAccuracyPct(lastSubmission)) >= 85
                         ? 'badge badge--success num'
-                        : getSubAccuracyPct(lastSubmission) >= 60
+                        : (focusDeck === 'compose'
+                              ? composeScoreStats.totalPoints
+                              : getSubAccuracyPct(lastSubmission)) >= 60
                           ? 'badge badge--accent num'
                           : 'badge badge--error num'
                     }
                   >
-                    正确率 {getSubAccuracyPct(lastSubmission)}%（{lastSubmission.objectiveCorrect} /{' '}
-                    {lastSubmission.objectiveTotal} 客观题 · 已答 {lastSubmission.answeredCount}/
-                    {lastSubmission.totalQuestions}）
+                    {focusDeck === 'compose' ? (
+                      <>
+                        总分 {composeScoreStats.totalPoints} / {composeScoreStats.totalMax} 分（选择{' '}
+                        {composeScoreStats.mcqPoints}/{composeScoreStats.mcqMax} 分 · 计算自评{' '}
+                        {composeScoreStats.calcPoints}/{composeScoreStats.calcMax} 分，已评{' '}
+                        {composeScoreStats.calcGradedCount}/{composedExam.calcCount} 题）
+                      </>
+                    ) : (
+                      <>
+                        正确率 {getSubAccuracyPct(lastSubmission)}%（{lastSubmission.objectiveCorrect} /{' '}
+                        {lastSubmission.objectiveTotal} 客观题 · 已答 {lastSubmission.answeredCount}/
+                        {lastSubmission.totalQuestions}）
+                      </>
+                    )}
                   </span>
                 </div>
               </div>
@@ -1711,8 +1949,12 @@ export function MockExamBank({
             <div className="badge-row">
               <span className="badge badge--accent">{formatPaperShortLabel(q)}</span>
               <span className="badge num">第 {currentRound} 轮</span>
-              <span className="badge">{q.type}</span>
-              <span className="badge num">{q.score}</span>
+              <span className="badge">
+                {focusDeck === 'compose' && !isObjective ? '计算题' : q.type}
+              </span>
+              <span className={focusDeck === 'compose' ? 'badge badge--ink num' : 'badge num'}>
+                {q.score}
+              </span>
               <span className="badge">{chapterTitleMap[q.chapterId] ?? q.chapterId}</span>
               {q.sourceLabel && <span className="badge">{q.sourceLabel}</span>}
               {q.freq >= 2 && (
@@ -1933,28 +2175,59 @@ export function MockExamBank({
                     <span>{showAnswerPanel ? '隐藏标准答案' : '查看标准答案与核对'}</span>
                   </button>
                 )}
-                {allowShowAnswer && (
-                  <div className="btn-group" role="group" aria-label="主观题掌握度自评">
-                    {(['mastered', 'fuzzy', 'missed'] as SelfRating[]).map((rt) => (
-                      <button
-                        key={rt}
-                        type="button"
-                        className={selfRating === rt ? 'chip chip--active chip--sm' : 'chip chip--sm'}
-                        aria-pressed={selfRating === rt}
-                        onClick={() =>
-                          onRecordSubjective(
-                            q.dedupeKey,
-                            rt,
-                            isExamHandedIn ? 'exam' : 'instant',
-                            currentRound,
-                          )
-                        }
-                      >
-                        {RATING_LABELS[rt]}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                {allowShowAnswer &&
+                  (focusDeck === 'compose' ? (
+                    <div className="calc-score-picker" role="group" aria-label="计算题10分制自评打分">
+                      <span className="calc-score-picker__label">本题 10 分自评：</span>
+                      {[10, 8, 6, 4, 0].map((pts) => {
+                        const curPts = getComposedCalcScore(q);
+                        const active = curPts === pts;
+                        return (
+                          <button
+                            key={pts}
+                            type="button"
+                            className={active ? 'chip chip--active chip--sm num' : 'chip chip--sm num'}
+                            aria-pressed={active}
+                            onClick={() => {
+                              const scoreKey = `${composeSeed}:${q.dedupeKey}`;
+                              setComposeCalcScores((prev) => ({ ...prev, [scoreKey]: pts }));
+                              const mappedRating: SelfRating =
+                                pts >= 8 ? 'mastered' : pts >= 4 ? 'fuzzy' : 'missed';
+                              onRecordSubjective(
+                                q.dedupeKey,
+                                mappedRating,
+                                isExamHandedIn ? 'exam' : 'instant',
+                                currentRound,
+                              );
+                            }}
+                          >
+                            {pts} 分
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="btn-group" role="group" aria-label="主观题掌握度自评">
+                      {(['mastered', 'fuzzy', 'missed'] as SelfRating[]).map((rt) => (
+                        <button
+                          key={rt}
+                          type="button"
+                          className={selfRating === rt ? 'chip chip--active chip--sm' : 'chip chip--sm'}
+                          aria-pressed={selfRating === rt}
+                          onClick={() =>
+                            onRecordSubjective(
+                              q.dedupeKey,
+                              rt,
+                              isExamHandedIn ? 'exam' : 'instant',
+                              currentRound,
+                            )
+                          }
+                        >
+                          {RATING_LABELS[rt]}
+                        </button>
+                      ))}
+                    </div>
+                  ))}
               </div>
             </div>
           )}
@@ -2536,6 +2809,7 @@ export function MockExamBank({
           {(
             [
               ['real', '广工真题与必做', realQuestions.length],
+              ['compose', '考场标准组卷', composedExam.questions.length],
               ['kaoyan', '408 真题与第9版解答', extraLoading ? null : kaoyanQuestions.length],
               ['topic', '计算专题特训', extraLoading ? null : topicQuestions.length],
               ['ppt', 'PPT 与教材补盲', extraLoading ? null : pptQuestions.length],
@@ -2604,6 +2878,62 @@ export function MockExamBank({
           {/* Row 2: Context Picker (PaperCombobox / Sub-bank / Chapters / Types) + Auto-Shuffle Switch */}
           <div className="paper-picker-bar">
             <div className="paper-picker-bar__left">
+              {focusDeck === 'compose' && (
+                <div className="compose-banner" role="region" aria-label="考场标准组卷配置">
+                  <div className="compose-banner__top">
+                    <div className="compose-banner__meta">
+                      <span className="badge badge--ink">
+                        考场标准组卷 · 满分 {EXAM_TOTAL_SCORE} 分
+                      </span>
+                      <span className="compose-banner__rule num">
+                        一、选择题 {composedExam.mcqCount} 题 × {EXAM_MCQ_SCORE} 分 = {composedExam.mcqCount * EXAM_MCQ_SCORE} 分
+                        {' ｜ '}
+                        二、计算题 {composedExam.calcCount} 题 × {EXAM_CALC_SCORE} 分 = {composedExam.calcCount * EXAM_CALC_SCORE} 分
+                        {' ｜ '}
+                        卷号 #{composeSeed}
+                      </span>
+                    </div>
+                    <div className="compose-banner__actions">
+                      <button
+                        type="button"
+                        className="btn btn--primary btn--sm"
+                        onClick={() => handleRecomposeExam()}
+                      >
+                        <Shuffle size={14} aria-hidden="true" />
+                        <span>重新随机组一套</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn--secondary btn--sm"
+                        onClick={handleExportComposedExam}
+                      >
+                        <Download size={14} aria-hidden="true" />
+                        <span>导出 100 分试卷 (.md)</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div className="compose-banner__presets" role="group" aria-label="组卷策略">
+                    {(
+                      [
+                        ['balanced', '均衡全真模考（Ch1–5分层）'],
+                        ['highfreq', '高频母题与 408 冲刺'],
+                        ['unseen', '错题与未刷优先'],
+                      ] as Array<[ComposePreset, string]>
+                    ).map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        className={composePreset === id ? 'chip chip--active chip--sm' : 'chip chip--sm'}
+                        aria-pressed={composePreset === id}
+                        onClick={() => handleRecomposeExam(id)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {focusDeck === 'paper' && (
                 <>
                   <button

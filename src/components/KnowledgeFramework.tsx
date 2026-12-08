@@ -12,6 +12,7 @@ import {
   Highlighter,
   Layers,
   Search,
+  Shuffle,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
@@ -731,7 +732,6 @@ export function KnowledgeFramework({
         </div>
       </div>
 
-      {/* 0. Five High-Yield Calculation Special Topic Sprint Cards */}
       {/* 0. Twelve Core Exam Special Topic Sprint Cards (Ch1-Ch5 Exam Scope + PPT Figures) */}
       <section className="fw-section" aria-labelledby="calc-topics-heading">
         <div className="fw-section__head">
@@ -743,6 +743,15 @@ export function KnowledgeFramework({
               已按考纲清除第 5 章之外、4.7～4.9 与码分复用题目；统一曼彻斯特编码为「低→高(↑)=1，高→低(↓)=0」；全量配齐 TCP 状态机/握手挥手/滑动窗口/拥塞控制、路由聚合合并网/RIP、集线器 vs 交换机、IP–MAC 逐跳交互与四层协议首部原图。
             </p>
           </div>
+          <button
+            type="button"
+            className="btn btn--primary btn--sm"
+            style={{ flexShrink: 0 }}
+            onClick={() => onJumpToExtraBank(-500)}
+          >
+            <Shuffle size={14} aria-hidden="true" />
+            <span>一键标准组卷（20选×2分 + 6算×10分）</span>
+          </button>
         </div>
 
         <div className="topic-sprint-grid">

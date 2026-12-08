@@ -40,7 +40,7 @@ function seededShuffle<T>(arr: T[], rand: () => number): T[] {
 }
 
 const CALC_STRONG_RE =
-  /计算|试求|求出|求得|多少|几片|片偏移|子网划分|子网掩码|VLSM|CIDR|聚合|合并网|最长前缀|吞吐量|发送时延|传播时延|总时延|传输效率|波特率|码元速率|带宽|信噪比|奈氏|奈奎斯特|香农|曼彻斯特|CRC|模\s*2|余数|生成多项式|争用期|退避|最短帧长|碰撞域|交换表|RTO|RTT|cwnd|rwnd|swnd|ssthresh|慢启动|慢开始|拥塞窗口|可用窗口|发送窗口|序号|确认号|seq|ack|路由表.*更新|RIP|分片/i;
+  /计算|试求|求出|求得|多少|几片|片偏移|子网划分|子网掩码|VLSM|CIDR|聚合|合并网|最长前缀|前缀.*匹配|吞吐量|发送时延|传播时延|总时延|传输效率|波特率|码元速率|带宽|信噪比|奈氏|奈奎斯特|香农|曼彻斯特|码分|CDMA|码片|内积|CRC|模\s*2|余数|生成多项式|争用期|退避|最短帧长|碰撞域|交换表|RTO|RTT|cwnd|rwnd|swnd|ssthresh|慢启动|慢开始|拥塞窗口|可用窗口|发送窗口|序号|确认号|seq|ack|路由表.*更新|RIP|分片|T4-07|3-20|3-22|2-16/i;
 
 const PURE_CONCEPT_ONLY_RE =
   /^(【名词解释】|简述|试述|什么是|比较.*异同|解释下列名词|名词解释)/;
@@ -237,10 +237,10 @@ export function composeStandardExam(
       /分片|片偏移|MTU|TTL|子网|VLSM|掩码|局域网.*地址块|T4-04|T4-05|T4-13|T4-14/i.test(
         `${q.stemMarkdown} ${q.sourceLabel ?? ''}`,
       ),
-    // Q25: Ch4 Part B — Longest-prefix / Route Aggregation / RIP
+    // Q25: Ch4 Part B — Longest-prefix / Prefix Matching / Route Aggregation / RIP
     (q) =>
       q.chapterId === 'ch4' &&
-      /路由表|最长前缀|聚合|合并网|RIP|距离向量|下一跳|T4-02|T4-27|T4-37/i.test(
+      /路由表|最长前缀|前缀.*匹配|聚合|合并网|RIP|距离向量|下一跳|T4-02|T4-07|T4-27|T4-37/i.test(
         `${q.stemMarkdown} ${q.sourceLabel ?? ''}`,
       ),
     // Q26: Ch5 — TCP Seq/Ack / rwnd / cwnd / RTO / Karn / 408 TCP

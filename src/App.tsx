@@ -7,9 +7,11 @@ import {
   Moon,
   Network,
   Search,
+  Star,
   Sun,
 } from 'lucide-react';
 import rawStudyData from './data/studyData.json';
+import { TEACHER_STARRED_EXERCISES } from './data/teacherStarred';
 import type {
   ContextDrawerTarget,
   CorpusRecord,
@@ -159,6 +161,8 @@ export default function App() {
   const [mockSeedChapter, setMockSeedChapter] = useState<string | undefined>(undefined);
   const [mockSeedPaperId, setMockSeedPaperId] = useState<number | undefined>(undefined);
   const [mockJumpNonce, setMockJumpNonce] = useState<number>(0);
+  const [problemSeedCat, setProblemSeedCat] = useState<'all' | 't14'>('all');
+  const [problemSeedNonce, setProblemSeedNonce] = useState<number>(0);
   const [guideJumpTarget, setGuideJumpTarget] = useState<GuideJumpTarget | null>(null);
 
   // Lazy-loaded datasets
@@ -840,7 +844,18 @@ export default function App() {
 
   const handleJumpToProblem = useCallback((problemId: string) => {
     setSelectedChapter('all');
+    setProblemSeedCat('all');
+    setProblemSeedNonce((n) => n + 1);
     setSelectedProblemId(problemId);
+    setActiveView('problems');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleJumpToStarredProblems = useCallback((problemId?: string) => {
+    setSelectedChapter('all');
+    setProblemSeedCat('t14');
+    setProblemSeedNonce((n) => n + 1);
+    setSelectedProblemId(problemId || TEACHER_STARRED_EXERCISES[0].problemId);
     setActiveView('problems');
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
@@ -1018,10 +1033,10 @@ export default function App() {
     },
     reader: {
       title: '全库资料定位与原始资料库',
-      subtitle: '统一检索教材 Word（4,775 段）、23 份 PPT（4,816 页）、教案/大纲/笔记/408 真题（470 页）与 112 份本地课程原件。',
+      subtitle: '统一检索教材 Word（4,775 段）、30 份 PPT（5,425 页，含桌面考点全部 7 份课件）、教案/大纲/笔记/408 真题（1,662 页）与 119 份本地课程原件。',
       stats: [
-        { val: '10,061', label: '可检索页段' },
-        { val: `${manifest ? manifest.totalFiles : 112}`, label: '课程原件' },
+        { val: '11,862', label: '可检索页段' },
+        { val: `${manifest ? manifest.totalFiles : 119}`, label: '课程原件' },
       ],
     },
   };
@@ -1077,6 +1092,17 @@ export default function App() {
           </nav>
 
           <div className="topbar__meta">
+            <button
+              type="button"
+              className="topbar-starred-btn"
+              onClick={() => handleJumpToExtraBank(-35)}
+              title="一键直达全部 27 道老师勾的重点考察习题（第 1～5 章已归拢）"
+            >
+              <Star size={14} aria-hidden="true" />
+              <span className="topbar-starred-btn__full">老师勾27题</span>
+              <span className="topbar-starred-btn__short" aria-hidden="true">勾27题</span>
+            </button>
+
             <button
               type="button"
               className="topbar-search-btn"
@@ -1178,6 +1204,7 @@ export default function App() {
             onJumpToHighlightGuide={handleJumpToHighlightGuide}
             onJumpToChapterProblems={handleJumpToChapterProblems}
             onJumpToProblem={handleJumpToProblem}
+            onJumpToStarredProblems={handleJumpToStarredProblems}
             onJumpToChapterQuiz={handleJumpToChapterQuiz}
             onJumpToExtraBank={handleJumpToExtraBank}
             onJumpToReaderDoc={handleJumpToReaderDoc}
@@ -1219,6 +1246,8 @@ export default function App() {
             problems={studyData.problems}
             selectedChapter={selectedChapter}
             selectedProblemId={selectedProblemId}
+            initialSourceCat={problemSeedCat}
+            initialSourceNonce={problemSeedNonce}
             studyMode={studyMode}
             userState={userState}
             onSelectChapter={setSelectedChapter}
@@ -1269,6 +1298,7 @@ export default function App() {
             onOpenPdf={handleOpenPdf}
             onJumpToReaderSearch={handleJumpToReaderSearch}
             onJumpToDeepProblem={handleJumpToProblem}
+            onJumpToStarredProblems={handleJumpToStarredProblems}
           />
           </div>
         )}

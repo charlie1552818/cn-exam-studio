@@ -78,6 +78,7 @@ type PdfOpenTarget = Extract<ContextDrawerTarget, { kind: 'pdf' }>;
 type WorkspaceMode = 'focus' | 'list';
 type FocusDeck =
   | 'real'
+  | 'starred'
   | 'compose'
   | 'mcqtopic'
   | 'kaodian'
@@ -357,7 +358,7 @@ function formatPaperShortLabel(q: MockQuestion): string {
   if (q.paperId === -32) return `奈氏香农曼码专题 第${q.num}题`;
   if (q.paperId === -33) return `CRC专题 第${q.num}题`;
   if (q.paperId === -34) return `TCP停等/RTO专题 第${q.num}题`;
-  if (q.paperId === -35) return `教材21题母题 第${q.num}题`;
+  if (q.paperId === -35) return `老师勾27题 第${q.num}题`;
   if (q.paperId === -36) return `集线器/交换机专题 第${q.num}题`;
   if (q.paperId === -37) return `IP与MAC交互专题 第${q.num}题`;
   if (q.paperId === -38) return `TTL分片子网专题 第${q.num}题`;
@@ -588,6 +589,7 @@ interface MockExamBankProps {
   onOpenPdf: (target: PdfOpenTarget) => void;
   onJumpToReaderSearch: (keyword: string) => void;
   onJumpToDeepProblem: (problemId: string) => void;
+  onJumpToStarredProblems?: (problemId?: string) => void;
 }
 
 export function MockExamBank({
@@ -621,6 +623,7 @@ export function MockExamBank({
   onOpenPdf,
   onJumpToReaderSearch,
   onJumpToDeepProblem,
+  onJumpToStarredProblems,
 }: MockExamBankProps) {
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>('focus');
   const [focusDeck, setFocusDeck] = useState<FocusDeck>(
@@ -628,13 +631,15 @@ export function MockExamBank({
       ? 'compose'
       : initialPaperId === -510
         ? 'mcqtopic'
-        : initialPaperId === -48
-          ? 'kaodian'
-          : initialPaperId !== undefined
-            ? 'paper'
-            : initialChapterFilter && initialChapterFilter !== 'all'
-              ? 'chapter'
-              : 'real',
+        : initialPaperId === -35
+          ? 'starred'
+          : initialPaperId === -48
+            ? 'kaodian'
+            : initialPaperId !== undefined
+              ? 'paper'
+              : initialChapterFilter && initialChapterFilter !== 'all'
+                ? 'chapter'
+                : 'real',
   );
   const [quizRuleMode, setQuizRuleMode] = useState<QuizRuleMode>('instant');
   const [composePreset, setComposePreset] = useState<ComposePreset>('balanced');
@@ -643,6 +648,7 @@ export function MockExamBank({
   const [mcqTopicFilter, setMcqTopicFilter] = useState<McqTopicId>('all');
   const [mcqIncludeMulti, setMcqIncludeMulti] = useState<boolean>(false);
   const [kaodianSubFilter, setKaodianSubFilter] = useState<'all' | 'mcq' | 'calc'>('all');
+  const [starredChapterFilter, setStarredChapterFilter] = useState<'all' | 'ch1' | 'ch2' | 'ch3' | 'ch4' | 'ch5'>('all');
   const practiceStateRef = useRef<MockPracticeState>(practiceState);
   practiceStateRef.current = practiceState;
   const [selectedPaperId, setSelectedPaperId] = useState<number>(initialPaperId ?? -1);
@@ -728,6 +734,9 @@ export function MockExamBank({
       } else if (initialPaperId === -510) {
         setFocusDeck('mcqtopic');
         setMcqTopicFilter('all');
+      } else if (initialPaperId === -35) {
+        setFocusDeck('starred');
+        setStarredChapterFilter('all');
       } else if (initialPaperId === -48) {
         setFocusDeck('kaodian');
         setKaodianSubFilter('all');
@@ -771,6 +780,10 @@ export function MockExamBank({
   const allExtraDatasetQuestions = useMemo(() => extraDataset?.questions ?? [], [extraDataset]);
   const kaodianQuestions = useMemo(
     () => allExtraDatasetQuestions.filter((q) => q.sourceBankId === 'kaodian-2026'),
+    [allExtraDatasetQuestions],
+  );
+  const starredQuestions = useMemo(
+    () => allExtraDatasetQuestions.filter((q) => q.paperId === -35),
     [allExtraDatasetQuestions],
   );
   const kaoyanQuestions = useMemo(
@@ -950,25 +963,30 @@ export function MockExamBank({
       ? -500
       : focusDeck === 'mcqtopic'
         ? -510
-        : focusDeck === 'kaodian'
-          ? -48
-          : focusDeck === 'paper'
-            ? selectedPaperId
-            : focusDeck === 'real'
-              ? -100
-              : focusDeck === 'kaoyan'
-                ? -120
-                : focusDeck === 'topic'
-                  ? -130
-                  : focusDeck === 'ppt'
-                    ? -150
-                    : focusDeck === 'extra'
-                      ? -200
-                      : 0;
+        : focusDeck === 'starred'
+          ? -35
+          : focusDeck === 'kaodian'
+            ? -48
+            : focusDeck === 'paper'
+              ? selectedPaperId
+              : focusDeck === 'real'
+                ? -100
+                : focusDeck === 'kaoyan'
+                  ? -120
+                  : focusDeck === 'topic'
+                    ? -130
+                    : focusDeck === 'ppt'
+                      ? -150
+                      : focusDeck === 'extra'
+                        ? -200
+                        : 0;
 
   const activeDeckTitle = useMemo(() => {
     if (focusDeck === 'compose') {
       return `考场标准组卷 #${composeSeed}（${EXAM_MCQ_COUNT}选×${EXAM_MCQ_SCORE}分 + ${EXAM_CALC_COUNT}算×${EXAM_CALC_SCORE}分 = ${EXAM_TOTAL_SCORE}分）`;
+    }
+    if (focusDeck === 'starred') {
+      return '★ 老师勾的重点考察习题全集（第 1～5 章全部 27 题）';
     }
     if (focusDeck === 'mcqtopic') {
       const def = MCQ_TOPIC_DEFS.find((d) => d.id === mcqTopicFilter);
@@ -1003,7 +1021,7 @@ export function MockExamBank({
         'topic-tcp-wnd': '【专题九】TCP 序号/确认号、rwnd 滑动窗口与 cwnd 拥塞控制',
         'topic-tcp-fsm': '【专题十】TCP 三次握手、四次挥手与有限状态机',
         'topic-headers': '【专题十一】各层协议首部全景（MAC / IPv4 / UDP / TCP）',
-        'topic-t14': '【专题十二】教材指定 21 道核心母题总通关专卷（T1~T5）',
+        'topic-t14': '【专题十二】老师勾的重点考察习题全集（第 1～5 章全部 27 题）',
       };
       return names[topicDeckFilter];
     }
@@ -1028,8 +1046,10 @@ export function MockExamBank({
   const examRoundKey = `${focusDeck}-${
     focusDeck === 'compose'
       ? `${composePreset}-${composeSeed}`
-      : focusDeck === 'mcqtopic'
-        ? `${mcqTopicFilter}-${mcqIncludeMulti ? 'm' : 's'}`
+      : focusDeck === 'starred'
+        ? starredChapterFilter
+        : focusDeck === 'mcqtopic'
+          ? `${mcqTopicFilter}-${mcqIncludeMulti ? 'm' : 's'}`
         : focusDeck === 'kaodian'
           ? kaodianSubFilter
           : focusDeck === 'paper'
@@ -1050,6 +1070,11 @@ export function MockExamBank({
   const focusQuestions = useMemo(() => {
     if (focusDeck === 'compose') {
       return composedExam.questions;
+    }
+    if (focusDeck === 'starred') {
+      return starredChapterFilter === 'all'
+        ? starredQuestions
+        : starredQuestions.filter((q) => q.chapterId === starredChapterFilter);
     }
     if (focusDeck === 'mcqtopic') {
       return pureMcqQuestions;
@@ -1110,6 +1135,8 @@ export function MockExamBank({
     });
   }, [
     composedExam.questions,
+    starredQuestions,
+    starredChapterFilter,
     pureMcqQuestions,
     kaodianQuestions,
     kaodianSubFilter,
@@ -2897,6 +2924,7 @@ export function MockExamBank({
           {(
             [
               ['real', '广工真题与必做', realQuestions.length],
+              ['starred', '★ 老师勾27题', extraLoading ? null : starredQuestions.length],
               ['compose', '考场标准组卷', composedExam.questions.length],
               ['mcqtopic', '核心考点纯选特训', pureMcqTopicCounts.all ?? 0],
               ['kaodian', '考点7份课件抽题', extraLoading ? null : kaodianQuestions.length],
@@ -2968,6 +2996,60 @@ export function MockExamBank({
           {/* Row 2: Context Picker (PaperCombobox / Sub-bank / Chapters / Types) + Auto-Shuffle Switch */}
           <div className="paper-picker-bar">
             <div className="paper-picker-bar__left">
+              {focusDeck === 'starred' && (
+                <div className="compose-banner" role="region" aria-label="老师勾的27道重点考察习题筛选">
+                  <div className="compose-banner__top">
+                    <div className="compose-banner__meta">
+                      <span className="badge badge--ink">
+                        ★ 老师勾的重点考察习题全集 · 第 1～5 章共 {starredQuestions.length} 题
+                      </span>
+                      <span className="compose-banner__rule">
+                        已含最新补录 T4-07、3-22/T3-07、2-16/旧2-16、3-20/T3-06，按第 1～5 章题号顺排
+                      </span>
+                    </div>
+                    <div className="compose-banner__actions">
+                      {onJumpToStarredProblems && (
+                        <button
+                          type="button"
+                          className="btn btn--secondary btn--xs"
+                          onClick={() =>
+                            onJumpToStarredProblems(currentQuestion?.relatedProblemId)
+                          }
+                        >
+                          <ClipboardCheck size={13} aria-hidden="true" />
+                          <span>切换到 27 题分步精讲</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <div className="compose-banner__presets" role="group" aria-label="按章节筛选老师勾重点题">
+                    {(
+                      [
+                        ['all', `全部勾题 (${starredQuestions.length})`],
+                        ['ch1', `第 1 章 (${starredQuestions.filter((q) => q.chapterId === 'ch1').length})`],
+                        ['ch2', `第 2 章 (${starredQuestions.filter((q) => q.chapterId === 'ch2').length})`],
+                        ['ch3', `第 3 章 (${starredQuestions.filter((q) => q.chapterId === 'ch3').length})`],
+                        ['ch4', `第 4 章 (${starredQuestions.filter((q) => q.chapterId === 'ch4').length})`],
+                        ['ch5', `第 5 章 (${starredQuestions.filter((q) => q.chapterId === 'ch5').length})`],
+                      ] as const
+                    ).map(([cid, label]) => (
+                      <button
+                        key={cid}
+                        type="button"
+                        className={starredChapterFilter === cid ? 'chip chip--active chip--sm' : 'chip chip--sm'}
+                        aria-pressed={starredChapterFilter === cid}
+                        onClick={() => {
+                          setStarredChapterFilter(cid);
+                          setFocusIndex(0);
+                        }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {focusDeck === 'compose' && (
                 <div className="compose-banner" role="region" aria-label="考场标准组卷配置">
                   <div className="compose-banner__top">
@@ -3292,7 +3374,7 @@ export function MockExamBank({
                       ['topic-tcp-wnd', `⑨ TCP窗口与拥塞 (${extraDataset?.summary.bankCounts['topic-tcp-wnd'] ?? 0})`],
                       ['topic-tcp-fsm', `⑩ 握手挥手/状态机 (${extraDataset?.summary.bankCounts['topic-tcp-fsm'] ?? 0})`],
                       ['topic-headers', `⑪ 各层协议首部 (${extraDataset?.summary.bankCounts['topic-headers'] ?? 0})`],
-                      ['topic-t14', `⑫ 21道指定母题 (${extraDataset?.summary.bankCounts['topic-t14'] ?? 0})`],
+                      ['topic-t14', `⑫ 老师勾27题全集 (${extraDataset?.summary.bankCounts['topic-t14'] ?? 27})`],
                     ] as Array<[TopicDeckFilter, string]>
                   ).map(([id, label]) => (
                     <button

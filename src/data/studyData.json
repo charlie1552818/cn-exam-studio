@@ -10841,6 +10841,450 @@
           "note": "(1) 发 FIN → FIN-WAIT-1；(2) 发 ACK → CLOSING（记住同时关闭必经 CLOSING！）。"
         }
       ]
+    },
+    {
+      "id": "tb-calc-t216",
+      "chapterId": "ch2",
+      "sourceBadge": "老师勾重点 · 习题 2-16（复习2026【旧2-16】· CDMA）",
+      "type": "calculation",
+      "typeLabel": "计算题",
+      "pptRef": "复习2026 - 习题 (1).pptx S3–S4 · 02--jiang.pptx · 第8版教材 P70 习题 2-16",
+      "title": "码分多址 CDMA 四站码片规格化内积解调（习题 2-16 · 旧 2-16）",
+      "stem": "共有四个站进行码分多址（CDMA）通信。四个站的码片序列为：\n\n- $A$：$(-1,\\,-1,\\,-1,\\,+1,\\,+1,\\,-1,\\,+1,\\,+1)$\n- $B$：$(-1,\\,-1,\\,+1,\\,-1,\\,+1,\\,+1,\\,+1,\\,-1)$\n- $C$：$(-1,\\,+1,\\,-1,\\,+1,\\,+1,\\,+1,\\,-1,\\,-1)$\n- $D$：$(-1,\\,+1,\\,-1,\\,-1,\\,-1,\\,-1,\\,+1,\\,-1)$\n\n现收到叠加后的码片序列 $S = (-1,\\,+1,\\,-3,\\,+1,\\,-1,\\,-3,\\,+1,\\,+1)$。问：哪个站发送数据了？发送数据的站发送的是 $1$ 还是 $0$？\n\n![复习2026-习题第4页原图：习题 2-16 CDMA 码片计算](./materials/kaodian-figs/fuxi26-p004.webp)",
+      "triggers": [
+        {
+          "stemClause": "四个站进行码分多址 CDMA 通信 … 现收到叠加后的码片序列 S",
+          "knowledgePoint": "CDMA 规格化内积公式：(1/m) * (S · T) ∈ {+1, -1, 0}",
+          "why": "各站码片序列两两正交（互内积为 0），将接收向量 S 与某站码片向量逐位相乘求和再除以码片长度 m=8，即可消去其他站干扰并解出该站所发比特。",
+          "locator": {
+            "corpusId": "Ch1-3-P945",
+            "sourceKind": "word_textbook",
+            "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+            "paraIndex": 945,
+            "chapter": "第2章 物理层",
+            "section": "2.4 信道复用技术",
+            "subHeading": "2.4  信道复用技术",
+            "page": "P49",
+            "searchPrefix": "另一种共享信道的方法是码分复用 CDM (Cod"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "kind": "textbook",
+          "title": "第 1 步：写出 CDMA 正交性与规格化内积判别法则",
+          "citations": [
+            {
+              "corpusId": "Ch1-3-P945",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+              "paraIndex": 945,
+              "chapter": "第2章 物理层",
+              "section": "2.4 信道复用技术",
+              "subHeading": "2.4  信道复用技术",
+              "page": "P49",
+              "searchPrefix": "另一种共享信道的方法是码分复用 CDM (Cod",
+              "fullText": "另一种共享信道的方法是码分复用 CDM (Code Division Multiplexing)。当码分复用信道为多个异地用户共享时，就称为码分多址 CDMA (Code Division Multiple Access)。码分多址的特点是每一个用户必须使用经过特殊挑选的不同码型来发送数据。这些用户在同一时间所发送的数据信号都占用同样的频带，因而在频域或时域上都混杂在一起。但如果用户 A 要向 B 发送信息，那么 B 必须知道 A 所使用的码型。只有这样，B 才能使用专门的解码设备，从混杂的信号中把 A 发送给 B 的数据准确地接收下来。",
+              "quote": "另一种共享信道的方法是码分复用 CDM (Code Division Multiplexing)。当码分复用信道为多个异地用户共享时，就称为码分多址 CDMA (Code Division Multiple Access)。码分多址的特点是每一个用户必须使用经过特殊挑选的不同码型来发送数据。这些用户在同一时间所发送的数据信号都占用同样的频带，因而在频域或时域上都混杂在一起。但如果用户 A 要向 B 发送信息，那么 B 必须知道 A 所使用的码型。只有这样，B 才能使用专门的解码设备，从混杂的信号中把 A 发送给 B 的数据准确地接收下来。"
+            }
+          ],
+          "derivation": "设各站 $8$ 位码片向量为 $\\mathbf{A}, \\mathbf{B}, \\mathbf{C}, \\mathbf{D}$（码片长度 $m=8$），任意两不同站两两正交 $\\frac{1}{m}\\mathbf{X}\\cdot\\mathbf{Y}=0$，且自身内积 $\\frac{1}{m}\\mathbf{X}\\cdot\\mathbf{X}=+1$。\n\n对接收叠加向量 $\\mathbf{S}$ 与待测站码片向量 $\\mathbf{X}$ 计算**规格化内积** $\\frac{1}{8}\\mathbf{S}\\cdot\\mathbf{X}$：\n- 结果为 **$+1$** $\\Rightarrow$ 该站发送了比特 **$1$**；\n- 结果为 **$-1$** $\\Rightarrow$ 该站发送了比特 **$0$**（发送了码片反码）；\n- 结果为 **$0$** $\\Rightarrow$ 该站**未发送数据**。"
+        },
+        {
+          "kind": "derivation",
+          "title": "第 2 步：逐站计算规格化内积并验算叠加还原",
+          "citations": [],
+          "derivation": "已知 $\\mathbf{S} = (-1,\\,+1,\\,-3,\\,+1,\\,-1,\\,-3,\\,+1,\\,+1)$，逐位对应相乘后除以 $8$：\n\n1. **A 站**：\n$$\\frac{\\mathbf{S}\\cdot\\mathbf{A}}{8} = \\frac{(-1)(-1)+(+1)(-1)+(-3)(-1)+(+1)(+1)+(-1)(+1)+(-3)(-1)+(+1)(+1)+(+1)(+1)}{8} = \\frac{1-1+3+1-1+3+1+1}{8} = \\frac{+8}{8} = +1$$\n   $\\Rightarrow$ **A 站发送了比特 $1$**。\n\n2. **B 站**：\n$$\\frac{\\mathbf{S}\\cdot\\mathbf{B}}{8} = \\frac{(-1)(-1)+(+1)(-1)+(-3)(+1)+(+1)(-1)+(-1)(+1)+(-3)(+1)+(+1)(+1)+(+1)(-1)}{8} = \\frac{1-1-3-1-1-3+1-1}{8} = \\frac{-8}{8} = -1$$\n   $\\Rightarrow$ **B 站发送了比特 $0$**。\n\n3. **C 站**：\n$$\\frac{\\mathbf{S}\\cdot\\mathbf{C}}{8} = \\frac{(-1)(-1)+(+1)(+1)+(-3)(-1)+(+1)(+1)+(-1)(+1)+(-3)(+1)+(+1)(-1)+(+1)(-1)}{8} = \\frac{1+1+3+1-1-3-1-1}{8} = \\frac{0}{8} = 0$$\n   $\\Rightarrow$ **C 站未发送数据**。\n\n4. **D 站**：\n$$\\frac{\\mathbf{S}\\cdot\\mathbf{D}}{8} = \\frac{(-1)(-1)+(+1)(+1)+(-3)(-1)+(+1)(-1)+(-1)(-1)+(-3)(-1)+(+1)(+1)+(+1)(-1)}{8} = \\frac{1+1+3-1+1+3+1-1}{8} = \\frac{+8}{8} = +1$$\n   $\\Rightarrow$ **D 站发送了比特 $1$**。\n\n**考场反向验算**：$\\mathbf{A} - \\mathbf{B} + \\mathbf{D} = (-1+1-1,\\,-1+1+1,\\,-1-1-1,\\,+1+1-1,\\,+1-1-1,\\,-1-1-1,\\,+1-1+1,\\,+1+1-1) = (-1,+1,-3,+1,-1,-3,+1,+1) = \\mathbf{S}$，完全吻合！"
+        }
+      ],
+      "examReadyAnswer": "设接收叠加码片序列为 $\\mathbf{S}=(-1,+1,-3,+1,-1,-3,+1,+1)$，码片长度 $m=8$，分别求 $\\mathbf{S}$ 与各站码片序列的规格化内积：\n\n1. **A 站**：$\\frac{1}{8}\\mathbf{S}\\cdot\\mathbf{A} = \\frac{+1-1+3+1-1+3+1+1}{8} = +1$ $\\Rightarrow$ **A 站发送了数据，发送的是比特 $1$**；\n2. **B 站**：$\\frac{1}{8}\\mathbf{S}\\cdot\\mathbf{B} = \\frac{+1-1-3-1-1-3+1-1}{8} = -1$ $\\Rightarrow$ **B 站发送了数据，发送的是比特 $0$**；\n3. **C 站**：$\\frac{1}{8}\\mathbf{S}\\cdot\\mathbf{C} = \\frac{+1+1+3+1-1-3-1-1}{8} = 0$ $\\Rightarrow$ **C 站未发送数据**；\n4. **D 站**：$\\frac{1}{8}\\mathbf{S}\\cdot\\mathbf{D} = \\frac{+1+1+3-1+1+3+1-1}{8} = +1$ $\\Rightarrow$ **D 站发送了数据，发送的是比特 $1$**。\n\n**答**：A、B、D 三个站发送了数据，C 站未发送；其中 **A 站发 1，B 站发 0，D 站发 1**（验算 $\\mathbf{A}-\\mathbf{B}+\\mathbf{D}=\\mathbf{S}$ 成立）。",
+      "closingRecap": {
+        "oneSentenceCore": "CDMA 规格化内积解调：+1 对应发比特 1，-1 对应发比特 0，0 对应未发送，最后用向量加减反向验算可保满分。",
+        "keyConditions": "给出 4 个 8 位正交码片序列与叠加后的接收序列 S（含 -3 等叠加幅值）。",
+        "whyTriggered": "题干出现“码分多址 CDMA / 码片序列 / 问哪个站发送 1 还是 0”，立即用 (1/m)(S·X) 逐站算内积。"
+      },
+      "annotationBundle": [
+        {
+          "target": "教材 P49 · 2.4 信道复用技术 · 码分复用 CDMA",
+          "locator": {
+            "corpusId": "Ch1-3-P945",
+            "sourceKind": "word_textbook",
+            "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+            "paraIndex": 945,
+            "chapter": "第2章 物理层",
+            "section": "2.4 信道复用技术",
+            "subHeading": "2.4  信道复用技术",
+            "page": "P49",
+            "searchPrefix": "另一种共享信道的方法是码分复用 CDM (Cod"
+          },
+          "noteText": "【老师勾 2-16 / 复习2026 旧2-16】规格化内积 = (S·X)/m：+1→发1，-1→发0，0→未发；算完务必把选出的站按 ±X 叠加核对是否等于 S！"
+        }
+      ]
+    },
+    {
+      "id": "tb-calc-t306",
+      "chapterId": "ch3",
+      "sourceBadge": "老师勾重点 · 习题 3-20（第9版 T3-06 · CSMA/CD）",
+      "type": "calculation",
+      "typeLabel": "计算题",
+      "pptRef": "第3章.pptx S62–S74 · 03.pptx S86–S102 · 教材 P87 T3-06 / 第8版 P113 3-20",
+      "title": "1 km、1 Gbit/s CSMA/CD 网络最短帧长计算（习题 3-20 / 第9版 T3-06）",
+      "stem": "假定 $1\\text{ km}$ 长的 CSMA/CD 网络的数据率为 $1\\text{ Gbit/s}$。设信号在网络上的传播速率为 $200\\,000\\text{ km/s}$。求能够使用此协议的最短帧长（同时给出比特数与字节数）。",
+      "triggers": [
+        {
+          "stemClause": "1 km 长的 CSMA/CD 网络 … 数据率 1 Gbit/s … 传播速率 200000 km/s … 求最短帧长",
+          "knowledgePoint": "CSMA/CD 边发边检碰撞条件：发送时延 T_send >= 争用期 2τ，故 L_min = 2τ × C = (2d/v) × C",
+          "why": "要保证任何发送站在帧发送完毕之前都能检测到最远端发生的碰撞，帧的发送时间不能小于往返传播时延 2τ。",
+          "locator": {
+            "corpusId": "Ch1-3-P1406",
+            "sourceKind": "word_textbook",
+            "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+            "paraIndex": 1406,
+            "chapter": "第3章 数据链路层",
+            "section": "3.3 以太网",
+            "subHeading": "2. 适配器的作用",
+            "page": "P70",
+            "searchPrefix": "以太网在发送数据时，若在争用期内（共发送了 64"
+          }
+        },
+        {
+          "stemClause": "1 km 电缆传播速率 200000 km/s",
+          "knowledgePoint": "单程传播时延 τ = d / v = 1 / 200000 = 5 μs，往返争用期 2τ = 10 μs",
+          "why": "注意 1 Gbit/s = 10^9 bit/s，时间单位 μs = 10^-6 s，相乘后还要除以 8 换算成字节（Byte）。",
+          "locator": {
+            "corpusId": "Ch1-3-P1407",
+            "sourceKind": "word_textbook",
+            "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+            "paraIndex": 1407,
+            "chapter": "第3章 数据链路层",
+            "section": "3.3 以太网",
+            "subHeading": "2. 适配器的作用",
+            "page": "P70",
+            "searchPrefix": "前面已经讲过，信号在以太网上传播 1 km 大约"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "kind": "textbook",
+          "title": "第 1 步：确定 CSMA/CD 最短有效帧长的物理条件",
+          "citations": [
+            {
+              "corpusId": "Ch1-3-P1406",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+              "paraIndex": 1406,
+              "chapter": "第3章 数据链路层",
+              "section": "3.3 以太网",
+              "subHeading": "2. 适配器的作用",
+              "page": "P70",
+              "searchPrefix": "以太网在发送数据时，若在争用期内（共发送了 64",
+              "fullText": "以太网在发送数据时，若在争用期内（共发送了 64 字节）未发生碰撞，则后续发送的数据就不会发生碰撞了。若在争用期内检测到碰撞，就立即中止发送，这时已发送出去的数据一定小于 64 字节。因此以太网标准规定，凡长度小于 64 字节的帧都是无效帧。只要收到了这种无效帧，应立即将其丢弃。如果要发送的数据少于 64 字节，那么就必须加入一些填充字节，使帧长不小于 64 字节。",
+              "quote": "以太网在发送数据时，若在争用期内（共发送了 64 字节）未发生碰撞，则后续发送的数据就不会发生碰撞了。若在争用期内检测到碰撞，就立即中止发送，这时已发送出去的数据一定小于 64 字节。因此以太网标准规定，凡长度小于 64 字节的帧都是无效帧。只要收到了这种无效帧，应立即将其丢弃。如果要发送的数据少于 64 字节，那么就必须加入一些填充字节，使帧长不小于 64 字节。"
+            },
+            {
+              "corpusId": "Ch1-3-P1407",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+              "paraIndex": 1407,
+              "chapter": "第3章 数据链路层",
+              "section": "3.3 以太网",
+              "subHeading": "2. 适配器的作用",
+              "page": "P70",
+              "searchPrefix": "前面已经讲过，信号在以太网上传播 1 km 大约",
+              "fullText": "前面已经讲过，信号在以太网上传播 1 km 大约需要 5 μs。以太网上最大的端到端时延必须小于争用期的一半（即 25.6 μs），这相当于以太网的最大端到端长度约为 5 km。实际上的以太网覆盖范围远远没有这样大。因此，实用的以太网都能在争用期 51.2 μs 内检测到可能发生的碰撞。以太网的争用期确定为 51.2 μs，不仅考虑到以太网的端到端时延，而且还包括其他的许多因素（如下面要讲到的强化碰撞的干扰信号的持续时间等）。",
+              "quote": "前面已经讲过，信号在以太网上传播 1 km 大约需要 5 μs。以太网上最大的端到端时延必须小于争用期的一半（即 25.6 μs），这相当于以太网的最大端到端长度约为 5 km。实际上的以太网覆盖范围远远没有这样大。因此，实用的以太网都能在争用期 51.2 μs 内检测到可能发生的碰撞。以太网的争用期确定为 51.2 μs，不仅考虑到以太网的端到端时延，而且还包括其他的许多因素（如下面要讲到的强化碰撞的干扰信号的持续时间等）。"
+            }
+          ],
+          "derivation": "使用 CSMA/CD 协议的充要条件是：最短帧的发送时延不小于端到端往返传播时延（争用期 $2\\tau$），即：\n$$\\frac{L_{\\min}}{C} \\ge 2\\tau = \\frac{2d}{v} \\implies L_{\\min} = 2\\tau \\times C = \\frac{2d}{v} \\times C$$"
+        },
+        {
+          "kind": "derivation",
+          "title": "第 2 步：代入距离、传播速率与数据率求比特数与字节数",
+          "citations": [],
+          "derivation": "1. **单程传播时延** $\\tau$：\n$$\\tau = \\frac{d}{v} = \\frac{1\\text{ km}}{200\\,000\\text{ km/s}} = 5 \\times 10^{-6}\\text{ s} = 5\\,\\mu\\text{s}$$\n\n2. **往返传播时延（争用期）** $2\\tau$：\n$$2\\tau = 2 \\times 5\\,\\mu\\text{s} = 10\\,\\mu\\text{s} = 10 \\times 10^{-6}\\text{ s}$$\n\n3. **最短帧长** $L_{\\min}$：\n$$L_{\\min} = 2\\tau \\times C = 10 \\times 10^{-6}\\text{ s} \\times 1 \\times 10^{9}\\text{ bit/s} = 10\\,000\\text{ bit}$$\n换算为字节数：\n$$L_{\\min} = \\frac{10\\,000}{8}\\text{ B} = 1250\\text{ 字节（B）}$$\n\n**易错防坑**：很多同学容易漏乘 $2$（错算成 $\\tau \\times C = 5000\\text{ bit} = 625\\text{ B}$）或忘记把 $\\text{bit}$ 除以 $8$ 换算为字节！考场建议同时写出 $10\\,000\\text{ bit}$ 和 $1250\\text{ B}$。"
+        }
+      ],
+      "examReadyAnswer": "1. **单程传播时延**：\n$$\\tau = \\frac{d}{v} = \\frac{1\\text{ km}}{200\\,000\\text{ km/s}} = 5 \\times 10^{-6}\\text{ s} = 5\\,\\mu\\text{s}$$\n2. **往返传播时延（争用期）**：\n$$2\\tau = 2 \\times 5\\,\\mu\\text{s} = 10\\,\\mu\\text{s}$$\n3. **能够使用 CSMA/CD 协议的最短帧长**：\n为保证在帧发完前能检测到碰撞，最短帧的发送时间不能小于 $2\\tau = 10\\,\\mu\\text{s}$，因此：\n$$L_{\\min} = 2\\tau \\times C = (10 \\times 10^{-6}\\text{ s}) \\times (1 \\times 10^{9}\\text{ bit/s}) = 10\\,000\\text{ bit} = 1250\\text{ 字节（B）}$$\n\n**答**：最短帧长为 **$10\\,000\\text{ bit}$**（即 **$1250\\text{ 字节}$**）。",
+      "closingRecap": {
+        "oneSentenceCore": "CSMA/CD 最短帧长核心公式 L_min = 2τ × C = (2d/v) × C，务必乘 2（往返）并同时给出 bit 与 Byte。",
+        "keyConditions": "CSMA/CD 网络、链路长度 d = 1 km、数据率 C = 1 Gbit/s、传播速率 v = 200000 km/s。",
+        "whyTriggered": "看到 CSMA/CD 问“最短帧长”或“最大链路长度”，立即联立发送时延 = 2τ（往返传播时延）。"
+      },
+      "annotationBundle": [
+        {
+          "target": "教材 P70 · 3.3 以太网 · 争用期与最短帧长（习题 3-20 / T3-06）",
+          "locator": {
+            "corpusId": "Ch1-3-P1406",
+            "sourceKind": "word_textbook",
+            "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+            "paraIndex": 1406,
+            "chapter": "第3章 数据链路层",
+            "section": "3.3 以太网",
+            "subHeading": "2. 适配器的作用",
+            "page": "P70",
+            "searchPrefix": "以太网在发送数据时，若在争用期内（共发送了 64"
+          },
+          "noteText": "【老师勾 3-20 = 第9版 T3-06】L_min = 2τ·C = (2×1/200000)×10^9 = 10000 bit = 1250 B；千万别漏乘 2！"
+        }
+      ]
+    },
+    {
+      "id": "tb-calc-t307",
+      "chapterId": "ch3",
+      "sourceBadge": "老师勾重点 · 习题 3-22（第9版 T3-07 · CSMA/CD 退避）",
+      "type": "calculation",
+      "typeLabel": "计算题",
+      "pptRef": "第3章.pptx S68–S72 · 03.pptx S92–S98 · 教材 P87 T3-07 / 第8版 P113 3-22",
+      "title": "CSMA/CD 退避算法随机数 r = 100 等待时间计算（习题 3-22 / 第9版 T3-07）",
+      "stem": "假定在使用 CSMA/CD 协议的 $10\\text{ Mbit/s}$ 以太网中，某个站在发送数据时检测到碰撞，执行截断二进制指数退避算法时选择了随机数 $r = 100$。试问：\n\n(1) 这个站需要等待多长时间后才能再次发送数据？\n(2) 如果是 $100\\text{ Mbit/s}$ 的以太网（100BASE-T 半双工），等待时间又是多少？",
+      "triggers": [
+        {
+          "stemClause": "执行退避算法时选择了随机数 r = 100 … 10 Mbit/s 以太网",
+          "knowledgePoint": "基本退避时间 = 争用期 2τ = 512 比特时间；等待时间 = r × 争用期",
+          "why": "10 Mbit/s 下 1 比特时间 = 0.1 μs，争用期 = 51.2 μs；乘以 r=100 得 5120 μs = 5.12 ms。",
+          "locator": {
+            "corpusId": "Ch1-3-P1398",
+            "sourceKind": "word_textbook",
+            "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+            "paraIndex": 1398,
+            "chapter": "第3章 数据链路层",
+            "section": "3.3 以太网",
+            "subHeading": "2. 适配器的作用",
+            "page": "P70",
+            "searchPrefix": "(2) 从离散的整数集合 \\{0, 1, \\do"
+          }
+        },
+        {
+          "stemClause": "如果是 100 Mbit/s 的以太网呢？",
+          "knowledgePoint": "100BASE-T 保持最短帧长 64 B（512 bit）不变、缩短网段至 100 m，故争用期缩短为 1/10 即 5.12 μs",
+          "why": "速率提高 10 倍而争用期比特数不变（仍为 512 bit），所以 1 比特时间变为 0.01 μs，等待时间也缩短为 1/10 即 512 μs。",
+          "locator": {
+            "corpusId": "Ch1-3-P1669",
+            "sourceKind": "word_textbook",
+            "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+            "paraIndex": 1669,
+            "chapter": "第3章 数据链路层",
+            "section": "3.5 高速以太网",
+            "subHeading": "3.5 高速以太网",
+            "page": "P83",
+            "searchPrefix": "* 100 Mbit/s 以太网采取保持最短帧长"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "kind": "textbook",
+          "title": "第 1 步：确定截断二进制指数退避的“基本退避时间”定义",
+          "citations": [
+            {
+              "corpusId": "Ch1-3-P1392",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+              "paraIndex": 1392,
+              "chapter": "第3章 数据链路层",
+              "section": "3.3 以太网",
+              "subHeading": "2. 适配器的作用",
+              "page": "P69",
+              "searchPrefix": "如果几个发生碰撞的站都停止发送数据，那么这些站在",
+              "fullText": "如果几个发生碰撞的站都停止发送数据，那么这些站在不久后将会同时检测到信道变为空闲。如果这时大家都同时重传数据，就必然发生碰撞。因此必须设法进行协调。以太网使用截断二进制指数退避(truncated binary exponential backoff)算法来协调各站碰撞后重传的时机。这个算法让发生碰撞的站在停止发送数据后各自退避一段随机时间再发送数据。",
+              "quote": "如果几个发生碰撞的站都停止发送数据，那么这些站在不久后将会同时检测到信道变为空闲。如果这时大家都同时重传数据，就必然发生碰撞。因此必须设法进行协调。以太网使用截断二进制指数退避(truncated binary exponential backoff)算法来协调各站碰撞后重传的时机。这个算法让发生碰撞的站在停止发送数据后各自退避一段随机时间再发送数据。"
+            },
+            {
+              "corpusId": "Ch1-3-P1394",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+              "paraIndex": 1394,
+              "chapter": "第3章 数据链路层",
+              "section": "3.3 以太网",
+              "subHeading": "2. 适配器的作用",
+              "page": "P69",
+              "searchPrefix": "(1) 最小的退避时间是争用期 2\\tau，即 ",
+              "fullText": "(1) 最小的退避时间是争用期 2\\tau，即 51.2 μs。对于 10 Mbit/s 以太网，在争用期内可发送",
+              "quote": "(1) 最小的退避时间是争用期 2\\tau，即 51.2 μs。对于 10 Mbit/s 以太网，在争用期内可发送"
+            },
+            {
+              "corpusId": "Ch1-3-P1398",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+              "paraIndex": 1398,
+              "chapter": "第3章 数据链路层",
+              "section": "3.3 以太网",
+              "subHeading": "2. 适配器的作用",
+              "page": "P70",
+              "searchPrefix": "(2) 从离散的整数集合 \\{0, 1, \\do",
+              "fullText": "(2) 从离散的整数集合 \\{0, 1, \\dots, (2^k - 1)\\} 中随机取出一个数，记为 r。重传应向后推迟的时间就是 r 倍的争用期。上面的参数 k 按下面的公式计算：",
+              "quote": "(2) 从离散的整数集合 \\{0, 1, \\dots, (2^k - 1)\\} 中随机取出一个数，记为 r。重传应向后推迟的时间就是 r 倍的争用期。上面的参数 k 按下面的公式计算："
+            }
+          ],
+          "derivation": "按截断二进制指数退避算法，碰撞后推迟重传的等待时间为：\n$$T_{\\text{wait}} = r \\times \\text{争用期} = r \\times 512\\text{ 比特时间}$$\n其中 $1\\text{ 比特时间} = \\frac{1}{C}$（发送 $1\\text{ bit}$ 所需的时间）。"
+        },
+        {
+          "kind": "textbook",
+          "title": "第 2 步：分别计算 10 Mbit/s 与 100 Mbit/s 以太网的等待时间",
+          "citations": [
+            {
+              "corpusId": "Ch1-3-P1669",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+              "paraIndex": 1669,
+              "chapter": "第3章 数据链路层",
+              "section": "3.5 高速以太网",
+              "subHeading": "3.5 高速以太网",
+              "page": "P83",
+              "searchPrefix": "* 100 Mbit/s 以太网采取保持最短帧长",
+              "fullText": "* 100 Mbit/s 以太网采取保持最短帧长不变的策略：对于铜缆 100 Mbit/s 以太网，单个网段的最大长度限制为 100 m，最短帧长仍为 64 字节（即 512 比特）。由此，100 Mbit/s 以太网的争用期缩短为 5.12 μs，帧间最小间隔缩短为 0.96 μs，均为 10 Mbit/s 以太网对应参数的 1/10。",
+              "quote": "* 100 Mbit/s 以太网采取保持最短帧长不变的策略：对于铜缆 100 Mbit/s 以太网，单个网段的最大长度限制为 100 m，最短帧长仍为 64 字节（即 512 比特）。由此，100 Mbit/s 以太网的争用期缩短为 5.12 μs，帧间最小间隔缩短为 0.96 μs，均为 10 Mbit/s 以太网对应参数的 1/10。"
+            }
+          ],
+          "derivation": "1. **对于 $10\\text{ Mbit/s}$ 以太网**：\n   - $1\\text{ 比特时间} = \\frac{1}{10 \\times 10^6\\text{ bit/s}} = 0.1\\,\\mu\\text{s}$\n   - 争用期 $= 512 \\times 0.1\\,\\mu\\text{s} = 51.2\\,\\mu\\text{s}$\n   - 等待时间：\n$$T_{\\text{wait},10\\text{M}} = 100 \\times 51.2\\,\\mu\\text{s} = 5120\\,\\mu\\text{s} = 5.12\\text{ ms}$$\n\n2. **对于 $100\\text{ Mbit/s}$ 以太网（100BASE-T 半双工）**：\n   - 保持最短帧长 $64\\text{ B} = 512\\text{ bit}$ 不变（将最大电缆长度缩短为 $100\\text{ m}$），争用期仍为 $512\\text{ 比特时间}$。\n   - $1\\text{ 比特时间} = \\frac{1}{100 \\times 10^6\\text{ bit/s}} = 0.01\\,\\mu\\text{s}$，争用期 $= 5.12\\,\\mu\\text{s}$。\n   - 等待时间：\n$$T_{\\text{wait},100\\text{M}} = 100 \\times 5.12\\,\\mu\\text{s} = 512\\,\\mu\\text{s} = 0.512\\text{ ms}$$\n\n**补充说明**：能选出 $r = 100$，说明此时满足 $2^k - 1 \\ge 100 \\implies k \\ge 7$，即至少已发生过 $7$ 次碰撞。"
+        }
+      ],
+      "examReadyAnswer": "在 CSMA/CD 的截断二进制指数退避算法中，重传推迟的等待时间为 **$r$ 倍争用期（即 $r \\times 512\\text{ 比特时间}$）**。\n\n1. **$10\\text{ Mbit/s}$ 以太网**：\n   - 争用期 $2\\tau = \\frac{512\\text{ bit}}{10\\text{ Mbit/s}} = 51.2\\,\\mu\\text{s}$；\n   - 当 $r = 100$ 时，等待时间 $= 100 \\times 51.2\\,\\mu\\text{s} = 5120\\,\\mu\\text{s} = \\mathbf{5.12\\text{ ms}}$。\n\n2. **$100\\text{ Mbit/s}$ 以太网（快速以太网 100BASE-T）**：\n   - 保持最短帧长 $64\\text{ B}$（$512\\text{ bit}$）不变、网段最大长度缩至 $100\\text{ m}$，故争用期缩短为 $\\frac{512\\text{ bit}}{100\\text{ Mbit/s}} = 5.12\\,\\mu\\text{s}$；\n   - 当 $r = 100$ 时，等待时间 $= 100 \\times 5.12\\,\\mu\\text{s} = \\mathbf{512\\,\\mu\\text{s}}$（即 **$0.512\\text{ ms}$**）。",
+      "closingRecap": {
+        "oneSentenceCore": "CSMA/CD 退避等待时间 = r × 512 比特时间：10M 乘 51.2 μs 得 5.12 ms，100M 保持 512 bit 不变乘 5.12 μs 得 512 μs。",
+        "keyConditions": "CSMA/CD 检测到碰撞、退避随机数 r = 100，分别求 10 Mbit/s 与 100 Mbit/s 等待时间。",
+        "whyTriggered": "题干出现“退避算法 / 随机数 r / 10M 与 100M 对比”，立刻用 r × 512 / C 计算，注意 100M 以太网争用期缩为 1/10。"
+      },
+      "annotationBundle": [
+        {
+          "target": "教材 P70 & P83 · 3.3 退避算法 / 3.5 快速以太网（习题 3-22 / T3-07）",
+          "locator": {
+            "corpusId": "Ch1-3-P1398",
+            "sourceKind": "word_textbook",
+            "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+            "paraIndex": 1398,
+            "chapter": "第3章 数据链路层",
+            "section": "3.3 以太网",
+            "subHeading": "2. 适配器的作用",
+            "page": "P70",
+            "searchPrefix": "(2) 从离散的整数集合 \\{0, 1, \\do"
+          },
+          "noteText": "【老师勾 3-22 = 第9版 T3-07】10M：100×51.2μs = 5.12 ms；100M：100×5.12μs = 512 μs（保最短帧 64B 不变，争用期缩为 1/10）。"
+        }
+      ]
+    },
+    {
+      "id": "tb-calc-t407",
+      "chapterId": "ch4",
+      "sourceBadge": "老师勾重点 · 教材习题 T4-07（CIDR 前缀匹配）",
+      "type": "calculation",
+      "typeLabel": "计算题",
+      "pptRef": "第4章.pptx · 04.pptx · 教材 4.1.4 节 P95–98 / P178 习题 T4-07",
+      "title": "CIDR 地址前缀与 2.52.90.140 匹配判定（教材习题 T4-07）",
+      "stem": "以下的地址前缀中的哪一个地址与 `2.52.90.140` 匹配？请说明理由。\n\n(1) `0/4`；\n(2) `32/4`；\n(3) `4/6`；\n(4) `80/4`。",
+      "triggers": [
+        {
+          "stemClause": "地址前缀 0/4、32/4、4/6、80/4 中哪一个与 2.52.90.140 匹配",
+          "knowledgePoint": "CIDR 省略后缀 0 的简写前缀（如 32/4 即 32.0.0.0/4），匹配条件是二进制高 n 位完全一致",
+          "why": "四个前缀长度均为 4 位或 6 位（均 <= 8），只需把目的 IP 第一字节 2 和各前缀第一字节展开为 8 位二进制并逐位比对前 n 位！",
+          "locator": {
+            "corpusId": "Ch4_Part1-P170",
+            "sourceKind": "word_textbook",
+            "docFile": "Computer_Network_Textbook_Ch4_Part1.docx",
+            "paraIndex": 170,
+            "chapter": "第4章 网络层",
+            "section": "4.1 互联网协议 IP",
+            "subHeading": "(1) 网络前缀",
+            "page": "P95-98",
+            "searchPrefix": "CIDR 使用“斜线记法” (slash not"
+          }
+        },
+        {
+          "stemClause": "请说明理由",
+          "knowledgePoint": "写出第一字节 8 位二进制：2 = 00000010，逐项列出各前缀的前 4 位或前 6 位即可得满分",
+          "why": "4/6 最易看花眼：4 = 00000100 前 6 位是 000001，而 2 = 00000010 前 6 位是 000000，第 6 位不同故不匹配！",
+          "locator": {
+            "corpusId": "Ch4_Part1-P184",
+            "sourceKind": "word_textbook",
+            "docFile": "Computer_Network_Textbook_Ch4_Part1.docx",
+            "paraIndex": 184,
+            "chapter": "第4章 网络层",
+            "section": "4.1 互联网协议 IP",
+            "subHeading": "(2) 地址块",
+            "page": "P95-98",
+            "searchPrefix": "20 位前缀的地址掩码：255.255.240."
+          }
+        }
+      ],
+      "steps": [
+        {
+          "kind": "textbook",
+          "title": "第 1 步：理解 CIDR 简写前缀含义与匹配判定准则",
+          "citations": [
+            {
+              "corpusId": "Ch4_Part1-P163",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch4_Part1.docx",
+              "paraIndex": 163,
+              "chapter": "第4章 网络层",
+              "section": "4.1 互联网协议 IP",
+              "subHeading": "(1) 网络前缀",
+              "page": "P95-98",
+              "searchPrefix": "CIDR 把图 4-7 中的网络号改称为“网络前",
+              "fullText": "CIDR 把图 4-7 中的网络号改称为“网络前缀” (network prefix)（或简称为“前缀”），用来指明网络（实际上还是网络号）；剩下的后面部分仍然是主机号，用来指明主机。主机号字段又称为后缀 (suffix)。",
+              "quote": "CIDR 把图 4-7 中的网络号改称为“网络前缀” (network prefix)（或简称为“前缀”），用来指明网络（实际上还是网络号）；剩下的后面部分仍然是主机号，用来指明主机。主机号字段又称为后缀 (suffix)。"
+            },
+            {
+              "corpusId": "Ch4_Part1-P170",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch4_Part1.docx",
+              "paraIndex": 170,
+              "chapter": "第4章 网络层",
+              "section": "4.1 互联网协议 IP",
+              "subHeading": "(1) 网络前缀",
+              "page": "P95-98",
+              "searchPrefix": "CIDR 使用“斜线记法” (slash not",
+              "fullText": "CIDR 使用“斜线记法” (slash notation)，或称为 CIDR 记法，即在 IP 地址后面加上斜线“/”，斜线后面是网络前缀所占的位数。例如，CIDR 表示的一个 IP 地址 128.14.35.7/20，二进制 IP 地址的前 20 位是网络前缀（相当于原来的网络号），剩下后面 12 位是主机号。",
+              "quote": "CIDR 使用“斜线记法” (slash notation)，或称为 CIDR 记法，即在 IP 地址后面加上斜线“/”，斜线后面是网络前缀所占的位数。例如，CIDR 表示的一个 IP 地址 128.14.35.7/20，二进制 IP 地址的前 20 位是网络前缀（相当于原来的网络号），剩下后面 12 位是主机号。"
+            }
+          ],
+          "derivation": "在 CIDR 斜线记法中，右侧全 0 的字节可以省略，因此：\n- `0/4` 表示 `0.0.0.0/4`（匹配前 $4$ 位）；\n- `32/4` 表示 `32.0.0.0/4`（匹配前 $4$ 位）；\n- `4/6` 表示 `4.0.0.0/6`（匹配前 $6$ 位）；\n- `80/4` 表示 `80.0.0.0/4`（匹配前 $4$ 位）。\n\n由于前缀长度 $n \\le 8$，只需比较**第 1 字节的 $8$ 位二进制表示**即可。"
+        },
+        {
+          "kind": "derivation",
+          "title": "第 2 步：将目的 IP 与 4 个前缀的第 1 字节展开为 8 位二进制逐一比对",
+          "citations": [
+            {
+              "corpusId": "Ch4_Part1-P184",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch4_Part1.docx",
+              "paraIndex": 184,
+              "chapter": "第4章 网络层",
+              "section": "4.1 互联网协议 IP",
+              "subHeading": "(2) 地址块",
+              "page": "P95-98",
+              "searchPrefix": "20 位前缀的地址掩码：255.255.240.",
+              "fullText": "20 位前缀的地址掩码：255.255.240.0 -> 11111111 11111111 11110000 00000000",
+              "quote": "20 位前缀的地址掩码：255.255.240.0 -> 11111111 11111111 11110000 00000000"
+            }
+          ],
+          "derivation": "先将目标 IP `2.52.90.140` 的第 1 字节转换为 $8$ 位二进制：\n$$2_{10} = \\mathbf{0000}\\,0010_2 = \\mathbf{000000}\\,10_2$$\n（其前 $4$ 位为 **`0000`**，前 $6$ 位为 **`000000`**。）\n\n逐一核对四个候选前缀的第 1 字节：\n| 候选前缀 | 第 1 字节十进制 → 8 位二进制 | 前 $n$ 位前缀 | 与 `2` 的前 $n$ 位对比 | 是否匹配 |\n| :--- | :--- | :--- | :--- | :--- |\n| **(1) `0/4`** | $0 = \\mathbf{0000}\\,0000_2$ | `0000` ($n=4$) | `0000` $=$ `0000` | **匹配 ✓** |\n| (2) `32/4` | $32 = \\mathbf{0010}\\,0000_2$ | `0010` ($n=4$) | `0010` $\\ne$ `0000` | 不匹配 ✕ |\n| (3) `4/6` | $4 = \\mathbf{000001}\\,00_2$ | `000001` ($n=6$) | `000001` $\\ne$ `000000` | 不匹配 ✕ |\n| (4) `80/4` | $80 = \\mathbf{0101}\\,0000_2$ | `0101` ($n=4$) | `0101` $\\ne$ `0000` | 不匹配 ✕ |\n\n也可以用十进制范围秒验：`0/4` 覆盖 `0.0.0.0 ~ 15.255.255.255`，`2.52.90.140` 落入其中；`4/6` 仅覆盖 `4.0.0.0 ~ 7.255.255.255`，不包含 `2.x.x.x`！"
+        }
+      ],
+      "examReadyAnswer": "四个前缀的长度均为 $4$ 位或 $6$ 位（不超过 $8$ 位），因此只需比较第 1 字节的二进制前 $n$ 位。\n\n目标地址 `2.52.90.140` 的第 1 字节为 $2 = (00000010)_2$，其前 $4$ 位为 `0000`，前 $6$ 位为 `000000`。\n\n将各前缀第 1 字节展开为 8 位二进制：\n- **(1) `0/4`**：$0 = (\\mathbf{0000}\\,0000)_2$，前 $4$ 位为 `0000`，与 `2` 的前 $4$ 位 `0000` **完全相同（匹配）**；\n- **(2) `32/4`**：$32 = (\\mathbf{0010}\\,0000)_2$，前 $4$ 位为 `0010` $\\ne$ `0000`（不匹配）；\n- **(3) `4/6`**：$4 = (\\mathbf{000001}\\,00)_2$，前 $6$ 位为 `000001` $\\ne$ `000000`（不匹配）；\n- **(4) `80/4`**：$80 = (\\mathbf{0101}\\,0000)_2$，前 $4$ 位为 `0101` $\\ne$ `0000`（不匹配）。\n\n**答**：只有 **前缀 (1) `0/4`** 与地址 `2.52.90.140` 匹配。",
+      "closingRecap": {
+        "oneSentenceCore": "CIDR 前缀匹配只看高 n 位二进制是否一致（或看块大小 2^(8-n) 覆盖范围），切勿被简写前缀如 4/6 迷惑。",
+        "keyConditions": "给出具体 IP（2.52.90.140）与 4 个省略低位字节的 CIDR 简写前缀（0/4、32/4、4/6、80/4）。",
+        "whyTriggered": "看到“哪个地址前缀与某 IP 匹配”，把前缀跨越的那一字节写成 8 位二进制对比前 n 位即可零失误。"
+      },
+      "annotationBundle": [
+        {
+          "target": "教材 P95–98 & P178 · 4.1.4 无分类编址 CIDR（习题 T4-07）",
+          "locator": {
+            "corpusId": "Ch4_Part1-P170",
+            "sourceKind": "word_textbook",
+            "docFile": "Computer_Network_Textbook_Ch4_Part1.docx",
+            "paraIndex": 170,
+            "chapter": "第4章 网络层",
+            "section": "4.1 互联网协议 IP",
+            "subHeading": "(1) 网络前缀",
+            "page": "P95-98",
+            "searchPrefix": "CIDR 使用“斜线记法” (slash not"
+          },
+          "noteText": "【老师勾 T4-07】2 = 00000010_2，仅 (1) 0/4（范围 0~15）匹配；注意 (3) 4/6 的第 6 位是 1（范围 4~7），不匹配！"
+        }
+      ]
     }
   ]
 }

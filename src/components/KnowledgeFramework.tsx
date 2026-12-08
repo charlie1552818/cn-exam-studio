@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowRight,
   BookOpen,
+  Check,
   ChevronDown,
   ClipboardCheck,
   Download,
@@ -13,9 +14,14 @@ import {
   Layers,
   Search,
   Shuffle,
+  Star,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
+import {
+  TEACHER_STARRED_CHAPTER_GROUPS,
+  TEACHER_STARRED_EXERCISES,
+} from '../data/teacherStarred';
 import type {
   Chapter,
   ContextDrawerTarget,
@@ -619,6 +625,7 @@ interface KnowledgeFrameworkProps {
   }) => void;
   onJumpToChapterProblems: (chapterId: string) => void;
   onJumpToProblem?: (problemId: string) => void;
+  onJumpToStarredProblems?: (problemId?: string) => void;
   onJumpToChapterQuiz: (chapterId: string) => void;
   onJumpToExtraBank: (paperId: number) => void;
   onJumpToReaderDoc: (docFile: string, isPpt: boolean) => void;
@@ -638,6 +645,7 @@ export function KnowledgeFramework({
   onJumpToHighlightGuide,
   onJumpToChapterProblems,
   onJumpToProblem,
+  onJumpToStarredProblems,
   onJumpToChapterQuiz,
   onJumpToExtraBank,
   onJumpToReaderDoc,
@@ -701,6 +709,13 @@ export function KnowledgeFramework({
     [cardProgress],
   );
 
+  const starredSolvedCount = useMemo(
+    () =>
+      TEACHER_STARRED_EXERCISES.filter((item) => Boolean(userState.solvedProblems[item.problemId]))
+        .length,
+    [userState.solvedProblems],
+  );
+
   const chapterMap = useMemo(() => {
     const m: Record<string, Chapter> = {};
     for (const c of chapters) m[c.id] = c;
@@ -736,6 +751,86 @@ export function KnowledgeFramework({
           </div>
         </div>
       </div>
+
+      {/* Master Hub: ALL 27 Teacher-Starred Key Exercises Grouped Together (Ch1–Ch5) */}
+      <section className="starred-hub" aria-labelledby="starred-hub-heading">
+        <div className="starred-hub__head">
+          <div className="starred-hub__title-wrap">
+            <div className="starred-hub__badges">
+              <span className="badge badge--ink">
+                <Star size={12} aria-hidden="true" />
+                <span>老师勾的重点考察习题 · 全部 {TEACHER_STARRED_EXERCISES.length} 题已归拢</span>
+              </span>
+              <span className="badge badge--accent num">
+                已掌握 {starredSolvedCount} / {TEACHER_STARRED_EXERCISES.length} 题
+              </span>
+            </div>
+            <h2 id="starred-hub-heading" className="starred-hub__title">
+              老师勾的重点考察习题总入口（第 1～5 章全部 27 题集中在一起）
+            </h2>
+            <p className="starred-hub__sub">
+              已将所有勾出的重点题按章排齐（含最新补录 <strong>T4-07、3-22/T3-07、2-16/旧2-16、3-20/T3-06</strong>）；点任意题号直达分步精讲并顺序过完 27 题，或一键整套连刷。
+            </p>
+          </div>
+          <div className="starred-hub__actions">
+            <button
+              type="button"
+              className="btn btn--primary btn--sm"
+              onClick={() => onJumpToExtraBank(-35)}
+            >
+              <Layers size={14} aria-hidden="true" />
+              <span>一键连刷全部 27 题（刷题自测）</span>
+            </button>
+            {onJumpToStarredProblems && (
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                onClick={() => onJumpToStarredProblems()}
+              >
+                <ClipboardCheck size={14} aria-hidden="true" />
+                <span>27 题分步精讲合集</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="starred-hub__rows">
+          {TEACHER_STARRED_CHAPTER_GROUPS.map((grp) => (
+            <div key={grp.chapterId} className="starred-hub__row">
+              <div className="starred-hub__ch">
+                <strong>{grp.label}</strong>
+                <span className="num">{grp.items.length} 题</span>
+              </div>
+              <div className="starred-hub__pills">
+                {grp.items.map((item) => {
+                  const solved = Boolean(userState.solvedProblems[item.problemId]);
+                  return (
+                    <button
+                      key={item.problemId}
+                      type="button"
+                      className={solved ? 'starred-pill starred-pill--solved' : 'starred-pill'}
+                      title={`${item.code}${item.alias ? `（${item.alias}）` : ''} · ${item.shortTopic}（点击直达分步精讲）`}
+                      onClick={() =>
+                        onJumpToStarredProblems
+                          ? onJumpToStarredProblems(item.problemId)
+                          : onJumpToProblem?.(item.problemId)
+                      }
+                    >
+                      <span className="starred-pill__code num">
+                        {solved && <Check size={11} aria-hidden="true" />}
+                        {item.code}
+                        {item.alias && <span className="starred-pill__alias">/{item.alias}</span>}
+                      </span>
+                      <span className="starred-pill__topic">{item.shortTopic}</span>
+                      {item.isNew && <span className="starred-pill__new">新</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* 0. Fourteen Core Exam Special Topic Sprint Cards (Ch1-Ch5 Exam Scope + PPT Figures + Kaodian 7 Decks) */}
       <section className="fw-section" aria-labelledby="calc-topics-heading">
@@ -773,10 +868,10 @@ export function KnowledgeFramework({
             {
               paperId: -48,
               pid: 'tb-calc-t517',
-              tag: '考点全7份 · 70 题',
+              tag: '考点全7份 · 71 题',
               title: '考前考点全 7 份课件全量抽题（Ch1–Ch5 + 复习 + 2026习题）',
-              meta: '42 纯单选 + 28 原图计算',
-              desc: '1,192 页逐页零遗漏抽取：覆盖 100MB 时延、时延带宽积、16-QAM、T3-02/09、双交换机、VLAN 802.1Q 抓包、IPv4/UDP 检验和、习题 5-39 与全 5 章单选。',
+              meta: '42 纯单选 + 29 原图计算',
+              desc: '1,192 页逐页零遗漏抽取：覆盖 100MB 时延、2-16 CDMA、16-QAM、T3-02/09、双交换机、VLAN 802.1Q 抓包、IPv4/UDP 检验和、习题 5-39 与全 5 章单选。',
             },
             {
               paperId: -47,
@@ -884,11 +979,11 @@ export function KnowledgeFramework({
             },
             {
               paperId: -35,
-              pid: 'tb-calc-t405',
-              tag: '专题十二 · 26 题',
-              title: '教材指定 21 道核心母题总通关专卷（T1~T5）',
-              meta: '21 指定 T 题全覆 + 同源单选',
-              desc: '一卷集齐 T1-03/05/07/11/13、T2-02/03、T3-01/08/12/13/15、T4-04/05/13/14/27/37、T5-12/13/14/17/32/34！',
+              pid: 'tb-calc-t103',
+              tag: '老师勾全集 · 27 题',
+              title: '老师勾的重点考察习题总通关专卷（第 1～5 章全 27 题）',
+              meta: '按章归拢 27 道勾题原题',
+              desc: '一卷集齐 T1-03/05/07/11/13、T2-02/03/2-16、T3-01/3-20(T3-06)/3-22(T3-07)/08/12/13/15、T4-04/05/07/13/14/27/37、T5-13/14/17/32/34！',
             },
           ].map((tp) => (
             <article key={tp.paperId} className="topic-sprint-card">

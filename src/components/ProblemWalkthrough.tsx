@@ -21,6 +21,7 @@ import { buildShuffledOptions, mapOrigKeysToDisplay } from '../utils/optionShuff
 import { LocatorBar, VerbatimCitationBlock } from './VerbatimLocatorBar';
 import { parsePptRefChips } from '../utils/pptRefParser';
 import { RichExamContent, RichInline } from './RichExamContent';
+import { TEACHER_STARRED_BY_PID, TEACHER_STARRED_ID_SET } from '../data/teacherStarred';
 
 type SelfRating = 'mastered' | 'fuzzy' | 'missed';
 const RATING_LABELS: Record<SelfRating, string> = {
@@ -43,6 +44,8 @@ interface Props {
   problems: Problem[];
   selectedChapter: string;
   selectedProblemId: string;
+  initialSourceCat?: SourceCategory;
+  initialSourceNonce?: number;
   studyMode: 'practice' | 'guided' | 'blind';
   userState: UserAnnotationState;
   onSelectChapter: (chId: string) => void;
@@ -69,26 +72,11 @@ type SourceCategory =
   | 'ppt_mcq'
   | 'tb_calc';
 
-const T14_PROBLEM_IDS = new Set([
-  'tb-calc-t105',
-  'tb-calc-t107',
-  'tb-calc-t113',
-  'tb-calc-shannon',
-  'tb-calc-t301',
-  'tb-calc-t308',
-  'tb-calc-t312',
-  'tb-calc-t313',
-  'tb-calc-t315',
-  'tb-calc-t405',
-  'tb-calc-t413',
-  'tb-calc-t414',
-  'tb-calc-t427',
-  'tb-calc-t437',
-]);
-const TOPIC_BW_IDS = new Set(['tb-calc-t101', 'tb-calc-t105', 'tb-calc-t107', 'tb-calc-t113', 'exam-a-calc1']);
-const TOPIC_NYQ_IDS = new Set(['tb-calc-t201', 'tb-calc-t202', 'tb-calc-shannon', 'tb-calc-cdma']);
-const TOPIC_CRC_IDS = new Set(['tb-calc-t301', 'exam-a-calc2']);
-const TOPIC_RTO_IDS = new Set(['tb-calc-t512', 'exam-a-calc3']);
+const T14_PROBLEM_IDS = TEACHER_STARRED_ID_SET;
+const TOPIC_BW_IDS = new Set(['tb-calc-t101', 'tb-calc-t103', 'tb-calc-t105', 'tb-calc-t107', 'tb-calc-t111', 'tb-calc-t113', 'exam-a-calc1']);
+const TOPIC_NYQ_IDS = new Set(['tb-calc-t201', 'tb-calc-t202', 'tb-calc-shannon', 'tb-calc-t216']);
+const TOPIC_CRC_IDS = new Set(['tb-calc-t301', 'tb-calc-t306', 'tb-calc-t307', 'tb-calc-t308', 'tb-calc-csmacd-all', 'exam-a-calc2']);
+const TOPIC_RTO_IDS = new Set(['tb-calc-t512', 'tb-calc-t513', 'tb-calc-t514', 'tb-calc-t517', 'tb-calc-t532', 'tb-calc-t534', 'tb-calc-tcp-seq-all', 'exam-a-calc3']);
 
 async function copyText(str: string): Promise<boolean> {
   try {
@@ -110,6 +98,8 @@ export function ProblemWalkthrough({
   problems,
   selectedChapter,
   selectedProblemId,
+  initialSourceCat,
+  initialSourceNonce,
   studyMode,
   userState,
   onSelectChapter,
@@ -124,7 +114,13 @@ export function ProblemWalkthrough({
   onOpenContext,
   onOpenPptRef,
 }: Props) {
-  const [sourceCat, setSourceCat] = useState<SourceCategory>('all');
+  const [sourceCat, setSourceCat] = useState<SourceCategory>(initialSourceCat ?? 'all');
+
+  useEffect(() => {
+    if (initialSourceCat !== undefined) {
+      setSourceCat(initialSourceCat);
+    }
+  }, [initialSourceCat, initialSourceNonce]);
   const [searchTerm, setSearchTerm] = useState('');
   const [revealedCount, setRevealedCount] = useState<number>(99);
   const [showAnswerInBlind, setShowAnswerInBlind] = useState(false);
@@ -138,7 +134,7 @@ export function ProblemWalkthrough({
   const [retryNonceMap, setRetryNonceMap] = useState<Record<string, number>>({});
 
   const visibleProblems = useMemo(() => {
-    return problems.filter((p) => {
+    const filtered = problems.filter((p) => {
       if (selectedChapter !== 'all' && p.chapterId !== selectedChapter) return false;
       if (sourceCat === 't14' && !T14_PROBLEM_IDS.has(p.id)) return false;
       if (sourceCat === 'topic_bw' && !TOPIC_BW_IDS.has(p.id)) return false;
@@ -156,6 +152,14 @@ export function ProblemWalkthrough({
         p.sourceBadge.toLowerCase().includes(q)
       );
     });
+    if (sourceCat === 't14') {
+      return [...filtered].sort(
+        (a, b) =>
+          (TEACHER_STARRED_BY_PID[a.id]?.order ?? 999) -
+          (TEACHER_STARRED_BY_PID[b.id]?.order ?? 999),
+      );
+    }
+    return filtered;
   }, [problems, selectedChapter, sourceCat, searchTerm]);
 
   const activeIndex = useMemo(() => {
@@ -909,7 +913,7 @@ export function ProblemWalkthrough({
             aria-pressed={sourceCat === 't14'}
             onClick={() => setSourceCat('t14')}
           >
-            ★ 指定教材 T 题 ({problems.filter((p) => T14_PROBLEM_IDS.has(p.id)).length})
+            ★ 老师勾的重点习题 ({problems.filter((p) => T14_PROBLEM_IDS.has(p.id)).length})
           </button>
           <button
             type="button"
@@ -1070,6 +1074,7 @@ export function ProblemWalkthrough({
               {visibleProblems.map((prob, idx) => {
                 const isSolved = !!userState.solvedProblems[prob.id];
                 const histLen = (userState.problemAttempts[prob.id] ?? []).length;
+                const starredMeta = TEACHER_STARRED_BY_PID[prob.id];
                 return (
                   <li key={prob.id} className="rail-item">
                     <button
@@ -1080,7 +1085,10 @@ export function ProblemWalkthrough({
                     >
                       <span className="rail-item__meta">
                         <span className="num">
-                          #{String(idx + 1).padStart(2, '0')} {prob.typeLabel}
+                          #{String(idx + 1).padStart(2, '0')}{' '}
+                          {starredMeta
+                            ? `★ 勾 ${starredMeta.code}${starredMeta.alias ? `/${starredMeta.alias}` : ''}`
+                            : prob.typeLabel}
                         </span>
                         <span>
                           {histLen > 0 ? `刷${histLen}次 ` : ''}

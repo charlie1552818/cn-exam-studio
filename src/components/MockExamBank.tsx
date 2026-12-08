@@ -40,6 +40,11 @@ import {
   exportComposedExamMarkdown,
   type ComposePreset,
 } from '../utils/examComposer';
+import {
+  buildPureMcqTopicPool,
+  MCQ_TOPIC_DEFS,
+  type McqTopicId,
+} from '../utils/mcqTopicClassifier';
 import type {
   Chapter,
   ContextDrawerTarget,
@@ -71,13 +76,28 @@ import {
 
 type PdfOpenTarget = Extract<ContextDrawerTarget, { kind: 'pdf' }>;
 type WorkspaceMode = 'focus' | 'list';
-type FocusDeck = 'real' | 'compose' | 'kaoyan' | 'topic' | 'ppt' | 'extra' | 'paper' | 'highfreq' | 'wrong' | 'bookmark' | 'chapter';
+type FocusDeck =
+  | 'real'
+  | 'compose'
+  | 'mcqtopic'
+  | 'kaodian'
+  | 'kaoyan'
+  | 'topic'
+  | 'ppt'
+  | 'extra'
+  | 'paper'
+  | 'highfreq'
+  | 'wrong'
+  | 'bookmark'
+  | 'chapter';
 type QuizRuleMode = 'instant' | 'exam';
 type ListMode = 'real' | 'kaoyan' | 'ppt' | 'extra' | 'highfreq' | 'search' | 'papers';
 type ExtraBankFilter = 'all' | 'bank1' | 'bank2' | 'bank5' | 'bank7';
 type KaoyanDeckFilter = 'all' | 'kaoyan-408-mcq' | 'kaoyan-408-big' | 'kaoyan-sol-9ed';
 type TopicDeckFilter =
   | 'all'
+  | 'topic-tcp-seq'
+  | 'topic-csmacd'
   | 'topic-bw'
   | 'topic-nyq'
   | 'topic-crc'
@@ -348,6 +368,9 @@ function formatPaperShortLabel(q: MockQuestion): string {
   if (q.paperId === -44) return `TCP序号窗口拥塞 第${q.num}题`;
   if (q.paperId === -45) return `TCP握手挥手状态机 第${q.num}题`;
   if (q.paperId === -46) return `各层协议首部专题 第${q.num}题`;
+  if (q.paperId === -47) return `TCP序号确认号专题 第${q.num}题`;
+  if (q.paperId === -48) return `考点7份课件抽题 第${q.num}题`;
+  if (q.paperId === -49) return `CSMA/CD冲突检测 第${q.num}题`;
   return `试卷${String(q.paperId).padStart(2, '0')} 第${q.num}题`;
 }
 
@@ -603,16 +626,23 @@ export function MockExamBank({
   const [focusDeck, setFocusDeck] = useState<FocusDeck>(
     initialPaperId === -500
       ? 'compose'
-      : initialPaperId !== undefined
-        ? 'paper'
-        : initialChapterFilter && initialChapterFilter !== 'all'
-          ? 'chapter'
-          : 'real',
+      : initialPaperId === -510
+        ? 'mcqtopic'
+        : initialPaperId === -48
+          ? 'kaodian'
+          : initialPaperId !== undefined
+            ? 'paper'
+            : initialChapterFilter && initialChapterFilter !== 'all'
+              ? 'chapter'
+              : 'real',
   );
   const [quizRuleMode, setQuizRuleMode] = useState<QuizRuleMode>('instant');
   const [composePreset, setComposePreset] = useState<ComposePreset>('balanced');
   const [composeSeed, setComposeSeed] = useState<number>(101);
   const [composeCalcScores, setComposeCalcScores] = useState<Record<string, number>>({});
+  const [mcqTopicFilter, setMcqTopicFilter] = useState<McqTopicId>('all');
+  const [mcqIncludeMulti, setMcqIncludeMulti] = useState<boolean>(false);
+  const [kaodianSubFilter, setKaodianSubFilter] = useState<'all' | 'mcq' | 'calc'>('all');
   const practiceStateRef = useRef<MockPracticeState>(practiceState);
   practiceStateRef.current = practiceState;
   const [selectedPaperId, setSelectedPaperId] = useState<number>(initialPaperId ?? -1);
@@ -685,6 +715,8 @@ export function MockExamBank({
         [-44]: 'topic-tcp-wnd',
         [-45]: 'topic-tcp-fsm',
         [-46]: 'topic-headers',
+        [-47]: 'topic-tcp-seq',
+        [-49]: 'topic-csmacd',
       };
       const kaoyanMap: Record<number, KaoyanDeckFilter> = {
         [-41]: 'kaoyan-408-mcq',
@@ -693,6 +725,12 @@ export function MockExamBank({
       };
       if (initialPaperId === -500) {
         setFocusDeck('compose');
+      } else if (initialPaperId === -510) {
+        setFocusDeck('mcqtopic');
+        setMcqTopicFilter('all');
+      } else if (initialPaperId === -48) {
+        setFocusDeck('kaodian');
+        setKaodianSubFilter('all');
       } else if (topicMap[initialPaperId]) {
         setFocusDeck('topic');
         setTopicDeckFilter(topicMap[initialPaperId]);
@@ -731,6 +769,10 @@ export function MockExamBank({
 
   const { realQuestions, realPapers } = useMemo(() => buildRealExamBank(problems), [problems]);
   const allExtraDatasetQuestions = useMemo(() => extraDataset?.questions ?? [], [extraDataset]);
+  const kaodianQuestions = useMemo(
+    () => allExtraDatasetQuestions.filter((q) => q.sourceBankId === 'kaodian-2026'),
+    [allExtraDatasetQuestions],
+  );
   const kaoyanQuestions = useMemo(
     () => allExtraDatasetQuestions.filter((q) => q.sourceBankId?.startsWith('kaoyan-')),
     [allExtraDatasetQuestions],
@@ -749,7 +791,8 @@ export function MockExamBank({
         (q) =>
           !q.sourceBankId?.startsWith('ppt-') &&
           !q.sourceBankId?.startsWith('topic-') &&
-          !q.sourceBankId?.startsWith('kaoyan-'),
+          !q.sourceBankId?.startsWith('kaoyan-') &&
+          q.sourceBankId !== 'kaodian-2026',
       ),
     [allExtraDatasetQuestions],
   );
@@ -766,6 +809,19 @@ export function MockExamBank({
   const composedExam = useMemo(
     () => composeStandardExam(allQuestions, composePreset, composeSeed, practiceStateRef.current),
     [allQuestions, composePreset, composeSeed],
+  );
+
+  const pureMcqTopicCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const def of MCQ_TOPIC_DEFS) {
+      counts[def.id] = buildPureMcqTopicPool(allQuestions, def.id, mcqIncludeMulti).length;
+    }
+    return counts;
+  }, [allQuestions, mcqIncludeMulti]);
+
+  const pureMcqQuestions = useMemo(
+    () => buildPureMcqTopicPool(allQuestions, mcqTopicFilter, mcqIncludeMulti),
+    [allQuestions, mcqTopicFilter, mcqIncludeMulti],
   );
 
   const questionById = useMemo(() => {
@@ -892,23 +948,34 @@ export function MockExamBank({
   const deckPaperKey =
     focusDeck === 'compose'
       ? -500
-      : focusDeck === 'paper'
-        ? selectedPaperId
-        : focusDeck === 'real'
-          ? -100
-          : focusDeck === 'kaoyan'
-            ? -120
-            : focusDeck === 'topic'
-              ? -130
-              : focusDeck === 'ppt'
-                ? -150
-                : focusDeck === 'extra'
-                  ? -200
-                  : 0;
+      : focusDeck === 'mcqtopic'
+        ? -510
+        : focusDeck === 'kaodian'
+          ? -48
+          : focusDeck === 'paper'
+            ? selectedPaperId
+            : focusDeck === 'real'
+              ? -100
+              : focusDeck === 'kaoyan'
+                ? -120
+                : focusDeck === 'topic'
+                  ? -130
+                  : focusDeck === 'ppt'
+                    ? -150
+                    : focusDeck === 'extra'
+                      ? -200
+                      : 0;
 
   const activeDeckTitle = useMemo(() => {
     if (focusDeck === 'compose') {
       return `考场标准组卷 #${composeSeed}（${EXAM_MCQ_COUNT}选×${EXAM_MCQ_SCORE}分 + ${EXAM_CALC_COUNT}算×${EXAM_CALC_SCORE}分 = ${EXAM_TOTAL_SCORE}分）`;
+    }
+    if (focusDeck === 'mcqtopic') {
+      const def = MCQ_TOPIC_DEFS.find((d) => d.id === mcqTopicFilter);
+      return def ? `纯选特训 · ${def.title}` : '核心考点纯选择题特训';
+    }
+    if (focusDeck === 'kaodian') {
+      return '考前考点全 7 份课件抽题训练（Ch1–Ch5 讲义 + 复习 + 2026习题）';
     }
     if (focusDeck === 'real') return '广工真题与必做专练';
     if (focusDeck === 'kaoyan') {
@@ -922,7 +989,9 @@ export function MockExamBank({
     }
     if (focusDeck === 'topic') {
       const names: Record<TopicDeckFilter, string> = {
-        all: '12 大核心考纲专题特训（仅第 1–5 章考纲 · 含 PPT 原图）',
+        all: '14 大核心考纲专题特训（仅第 1–5 章考纲 · 含 PPT 原图）',
+        'topic-tcp-seq': '【新增专题】TCP 序号 (seq) 与确认号 (ack) 全考点专项（小题 + 全源汇总）',
+        'topic-csmacd': '【新增专题】CSMA/CD 冲突检测全考点特训（31页新讲义 + 全源汇总）',
         'topic-bw': '【专题一】带宽、时延与吞吐量（含 T1-03/05/07/11/13）',
         'topic-nyq': '【专题二】奈奎斯特、香农与曼彻斯特编码（低→高=1）',
         'topic-crc': '【专题三】CRC 循环冗余校验与差错检测',
@@ -950,7 +1019,7 @@ export function MockExamBank({
     if (focusDeck === 'bookmark') return '收藏夹专练';
     const ch = chapters.find((c) => c.id === chapterFilter);
     return ch ? (ch.title.startsWith('第') ? ch.title : `第${ch.num}章 ${ch.title}`) : '按章节专练';
-  }, [focusDeck, composeSeed, kaoyanDeckFilter, topicDeckFilter, pptDeckFilter, activePaper, chapters, chapterFilter]);
+  }, [focusDeck, composeSeed, mcqTopicFilter, kaoyanDeckFilter, topicDeckFilter, pptDeckFilter, activePaper, chapters, chapterFilter]);
 
   const currentRound = useMemo(() => {
     return practiceState.paperRounds[deckPaperKey] ?? 1;
@@ -959,17 +1028,21 @@ export function MockExamBank({
   const examRoundKey = `${focusDeck}-${
     focusDeck === 'compose'
       ? `${composePreset}-${composeSeed}`
-      : focusDeck === 'paper'
-        ? selectedPaperId
-        : focusDeck === 'kaoyan'
-          ? kaoyanDeckFilter
-          : focusDeck === 'topic'
-            ? topicDeckFilter
-            : focusDeck === 'ppt'
-              ? pptDeckFilter
-              : focusDeck === 'extra'
-                ? extraBankFilter
-                : chapterFilter
+      : focusDeck === 'mcqtopic'
+        ? `${mcqTopicFilter}-${mcqIncludeMulti ? 'm' : 's'}`
+        : focusDeck === 'kaodian'
+          ? kaodianSubFilter
+          : focusDeck === 'paper'
+            ? selectedPaperId
+            : focusDeck === 'kaoyan'
+              ? kaoyanDeckFilter
+              : focusDeck === 'topic'
+                ? topicDeckFilter
+                : focusDeck === 'ppt'
+                  ? pptDeckFilter
+                  : focusDeck === 'extra'
+                    ? extraBankFilter
+                    : chapterFilter
   }-r${currentRound}`;
   const isExamHandedIn = Boolean(examHandedInMap[examRoundKey]);
 
@@ -978,7 +1051,19 @@ export function MockExamBank({
     if (focusDeck === 'compose') {
       return composedExam.questions;
     }
+    if (focusDeck === 'mcqtopic') {
+      return pureMcqQuestions;
+    }
     let pool: MockQuestion[];
+    if (focusDeck === 'kaodian') {
+      pool =
+        kaodianSubFilter === 'mcq'
+          ? kaodianQuestions.filter((q) => Boolean(q.answerKeys && q.answerKeys.length > 0))
+          : kaodianSubFilter === 'calc'
+            ? kaodianQuestions.filter((q) => !q.answerKeys || q.answerKeys.length === 0)
+            : kaodianQuestions;
+      return pool;
+    }
     if (focusDeck === 'real') {
       pool = realQuestions;
     } else if (focusDeck === 'kaoyan') {
@@ -1025,6 +1110,9 @@ export function MockExamBank({
     });
   }, [
     composedExam.questions,
+    pureMcqQuestions,
+    kaodianQuestions,
+    kaodianSubFilter,
     realQuestions,
     kaoyanQuestions,
     kaoyanDeckFilter,
@@ -2810,8 +2898,10 @@ export function MockExamBank({
             [
               ['real', '广工真题与必做', realQuestions.length],
               ['compose', '考场标准组卷', composedExam.questions.length],
+              ['mcqtopic', '核心考点纯选特训', pureMcqTopicCounts.all ?? 0],
+              ['kaodian', '考点7份课件抽题', extraLoading ? null : kaodianQuestions.length],
+              ['topic', '14大专题特训', extraLoading ? null : topicQuestions.length],
               ['kaoyan', '408 真题与第9版解答', extraLoading ? null : kaoyanQuestions.length],
-              ['topic', '计算专题特训', extraLoading ? null : topicQuestions.length],
               ['ppt', 'PPT 与教材补盲', extraLoading ? null : pptQuestions.length],
               ['paper', '按套卷刷题', allPapers.length],
               ['extra', '扩展专项题库', extraLoading ? null : extraQuestions.length],
@@ -2926,6 +3016,129 @@ export function MockExamBank({
                         className={composePreset === id ? 'chip chip--active chip--sm' : 'chip chip--sm'}
                         aria-pressed={composePreset === id}
                         onClick={() => handleRecomposeExam(id)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {focusDeck === 'mcqtopic' && (
+                <div className="compose-banner" role="region" aria-label="核心考点纯选择题特训筛选">
+                  <div className="compose-banner__top">
+                    <div className="compose-banner__meta">
+                      <span className="badge badge--ink">
+                        纯选择题特训 · {mcqIncludeMulti ? '单选 + 多选' : '纯单选题'}
+                      </span>
+                      <span className="compose-banner__rule">
+                        {MCQ_TOPIC_DEFS.find((d) => d.id === mcqTopicFilter)?.desc}
+                      </span>
+                    </div>
+                    <div className="compose-banner__actions">
+                      <button
+                        type="button"
+                        className={!mcqIncludeMulti ? 'chip chip--active chip--sm' : 'chip chip--sm'}
+                        aria-pressed={!mcqIncludeMulti}
+                        onClick={() => {
+                          setMcqIncludeMulti(false);
+                          setFocusIndex(0);
+                        }}
+                      >
+                        仅单选题
+                      </button>
+                      <button
+                        type="button"
+                        className={mcqIncludeMulti ? 'chip chip--active chip--sm' : 'chip chip--sm'}
+                        aria-pressed={mcqIncludeMulti}
+                        onClick={() => {
+                          setMcqIncludeMulti(true);
+                          setFocusIndex(0);
+                        }}
+                      >
+                        单选 + 多选
+                      </button>
+                    </div>
+                  </div>
+                  <div className="archive-cat-chips" role="group" aria-label="选择核心考点纯选专题">
+                    {MCQ_TOPIC_DEFS.map((def) => (
+                      <button
+                        key={def.id}
+                        type="button"
+                        className={mcqTopicFilter === def.id ? 'chip chip--active chip--sm' : 'chip chip--sm'}
+                        aria-pressed={mcqTopicFilter === def.id}
+                        onClick={() => {
+                          setMcqTopicFilter(def.id);
+                          setFocusIndex(0);
+                        }}
+                      >
+                        {def.shortLabel} ({pureMcqTopicCounts[def.id] ?? 0})
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {focusDeck === 'kaodian' && (
+                <div className="compose-banner" role="region" aria-label="考点全7份课件抽题筛选与原件预览">
+                  <div className="compose-banner__top">
+                    <div className="compose-banner__meta">
+                      <span className="badge badge--ink">考点文件夹全 7 份课件抽题（1,192 页全扫）</span>
+                      <span className="compose-banner__rule num">
+                        共 {kaodianQuestions.length} 题（纯单选{' '}
+                        {kaodianQuestions.filter((q) => Boolean(q.answerKeys?.length)).length} + 计算/原图大题{' '}
+                        {kaodianQuestions.filter((q) => !q.answerKeys?.length).length}）
+                      </span>
+                    </div>
+                    <div className="compose-banner__actions">
+                      {(
+                        [
+                          ['materials/kaodian/fuxi-2026-exercises.pdf', '2026复习习题 (18页)', '复习2026 - 习题 (1).pptx', 'kaodian-fuxi-2026-ex'],
+                          ['materials/kaodian/fuxi-review.pdf', '考前总复习 (217页)', '复习.pptx', 'kaodian-fuxi-review'],
+                          ['materials/kaodian/ch3-kaodian.pdf', '第3章CSMA/CD (154页)', '第3章.pptx', 'kaodian-ch3-deck'],
+                          ['materials/kaodian/ch5-jiang.pdf', '第5章TCP讲义 (172页)', '05--jiang.pptx', 'kaodian-ch5-jiang'],
+                        ] as const
+                      ).map(([pdfUrl, label, fname, dkey]) => (
+                        <button
+                          key={dkey}
+                          type="button"
+                          className="btn btn--secondary btn--xs"
+                          onClick={() =>
+                            onOpenPdf({
+                              kind: 'pdf',
+                              pdfUrl,
+                              title: label,
+                              subtitle: fname,
+                              pageNum: 1,
+                              downloadUrl: pdfUrl.replace('.pdf', '.pptx'),
+                              downloadName: fname,
+                              docKey: dkey,
+                            })
+                          }
+                        >
+                          <FileText size={12} aria-hidden="true" />
+                          <span>{label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="compose-banner__presets" role="group" aria-label="按题型筛选考点抽题">
+                    {(
+                      [
+                        ['all', `全部考点抽题 (${kaodianQuestions.length})`],
+                        ['mcq', `纯单选题 (${kaodianQuestions.filter((q) => Boolean(q.answerKeys?.length)).length})`],
+                        ['calc', `计算与原图大题 (${kaodianQuestions.filter((q) => !q.answerKeys?.length).length})`],
+                      ] as const
+                    ).map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        className={kaodianSubFilter === id ? 'chip chip--active chip--sm' : 'chip chip--sm'}
+                        aria-pressed={kaodianSubFilter === id}
+                        onClick={() => {
+                          setKaodianSubFilter(id);
+                          setFocusIndex(0);
+                        }}
                       >
                         {label}
                       </button>
@@ -3062,10 +3275,12 @@ export function MockExamBank({
               )}
 
               {focusDeck === 'topic' && (
-                <div className="archive-cat-chips" role="group" aria-label="选择 12 大考纲核心专题" style={{ width: '100%' }}>
+                <div className="archive-cat-chips" role="group" aria-label="选择 14 大考纲核心专题" style={{ width: '100%' }}>
                   {(
                     [
-                      ['all', `全部 12 大专题 (${topicQuestions.length})`],
+                      ['all', `全部 14 大专题 (${topicQuestions.length})`],
+                      ['topic-tcp-seq', `★ TCP序号与确认号 (${extraDataset?.summary.bankCounts['topic-tcp-seq'] ?? 0})`],
+                      ['topic-csmacd', `★ CSMA/CD冲突检测 (${extraDataset?.summary.bankCounts['topic-csmacd'] ?? 0})`],
                       ['topic-bw', `① 带宽时延/T1-13 (${extraDataset?.summary.bankCounts['topic-bw'] ?? 0})`],
                       ['topic-nyq', `② 奈氏香农/曼码 (${extraDataset?.summary.bankCounts['topic-nyq'] ?? 0})`],
                       ['topic-crc', `③ CRC 校验 (${extraDataset?.summary.bankCounts['topic-crc'] ?? 0})`],
@@ -3074,7 +3289,7 @@ export function MockExamBank({
                       ['topic-ip-frag', `⑥ TTL分片/子网 (${extraDataset?.summary.bankCounts['topic-ip-frag'] ?? 0})`],
                       ['topic-route', `⑦ 路由聚合与RIP (${extraDataset?.summary.bankCounts['topic-route'] ?? 0})`],
                       ['topic-rto', `⑧ TCP停等/重传/RTO (${extraDataset?.summary.bankCounts['topic-rto'] ?? 0})`],
-                      ['topic-tcp-wnd', `⑨ TCP序号/窗口/拥塞 (${extraDataset?.summary.bankCounts['topic-tcp-wnd'] ?? 0})`],
+                      ['topic-tcp-wnd', `⑨ TCP窗口与拥塞 (${extraDataset?.summary.bankCounts['topic-tcp-wnd'] ?? 0})`],
                       ['topic-tcp-fsm', `⑩ 握手挥手/状态机 (${extraDataset?.summary.bankCounts['topic-tcp-fsm'] ?? 0})`],
                       ['topic-headers', `⑪ 各层协议首部 (${extraDataset?.summary.bankCounts['topic-headers'] ?? 0})`],
                       ['topic-t14', `⑫ 21道指定母题 (${extraDataset?.summary.bankCounts['topic-t14'] ?? 0})`],
@@ -3198,6 +3413,7 @@ export function MockExamBank({
 
             <div className="paper-picker-bar__right">
               {(focusDeck === 'paper' ||
+                focusDeck === 'topic' ||
                 focusDeck === 'ppt' ||
                 focusDeck === 'extra' ||
                 focusDeck === 'chapter') && (

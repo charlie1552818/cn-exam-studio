@@ -35,6 +35,13 @@ const BANK_ID_TO_PAPER: Record<string, number> = {
   'bank7-comp-30p': -17,
   'ninth-408-2026': -41,
   'ninth-solutions-9ed': -43,
+  'kaodian-fuxi-2026-ex': -48,
+  'kaodian-fuxi-review': -48,
+  'kaodian-ch1-jiang': -48,
+  'kaodian-ch2-jiang': -48,
+  'kaodian-ch3-deck': -49,
+  'kaodian-ch4-deck': -48,
+  'kaodian-ch5-jiang': -47,
 };
 
 const NOTE_DOC_KEY_MAP: Record<string, string> = {
@@ -45,6 +52,13 @@ const NOTE_DOC_KEY_MAP: Record<string, string> = {
   'ninth-syllabus-9ed': 'syllabus-9ed',
   'ninth-lesson-plan-9ed': 'lesson-plan-9ed',
   'ninth-ideology-9ed': 'ideology-9ed',
+  'kaodian-fuxi-2026-ex': 'kaodian-fuxi-2026-ex',
+  'kaodian-fuxi-review': 'kaodian-fuxi-review',
+  'kaodian-ch1-jiang': 'kaodian-ch1-jiang',
+  'kaodian-ch2-jiang': 'kaodian-ch2-jiang',
+  'kaodian-ch3-deck': 'kaodian-ch3-deck',
+  'kaodian-ch4-deck': 'kaodian-ch4-deck',
+  'kaodian-ch5-jiang': 'kaodian-ch5-jiang',
 };
 
 interface Props {
@@ -915,7 +929,14 @@ export function TextbookReader({
 
             <div className="archive-cat-chips" role="group" aria-label="按文档来源筛选">
               {[
-                { key: 'all', label: `全部文档 (${notesCorpus ? notesCorpus.length : 470}页)` },
+                { key: 'all', label: `全部文档 (${notesCorpus ? notesCorpus.length : 1662}页)` },
+                { key: 'kaodian-fuxi-2026-ex', label: '★ 2026复习习题 (18页)' },
+                { key: 'kaodian-fuxi-review', label: '★ 考前总复习 (217页)' },
+                { key: 'kaodian-ch1-jiang', label: '★ 考点第1章 (146页)' },
+                { key: 'kaodian-ch2-jiang', label: '★ 考点第2章 (96页)' },
+                { key: 'kaodian-ch3-deck', label: '★ 考点第3章CSMA/CD (154页)' },
+                { key: 'kaodian-ch4-deck', label: '★ 考点第4章 (389页)' },
+                { key: 'kaodian-ch5-jiang', label: '★ 考点第5章TCP (172页)' },
                 { key: 'kaoyan-408', label: '408 考研真题含2026 (36页)' },
                 { key: 'solutions-9ed', label: '第9版官方习题解答 (18页)' },
                 { key: 'lesson-plan-9ed', label: '第9版官方教案 (273页)' },

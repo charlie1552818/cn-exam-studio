@@ -3750,6 +3750,255 @@
       ]
     },
     {
+      "id": "kc-ch5-tcp-seq-ack",
+      "chapterId": "ch5",
+      "syllabusTag": "5.5–5.8 专项深挖 · TCP 序号与确认号全考点",
+      "title": "TCP 序号 (seq) 与确认号 (ack) 全考点精析（字节流编号、SYN/FIN消耗、累积确认、失序跃升、SACK与PAWS绕回）",
+      "pptPriority": {
+        "source": "05.pptx P74–P79, P92–P93, P98–P122, P183–P194 · 复习.pptx P180–P196, P210–P214 · 教材 P198–P212",
+        "keyPoints": [
+          "【32位字节流序号】序号占 32 位，范围 [0, 2^32-1]，采用 mod 2^32 回绕；面向字节流，seq 等于本报文段所携带数据第 1 字节的编号（数据长 L ⇒ 末字节 seq+L-1，下段 seq+L）。",
+          "【32位确认号铁律】ack 占 32 位，表示期望收到对方下一个报文段第 1 个数据字节的序号；ack=N 代表到 N-1 为止的全部数据均已按序正确收到（仅当 ACK=1 时确认号才有效）。",
+          "【控制段序号消耗口诀】SYN=1 不可带数据但消耗 1 个序号；FIN=1 消耗 1 个序号（即使不带数据）；纯 ACK（不带数据）绝不消耗序号！第三次握手 ACK 可带数据，不带数据时下一数据段 seq 仍为 x+1。",
+          "【丢包/失序与累积确认跃升】前面有空洞时，后续失序段到达后接收方先缓存，但仍重复发送缺失段首字节号（dup ACK，3 个冗余 ACK 触发快重传）；一旦缺失段补齐，ack 一次性跃升至整个连续已收区间末尾+1。",
+          "【双向全双工独立编号】A→B 与 B→A 各自维护独立序号流：A 收到 B 发来的 (seq=s, ack=a, len=L) 后，A 立即回发给 B 的下一段 seq=a，ack=s+L。",
+          "【窗口联合边界与防绕回】确认号 ack 与接收窗口 rwnd 联合规定允许发送区间 [ack, ack+rwnd-1]；高速链路序号可能回绕，需借助时间戳选项实现 PAWS 防绕回；启用 SACK 最多报告 4 个不连续字节块 [L_i, R_i) 且原 ack 字段含义不变。"
+        ],
+        "diffWithTextbook": "PPT（05.pptx P93）与教材 9 版（P199–P212）规则完全一致；需特别警惕一个经典审题坑：第 1 次握手报文（SYN=1, ACK=0）确认号无效（常填 0），而第 3 次握手（ACK=1）不携带数据时不耗序号；四次挥手半关闭期间被动方 B 若未发送数据，则 B 的 FIN 序号仍为 v（与第 2 次挥手纯 ACK 相同）。"
+      },
+      "anchors": [
+        {
+          "corpusId": "Ch5-P410",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch5.docx",
+          "paraIndex": 410,
+          "chapter": "第5章 传输层",
+          "section": "5.5 TCP 报文段的首部格式",
+          "subHeading": "5.5 TCP 报文段的首部格式",
+          "page": "P199",
+          "searchPrefix": "（2）序号 占 32 位，其范围是 [0, ",
+          "fullText": "（2）序号 占 32 位，其范围是 [0, 2^{32} - 1]，共 2^{32}（即 4\\,294\\,967\\,296）个序号。序号增加到 2^{32} - 1 后，下一个序号就又回到 0。也就是说，序号使用 \\bmod\\ 2^{32} 运算。TCP 是面向字节流的。TCP 发送的每一个报文段以及所传送的所有数据字节都必须有序号。但我们不可能在每一字节后面都附上一个序号，因此在传送数据时，序号就表示本报文段所携带数据的第 1 字节在整个字节流中的序号。例如传送数据时，若 TCP 报文段的序号是 301，则表明首部后面数据部分第 1 字节的序号是 301。显然，接着的第 2 字节的序号就是 302。若共有 100 字节的数据，则数据末尾字节的序号是 400。如果 TCP 报文段是控制报文段而不携带数据，那么序号字段的数值较为复杂，我们将在后面陆续讨论。",
+          "highlight": "占 32 位，其范围是 [0, 2^{32} - 1]",
+          "highlights": [
+            "占 32 位，其范围是 [0, 2^{32} - 1]",
+            "因此在传送数据时，序号就表示本报文段所携带数据的第 1 字节在整个字节流中的序号。"
+          ],
+          "marginNote": "【序号核心定义】32位、范围 [0, 2^32-1]、mod 2^32 循环；seq = 首字节编号，末字节 = seq+L-1，下段首字节 = seq+L。",
+          "importance": "core"
+        },
+        {
+          "corpusId": "Ch5-P411",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch5.docx",
+          "paraIndex": 411,
+          "chapter": "第5章 传输层",
+          "section": "5.5 TCP 报文段的首部格式",
+          "subHeading": "5.5 TCP 报文段的首部格式",
+          "page": "P199",
+          "searchPrefix": "（3）确认号 占 32 位，是期望收到对方下",
+          "fullText": "（3）确认号 占 32 位，是期望收到对方下一个报文段的第 1 个数据字节的序号。例如，B 正确收到了 A 发送过来的报文段，其序号字段值是 501，而数据长度是 200 字节（这表明数据",
+          "highlight": "确认号 占 32 位，是期望收到对方下一个报文段的第 1 个数据字节的序号。",
+          "highlights": [
+            "确认号 占 32 位，是期望收到对方下一个报文段的第 1 个数据字节的序号。"
+          ],
+          "marginNote": "【确认号定义】32位，不是“刚收到的末字节”，而是“期望收到的下一字节”！",
+          "importance": "core"
+        },
+        {
+          "corpusId": "Ch5-P415",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch5.docx",
+          "paraIndex": 415,
+          "chapter": "第5章 传输层",
+          "section": "5.5 TCP 报文段的首部格式",
+          "subHeading": "5.5 TCP 报文段的首部格式",
+          "page": "P200",
+          "searchPrefix": "> 若确认号 = N，则表明：到序号 N -",
+          "fullText": "> 若确认号 = N，则表明：到序号 N - 1 为止的所有数据都已正确收到。",
+          "highlight": "若确认号 = N，则表明：到序号 N - 1 为止的所有数据都已正确收到。",
+          "highlights": [
+            "若确认号 = N，则表明：到序号 N - 1 为止的所有数据都已正确收到。"
+          ],
+          "marginNote": "【必背铁律】确认号 = N ⇔ 序号 ≤ N-1 的全部字节均已按序收齐（累积确认）。",
+          "importance": "core"
+        },
+        {
+          "corpusId": "Ch5-P464",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch5.docx",
+          "paraIndex": 464,
+          "chapter": "第5章 传输层",
+          "section": "5.5 TCP 报文段的首部格式",
+          "subHeading": "5.5 TCP 报文段的首部格式",
+          "page": "P201",
+          "searchPrefix": "确认 ACK (ACKnowledgment",
+          "fullText": "确认 ACK (ACKnowledgment) 仅当 \\text{ACK} = 1 时确认号字段才有效。当 \\text{ACK} = 0 时，确认号字段无效。不过在 TCP 连接使用的过程中，通常都一直保持 \\text{ACK} = 1。",
+          "highlight": "仅当 \\text{ACK} = 1 时确认号字段才有效。",
+          "highlights": [
+            "仅当 \\text{ACK} = 1 时确认号字段才有效。",
+            "通常都一直保持 \\text{ACK} = 1。"
+          ],
+          "marginNote": "【标志位考点】ACK=0 时确认号无效；连接建立完成后所有 TCP 报文段都保持 ACK=1。",
+          "importance": "core"
+        },
+        {
+          "corpusId": "Ch5-P470",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch5.docx",
+          "paraIndex": 470,
+          "chapter": "第5章 传输层",
+          "section": "5.5 TCP 报文段的首部格式",
+          "subHeading": "5.5 TCP 报文段的首部格式",
+          "page": "P201",
+          "searchPrefix": "例如，发送一个报文段的窗口字段是 1000，",
+          "fullText": "例如，发送一个报文段的窗口字段是 1000，确认号是 701。这就是告诉对方：“我能够接收你发送 1000 字节数据（对应的字节序号是 701 \\sim 1700）。”",
+          "highlight": "窗口字段是 1000，确认号是 701",
+          "highlights": [
+            "窗口字段是 1000，确认号是 701",
+            "701 \\sim 1700"
+          ],
+          "marginNote": "【确认号+窗口联合区间】ack=701 且 rwnd=1000 ⇒ 允许发送字节 701~1700（共 1000 字节，前沿=701+1000=1701）。",
+          "importance": "core"
+        },
+        {
+          "corpusId": "Ch5-P489",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch5.docx",
+          "paraIndex": 489,
+          "chapter": "第5章 传输层",
+          "section": "5.5 TCP 报文段的首部格式",
+          "subHeading": "5.5 TCP 报文段的首部格式",
+          "page": "P202",
+          "searchPrefix": "第二，用于防止序号绕回 PAWS (Prot",
+          "fullText": "第二，用于防止序号绕回 PAWS (Protect Against Wrapped Sequence numbers)。TCP 报文段的序号只有 32 位。当序号增加到 2^{32} - 1 后，就会回到 0 重复使用原来用过的序号。当使用高速网络时，在一次 TCP 连接的数据传送中，序号很可能会被重复使用。为了使接收方能够区分开新报文段和在网络中滞留很久的旧报文段，可以在每个报文段中加上发送时的时间戳，这样接收方就能够确定报文段发送的先后，把失效的旧报文段丢弃。",
+          "highlight": "用于防止序号绕回 PAWS",
+          "highlights": [
+            "用于防止序号绕回 PAWS",
+            "当序号增加到 2^{32} - 1 后，就会回到 0 重复使用原来用过的序号。"
+          ],
+          "marginNote": "【高速链路回绕考点】32位序号最多编 4 GB (2^32 B)，1 Gbps 链路约 34.4 s 就会绕回！靠时间戳选项 PAWS 区分新旧同序号段。",
+          "importance": "core"
+        },
+        {
+          "corpusId": "Ch5-P525",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch5.docx",
+          "paraIndex": 525,
+          "chapter": "第5章 传输层",
+          "section": "5.6.1 TCP 的连接建立",
+          "subHeading": "5.6.1 TCP 的连接建立",
+          "page": "P203",
+          "searchPrefix": "A 的 TCP 客户进程也是首先创建传输控制",
+          "fullText": "A 的 TCP 客户进程也是首先创建传输控制块 TCB。然后，才能向服务器 B 发出连接请求报文段 ①，其首部中的同步位 \\text{SYN} = 1，其初始序号 \\text{seq} = x（这是由机器自动生成的，不是人工挑选的）。RFC 9293 对初始序号的生成有详细的描述。TCP 规定，SYN 报文段（即 \\text{SYN} = 1 的报文段）不能携带数据，但要占用一个序号（如果不占用一个序号，对方就无法确认无序号的报文段）。这时，TCP 客户进程进入 SYN-SENT（同步已发送）状态。",
+          "highlight": "SYN 报文段（即 \\text{SYN} = 1 的报文段）不能携带数据，但要占用一个序号",
+          "highlights": [
+            "SYN 报文段（即 \\text{SYN} = 1 的报文段）不能携带数据，但要占用一个序号"
+          ],
+          "marginNote": "【握手①规则】SYN=1 不能带数据，但消耗 1 个序号（因为无序号就无法被对方确认）。",
+          "importance": "core"
+        },
+        {
+          "corpusId": "Ch5-P527",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch5.docx",
+          "paraIndex": 527,
+          "chapter": "第5章 传输层",
+          "section": "5.6.1 TCP 的连接建立",
+          "subHeading": "5.6.1 TCP 的连接建立",
+          "page": "P203",
+          "searchPrefix": "TCP 客户进程收到 B 的确认后，还要向 ",
+          "fullText": "TCP 客户进程收到 B 的确认后，还要向 B 发出确认报文段 ③。确认报文段的 ACK 置 1，确认号 \\text{ack} = y + 1，而自己的序号 \\text{seq} = x + 1。TCP 的标准规定，ACK 报文段可以携带数据。但如果不携带数据则不占用序号，在这种情况下，下一个数据报文段的序号仍是 \\text{seq} = x + 1。这时，TCP 连接已经建立，A 进入 ESTABLISHED（已建立连接）状态。",
+          "highlight": "ACK 报文段可以携带数据。但如果不携带数据则不占用序号，在这种情况下，下一个数据报文段的序号仍是 \\text{seq} = x + 1。",
+          "highlights": [
+            "ACK 报文段可以携带数据。但如果不携带数据则不占用序号，在这种情况下，下一个数据报文段的序号仍是 \\text{seq} = x + 1。"
+          ],
+          "marginNote": "【握手③高频陷阱】第三次握手纯 ACK 不占序号 ⇒ 下一数据段 seq 仍为 x+1；若携带了 L 字节数据，则下一数据段 seq 变为 x+1+L！",
+          "importance": "core"
+        },
+        {
+          "corpusId": "Ch5-P546",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch5.docx",
+          "paraIndex": 546,
+          "chapter": "第5章 传输层",
+          "section": "5.6.2 TCP 的连接释放",
+          "subHeading": "5.6.2 TCP 的连接释放",
+          "page": "P205",
+          "searchPrefix": "释放报文段 ③ 必须使 \\text{FIN}",
+          "fullText": "释放报文段 ③ 必须使 \\text{FIN} = 1。现假定 B 的序号为 w（在半关闭状态 B 又发送了一些数据）。B 还必须重复上次已发送过的确认号 \\text{ack} = u + 1（请注意，在半关闭状态 A 不能再发送新的数据，只能发送确认报文段。但仅含有确认序号的报文段，都是不消耗序号的）。这时 B 就进入 LAST-ACK（最后确认）状态，等待 A 的确认。",
+          "highlight": "释放报文段 ③ 必须使 \\text{FIN} = 1",
+          "highlights": [
+            "释放报文段 ③ 必须使 \\text{FIN} = 1",
+            "但仅含有确认序号的报文段，都是不消耗序号的"
+          ],
+          "marginNote": "【挥手半关闭考点】B 发完第 2 挥手 (ACK=1, seq=v, ack=u+1) 后若没发数据，第 3 挥手 FIN 的 seq=v；若发了 K 字节数据则 w=v+K；全程 ack 保持 u+1。",
+          "importance": "core"
+        },
+        {
+          "corpusId": "Ch5-P570",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch5.docx",
+          "paraIndex": 570,
+          "chapter": "第5章 传输层",
+          "section": "5.6.2 TCP 的连接释放",
+          "subHeading": "5.6.2 TCP 的连接释放",
+          "page": "P205",
+          "searchPrefix": "A 在收到 B 的连接释放报文段后，必须对此",
+          "fullText": "A 在收到 B 的连接释放报文段后，必须对此发出确认报文段 ④。在确认报文段中把 ACK 置 1，确认号 \\text{ack} = w + 1，而自己的序号是 \\text{seq} = u + 1（前面发送过的 FIN 报文段要消耗一个序号）。然后进入到 TIME-WAIT（时间等待）状态。请注意，现在 TCP 连接还没有释放掉。必须经过时间等待计时器(TIME-WAIT timer)设置的时间 2\\text{MSL} 后，A 才进入 CLOSED 状态。时间 MSL 叫作最长报文段寿命(Maximum Segment Lifetime)，RFC 9293 建议设为 2 分钟。但这完全是从工程上来考虑的，对于现在的高速网络，\\text{MSL} = 2\\text{ min} 可能太长了一些。因此 TCP 允许不同的实现根据具体情况使用更小的 MSL 值。因此，从 A 进入 TIME-WAIT 状态后，要经过 4 分钟才能进入 CLOSED 状态，撤销相应的传输控制块 TCB，结束这次的 TCP 连接。",
+          "highlight": "确认号 \\text{ack} = w + 1，而自己的序号是 \\text{seq} = u + 1",
+          "highlights": [
+            "确认号 \\text{ack} = w + 1，而自己的序号是 \\text{seq} = u + 1",
+            "前面发送过的 FIN 报文段要消耗一个序号"
+          ],
+          "marginNote": "【挥手④考点】A 的 FIN (seq=u) 消耗 1 个序号 ⇒ A 的第 4 挥手 seq=u+1, ack=w+1。",
+          "importance": "core"
+        },
+        {
+          "corpusId": "Ch5-P690",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch5.docx",
+          "paraIndex": 690,
+          "chapter": "第5章 传输层",
+          "section": "5.7.1 TCP 的滑动窗口机制",
+          "subHeading": "5.7.1 TCP 的滑动窗口机制",
+          "page": "P209",
+          "searchPrefix": "此外，TCP 要求接收方必须有累积确认的功能",
+          "fullText": "此外，TCP 要求接收方必须有累积确认的功能，这样可以减小传输开销。接收方可在适当时机发送确认，也可在自己有数据要发送时把确认信息顺便捎带上。但应注意，接收方不应过分推迟发送确认，否则会导致发送方不必要的重传，这反而浪费了网络的资源。TCP 标准规定，确认推迟的时间不应超过 0.5 秒。若收到一连串具有最大长度的报文段，则必须每隔一个报文段就发送一个确认[RFC 1122, STD3]。另外，捎带确认实际上并不经常发生，因为大多数应用程序很少同时在两个方向上发送数据。",
+          "highlight": "TCP 要求接收方必须有累积确认的功能",
+          "highlights": [
+            "TCP 要求接收方必须有累积确认的功能",
+            "确认推迟的时间不应超过 0.5 秒"
+          ],
+          "marginNote": "【延迟确认与捎带确认】RFC 1122 规定延迟确认 ≤ 0.5 s，且收到一连串最大段时至少每 2 个报文段发一次 ACK。",
+          "importance": "support"
+        },
+        {
+          "corpusId": "Ch5-P728",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch5.docx",
+          "paraIndex": 728,
+          "chapter": "第5章 传输层",
+          "section": "5.7.3 选择性确认 SACK",
+          "subHeading": "5.7.3 选择性确认 SACK",
+          "page": "P211",
+          "searchPrefix": "RFC 2018 规定，如果要使用选择性确认",
+          "fullText": "RFC 2018 规定，如果要使用选择性确认 SACK，那么在建立 TCP 连接时，就要在 TCP 首部的选项中加上“允许 SACK”的选项，双方都必须同时使用 SACK。这时，原首部中的“确认号”字段的用法仍然不变。例如，对于图 5-18 的例子，确认号是 1001。现在 TCP 报文段的首部中增加了 SACK 选项，用来报告还收到了两个不连续的字节块。因此现在要确认已经收到了 \\text{SACK}_1 和 \\text{SACK}_2 这两个字节块。",
+          "highlight": "原首部中的“确认号”字段的用法仍然不变。",
+          "highlights": [
+            "原首部中的“确认号”字段的用法仍然不变。",
+            "增加了 SACK 选项，用来报告还收到了两个不连续的字节块。"
+          ],
+          "marginNote": "【SACK 必考辨析】启用 SACK 后，原首部 ack 仍表示按序到达最高字节+1，SACK 选项仅附带报告最多 4 个不连续块左闭右开区间 [L_i, R_i)。",
+          "importance": "support"
+        }
+      ],
+      "linkedProblems": [
+        "tb-calc-tcpseq",
+        "tb-calc-tcp-seq-all",
+        "tb-calc-t532"
+      ]
+    },
+    {
       "id": "kc-ch5-arq-rto-sack",
       "chapterId": "ch5",
       "syllabusTag": "大纲：超时重传 · ARQ 协议 · 选择确认 SACK · RTO 计算（P246 5-33）",
@@ -5275,6 +5524,76 @@
           "corpusId": "Ch1-3-P1151",
           "searchPrefix": "现实的通信链路都不会是理想的。这就是说，比特在传",
           "note": "【第3章 3.1.2 P59-61 旁批注】差错检测原因：实际链路必有比特差错，必须用 CRC 生成 FCS 逐帧检错并立即丢弃错帧，避免错误帧浪费全网资源（做到无差错接受）。"
+        }
+      ]
+    },
+    {
+      "id": "tb-calc-csmacd-all",
+      "chapterId": "ch3",
+      "sourceBadge": "第 3 章专项通关 · CSMA/CD 冲突检测全题型精讲",
+      "type": "calc",
+      "typeLabel": "计算专项",
+      "pptRef": "第3章.pptx P58–P79, P140–P149 · 复习2026-习题 P7–P8",
+      "title": "CSMA/CD 冲突检测全考点精讲（争用期 2τ、576 bit 时空题、T3-09 退避 7 节点与极限利用率）",
+      "stem": "【CSMA/CD 全题型通关】\n（1）【第3章.pptx P73–P74】A、B 两站在 $10\\text{ Mbit/s}$ 总线以太网上相距单程传播时延 $\\tau = 225$ 比特时间。A 发送最短有效帧（512 bit + 64 bit 前同步码/定界符 = 576 bit）。写出最晚碰撞时的 4 个时间节点并判断 A 检测到碰撞前能否发完。\n（2）【复习2026-习题 P8 · T3-09】同上 $\\tau = 225$ 比特时间，A、B 在 $t=0$ 同时发送发生碰撞，各发 48 bit 干扰信号后，A 退避 $r_A=0$、B 退避 $r_B=1$（512 bit）。写出全 7 个时间节点至 $t=819$。\n（3）【公式与升级】写出截断二进制指数退避规则、5-4-3 规则、极限信道利用率 $S_{\\max}$，以及 100BASE-T、半双工 1GbE、10GbE 对 CSMA/CD 的演进处理。",
+      "triggers": [
+        {
+          "stemClause": "CSMA/CD / 单程传播时延 τ / 争用期 51.2μs / 最小帧长 64B / 退避 512 比特时间 / 96 bit 帧间间隔",
+          "knowledgePoint": "CSMA/CD 最晚碰撞检测时间 2τ、最小帧长 L_min = 2τ×R = 64B、48bit 强化碰撞 + 96bit 帧间间隔 + 截断二进制指数退避",
+          "why": "凡出现以太网总线碰撞时空图，全部按「起始时刻 + τ（传到对方）+ 48（干扰）+ τ（干扰清空）+ 96（IFG）」与「退避 r×512」逐行累加，分秒不差！",
+          "locator": {
+            "corpusId": "Ch1-3-P1394",
+            "sourceKind": "word_textbook",
+            "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+            "paraIndex": 1394,
+            "chapter": "第3章 数据链路层",
+            "section": "3.3 以太网",
+            "subHeading": "2. 适配器的作用",
+            "page": "P69",
+            "searchPrefix": "(1) 最小的退避时间是争用期 2\\tau，"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "kind": "textbook",
+          "title": "第 1 步：钉死 CSMA/CD 六大铁律参数",
+          "citations": [
+            {
+              "corpusId": "Ch1-3-P1394",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+              "paraIndex": 1394,
+              "chapter": "第3章 数据链路层",
+              "section": "3.3 以太网",
+              "subHeading": "2. 适配器的作用",
+              "page": "P69",
+              "searchPrefix": "(1) 最小的退避时间是争用期 2\\tau，",
+              "fullText": "(1) 最小的退避时间是争用期 2\\tau，即 51.2 μs。对于 10 Mbit/s 以太网，在争用期内可发送",
+              "quote": "(1) 最小的退避时间是争用期 2\\tau，即 51.2 μs。对于 10 Mb"
+            }
+          ],
+          "teacherWalkthrough": "考前闭眼默背 6 组黄金数字：① 10M 以太网争用期 `2τ = 51.2 μs = 512 bit = 64 B`（最小数据载荷 `46 B`）；② 强化碰撞人为干扰信号 `32` 或 `48 bit`；③ 帧间最小间隔 `IFG = 9.6 μs = 96 bit`；④ 退避 `k = min(重传次数, 10)`、`r ∈ [0, 2^k - 1]`，第 `16` 次失败丢弃报上层；⑤ 5-4-3 规则（5 网段、4 中继器、3 段挂主机）；⑥ 极限利用率 $a = \\tau / T_0$，$S_{\\max} = 1/(1+a)$。",
+          "marginNote": "【第3章.pptx P61–P79 核心速记】凡 10M 半双工均记 51.2μs / 64B / 48bit / 96bit / 16次；100M 半双工缩为 5.12μs / 0.96μs / 100m；1GbE 半双工用载波延伸 512B + 分组突发 1500B；全双工交换机与 10GbE 不用 CSMA/CD！"
+        },
+        {
+          "kind": "derive",
+          "title": "第 2 步：两道 PPT 原图时空题逐节点精准推演",
+          "citations": [],
+          "teacherWalkthrough": "（1）`576 bit` 题：最晚碰撞为 B 在 `t = τ - 1 = 224` 刚要听到 A 前抢发 ⇒ B 在 `t = 225` 检测到碰撞，A 在 `t = 224 + 225 = 449 < 576` 检测到碰撞 ⇒ A 未发完 576 bit。\n（2）`T3-09` 题：`0` 同发 → `225` 同检碰撞发 48 bit 干扰 → `273` 干扰发完（A 等空、B 推迟 512 bit）→ `498`（273+225）A 见信道空开始等 96 bit → `594`（498+96）A 正式重发 → `785`（273+512）B 退避结束见空等 96 bit → `819`（594+225）A 信号到达 B，B 才等 34 bit (<96) 检测到忙被迫停发！",
+          "marginNote": "【评分要点】复习2026-习题 P8 明确写明：图、时间节点（写出加法算式）、文字说明缺一不可！"
+        }
+      ],
+      "examReadyAnswer": "（1）总长 $512+64=576\\text{ bit}$；最坏情形：$t=0$ A 发 → $t=224$ B 发碰撞 → $t=225$ B 检测碰撞 → $t=449$ A 检测碰撞；因 $449 < 576$，A 未发完；若发完前未检测到碰撞，必无碰撞。\n（2）T3-09 七大时间节点：$0 \\to 225 \\to 273 \\to 498 \\to 594 \\to 785 \\to 819$（$819-785=34<96$，B 听到 A 信号无法发送）。\n（3）退避 $k=\\min(n,10), r\\in[0,2^k-1]$，16 次丢弃；5-4-3 规则（5段4中继器3挂主机）；$S_{\\max}=1/(1+a), a=\\tau/T_0$；100BASE-T 缩短至 100 m / 5.12 μs；半双工 1GbE 用载波延伸 512 B + 分组突发 1500 B；全双工交换机与 10GbE 不用 CSMA/CD。",
+      "closingRecap": {
+        "oneSentenceCore": "CSMA/CD 用 2τ 争用期保碰撞必检出（10M 对应 51.2μs / 64B），撞后发 48bit 干扰 + 截断二进制指数退避（16次放弃）+ 96bit 帧间间隔。",
+        "triggerCondition": "看到以太网碰撞、单程传播时延 τ、最短帧长 64B、退避算法、5-4-3 规则或 100M/1G/10G 以太网升级",
+        "whyThinkOfIt": "时间轴按 0 → τ → +48 → +τ → +96 逐步相加，所有时空计算题稳拿满分。"
+      },
+      "annotationBundle": [
+        {
+          "location": "第 3 章 3.3.2 & 第3章.pptx P61–P79",
+          "note": "2τ=51.2μs=512bit=64B（最小数据46B），干扰48bit，IFG=96bit，k=min(n,10)，16次丢弃，S_max=1/(1+a)。"
         }
       ]
     },
@@ -8161,6 +8480,133 @@
           "corpusId": null,
           "searchPrefix": null,
           "note": "【第 (4) 问红牌防坑】第 1 段（seq=70）丢了，就算第 2 段到了，B 发回的 ack 必须是 70（告诉 A：70 之前的全收到了，我现在等 70）！"
+        }
+      ]
+    },
+    {
+      "id": "tb-calc-tcp-seq-all",
+      "chapterId": "ch5",
+      "sourceBadge": "第 5 章专项通关 · TCP 序号与确认号全题型小题汇总",
+      "type": "calc",
+      "typeLabel": "综合小题",
+      "pptRef": "05.pptx P74–P79, P92–P93, P122, P183–P194 · 复习.pptx P196, P210–P214",
+      "title": "TCP 序号 (seq) 与确认号 (ack) 6 大必考小题全覆盖（双向传输、失序跃升、握手挥手与序号回绕）",
+      "stem": "【综合小题汇总】请逐一作答以下 6 道考场高频 TCP 序号与确认号小题：\n（1）【双向全双工 · 408真题模型】主机甲与乙已建立 TCP 连接且无丢包。甲收到来自乙的一个 TCP 报文段：`seq = 1913`，`ack = 2046`，数据载荷 `100 B`。若甲立即向乙发送下一数据段，该段的 `seq` 和 `ack` 分别是多少？\n（2）【失序缓存与累积确认跃升】主机 A 连续向 B 发送 3 个数据段：第 1 段 `seq = 101`（200 B）、第 2 段 `seq = 301`（150 B）、第 3 段 `seq = 451`（250 B）。若第 2 段丢失而第 1、3 段到达 B，B 收到第 3 段后回发的 `ack` 是多少？当 A 重传的第 2 段到达 B 后，B 回发的 `ack` 跃升为多少？\n（3）【三次握手带/不带数据】客户 A 以 `SYN=1, seq=1000` 发起连接，服务器 B 以 `ISN=2000` 同意连接。写出第 2、3 次握手报文段的标志位、`seq`、`ack`；若第 3 次握手**不携带数据**，A 随后发的第一个数据段 `seq` 是多少？若第 3 次握手**携带 50 B 数据**，A 随后发的下一个数据段 `seq` 是多少？\n（4）【四次挥手半关闭】连接释放前，A 已发数据末字节为 `2999`，B 已发数据末字节为 `5999`。A 发 `FIN` 发起关闭，B 先确认，然后在半关闭状态下又向 A 发送 `400 B` 数据，最后发 `FIN` 关闭。写出 4 次挥手各自的 `seq` 与 `ack`。\n（5）【反推丢失段 · 408经典】甲向乙连发 3 段，载荷分别为 `300 B`、`400 B`、`500 B`，第 3 段 `seq = 900`。若乙仅收到第 1、3 段，乙回发的 `ack` 是多少？\n（6）【32位序号回绕与 PAWS】在 $1\\text{ Gbit/s}$ 的高速 TCP 链路上持续满速发送数据，32 位序号大约经过多少秒会发生绕回？TCP 用什么机制防止旧报文段混淆？",
+      "triggers": [
+        {
+          "stemClause": "双向全双工收到 (seq=1913, ack=2046, 100B) / 失序段到达后重传补齐 / 握手带不带数据 / 半关闭发 400B",
+          "knowledgePoint": "TCP 序号=本方待发首字节号；确认号=期望收到对方下一字节号（收到对方 s、长 L ⇒ 回 ack=s+L）；SYN/FIN 各占 1 序号，纯 ACK 不占序号",
+          "why": "所有 TCP 序号确认号小题本质都由 4 条铁律推导：① 本段 seq = 对方刚发来的 ack；② 发给对方的 ack = 对方按序到达最高字节 + 1；③ SYN=1 和 FIN=1 各耗 1 序号，纯 ACK 耗 0 序号；④ 失序有洞时 ack 卡在洞口，补洞后一次性跃升！",
+          "locator": {
+            "corpusId": "Ch5-P410",
+            "sourceKind": "word_textbook",
+            "docFile": "Computer_Network_Textbook_Ch5.docx",
+            "paraIndex": 410,
+            "chapter": "第5章 传输层",
+            "section": "5.5 TCP 报文段的首部格式",
+            "subHeading": "5.5 TCP 报文段的首部格式",
+            "page": "P199",
+            "searchPrefix": "（2）序号 占 32 位，其范围是 [0, 2^"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "kind": "textbook",
+          "title": "第 1 步：核对教材 5.5 / 5.6 节序号、确认号与控制段消耗原话",
+          "citations": [
+            {
+              "corpusId": "Ch5-P410",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch5.docx",
+              "paraIndex": 410,
+              "chapter": "第5章 传输层",
+              "section": "5.5 TCP 报文段的首部格式",
+              "subHeading": "5.5 TCP 报文段的首部格式",
+              "page": "P199",
+              "searchPrefix": "（2）序号 占 32 位，其范围是 [0, ",
+              "fullText": "（2）序号 占 32 位，其范围是 [0, 2^{32} - 1]，共 2^{32}（即 4\\,294\\,967\\,296）个序号。序号增加到 2^{32} - 1 后，下一个序号就又回到 0。也就是说，序号使用 \\bmod\\ 2^{32} 运算。TCP 是面向字节流的。TCP 发送的每一个报文段以及所传送的所有数据字节都必须有序号。但我们不可能在每一字节后面都附上一个序号，因此在传送数据时，序号就表示本报文段所携带数据的第 1 字节在整个字节流中的序号。例如传送数据时，若 TCP 报文段的序号是 301，则表明首部后面数据部分第 1 字节的序号是 301。显然，接着的第 2 字节的序号就是 302。若共有 100 字节的数据，则数据末尾字节的序号是 400。如果 TCP 报文段是控制报文段而不携带数据，那么序号字段的数值较为复杂，我们将在后面陆续讨论。",
+              "quote": "因此在传送数据时，序号就表示本报文段所携带数据的第 1 字节在整个字节流中的序号。"
+            },
+            {
+              "corpusId": "Ch5-P415",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch5.docx",
+              "paraIndex": 415,
+              "chapter": "第5章 传输层",
+              "section": "5.5 TCP 报文段的首部格式",
+              "subHeading": "5.5 TCP 报文段的首部格式",
+              "page": "P200",
+              "searchPrefix": "> 若确认号 = N，则表明：到序号 N -",
+              "fullText": "> 若确认号 = N，则表明：到序号 N - 1 为止的所有数据都已正确收到。",
+              "quote": "若确认号 = N，则表明：到序号 N - 1 为止的所有数据都已正确收到。"
+            },
+            {
+              "corpusId": "Ch5-P527",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch5.docx",
+              "paraIndex": 527,
+              "chapter": "第5章 传输层",
+              "section": "5.6.1 TCP 的连接建立",
+              "subHeading": "5.6.1 TCP 的连接建立",
+              "page": "P203",
+              "searchPrefix": "TCP 客户进程收到 B 的确认后，还要向 ",
+              "fullText": "TCP 客户进程收到 B 的确认后，还要向 B 发出确认报文段 ③。确认报文段的 ACK 置 1，确认号 \\text{ack} = y + 1，而自己的序号 \\text{seq} = x + 1。TCP 的标准规定，ACK 报文段可以携带数据。但如果不携带数据则不占用序号，在这种情况下，下一个数据报文段的序号仍是 \\text{seq} = x + 1。这时，TCP 连接已经建立，A 进入 ESTABLISHED（已建立连接）状态。",
+              "quote": "ACK 报文段可以携带数据。但如果不携带数据则不占用序号，在这种情况下，下一个数据报文段的序号仍是 \\text{seq} = x + 1。"
+            },
+            {
+              "corpusId": "Ch5-P570",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch5.docx",
+              "paraIndex": 570,
+              "chapter": "第5章 传输层",
+              "section": "5.6.2 TCP 的连接释放",
+              "subHeading": "5.6.2 TCP 的连接释放",
+              "page": "P205",
+              "searchPrefix": "A 在收到 B 的连接释放报文段后，必须对此",
+              "fullText": "A 在收到 B 的连接释放报文段后，必须对此发出确认报文段 ④。在确认报文段中把 ACK 置 1，确认号 \\text{ack} = w + 1，而自己的序号是 \\text{seq} = u + 1（前面发送过的 FIN 报文段要消耗一个序号）。然后进入到 TIME-WAIT（时间等待）状态。请注意，现在 TCP 连接还没有释放掉。必须经过时间等待计时器(TIME-WAIT timer)设置的时间 2\\text{MSL} 后，A 才进入 CLOSED 状态。时间 MSL 叫作最长报文段寿命(Maximum Segment Lifetime)，RFC 9293 建议设为 2 分钟。但这完全是从工程上来考虑的，对于现在的高速网络，\\text{MSL} = 2\\text{ min} 可能太长了一些。因此 TCP 允许不同的实现根据具体情况使用更小的 MSL 值。因此，从 A 进入 TIME-WAIT 状态后，要经过 4 分钟才能进入 CLOSED 状态，撤销相应的传输控制块 TCB，结束这次的 TCP 连接。",
+              "quote": "前面发送过的 FIN 报文段要消耗一个序号"
+            }
+          ],
+          "teacherWalkthrough": "做任何 TCP 序号/确认号小题前，先把“甲→乙”和“乙→甲”两条字节流彻底分开画！`seq` 永远管**自己发的流**，`ack` 永远管**对方发来的流**，二者互不混淆。",
+          "marginNote": "【速算口诀】收对方 `(s, a, L)` ⇒ 我回 `seq = a, ack = s + L`；SYN/FIN 各 +1，纯 ACK +0；有洞卡洞口，补洞大跃升。"
+        },
+        {
+          "kind": "derive",
+          "title": "第 2 步：逐题代入铁律完成 6 道小题精算",
+          "citations": [
+            {
+              "corpusId": "Ch5-P489",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch5.docx",
+              "paraIndex": 489,
+              "chapter": "第5章 传输层",
+              "section": "5.5 TCP 报文段的首部格式",
+              "subHeading": "5.5 TCP 报文段的首部格式",
+              "page": "P202",
+              "searchPrefix": "第二，用于防止序号绕回 PAWS (Prot",
+              "fullText": "第二，用于防止序号绕回 PAWS (Protect Against Wrapped Sequence numbers)。TCP 报文段的序号只有 32 位。当序号增加到 2^{32} - 1 后，就会回到 0 重复使用原来用过的序号。当使用高速网络时，在一次 TCP 连接的数据传送中，序号很可能会被重复使用。为了使接收方能够区分开新报文段和在网络中滞留很久的旧报文段，可以在每个报文段中加上发送时的时间戳，这样接收方就能够确定报文段发送的先后，把失效的旧报文段丢弃。",
+              "quote": "用于防止序号绕回 PAWS"
+            }
+          ],
+          "teacherWalkthrough": "（1）乙发给甲的 `ack = 2046` 表明乙期望收到甲的第 `2046` 号字节，故甲下一段 `seq = 2046`；乙刚发来 `1913 ~ 2012` 共 100 字节，故甲期望乙下一字节为 `1913 + 100 = 2013`，即 `ack = 2013`。\n（2）第 1 段覆盖 `101~300`，第 2 段覆盖 `301~450`（丢失），第 3 段覆盖 `451~700`（暂存缓存）。收到第 3 段时，按序到达最高字节仅到 `300`，故 `ack = 301`；补齐第 2 段后，`101~700` 全部连续齐备，故 `ack` 一次性跃升至 `701`！\n（3）握手②：`SYN=1, ACK=1, seq=2000, ack=1001`；握手③：`ACK=1, seq=1001, ack=2001`。若握手③不带数据（不耗序号），下一数据段仍为 `seq=1001`；若握手③携带 `50 B`（占 `1001~1050`），下一数据段为 `seq=1051`。\n（4）挥手① A→B：`FIN=1, seq=3000`（可选 `ACK=1, ack=6000`）；挥手② B→A：`ACK=1, seq=6000, ack=3001`；半关闭期间 B 发 `400 B` 占用 `6000~6399`；挥手③ B→A：`FIN=1, ACK=1, seq=6400, ack=3001`；挥手④ A→B：`ACK=1, seq=3001, ack=6401`。\n（5）由第 3 段 `seq=900` 往前倒推：第 2 段长 `400 B` ⇒ 第 2 段 `seq = 900 - 400 = 500`；第 1 段长 `300 B` ⇒ 第 1 段占 `200~499`。乙仅收第 1、3 段（缺第 2 段 `500~899`），故累积确认号 `ack = 500`。\n（6）32 位序号空间为 $2^{32}\\text{ B} \\approx 4.295 \\times 10^9\\text{ B}$；$1\\text{ Gbit/s} = 1.25 \\times 10^8\\text{ B/s}$，回绕时间 $T = \\frac{2^{32} \\times 8}{10^9} \\approx 34.36\\text{ s}$。TCP 使用首部**时间戳选项实现 PAWS（防止序号绕回）**来识别并丢弃滞留旧报文段。",
+          "marginNote": "【408 必坑点】第 (5) 题不要顺手算 `900+500=1400`！第 2 段丢失后，确认号绝不能越过缺失段，必须倒推出第 2 段首字节 `900-400=500`！"
+        }
+      ],
+      "examReadyAnswer": "（1）甲发送给乙的下一报文段：`seq = 2046`，`ack = 2013`。\n（2）第 2 段丢失、收到第 3 段后 B 回发 `ack = 301`；重传的第 2 段到达补齐空洞后，B 回发累积确认 `ack = 701`。\n（3）握手②：`SYN=1, ACK=1, seq=2000, ack=1001`；握手③：`ACK=1, seq=1001, ack=2001`。握手③不携带数据时下一数据段 `seq = 1001`；若携带 50 B 数据，下一数据段 `seq = 1051`。\n（4）挥手①：`FIN=1, seq=3000`；挥手②：`ACK=1, seq=6000, ack=3001`；挥手③（发 400 B 后）：`FIN=1, ACK=1, seq=6400, ack=3001`；挥手④：`ACK=1, seq=3001, ack=6401`。\n（5）由第 3 段 `seq = 900` 逆推第 2 段首字节 `900 - 400 = 500`，因第 2 段丢失，乙回发确认号 `ack = 500`。\n（6）回绕时间 $T = \\frac{2^{32}\\text{ B}}{10^9\\text{ bit/s} / 8} = \\frac{2^{32} \\times 8}{10^9} \\approx 34.36\\text{ s}$；TCP 通过**时间戳选项（PAWS，防止序号绕回）**区分新旧同序号报文段。",
+      "closingRecap": {
+        "oneSentenceCore": "TCP 序号按字节流编号（SYN/FIN 各占 1、纯 ACK 占 0），确认号永远指向对方期望收到的下一个按序字节，遇空洞停洞口、补洞即跃升。",
+        "triggerCondition": "题目出现 seq、ack、载荷字节数、丢包失序、握手/挥手或高速链路回绕计算",
+        "whyThinkOfIt": "把双向流拆开，套四条铁律（首字节号、下字节确认、控制段消耗、累积跃升），所有小题 10 秒必拿满分。"
+      },
+      "annotationBundle": [
+        {
+          "location": "第 5 章 5.5 P199–P200",
+          "note": "序号 32 位 = 本段首字节号；确认号 32 位 = 期望收到对方下一字节号（ACK=1 才有效）；ack=N 表示 0~N-1 全按序收齐。"
+        },
+        {
+          "location": "第 5 章 5.6.1–5.6.2 P203–P205",
+          "note": "SYN=1 与 FIN=1 各耗 1 序号；纯 ACK 不耗序号；第三次握手带 L 字节则下段 seq=x+1+L；半关闭 B 发 K 字节则 FIN 的 seq=v+K。"
         }
       ]
     },

@@ -53,8 +53,8 @@ export function isCalculationQuestion(q: MockQuestion): boolean {
   const stem = q.stemMarkdown.trim();
   if (PURE_CONCEPT_ONLY_RE.test(stem) && !/\d/.test(stem)) return false;
 
-  // Curated real/topic/408 calculation questions are top tier
-  if (q.sourceBankId?.startsWith('topic-') || q.sourceBankId === 'kaoyan-408-big') {
+  // Curated real/topic/408/kaodian calculation questions are top tier
+  if (q.sourceBankId?.startsWith('topic-') || q.sourceBankId === 'kaoyan-408-big' || q.sourceBankId === 'kaodian-2026') {
     return CALC_STRONG_RE.test(stem) || /\d/.test(stem);
   }
   if (q.isRealExam && q.relatedProblemId && /calc|t\d{3}|shannon|frag|rip|cwnd|cidr|tcpseq|comp/i.test(q.relatedProblemId)) {
@@ -73,6 +73,7 @@ function getCalcPriorityTier(q: MockQuestion, preset: ComposePreset, practiceSta
   const isTopicOrReal =
     Boolean(q.sourceBankId?.startsWith('topic-')) ||
     q.sourceBankId === 'kaoyan-408-big' ||
+    q.sourceBankId === 'kaodian-2026' ||
     Boolean(q.isRealExam);
   const isSol9 = q.sourceBankId === 'kaoyan-sol-9ed';
 
@@ -98,6 +99,7 @@ function getMcqPriorityTier(q: MockQuestion, preset: ComposePreset, practiceStat
   const isWrong = hist && hist.length > 0 && hist[0].isCorrect === false;
   const isUnseen = !practiceState.doneKeys[q.dedupeKey];
   const isHighYield =
+    q.sourceBankId === 'kaodian-2026' ||
     q.sourceBankId === 'kaoyan-408-mcq' ||
     Boolean(q.sourceBankId?.startsWith('topic-')) ||
     q.freq >= 2 ||
@@ -110,7 +112,7 @@ function getMcqPriorityTier(q: MockQuestion, preset: ComposePreset, practiceStat
     return 3;
   }
   if (preset === 'highfreq') {
-    if (q.sourceBankId === 'kaoyan-408-mcq' || q.sourceBankId?.startsWith('topic-')) return 0;
+    if (q.sourceBankId === 'kaodian-2026' || q.sourceBankId === 'kaoyan-408-mcq' || q.sourceBankId?.startsWith('topic-')) return 0;
     if (q.freq >= 2 || q.isRealExam) return 1;
     return 2;
   }
@@ -169,8 +171,8 @@ export function composeStandardExam(
     if (!prev) {
       dedupeMap.set(q.dedupeKey, q);
     } else {
-      const prevCurated = prev.sourceBankId?.startsWith('topic-') || prev.isRealExam || prev.sourceBankId?.startsWith('kaoyan-');
-      const curCurated = q.sourceBankId?.startsWith('topic-') || q.isRealExam || q.sourceBankId?.startsWith('kaoyan-');
+      const prevCurated = prev.sourceBankId?.startsWith('topic-') || prev.isRealExam || prev.sourceBankId?.startsWith('kaoyan-') || prev.sourceBankId === 'kaodian-2026';
+      const curCurated = q.sourceBankId?.startsWith('topic-') || q.isRealExam || q.sourceBankId?.startsWith('kaoyan-') || q.sourceBankId === 'kaodian-2026';
       if (curCurated && !prevCurated) {
         dedupeMap.set(q.dedupeKey, q);
       }

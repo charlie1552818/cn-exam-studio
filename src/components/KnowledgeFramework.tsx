@@ -336,6 +336,11 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
         corpusId: 'Ch5-P407',
       },
       {
+        label: '5.5–5.8 【专项深挖】TCP 序号 (seq) 与确认号 (ack) 全考点（SYN/FIN消耗、累积跃升、SACK与PAWS）',
+        cardId: 'kc-ch5-tcp-seq-ack',
+        corpusId: 'Ch5-P410',
+      },
+      {
         label: '5.7 停止等待 ARQ、以字节为单位滑动窗口、RTO 自适应重传（9版口径）与 SACK/Karn',
         cardId: 'kc-ch5-arq-rto-sack',
         corpusId: 'Ch5-P401',
@@ -732,30 +737,63 @@ export function KnowledgeFramework({
         </div>
       </div>
 
-      {/* 0. Twelve Core Exam Special Topic Sprint Cards (Ch1-Ch5 Exam Scope + PPT Figures) */}
+      {/* 0. Fourteen Core Exam Special Topic Sprint Cards (Ch1-Ch5 Exam Scope + PPT Figures + Kaodian 7 Decks) */}
       <section className="fw-section" aria-labelledby="calc-topics-heading">
         <div className="fw-section__head">
           <div>
             <h2 id="calc-topics-heading" className="fw-section__title">
-              12 大核心考纲专题特训（仅第 1–5 章考纲 · 含 21 道指定教材母题 + PPT 原图）
+              14 大核心考纲专题特训 + 考点全 7 份课件抽题（仅第 1–5 章考纲 · 含 PPT 原图）
             </h2>
             <p className="fw-section__sub">
-              已按考纲清除第 5 章之外、4.7～4.9 与码分复用题目；统一曼彻斯特编码为「低→高(↑)=1，高→低(↓)=0」；全量配齐 TCP 状态机/握手挥手/滑动窗口/拥塞控制、路由聚合合并网/RIP、集线器 vs 交换机、IP–MAC 逐跳交互与四层协议首部原图。
+              已按考纲清除第 5 章之外、4.7～4.9 与码分复用题目；统一曼彻斯特编码为「低→高(↑)=1，高→低(↓)=0」；新增桌面「考点」全部 7 份课件（1,192 页全扫抽 70 题）、TCP 序号与确认号全源专题（48 题）、CSMA/CD 冲突检测特训（46 题）及核心考点纯选择题特训。
             </p>
           </div>
-          <button
-            type="button"
-            className="btn btn--primary btn--sm"
-            style={{ flexShrink: 0 }}
-            onClick={() => onJumpToExtraBank(-500)}
-          >
-            <Shuffle size={14} aria-hidden="true" />
-            <span>一键标准组卷（20选×2分 + 6算×10分）</span>
-          </button>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-xs)', flexShrink: 0 }}>
+            <button
+              type="button"
+              className="btn btn--primary btn--sm"
+              onClick={() => onJumpToExtraBank(-500)}
+            >
+              <Shuffle size={14} aria-hidden="true" />
+              <span>一键标准组卷（20选×2分 + 6算×10分）</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn--accent-outline btn--sm"
+              onClick={() => onJumpToExtraBank(-510)}
+            >
+              <ClipboardCheck size={14} aria-hidden="true" />
+              <span>核心考点纯选择题特训</span>
+            </button>
+          </div>
         </div>
 
         <div className="topic-sprint-grid">
           {[
+            {
+              paperId: -48,
+              pid: 'tb-calc-t517',
+              tag: '考点全7份 · 70 题',
+              title: '考前考点全 7 份课件全量抽题（Ch1–Ch5 + 复习 + 2026习题）',
+              meta: '42 纯单选 + 28 原图计算',
+              desc: '1,192 页逐页零遗漏抽取：覆盖 100MB 时延、时延带宽积、16-QAM、T3-02/09、双交换机、VLAN 802.1Q 抓包、IPv4/UDP 检验和、习题 5-39 与全 5 章单选。',
+            },
+            {
+              paperId: -47,
+              pid: 'tb-calc-tcp-seq-all',
+              tag: '新增深挖 · 48 题',
+              title: 'TCP 序号 (seq) 与确认号 (ack) 全考点专项（小题 + 全源汇总）',
+              meta: '20 选择 + 28 计算/小题',
+              desc: '深挖教材 12 处高亮并汇总全部 PDF/PPT/408/60 套真题：32 位序号回绕 PAWS、SYN/FIN 消耗、双向传输、失序缓存累积跃升、SACK 边界与半关闭。',
+            },
+            {
+              paperId: -49,
+              pid: 'tb-calc-csmacd-all',
+              tag: '新增深挖 · 46 题',
+              title: 'CSMA/CD 冲突检测全考点特训（第3章31页新讲义 + 全源汇总）',
+              meta: '34 客观 + 12 时空计算',
+              desc: '全量提炼第3章 31 页 CSMA/CD 讲义与真题：2τ=51.2μs/64B、5-4-3 规则、截断二进制指数退避、576bit 与 T3-09 7 节点时空图、S_max 与载波延伸。',
+            },
             {
               paperId: -31,
               pid: 'tb-calc-t113',
@@ -1202,11 +1240,51 @@ export function KnowledgeFramework({
           </button>
           <button type="button" className="btn btn--secondary btn--sm" onClick={onJumpToNotesSearch}>
             <Search size={13} aria-hidden="true" />
-            全文搜教案与笔记 (470页)
+            全文搜讲义、教案与笔记 (1,662页)
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={() =>
+              onOpenPdf({
+                kind: 'pdf',
+                pdfUrl: 'materials/kaodian/fuxi-2026-exercises.pdf',
+                title: '2026 期末复习重点习题精讲（18页 PDF）',
+                subtitle: '复习2026 - 习题 (1).pptx',
+                pageNum: 1,
+                totalPages: 18,
+                downloadUrl: 'materials/kaodian/fuxi-2026-exercises.pptx',
+                downloadName: '复习2026 - 习题 (1).pptx',
+                docKey: 'kaodian-fuxi-2026-ex',
+              })
+            }
+          >
+            <FileText size={13} aria-hidden="true" />
+            2026复习习题 (18页)
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={() =>
+              onOpenPdf({
+                kind: 'pdf',
+                pdfUrl: 'materials/kaodian/fuxi-review.pdf',
+                title: '考前总复习完整课件（217页 PDF）',
+                subtitle: '复习.pptx',
+                pageNum: 1,
+                totalPages: 217,
+                downloadUrl: 'materials/kaodian/fuxi-review.pptx',
+                downloadName: '复习.pptx',
+                docKey: 'kaodian-fuxi-review',
+              })
+            }
+          >
+            <FileText size={13} aria-hidden="true" />
+            考前总复习 (217页)
           </button>
           <button type="button" className="btn btn--primary btn--sm" onClick={onJumpToMaterialsArchive}>
             <FolderOpen size={13} aria-hidden="true" />
-            {manifest ? manifest.totalFiles : 112} 份原始资料库
+            {manifest ? manifest.totalFiles : 119} 份原始资料库
           </button>
         </div>
       </section>

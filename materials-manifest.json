@@ -1,5 +1,5 @@
 {
-  "totalFiles": 119,
+  "totalFiles": 120,
   "totalSizeMB": 315.1,
   "pptSlidesIndexed": 5425,
   "syllabusLinesIndexed": 63,
@@ -101,9 +101,23 @@
       "note": "含可靠传输、RTO、三次握手、四次挥手、拥塞控制原文"
     },
     {
+      "id": "kaodian-ch5-outline",
+      "title": "【考点最新】第 5 章 运输层录音复习提纲（交互框图与例题详解 · HTML）",
+      "category": "考前考点与授课课件（考点文件夹 · 全8份）",
+      "fileName": "计算机网络第5章_运输层复习提纲.html",
+      "urlPath": "materials/kaodian/ch5-review-outline.html",
+      "ext": "html",
+      "sizeBytes": 28350,
+      "sizeLabel": "27.7 KB",
+      "chapterId": "ch5",
+      "indexed": true,
+      "paperId": -48,
+      "note": "依据 12 月 2 日课堂录音与 05--jiang.pptx 精编：标注 5.1 浏览器 53000→80 端口对调、5.3 TCP vs CRC 辨析、5.6 P1/P2/P3 滑动窗口指针、5.7 PPT 第 95 页 11 步乱序确认表与 5.8 录音快恢复 cwnd=ssthresh+3 细节，已抽题入库"
+    },
+    {
       "id": "kaodian-fuxi-2026-ex",
       "title": "【2026 考点新增】期末复习重点计算习题精讲（含评分要求 · 18页）",
-      "category": "考前考点与授课课件（考点文件夹 · 全7份）",
+      "category": "考前考点与授课课件（考点文件夹 · 全8份）",
       "fileName": "复习2026 - 习题 (1).pptx",
       "urlPath": "materials/kaodian/fuxi-2026-exercises.pptx",
       "previewPdfUrl": "materials/kaodian/fuxi-2026-exercises.pdf",
@@ -117,7 +131,7 @@
     {
       "id": "kaodian-fuxi-review",
       "title": "【考点新增】第 1–5 章考前总复习完整课件（含点名题与原图 · 217页）",
-      "category": "考前考点与授课课件（考点文件夹 · 全7份）",
+      "category": "考前考点与授课课件（考点文件夹 · 全8份）",
       "fileName": "复习.pptx",
       "urlPath": "materials/kaodian/fuxi-review.pptx",
       "previewPdfUrl": "materials/kaodian/fuxi-review.pdf",
@@ -131,7 +145,7 @@
     {
       "id": "kaodian-ch1-jiang",
       "title": "【考点新增】第 1 章 概述完整授课讲义（01--jiang.pptx · 146页）",
-      "category": "考前考点与授课课件（考点文件夹 · 全7份）",
+      "category": "考前考点与授课课件（考点文件夹 · 全8份）",
       "fileName": "01--jiang.pptx",
       "urlPath": "materials/kaodian/ch1-jiang.pptx",
       "previewPdfUrl": "materials/kaodian/ch1-jiang.pdf",
@@ -145,7 +159,7 @@
     {
       "id": "kaodian-ch2-jiang",
       "title": "【考点新增】第 2 章 物理层完整授课讲义（02--jiang.pptx · 96页）",
-      "category": "考前考点与授课课件（考点文件夹 · 全7份）",
+      "category": "考前考点与授课课件（考点文件夹 · 全8份）",
       "fileName": "02--jiang.pptx",
       "urlPath": "materials/kaodian/ch2-jiang.pptx",
       "previewPdfUrl": "materials/kaodian/ch2-jiang.pdf",
@@ -159,7 +173,7 @@
     {
       "id": "kaodian-ch3-deck",
       "title": "【考点新增】第 3 章 数据链路层讲义（含 31 页 CSMA/CD 专题 + VLAN 抓包 · 154页）",
-      "category": "考前考点与授课课件（考点文件夹 · 全7份）",
+      "category": "考前考点与授课课件（考点文件夹 · 全8份）",
       "fileName": "第3章.pptx",
       "urlPath": "materials/kaodian/ch3-kaodian.pptx",
       "previewPdfUrl": "materials/kaodian/ch3-kaodian.pdf",
@@ -173,7 +187,7 @@
     {
       "id": "kaodian-ch4-deck",
       "title": "【考点新增】第 4 章 网络层完整讲义（第9版体系 · 389页）",
-      "category": "考前考点与授课课件（考点文件夹 · 全7份）",
+      "category": "考前考点与授课课件（考点文件夹 · 全8份）",
       "fileName": "第4章.pptx",
       "urlPath": "materials/kaodian/ch4-kaodian.pptx",
       "previewPdfUrl": "materials/kaodian/ch4-kaodian.pdf",
@@ -187,7 +201,7 @@
     {
       "id": "kaodian-ch5-jiang",
       "title": "【考点新增】第 5 章 运输层完整授课讲义（05--jiang.pptx · 172页）",
-      "category": "考前考点与授课课件（考点文件夹 · 全7份）",
+      "category": "考前考点与授课课件（考点文件夹 · 全8份）",
       "fileName": "05--jiang.pptx",
       "urlPath": "materials/kaodian/ch5-jiang.pptx",
       "previewPdfUrl": "materials/kaodian/ch5-jiang.pdf",

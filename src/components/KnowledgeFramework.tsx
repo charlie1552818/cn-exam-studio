@@ -766,10 +766,10 @@ export function KnowledgeFramework({
               </span>
             </div>
             <h2 id="starred-hub-heading" className="starred-hub__title">
-              老师勾的重点考察习题总入口（第 1～5 章全部 27 题集中在一起）
+              老师勾的重点考察习题总入口（第 1～5 章全部 {TEACHER_STARRED_EXERCISES.length} 题集中在一起）
             </h2>
             <p className="starred-hub__sub">
-              已将所有勾出的重点题按章排齐（含最新补录 <strong>T4-07、3-22/T3-07、2-16/旧2-16、3-20/T3-06</strong>）；点任意题号直达分步精讲并顺序过完 27 题，或一键整套连刷。
+              已将所有勾出的重点题按章排齐（含最新补录 <strong>T1-01、T3-14、T4-02、T4-15、T4-16、T4-32、T5-12</strong>）；点任意题号直达分步精讲并顺序过完 {TEACHER_STARRED_EXERCISES.length} 题，或一键整套连刷。
             </p>
           </div>
           <div className="starred-hub__actions">
@@ -779,7 +779,7 @@ export function KnowledgeFramework({
               onClick={() => onJumpToExtraBank(-35)}
             >
               <Layers size={14} aria-hidden="true" />
-              <span>一键连刷全部 27 题（刷题自测）</span>
+              <span>一键连刷全部 {TEACHER_STARRED_EXERCISES.length} 题（刷题自测）</span>
             </button>
             {onJumpToStarredProblems && (
               <button
@@ -788,9 +788,18 @@ export function KnowledgeFramework({
                 onClick={() => onJumpToStarredProblems()}
               >
                 <ClipboardCheck size={14} aria-hidden="true" />
-                <span>27 题分步精讲合集</span>
+                <span>{TEACHER_STARRED_EXERCISES.length} 题分步精讲合集</span>
               </button>
             )}
+            <a
+              className="btn btn--accent-outline btn--sm"
+              href={`${baseUrl}materials/kaodian/ch5-review-outline.html`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <ExternalLink size={13} aria-hidden="true" />
+              <span>第5章录音复习提纲 (HTML)</span>
+            </a>
           </div>
         </div>
 
@@ -837,10 +846,10 @@ export function KnowledgeFramework({
         <div className="fw-section__head">
           <div>
             <h2 id="calc-topics-heading" className="fw-section__title">
-              14 大核心考纲专题特训 + 考点全 7 份课件抽题（仅第 1–5 章考纲 · 含 PPT 原图）
+              14 大核心考纲专题特训 + 考点全 8 份资料抽题（仅第 1–5 章考纲 · 含 PPT 原图与第5章录音提纲）
             </h2>
             <p className="fw-section__sub">
-              已按考纲清除第 5 章之外、4.7～4.9 与码分复用题目；统一曼彻斯特编码为「低→高(↑)=1，高→低(↓)=0」；新增桌面「考点」全部 7 份课件（1,192 页全扫抽 70 题）、TCP 序号与确认号全源专题（48 题）、CSMA/CD 冲突检测特训（46 题）及核心考点纯选择题特训。
+              已按考纲清除第 5 章之外与 4.7～4.9 题目；统一曼彻斯特编码为「低→高(↑)=1，高→低(↓)=0」；同步桌面「考点」全部 8 份资料（7 份 PPT 共 1,192 页 + 第 5 章录音复习提纲 HTML，抽题 79 道）、TCP 序号与确认号全源专题（49 题）、CSMA/CD 冲突检测特训（46 题）及核心考点纯选择题特训。
             </p>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-xs)', flexShrink: 0 }}>
@@ -868,15 +877,15 @@ export function KnowledgeFramework({
             {
               paperId: -48,
               pid: 'tb-calc-t517',
-              tag: '考点全7份 · 71 题',
-              title: '考前考点全 7 份课件全量抽题（Ch1–Ch5 + 复习 + 2026习题）',
-              meta: '42 纯单选 + 29 原图计算',
-              desc: '1,192 页逐页零遗漏抽取：覆盖 100MB 时延、2-16 CDMA、16-QAM、T3-02/09、双交换机、VLAN 802.1Q 抓包、IPv4/UDP 检验和、习题 5-39 与全 5 章单选。',
+              tag: '考点全8份 · 79 题',
+              title: '考前考点全 8 份资料抽题（7份课件 + 第5章录音复习提纲 HTML）',
+              meta: '47 纯单选 + 32 计算/提纲',
+              desc: '1,192 页 PPT + 第5章 12月2日录音提纲全量抽取：新增浏览器 53000→80 端口对调、TCP vs CRC、P1/P2/P3 窗口、PPT P95 11 步表与录音快恢复 cwnd=ssthresh+3。',
             },
             {
               paperId: -47,
               pid: 'tb-calc-tcp-seq-all',
-              tag: '新增深挖 · 48 题',
+              tag: '新增深挖 · 49 题',
               title: 'TCP 序号 (seq) 与确认号 (ack) 全考点专项（小题 + 全源汇总）',
               meta: '20 选择 + 28 计算/小题',
               desc: '深挖教材 12 处高亮并汇总全部 PDF/PPT/408/60 套真题：32 位序号回绕 PAWS、SYN/FIN 消耗、双向传输、失序缓存累积跃升、SACK 边界与半关闭。',
@@ -979,11 +988,11 @@ export function KnowledgeFramework({
             },
             {
               paperId: -35,
-              pid: 'tb-calc-t103',
-              tag: '老师勾全集 · 27 题',
-              title: '老师勾的重点考察习题总通关专卷（第 1～5 章全 27 题）',
-              meta: '按章归拢 27 道勾题原题',
-              desc: '一卷集齐 T1-03/05/07/11/13、T2-02/03/2-16、T3-01/3-20(T3-06)/3-22(T3-07)/08/12/13/15、T4-04/05/07/13/14/27/37、T5-13/14/17/32/34！',
+              pid: 'tb-calc-t101',
+              tag: '老师勾全集 · 34 题',
+              title: '老师勾的重点考察习题总通关专卷（第 1～5 章全 34 题）',
+              meta: '按章归拢 34 道勾题原题',
+              desc: '一卷集齐 T1-01/03/05/07/11/13、T2-02/03/2-16、T3-01/3-20/3-22/08/12/13/14/15、T4-02/04/05/07/13/14/15/16/27/32/37、T5-12/13/14/17/32/34！',
             },
           ].map((tp) => (
             <article key={tp.paperId} className="topic-sprint-card">

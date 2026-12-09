@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>计算机网络第 5 章 运输层复习提纲</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3f6f4;
+      --surface: #fff;
+      --ink: #172f32;
+      --muted: #4c6162;
+      --line: #d8e3df;
+      --connector: #829d95;
+      --teal: #175d53;
+      --teal-soft: #edf6f1;
+      --accent: #913b20;
+      --accent-soft: #fff2e9;
+      --accent-line: #e7b299;
+      --radius: 14px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-padding-top: 1rem; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 16px/1.68 system-ui, "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+    main { max-width: 1080px; margin: 0 auto; padding: 0 clamp(12px, 4vw, 44px) 48px; }
+    header { padding: clamp(22px, 4vw, 42px) 0 clamp(14px, 2.8vw, 26px); }
+    h1, h2, h3, h4 { margin: 0; line-height: 1.34; }
+    h1 { font-size: clamp(1.75rem, 4vw, 2.65rem); letter-spacing: -.025em; }
+    h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); }
+    h3 { font-size: 1.27rem; }
+    h4 { font-size: 1.06rem; margin-top: 1.25rem; }
+    p { margin: .6rem 0; }
+    ul, ol { margin: .55rem 0 .75rem; padding-left: 1.45rem; }
+    li + li { margin-top: .23rem; }
+    strong { color: #153b36; }
+    code {
+      font: .94em ui-monospace, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      color: #174f48;
+    }
+    a:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+    .panel, .topic {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: clamp(14px, 3vw, 27px);
+    }
+    .map-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      display: inline-block;
+      flex-shrink: 0;
+      padding: .13rem .55rem;
+      border-radius: 6px;
+      color: var(--muted);
+      background: #edf2f0;
+      font-size: .78rem;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+    .tag.key { color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+    .tag.basic { color: var(--teal); background: var(--teal-soft); }
+    .map-tree { margin-top: 18px; }
+    .node {
+      display: block;
+      color: var(--ink);
+      text-decoration: none;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      padding: 9px 11px;
+      line-height: 1.44;
+    }
+    .node.key { border-left: 3px solid var(--accent-line); }
+    .node:hover { border-color: var(--teal); background: #f7fbf8; }
+    .node-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 7px; }
+    .node-title { font-size: .96rem; font-weight: 720; }
+    .node-summary { display: block; margin-top: 4px; font-size: .86rem; color: var(--muted); }
+    .root { max-width: 490px; margin: 0 auto; background: var(--teal-soft); }
+    .branches, .groups { display: grid; position: relative; margin: 24px -5px 0; }
+    .branches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .groups { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .branches::before, .groups::before,
+    .branches::after, .groups::after,
+    .branch::before, .group::before {
+      content: "";
+      position: absolute;
+      border-color: var(--connector);
+      border-style: solid;
+      border-width: 0;
+    }
+    .branches::before { left: 25%; right: 25%; top: -12px; border-top-width: 1px; }
+    .groups::before { left: 16.666%; right: 16.666%; top: -12px; border-top-width: 1px; }
+    .branches::after { left: 50%; top: -24px; height: 12px; border-left-width: 1px; }
+    .groups::after { left: 75%; top: -24px; height: 12px; border-left-width: 1px; }
+    .branch, .group { position: relative; min-width: 0; margin: 0 5px; }
+    .branch::before, .group::before { left: 50%; top: -12px; height: 12px; border-left-width: 1px; }
+    .branch .node { height: 100%; }
+    .group { background: #f7f9f8; border: 1px solid var(--line); border-radius: 11px; padding: 9px; }
+    .group-label { margin: 1px 2px 8px; color: var(--teal); font-size: .84rem; font-weight: 740; }
+    .group .node + .node { margin-top: 7px; }
+    .refs, .map-note { color: var(--muted); font-size: .88rem; }
+    .map-note { margin: 14px 0 0; }
+    .details { margin-top: 28px; }
+    .details > h2 { margin-bottom: 13px; }
+    .topic + .topic { margin-top: 11px; }
+    .topic:target { border-color: var(--teal); }
+    .topic .refs { margin-top: .36rem; }
+    .check, .example, .formula {
+      margin: .75rem 0 0;
+      padding: .66rem .85rem;
+      border-radius: 0 8px 8px 0;
+    }
+    .check { border-left: 3px solid var(--accent-line); background: var(--accent-soft); }
+    .example, .formula { border-left: 3px solid var(--connector); background: var(--teal-soft); }
+    .example p:first-child, .example p:last-child { margin-block: 0; }
+    .formula { font-weight: 660; }
+    .formula p { margin: .18rem 0; overflow-wrap: anywhere; }
+    .table-wrap { margin: .7rem 0; overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+    table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    th, td { padding: .47rem .6rem; vertical-align: top; text-align: left; }
+    thead th { background: var(--teal-soft); color: #20473f; }
+    tbody tr + tr { border-top: 1px solid var(--line); }
+    tbody th { font-weight: 620; }
+    .ranges td:not(:first-child) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .ranges th { min-width: 4rem; }
+    .window-figure { margin: .82rem 0 .65rem; }
+    .window-bar {
+      display: grid;
+      grid-template-columns: 11fr 9fr;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+    .window-bar > div { padding: .54rem .68rem; background: var(--accent-soft); }
+    .window-bar > div + div { border-left: 1px solid var(--line); background: var(--teal-soft); }
+    .window-bar span { display: block; font-size: .82rem; color: var(--muted); }
+    figcaption { margin-top: 5px; font-size: .84rem; color: var(--muted); }
+    .compact { padding-block: 16px; }
+    .compact p:last-child, .topic > :last-child { margin-bottom: 0; }
+    footer { padding: 22px 0 0; font-size: .86rem; color: var(--muted); }
+    @media (max-width: 640px) {
+      .root { max-width: none; }
+      .branches, .groups {
+        grid-template-columns: minmax(0, 1fr);
+        margin: 0 0 0 10px;
+        padding: 10px 0 0 13px;
+        gap: 7px;
+        border-left: 1px solid var(--connector);
+      }
+      .groups { margin-left: 34px; }
+      .branch, .group { margin: 0; }
+      .branches::before, .branches::after, .groups::before, .groups::after { display: none; }
+      .branch::before, .group::before {
+        left: -14px;
+        top: 22px;
+        height: 0;
+        width: 13px;
+        border: 0;
+        border-top: 1px solid var(--connector);
+      }
+      th, td { padding: .42rem .38rem; }
+    }
+    @media print {
+      @page { margin: 13mm; }
+      body { background: #fff; font-size: 10.5pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      main { max-width: none; padding: 0; }
+      header { padding-top: 0; }
+      .map-tree, .window-figure, .formula, tr { break-inside: avoid; }
+      h2, h3, h4 { break-after: avoid; }
+      thead { display: table-header-group; }
+      .table-wrap { overflow: visible; }
+      a { color: inherit; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>第 5 章 运输层复习提纲</h1>
+  </header>
+
+  <section class="panel" aria-labelledby="map-title">
+    <div class="map-head">
+      <h2 id="map-title">知识框图</h2>
+      <div class="legend" aria-label="框图标注">
+        <span class="tag key">录音重点</span>
+        <span class="tag">了解</span>
+        <span class="tag basic">课件基础与脉络</span>
+      </div>
+    </div>
+
+    <nav class="map-tree" aria-label="第五章知识框图与考点导航">
+      <a class="node root key" href="#ports">
+        <span class="node-head"><span class="node-title">5.1 运输层协议概述</span><span class="tag key">重点</span></span>
+        <span class="node-summary">应用进程间的逻辑通信 · 端口的作用 · 复用与分用 · HTTP 端口场景</span>
+      </a>
+
+      <div class="branches">
+        <div class="branch">
+          <a class="node" href="#udp">
+            <span class="node-head"><span class="node-title">5.2 用户数据报协议 UDP</span><span class="tag">了解</span></span>
+            <span class="node-summary">无连接 · 尽最大努力交付 · 面向报文 · 首部与检验和</span>
+          </a>
+        </div>
+        <div class="branch">
+          <a class="node key" href="#tcp">
+            <span class="node-head"><span class="node-title">5.3 传输控制协议 TCP 概述</span><span class="tag key">重点</span></span>
+            <span class="node-summary">TCP 的主要特点 · 可靠交付与比特差错检测的区别</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="groups" aria-label="TCP 相关知识">
+        <div class="group">
+          <div class="group-label">报文与可靠传输</div>
+          <a class="node" href="#arq">
+            <span class="node-head"><span class="node-title">5.4 可靠传输的工作原理</span><span class="tag basic">基础</span></span>
+            <span class="node-summary">停止等待 · 连续 ARQ · 累积确认</span>
+          </a>
+          <a class="node key" href="#ack">
+            <span class="node-head"><span class="node-title">5.5 TCP 报文段的首部格式</span><span class="tag key">重点</span></span>
+            <span class="node-summary">序号和确认号的含义 · 会算 <code>ack</code></span>
+          </a>
+          <a class="node key" href="#reliability">
+            <span class="node-head"><span class="node-title">5.6 TCP 可靠传输的实现</span><span class="tag key">重点</span></span>
+            <span class="node-summary">以字节为单位的滑动窗口 · 计算 RTO</span>
+            <span class="node-summary">课件另列 · 选择确认 SACK</span>
+          </a>
+        </div>
+        <div class="group">
+          <div class="group-label">流量与拥塞控制</div>
+          <a class="node key" href="#flow">
+            <span class="node-head"><span class="node-title">5.7 TCP 的流量控制</span><span class="tag key">重点</span></span>
+            <span class="node-summary">接收方通告 <code>rwnd</code> · 画发送窗口 · 判断乱序时的 <code>ack</code></span>
+          </a>
+          <a class="node key" href="#congestion">
+            <span class="node-head"><span class="node-title">5.8 TCP 的拥塞控制</span><span class="tag key">重点</span></span>
+            <span class="node-summary">四种算法 · 超时与三个重复 ACK · 算 <code>cwnd</code> 和 <code>ssthresh</code></span>
+            <span class="node-summary">课件拓展 · 主动队列管理</span>
+          </a>
+        </div>
+        <div class="group">
+          <div class="group-label">连接管理</div>
+          <a class="node" href="#connection">
+            <span class="node-head"><span class="node-title">5.9 TCP 的运输连接管理</span><span class="tag basic">脉络</span></span>
+            <span class="node-summary">三报文建立 · 四报文释放 · 有限状态机</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+    <p class="map-note">点选框图中的小节可跳到对应内容。录音时间用于回听，PPT 页码从封面起计。</p>
+  </section>
+
+  <section class="details" aria-labelledby="details-title">
+    <h2 id="details-title">考点详解</h2>
+
+    <article class="topic" id="ports">
+      <h3>5.1　运输层的端口与应用交付</h3>
+      <p class="refs">录音 00:00–01:56 · PPT 第 4–17 页 · 教材图 5-2、表 5-2</p>
+      <ul>
+        <li>网络层按<strong>目的 IP 地址</strong>把数据报送到目的主机。到达后，运输层用<strong>目的端口</strong>将数据交给相应的应用进程。这就是接收端的<strong>分用</strong>。发送端多个应用进程共同使用运输层协议，对应<strong>复用</strong>。</li>
+        <li>运输层使用软件端口。端口号为 <strong>16 位</strong>，只具有本地意义。PPT 将端口号分为熟知端口（0–1023）、登记端口（1024–49151）和客户端常用的短暂端口（49152–65535）。</li>
+      </ul>
+      <div class="example">
+        <p><strong>录音中的浏览器访问 HTTP 服务器</strong></p>
+        <p>以普通 HTTP 使用 TCP 80 端口为例。假设浏览器使用本地临时端口 53000，请求的源端口是 53000、目的端口是 80。到达服务器后，运输层按目的端口交给 HTTP 服务进程。服务器响应再以 80 为源端口、53000 为目的端口。</p>
+      </div>
+      <p class="check">给定客户端、服务器和应用协议，练习写出请求与响应的<strong>源端口和目的端口</strong>，并说明请求最后交给哪个进程。</p>
+    </article>
+
+    <article class="topic compact" id="udp">
+      <h3>5.2　UDP 的基本特点</h3>
+      <p class="refs">录音 02:00 起，老师要求了解 · PPT 第 18–28 页</p>
+      <p>UDP 提供无连接、尽最大努力的交付，面向报文并保留应用报文边界。它在 IP 数据报服务上增加了复用与分用、差错检测，支持多种交互方式，且协议本身没有拥塞控制。UDP 首部固定为 8 字节，包含源端口、目的端口、长度和检验和，各占 2 字节。</p>
+    </article>
+
+    <article class="topic" id="tcp">
+      <h3>5.3　TCP 的主要特点</h3>
+      <p class="refs">录音 02:00–02:57 · PPT 第 29–36 页</p>
+      <ol>
+        <li><strong>面向连接。</strong>先建立逻辑连接，再传输数据，传完后释放连接。</li>
+        <li><strong>点对点。</strong>每条连接有两个端点。按 PPT 表示，一个端点是一个套接字，由 IP 地址和端口号组成。</li>
+        <li><strong>可靠交付。</strong>TCP 用序号、确认、重传等机制，使数据无差错、不丢失、不重复，并按序交付。</li>
+        <li><strong>全双工。</strong>连接双方都能发送和接收数据，每一端都有发送缓存和接收缓存。</li>
+        <li><strong>面向字节流。</strong>TCP 把应用交下来的数据看成连续的字节序列，再根据窗口等情况划分报文段。一个应用数据块可能被拆到多个报文段，多个数据块也可能合并进一个报文段。</li>
+      </ol>
+      <p class="check">数据链路层的<strong>循环冗余检验（CRC）用于检测比特差错</strong>。TCP 可靠交付还要处理报文段丢失、重复和乱序。复习时要能说出两者各自解决什么问题。</p>
+    </article>
+
+    <article class="topic compact" id="arq">
+      <h3>5.4　理解连续 ARQ，为滑动窗口打基础</h3>
+      <p class="refs">PPT 第 37–55 页 · 录音 04:32 起联系到 TCP 的可靠传输</p>
+      <p>停止等待是发一个分组、等一个确认。连续 ARQ 利用发送窗口连续发送多个分组，并用累积确认报告按序到达的进度。进入 TCP 的例题后，按照<strong>字节</strong>的序号和确认号追踪进度。</p>
+    </article>
+
+    <article class="topic" id="ack">
+      <h3>5.5　TCP 首部中的序号与确认号</h3>
+      <p class="refs">录音 03:03–04:18 · PPT 第 56–73 页，重点看第 58、59、63、68 页 · 教材第 199 页</p>
+      <div class="table-wrap">
+        <table aria-label="与确认号相关的 TCP 首部字段">
+          <thead><tr><th scope="col">字段</th><th scope="col">含义</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">序号 <code>seq</code></th><td>4 字节。本报文段数据部分第一个字节的序号。</td></tr>
+            <tr><th scope="row">确认号 <code>ack</code></th><td>4 字节。接收方期望收到的下一个数据字节的序号，表示此前的字节已连续收到。</td></tr>
+            <tr><th scope="row">确认标志 <code>ACK</code></th><td>控制位。<code>ACK = 1</code> 时，确认号字段有效。</td></tr>
+            <tr><th scope="row">窗口 <code>rwnd</code></th><td>2 字节。报文段发送方通告自己的接收窗口，供对方设置发送窗口，单位为字节。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>数据报文段从 <code>seq = S</code> 开始、携带 <code>L</code> 个字节时，它覆盖 <code>S</code> 至 <code>S + L − 1</code>。若连续接收的范围正好延伸至该末字节，则回复 <code>ack = S + L</code>。</p>
+      <p class="check">若已连续收到编号至 2000 的字节，下一字节应为 2001，所以 <code>ack = 2001</code>。遇到乱序，先找<strong>最早缺失的字节</strong>，再填写确认号。</p>
+    </article>
+
+    <article class="topic" id="reliability">
+      <h3>5.6　TCP 可靠传输的实现</h3>
+      <p class="refs">录音 04:32–05:45 · PPT 第 74–92 页</p>
+
+      <h4>5.6.1　以字节为单位的滑动窗口</h4>
+      <p class="refs">录音指定教材图 5-16 · 对照 PPT 第 75–79 页</p>
+      <p>按 PPT 的基础模型，A 收到 B 的确认号 <code>ack = a</code> 和窗口值 <code>rwnd = W</code>，以 <code>a</code> 为左边界构造发送窗口。若暂不考虑拥塞窗口且 <code>W &gt; 0</code>，窗口覆盖 <strong><code>a</code> 至 <code>a + W − 1</code></strong>。</p>
+      <div class="table-wrap">
+        <table aria-label="发送窗口的三个指针">
+          <thead><tr><th scope="col">PPT 的指针关系</th><th scope="col">表示的字节数</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>P3 − P1</code></th><td>整个发送窗口。<code>P1</code> 指向窗口左边界，<code>P3</code> 指向窗口右边界之外的第一个字节。</td></tr>
+            <tr><th scope="row"><code>P2 − P1</code></th><td>已发送但尚未收到确认的部分。</td></tr>
+            <tr><th scope="row"><code>P3 − P2</code></th><td>允许发送但尚未发送的部分，即<strong>可用窗口</strong>。<code>P2</code> 指向下一个待发的新字节。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="window-figure">
+        <div class="window-bar">
+          <div><strong>31–41</strong><span>已发未确认 · 11 字节</span></div>
+          <div><strong>42–50</strong><span>可用窗口 · 9 字节</span></div>
+        </div>
+        <figcaption>PPT 第 75–77 页的例子。<code>ack = 31</code>、窗口为 20 字节，A 先发了 31–41，故 <code>P1 = 31</code>、<code>P2 = 42</code>、<code>P3 = 51</code>。</figcaption>
+      </figure>
+      <p>只发送新数据时，<code>P2</code> 向前移动。收到推进进度的 ACK 后，<code>P1</code> 向前移动，右边界按新的通告窗口计算。例如收到 <code>ack = 34</code>、窗口仍是 20 字节时，窗口滑到 34–53，其中 34–41 已发未确认，42–53 可用。可用窗口耗尽时，A 暂停发送新数据。</p>
+
+      <h4>5.6.2　超时重传时间 RTO 的选择</h4>
+      <p>RTT 样本是从发送报文段到收到对应确认的时间差。<code>RTT<sub>S</sub></code> 是平滑的往返时间，<code>RTT<sub>D</sub></code> 是 RTT 偏差的加权平均值。RTO 过短容易引起不必要的重传，过长会拖慢丢失后的恢复。</p>
+      <div class="formula" aria-label="RTO 计算公式">
+        <p><code>RTO = RTT<sub>S</sub> + 4 × RTT<sub>D</sub></code>　公式（5-5）</p>
+        <p>首次取 <code>RTT<sub>S</sub> = 样本</code>、<code>RTT<sub>D</sub> = 样本 ÷ 2</code>。</p>
+        <p><code>RTT<sub>S</sub>新 = (7/8) × RTT<sub>S</sub>旧 + (1/8) × RTT样本</code>　公式（5-4）</p>
+        <p><code>RTT<sub>D</sub>新 = (3/4) × RTT<sub>D</sub>旧 + (1/4) × |RTT<sub>S</sub>新 − RTT样本|</code>　公式（5-6），按 PPT 例题代入更新后的 <code>RTT<sub>S</sub></code></p>
+      </div>
+      <div class="example">
+        <p><strong>PPT 第 90–92 页的例题。</strong>首次 RTT 样本为 1.5 s，算得 <code>RTT<sub>S</sub> = 1.5 s</code>、<code>RTT<sub>D</sub> = 0.75 s</code>、<code>RTO = 4.5 s</code>。新样本为 2.5 s 时，更新得 <code>RTT<sub>S</sub> = 1.625 s</code>、<code>RTT<sub>D</sub> = 0.78125 s</code>，所以 <code>RTO = 4.75 s</code>。</p>
+      </div>
+      <p class="refs">PPT 同节补充了修正的 Karn 算法。发生重传时，典型做法是将旧 RTO 乘以 2，再等待可明确匹配的 RTT 样本更新估计。第 74 页的节目录也列出了选择确认（SACK）。</p>
+    </article>
+
+    <article class="topic" id="flow">
+      <h3>5.7　TCP 的流量控制与乱序确认</h3>
+      <p class="refs">录音 05:45–10:44 · PPT 第 93–100 页 · 教材图 5-19</p>
+      <p>流量控制是端到端的控制。B 根据接收缓存情况通告 <code>rwnd</code>，A 根据 B 通告的窗口值和确认号调整发送窗口，使 B 来得及接收。解题时每发送一次或收到一次新的通告，就更新<strong>已发未确认</strong>和<strong>可用窗口</strong>的两个序号区间。</p>
+      <h4>PPT 第 95 页例题 · 初始窗口 400 字节，每段 100 字节</h4>
+      <p>初始序号为 1。第 3 段 201–300 丢失，随后 301–400 先到。B 可暂存窗口内的乱序数据，但能连续确认的字节仍只到 200，因此此时累计确认号仍是 <strong><code>201</code></strong>。当 201–300 补齐，累计确认可同时覆盖已经缓存且连续的后续字节。</p>
+      <div class="table-wrap">
+        <table class="ranges" aria-label="流量控制示例中的发送区间变化">
+          <thead><tr><th scope="col">A 侧的事件</th><th scope="col">已发未确认</th><th scope="col">可用窗口</th></tr></thead>
+          <tbody>
+            <tr><td>起始，<code>rwnd = 400</code></td><td>空</td><td>1–400</td></tr>
+            <tr><td>发送第 1 段</td><td>1–100</td><td>101–400</td></tr>
+            <tr><td>发送第 2 段</td><td>1–200</td><td>201–400</td></tr>
+            <tr><td>发送第 3 段，途中丢失</td><td>1–300</td><td>301–400</td></tr>
+            <tr><td>收到 <code>ack = 201</code>、<code>rwnd = 300</code></td><td>201–300</td><td>301–500</td></tr>
+            <tr><td>发送 301–400</td><td>201–400</td><td>401–500</td></tr>
+            <tr><td>发送 401–500</td><td>201–500</td><td>空</td></tr>
+            <tr><td>超时重传 201–300，等待确认</td><td>201–500</td><td>空</td></tr>
+            <tr><td>收到 <code>ack = 501</code>、<code>rwnd = 100</code></td><td>空</td><td>501–600</td></tr>
+            <tr><td>发送 501–600</td><td>501–600</td><td>空</td></tr>
+            <tr><td>收到 <code>ack = 601</code>、<code>rwnd = 0</code></td><td>空</td><td>空</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="check">复画例图的<strong>两个窗口区间</strong>，解释 301–400 先到时为什么仍回复 <code>ack = 201</code>。再做 PPT 第 98–100 页的 2 KB 发送窗口练习。“确认至第 1000 号字节”对应 <code>ack = 1001</code>。随后收到较旧的 <code>ack = 900</code> 时，发送窗口沿用当前左边界。</p>
+      <p class="refs">课件补充（第 96–97 页）。收到零窗口通告后启动持续计时器，到期用零窗口探测报文段询问对方当前的窗口值，防止窗口重新开放的通告丢失后双方一直等待。</p>
+    </article>
+
+    <article class="topic" id="congestion">
+      <h3>5.8　TCP 的拥塞控制</h3>
+      <p class="refs">录音 10:44–12:17 · PPT 第 101–140 页 · 教材第 218 页、图 5-24</p>
+      <p>流量控制考虑接收方的接收能力，用 <code>rwnd</code> 表示。拥塞控制考虑网络能承受的发送量，由发送方维护 <code>cwnd</code>。PPT 取发送窗口上限为 <strong><code>min(rwnd, cwnd)</code></strong>。<code>ssthresh</code> 是慢开始门限。</p>
+      <div class="table-wrap">
+        <table aria-label="TCP 拥塞控制四种算法">
+          <thead><tr><th scope="col">算法</th><th scope="col">作用和窗口变化</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">慢开始</th><td><code>cwnd</code> 低于门限时使用。每收到一个确认新数据的 ACK，窗口最多增加一个报文段大小。按 PPT 的典型轮次题，窗口每轮近似翻倍，如 1、2、4、8。</td></tr>
+            <tr><th scope="row">拥塞避免</th><td>按 PPT 的流程图，达到门限后进入。每经过一个 RTT，<code>cwnd</code> 约增加 1 个报文段，呈线性增长。</td></tr>
+            <tr><th scope="row">快重传</th><td>接收方收到失序报文段时立即重复确认当前缺口。发送方在同一确认号的原始 ACK 之后，连续收到 <strong>3 个重复 ACK</strong> 时，立刻重传所缺的报文段。</td></tr>
+            <tr><th scope="row">快恢复</th><td>快重传后调整门限与拥塞窗口。PPT 的简化曲线将窗口减到新门限，然后按拥塞避免增长。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="refs">PPT 第 114 页给出的通用规则允许在 <code>cwnd = ssthresh</code> 时使用两种增长算法中的任一种，课件第 135 页的流程图及其例题选择切换到拥塞避免。</p>
+
+      <h4>超时与三个重复 ACK 的窗口变化</h4>
+      <ul>
+        <li><strong>重传超时</strong>时，取原拥塞窗口的一半更新门限。PPT 第 124 页写为 <code>ssthresh = max(原 cwnd / 2, 2)</code>，单位为报文段。设置 <code>cwnd = 1</code>，重新慢开始。</li>
+        <li>收到<strong>连续 3 个重复 ACK</strong> 时，立即快重传，将门限调整为原拥塞窗口的一半，再进入快恢复。按 PPT 第 132–135 页的简化画法，取 <code>cwnd = ssthresh</code> 后进行拥塞避免。</li>
+      </ul>
+      <div class="example">
+        <p><strong>录音补充的快恢复细节（约 11:07–11:59）。</strong>以报文段为单位，收到第 3 个重复 ACK 时，临时设 <code>cwnd = ssthresh + 3</code>。三个重复 ACK 表明已有三个后续报文段到达接收端，因而暂时把窗口放大 3 个报文段。收到能确认新数据的 ACK 后，窗口回落到 <code>ssthresh</code>，再进入拥塞避免。PPT 简化图中的窗口值与回落后的值一致。</p>
+        <p>例如原 <code>cwnd = 16</code>，门限变为 8。超时后窗口为 1。收到三个重复 ACK 时，按录音的详细口径，窗口先取 11，收到新确认后回到 8。按 PPT 简化图直接画到 8。</p>
+      </div>
+      <p>拥塞避免阶段的线性增长称为<strong>加法增大</strong>，发生丢包信号后按比例降低门限称为<strong>乘法减小</strong>，合称 AIMD。</p>
+      <p class="check">从<strong>窗口曲线</strong>辨认翻倍、线性增长和两种突降，算出变化前后的 <code>cwnd</code>、<code>ssthresh</code>，并按轮次累加报文段数量。课件练习为第 136–140 页的习题 5-39。</p>
+      <p class="refs">课件拓展（第 142–149 页）。主动队列管理 AQM 在路由器队列出现拥塞征兆时提前采取措施，课件用随机早期检测 RED 举例。</p>
+    </article>
+
+    <article class="topic compact" id="connection">
+      <h3>5.9　TCP 的运输连接管理</h3>
+      <p class="refs">课件脉络 · PPT 第 150–172 页</p>
+      <p>一条 TCP 连接经历建立、数据传送、释放三个阶段。PPT 用三报文握手讲建立，用四报文握手讲释放，并用有限状态机串联各状态。</p>
+    </article>
+  </section>
+
+  <footer>
+    依据《12月2日 3.m4a》确定复习重点，按《05--jiang.pptx》核对章节、术语与例题。录音末尾约 12:19 起强调，课后应重点练习直接用到上述知识点的习题。
+  </footer>
+</main>
+</body>
+</html>

@@ -1,7 +1,7 @@
 {
   "summary": {
     "totalBanks": 30,
-    "totalQuestions": 1696,
+    "totalQuestions": 1713,
     "gradableCount": 710,
     "bankCounts": {
       "bank1": 204,
@@ -27,13 +27,13 @@
       "topic-ip-mac": 7,
       "topic-ip-frag": 9,
       "topic-route": 10,
-      "topic-tcp-wnd": 8,
+      "topic-tcp-wnd": 9,
       "topic-tcp-fsm": 8,
       "topic-headers": 8,
-      "topic-tcp-seq": 48,
-      "kaodian-2026": 71,
+      "topic-tcp-seq": 49,
+      "kaodian-2026": 79,
       "topic-csmacd": 46,
-      "topic-t14": 27
+      "topic-t14": 34
     },
     "paperCount": 30,
     "uniqueQuestions": 1638,
@@ -1481,11 +1481,11 @@
     },
     {
       "id": -35,
-      "title": "【老师勾的重点习题全集】第 1～5 章 27 道核心考察原题（T1–T5 全归拢）",
-      "questionCount": 27,
+      "title": "【老师勾的重点习题全集】第 1～5 章全部 34 道核心考察原题（T1–T5 全归拢）",
+      "questionCount": 34,
       "totalScore": 100,
-      "typeSummary": "问答题 27",
-      "diagramCount": 2,
+      "typeSummary": "问答题 34",
+      "diagramCount": 4,
       "questionIds": [
         "STAR-01",
         "STAR-02",
@@ -1513,7 +1513,14 @@
         "STAR-24",
         "STAR-25",
         "STAR-26",
-        "STAR-27"
+        "STAR-27",
+        "STAR-28",
+        "STAR-29",
+        "STAR-30",
+        "STAR-31",
+        "STAR-32",
+        "STAR-33",
+        "STAR-34"
       ]
     },
     {
@@ -1805,9 +1812,9 @@
     {
       "id": -44,
       "title": "【专题九】TCP 序号/确认号、滑动窗口 rwnd 与 cwnd 拥塞控制（含 T5-14/17/32 + PPT原图）",
-      "questionCount": 8,
+      "questionCount": 9,
       "totalScore": 40,
-      "typeSummary": "问答题 4 + 单选题 3 + 多选题 1",
+      "typeSummary": "问答题 5 + 单选题 3 + 多选题 1",
       "diagramCount": 3,
       "answerDiagramCount": 2,
       "questionIds": [
@@ -1818,7 +1825,8 @@
         "TOPIC-TCPWND-05",
         "TOPIC-TCPWND-06",
         "TOPIC-TCPWND-07",
-        "TOPIC-TCPWND-08"
+        "TOPIC-TCPWND-08",
+        "KD-CH5OUT-TWND-CWND"
       ]
     },
     {
@@ -1861,10 +1869,10 @@
     },
     {
       "id": -47,
-      "title": "【专题十三】TCP 序号 (seq) 与确认号 (ack) 全考点专项（小题 + 全源教材/PPT/PDF/408 汇总 · 48题）",
-      "questionCount": 48,
+      "title": "【专题十三】TCP 序号 (seq) 与确认号 (ack) 全考点专项（小题 + 全源汇总 · 49题）",
+      "questionCount": 49,
       "totalScore": 100,
-      "typeSummary": "单选题 19 + 多选题 1 + 问答题 28",
+      "typeSummary": "单选题 19 + 多选题 1 + 问答题 29",
       "diagramCount": 18,
       "questionIds": [
         "TCPSEQ-01",
@@ -1914,15 +1922,16 @@
         "TCPSEQ-SRC-45",
         "TCPSEQ-SRC-46",
         "TCPSEQ-SRC-47",
-        "TCPSEQ-SRC-48"
+        "TCPSEQ-SRC-48",
+        "KD-CH5OUT-TSEQ-FLOW"
       ]
     },
     {
       "id": -48,
-      "title": "【考前考点全7份课件】Ch1–Ch5讲义 + 复习 + 2026习题全量抽题（71题）",
-      "questionCount": 71,
+      "title": "【考前考点全8份资料】Ch1–Ch5讲义 + 复习 + 2026习题 + 第5章录音提纲抽题（79题）",
+      "questionCount": 79,
       "totalScore": 100,
-      "typeSummary": "问答题 29 + 单选题 42",
+      "typeSummary": "问答题 32 + 单选题 47",
       "diagramCount": 24,
       "questionIds": [
         "KD26-CALC-T202",
@@ -1995,7 +2004,15 @@
         "KD5-MCQ-40",
         "KD5-MCQ-41",
         "KD5-MCQ-42",
-        "KD26-EX-216"
+        "KD26-EX-216",
+        "KD-CH5OUT-MCQ01",
+        "KD-CH5OUT-MCQ02",
+        "KD-CH5OUT-MCQ03",
+        "KD-CH5OUT-MCQ04",
+        "KD-CH5OUT-MCQ05",
+        "KD-CH5OUT-CALC01",
+        "KD-CH5OUT-CALC02",
+        "KD-CH5OUT-CALC03"
       ]
     },
     {
@@ -92808,7 +92825,7 @@
         }
       ],
       "pptAnchors": [],
-      "relatedProblemId": null,
+      "relatedProblemId": "tb-calc-t314",
       "sourceLabel": "谢希仁第9版《重点习题解答》（第3章 数据链路层 · T3-14）",
       "sourceBankId": "kaoyan-sol-9ed",
       "sourcePdf": {
@@ -92928,7 +92945,7 @@
         }
       ],
       "pptAnchors": [],
-      "relatedProblemId": null,
+      "relatedProblemId": "tb-calc-t402",
       "sourceLabel": "谢希仁第9版《重点习题解答》（第4章 网络层 · T4-02）",
       "sourceBankId": "kaoyan-sol-9ed",
       "sourcePdf": {
@@ -93448,7 +93465,7 @@
         }
       ],
       "pptAnchors": [],
-      "relatedProblemId": null,
+      "relatedProblemId": "tb-calc-t415",
       "sourceLabel": "谢希仁第9版《重点习题解答》（第4章 网络层 · T4-15）",
       "sourceBankId": "kaoyan-sol-9ed",
       "sourcePdf": {
@@ -93488,7 +93505,7 @@
         }
       ],
       "pptAnchors": [],
-      "relatedProblemId": null,
+      "relatedProblemId": "tb-calc-t416",
       "sourceLabel": "谢希仁第9版《重点习题解答》（第4章 网络层 · T4-16）",
       "sourceBankId": "kaoyan-sol-9ed",
       "sourcePdf": {
@@ -94128,7 +94145,7 @@
         }
       ],
       "pptAnchors": [],
-      "relatedProblemId": null,
+      "relatedProblemId": "tb-calc-t432",
       "sourceLabel": "谢希仁第9版《重点习题解答》（第4章 网络层 · T4-32）",
       "sourceBankId": "kaoyan-sol-9ed",
       "sourcePdf": {
@@ -106277,1050 +106294,6 @@
       ]
     },
     {
-      "id": "STAR-01",
-      "paperId": -35,
-      "num": 1,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · T1-03】发送时延与传播时延对比及主导成分结论（教材习题 T1-03）**\n\n收发两端之间的传输距离为 $1000\\text{ km}$，信号在媒体上的传播速率为 $2\\times 10^8\\text{ m/s}$。试计算以下两种情况的发送时延和传播时延：(1) 数据长度为 $10^7\\text{ bit}$，数据发送速率为 $100\\text{ kbit/s}$；(2) 数据长度为 $10^3\\text{ bit}$，数据发送速率为 $1\\text{ Gbit/s}$。从以上计算结果可得出什么结论？",
-      "options": [],
-      "answerMarkdown": "(1) 发送时延 = **$100\\text{ s}$**，传播时延 = **$5\\text{ ms}$**；\n(2) 发送时延 = **$1\\ \\mu\\text{s}$**，传播时延 = **$5\\text{ ms}$**；\n(3) **结论**：若数据长度大而发送速率低，在总时延中**发送时延**往往大于传播时延；若数据长度短而发送速率高，**传播时延**就会成为总时延中的主要成分。\n\n> **一句话核心考点**：发送时延看 L/R，传播时延看 d/v；长报文低速由发送时延主导，短报文高速由传播时延主导。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": false,
-      "hasMath": true,
-      "dedupeKey": "starred-tb-calc-t103",
-      "chapterId": "ch1",
-      "searchKeyword": "发送时延 L/R vs 传播",
-      "anchors": [
-        {
-          "corpusId": "Ch1-3-P668",
-          "sourceKind": "word_textbook",
-          "chapter": "第1章 概述",
-          "section": "第1章 习题",
-          "page": "P33",
-          "searchPrefix": "* T1-03  收发两端之间的传输距离为 1000 km"
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t103",
-      "sourceLabel": "老师勾重点 · T1-03（第1章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-02",
-      "paperId": -35,
-      "num": 2,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · T1-05】五层协议逐层封装开销与数据传输效率计算（教材习题 T1-05）**\n\n长度为 $100\\text{ B}$ 的应用层数据交给传输层传送，需加上 $20\\text{ B}$ 的 TCP 首部；再交给网络层传送，需加上 $20\\text{ B}$ 的 IP 首部；最后交给数据链路层的以太网传送，加上首部和尾部共 $18\\text{ B}$。\n\n(1) 试求此时数据的传输效率（定义：应用层数据长度除以所发送的总数据长度）。\n(2) 若应用层数据长度增大为 $1000\\text{ B}$，数据的传输效率是多少？对比结果说明了什么？",
-      "options": [],
-      "answerMarkdown": "解：\n1. 各层协议首部与尾部总开销为：$H = 20 + 20 + 18 = 58\\text{ B}$。\n2. 当应用层数据长度为 $100\\text{ B}$ 时，数据传输效率为：\n$$\\eta_1 = \\frac{100}{100 + 58} = \\frac{100}{158} \\approx 63.3\\%$$\n3. 当应用层数据长度为 $1000\\text{ B}$ 时，数据传输效率为：\n$$\\eta_2 = \\frac{1000}{1000 + 58} = \\frac{1000}{1058} \\approx 94.5\\%$$\n4. 结论：当应用层数据块越大时，固定首尾开销所占比例越小，数据传输效率显著提高。\n\n> **一句话核心考点**：考五层协议逐层封装的固定首尾开销累计与有效载荷传输效率公式。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": false,
-      "hasMath": true,
-      "dedupeKey": "starred-tb-calc-t105",
-      "chapterId": "ch1",
-      "searchKeyword": "五层协议栈逐层封装总开销 H",
-      "anchors": [
-        {
-          "corpusId": "Ch1-3-P678",
-          "sourceKind": "word_textbook",
-          "chapter": "第1章 概述",
-          "section": "1.7 计算机网络体系结构",
-          "page": "P35",
-          "searchPrefix": "* T1-05  长度为 100 字节的应用层数"
-        },
-        {
-          "corpusId": "Ch1-3-P1508",
-          "sourceKind": "word_textbook",
-          "chapter": "第3章 数据链路层",
-          "section": "3.3 以太网",
-          "page": "P75",
-          "searchPrefix": "第 4 个字段是数据字段，其长度在 46 到 1"
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t105",
-      "sourceLabel": "老师勾重点 · T1-05（第1章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-03",
-      "paperId": -35,
-      "num": 3,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · T1-07】传播时延等于发送时延反求链路带宽（教材习题 T1-07）**\n\n有一个点对点链路，长度为 $50\\text{ km}$。若电磁波在此链路上的传播速率为 $2 \\times 10^8\\text{ m/s}$。\n\n(1) 试问链路的带宽（发送速率）应为多少，才能使传播时延和发送 $100\\text{ B}$ 分组的发送时延一样大？\n(2) 如果发送的是 $512\\text{ B}$ 长的分组，链路带宽又应为多少？",
-      "options": [],
-      "answerMarkdown": "解：\n1. 链路的传播时延为：\n$$t_{\\text{prop}} = \\frac{50 \\times 10^3\\text{ m}}{2 \\times 10^8\\text{ m/s}} = 2.5 \\times 10^{-4}\\text{ s} = 0.25\\text{ ms}$$\n2. 令发送时延等于传播时延，即 $t_{\\text{trans}} = \\dfrac{L}{C} = t_{\\text{prop}}$，得 $C = \\dfrac{L}{t_{\\text{prop}}}$：\n- 当分组长度为 $100\\text{ B} = 800\\text{ bit}$ 时：\n$$C_1 = \\frac{800}{2.5 \\times 10^{-4}} = 3.2 \\times 10^6\\text{ bit/s} = 3.2\\text{ Mbit/s}$$\n- 当分组长度为 $512\\text{ B} = 4096\\text{ bit}$ 时：\n$$C_2 = \\frac{4096}{2.5 \\times 10^{-4}} = 1.6384 \\times 10^7\\text{ bit/s} = 16.384\\text{ Mbit/s}$$\n\n> **一句话核心考点**：考传播时延与发送时延相等条件的方程建立及字节/比特、十进制带宽单位换算。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": false,
-      "hasMath": true,
-      "dedupeKey": "starred-tb-calc-t107",
-      "chapterId": "ch1",
-      "searchKeyword": "传播时延公式 t_prop ",
-      "anchors": [
-        {
-          "corpusId": "Ch1-3-P360",
-          "sourceKind": "word_textbook",
-          "chapter": "第1章 概述",
-          "section": "1.6 计算机网络的性能",
-          "page": "P21",
-          "searchPrefix": "\\text{传播时延} = \\frac{\\tex"
-        },
-        {
-          "corpusId": "Ch1-3-P358",
-          "sourceKind": "word_textbook",
-          "chapter": "第1章 概述",
-          "section": "1.6 计算机网络的性能",
-          "page": "P21",
-          "searchPrefix": "由此可见，发送时延与发送的数据帧长度成正比，与发"
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t107",
-      "sourceLabel": "老师勾重点 · T1-07（第1章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-04",
-      "paperId": -35,
-      "num": 4,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · T1-11】报文交换 vs 分组交换（三段链路流水线总时延计算 · 教材习题 T1-11）**\n\n主机 A 向主机 B 发送一个长度为 $10^7\\text{ bit}$ 的报文，中间经过 2 个节点交换机（共 3 段链路），每段链路速率均为 $2\\text{ Mbit/s}$，忽略传播、处理和排队时延。(1) 报文交换下，报文到第 1 个交换机及到主机 B 各需多少时间？(2) 分组交换下将报文等分为 1000 个分组（忽略首部）连续发送，第 1 个分组到第 1 个交换机、第 1 个分组到主机 B、全部 1000 个分组到主机 B 各需多少时间？(3) 比较优缺点。",
-      "options": [],
-      "answerMarkdown": "(1) 报文交换：到第 1 个交换机需 **$5\\text{ s}$**；到主机 B 需 **$15\\text{ s}$**。\n(2) 分组交换：第 1 个分组到第 1 个交换机需 **$0.005\\text{ s}$**；到主机 B 需 **$0.015\\text{ s}$**；全部 1000 个分组到达主机 B 需 **$5.01\\text{ s}$**。\n(3) **比较**：分组交换利用流水线并行转发大幅缩短传输时延、出错只需重传单个小分组、所需交换机缓存更小；缺点是每个分组都要添加首部开销、且分组可能失序到达需在终点重装。\n\n> **一句话核心考点**：无传播时延下 k 段等速链路的分组交换总时间 = (n + k - 1) × (p/R)，流水线并行使时延远低于报文交换。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": false,
-      "hasMath": true,
-      "dedupeKey": "starred-tb-calc-t111",
-      "chapterId": "ch1",
-      "searchKeyword": "存储转发流水线公式：报文交换",
-      "anchors": [
-        {
-          "corpusId": "Ch1-3-P692",
-          "sourceKind": "word_textbook",
-          "chapter": "第1章 概述",
-          "section": "第1章 习题",
-          "page": "P34",
-          "searchPrefix": "* T1-11  主机 A 向主机 B 发送一个长度为 10^7 比特的报文"
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t111",
-      "sourceLabel": "老师勾重点 · T1-11（第1章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-05",
-      "paperId": -35,
-      "num": 5,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · T1-13】多段串行链路瓶颈吞吐量与文件传送时间估算（教材习题 T1-13）**\n\n主机 A 到主机 B 的路径上有三段串行链路，其速率分别为 $2\\text{ Mbit/s}$、$1\\text{ Mbit/s}$ 和 $500\\text{ kbit/s}$。现在 A 向 B 发送一个大文件。\n\n(1) 试计算该文件传送的吞吐量。\n(2) 设文件长度为 $10\\text{ MB}$，而网络上没有其他流量，试问该文件从 A 传送到 B 大约需要多少时间？\n(3) 为什么这里只是计算“大约”的时间？",
-      "options": [],
-      "answerMarkdown": "解：\n1. **吞吐量**：三段串联链路在无其他流量时由瓶颈链路决定：\n$$R = \\min(2\\text{ Mbit/s},\\ 1\\text{ Mbit/s},\\ 500\\text{ kbit/s}) = 500\\text{ kbit/s}$$\n2. **大约传送时间**（按计网常用十进制 $1\\text{ MB} = 10^6\\text{ B}$）：\n$$t \\approx \\frac{10 \\times 10^6 \\times 8\\text{ bit}}{500 \\times 10^3\\text{ bit/s}} = 160\\text{ s}$$\n（注：若按 $1\\text{ MB} = 2^{20}\\text{ B}$ 计算，则约为 $167.8\\text{ s}$。）\n3. **为何仅是“大约”时间**：\n   - ① 计算忽略了文件分片后每段添加的 TCP、IP 及链路层首尾控制开销；\n   - ② 忽略了链路的传播时延以及中间路由器的处理时延与存储转发/排队时延；\n   - ③ 忽略了传输层建立连接（如 TCP 三次握手）、慢启动过程及可能出现的重传开销。\n\n> **一句话核心考点**：考串行链路吞吐量瓶颈效应（min 取短板）、大文件发送时间换算与理想化假设分析。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": false,
-      "hasMath": true,
-      "dedupeKey": "starred-tb-calc-t113",
-      "chapterId": "ch1",
-      "searchKeyword": "串行链路吞吐量由最慢的瓶颈链",
-      "anchors": [
-        {
-          "corpusId": "Ch1-3-P348",
-          "sourceKind": "word_textbook",
-          "chapter": "第1章 概述",
-          "section": "1.6 计算机网络的性能",
-          "page": "P20",
-          "searchPrefix": "吞吐量(throughput)表示在单位时间内通"
-        },
-        {
-          "corpusId": "Ch1-3-P700",
-          "sourceKind": "word_textbook",
-          "chapter": "第1章 概述",
-          "section": "1.7 计算机网络体系结构",
-          "page": "P36",
-          "searchPrefix": "* T1-13  主机 A 到主机 B 的路径上"
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t113",
-      "sourceLabel": "老师勾重点 · T1-13（第1章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-06",
-      "paperId": -35,
-      "num": 6,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · T2-02】香农公式由带宽与速率反求信噪比比值与分贝（教材习题 T2-02）**\n\n假定要用 $3\\text{ kHz}$ 带宽的电话信道传送 $64\\text{ kbit/s}$ 的数据（无差错传输），试问这个信道应具有多高的信噪比（分别用比值 $S/N$ 和分贝 $\\text{dB}$ 来表示）？这个结果说明了什么问题？",
-      "options": [],
-      "answerMarkdown": "解：\n1. 根据香农公式 $C = W\\log_2(1 + S/N)$，代入 $W = 3000\\text{ Hz}$，$C = 64000\\text{ bit/s}$：\n$$\\log_2\\left(1 + \\frac{S}{N}\\right) = \\frac{64000}{3000} = \\frac{64}{3} \\approx 21.333$$\n2. 所需信噪比比值为：\n$$\\frac{S}{N} = 2^{64/3} - 1 \\approx 2.64 \\times 10^6$$\n3. 换算为分贝表示：\n$$\\text{SNR(dB)} = 10\\lg(2.642 \\times 10^6) \\approx 64.2\\text{ dB}$$\n4. 说明的问题：此信噪比要求极高（普通模拟电话线信噪比通常仅约 $30\\text{ dB}$），因此在传统 $3\\text{ kHz}$ 模拟电话信道上无法直接实现 $64\\text{ kbit/s}$ 的无差错传输。\n\n> **一句话核心考点**：考香农公式反求信噪比比值与分贝（dB）的互换及物理信道现实意义判断。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": false,
-      "hasMath": true,
-      "dedupeKey": "starred-tb-calc-t202",
-      "chapterId": "ch2",
-      "searchKeyword": "香农公式 C = W·log",
-      "anchors": [
-        {
-          "corpusId": "Ch1-3-P799",
-          "sourceKind": "word_textbook",
-          "chapter": "第2章 物理层",
-          "section": "2.2 现代通信的基础知识",
-          "page": "P41",
-          "searchPrefix": "C = W\\log_2(1 + S/N)\\ (\\"
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t202",
-      "sourceLabel": "老师勾重点 · T2-02（第2章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-07",
-      "paperId": -35,
-      "num": 7,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · T2-03】香农公式反求信噪比倍数与极限速率增幅判定**\n\n用香农公式计算一下：假定信道带宽为 3100 Hz（注：复习(2).pptx S34 写作 300~3300 Hz 即 3000 Hz），最大信息传输速率为 35 kbit/s。\n（1）若想使最大信息传输速率增加 60%，问信噪比 S/N 应增大到多少倍？\n（2）如果在刚才计算出的基础上将信噪比 S/N 再增大到 10 倍，问最大信息传输速率能否再增加 20%？",
-      "options": [],
-      "answerMarkdown": "解：由香农公式 C = W log2(1 + S/N)，得 S/N = 2^(C/W) - 1。\n取教材带宽 W = 3100 Hz（若按 PPT 300~3300 Hz 则取 W = 3000 Hz）：\n（1）C1 = 35 kbit/s = 35000 bit/s 时：\n    (S/N)1 = 2^(35000/3100) - 1 ≈ 2503.53；\n  速率增加 60% 后，C2 = 35000 × 1.6 = 56000 bit/s：\n    (S/N)2 = 2^(56000/3100) - 1 ≈ 274131.93；\n  信噪比应增大到的倍数 = (S/N)2 / (S/N)1 ≈ 109.5 倍（若 W = 3000 Hz 则约 128.0 倍）。\n\n（2）将信噪比再增大 10 倍，即 (S/N)3 = 10 × 274131.93 = 2741319.3：\n    C3 = 3100 × log2(1 + 2741319.3) ≈ 66298 bit/s ≈ 66.30 kbit/s；\n  相对 C2 的增幅 = (66298 - 56000) / 56000 ≈ 18.39% < 20%（若 W = 3000 Hz 则增幅 17.80% < 20%）。\n  结论：【不能】再增加 20%。\n\n> **一句话核心考点**：考查香农公式正向与反向计算，并揭示高信噪比下对数增长导致的“提功率收益递减”规律。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": false,
-      "hasMath": false,
-      "dedupeKey": "starred-tb-calc-shannon",
-      "chapterId": "ch2",
-      "searchKeyword": "香农公式 C = W log",
-      "anchors": [
-        {
-          "corpusId": "Ch1-3-P798",
-          "sourceKind": "word_textbook",
-          "chapter": "第2章 物理层",
-          "section": "2.2 现代通信的基础知识",
-          "page": "P41",
-          "searchPrefix": "在 1948 年，信息论的创始人香农(Shann"
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-shannon",
-      "sourceLabel": "老师勾重点 · T2-03（第2章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-08",
-      "paperId": -35,
-      "num": 8,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · 2-16（旧2-16）】码分多址 CDMA 四站码片规格化内积解调（习题 2-16 · 旧 2-16）**\n\n共有四个站进行码分多址（CDMA）通信。四个站的码片序列为：\n\n- $A$：$(-1,\\,-1,\\,-1,\\,+1,\\,+1,\\,-1,\\,+1,\\,+1)$\n- $B$：$(-1,\\,-1,\\,+1,\\,-1,\\,+1,\\,+1,\\,+1,\\,-1)$\n- $C$：$(-1,\\,+1,\\,-1,\\,+1,\\,+1,\\,+1,\\,-1,\\,-1)$\n- $D$：$(-1,\\,+1,\\,-1,\\,-1,\\,-1,\\,-1,\\,+1,\\,-1)$\n\n现收到叠加后的码片序列 $S = (-1,\\,+1,\\,-3,\\,+1,\\,-1,\\,-3,\\,+1,\\,+1)$。问：哪个站发送数据了？发送数据的站发送的是 $1$ 还是 $0$？\n\n![复习2026-习题第4页原图：习题 2-16 CDMA 码片计算](./materials/kaodian-figs/fuxi26-p004.webp)",
-      "options": [],
-      "answerMarkdown": "设接收叠加码片序列为 $\\mathbf{S}=(-1,+1,-3,+1,-1,-3,+1,+1)$，码片长度 $m=8$，分别求 $\\mathbf{S}$ 与各站码片序列的规格化内积：\n\n1. **A 站**：$\\frac{1}{8}\\mathbf{S}\\cdot\\mathbf{A} = \\frac{+1-1+3+1-1+3+1+1}{8} = +1$ $\\Rightarrow$ **A 站发送了数据，发送的是比特 $1$**；\n2. **B 站**：$\\frac{1}{8}\\mathbf{S}\\cdot\\mathbf{B} = \\frac{+1-1-3-1-1-3+1-1}{8} = -1$ $\\Rightarrow$ **B 站发送了数据，发送的是比特 $0$**；\n3. **C 站**：$\\frac{1}{8}\\mathbf{S}\\cdot\\mathbf{C} = \\frac{+1+1+3+1-1-3-1-1}{8} = 0$ $\\Rightarrow$ **C 站未发送数据**；\n4. **D 站**：$\\frac{1}{8}\\mathbf{S}\\cdot\\mathbf{D} = \\frac{+1+1+3-1+1+3+1-1}{8} = +1$ $\\Rightarrow$ **D 站发送了数据，发送的是比特 $1$**。\n\n**答**：A、B、D 三个站发送了数据，C 站未发送；其中 **A 站发 1，B 站发 0，D 站发 1**（验算 $\\mathbf{A}-\\mathbf{B}+\\mathbf{D}=\\mathbf{S}$ 成立）。\n\n> **一句话核心考点**：CDMA 规格化内积解调：+1 对应发比特 1，-1 对应发比特 0，0 对应未发送，最后用向量加减反向验算可保满分。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": true,
-      "hasTable": false,
-      "hasMath": true,
-      "dedupeKey": "starred-tb-calc-t216",
-      "chapterId": "ch2",
-      "searchKeyword": "CDMA 规格化内积公式： ",
-      "anchors": [
-        {
-          "corpusId": "Ch1-3-P945",
-          "sourceKind": "word_textbook",
-          "chapter": "第2章 物理层",
-          "section": "2.4 信道复用技术",
-          "page": "P49",
-          "searchPrefix": "另一种共享信道的方法是码分复用 CDM (Cod"
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t216",
-      "sourceLabel": "老师勾重点 · 2-16（第2章 · CDMA）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-09",
-      "paperId": -35,
-      "num": 9,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · T3-01】CRC 模 2 除法求 FCS、1 位/2 位翻转检错与可靠传输辨析（教材习题 T3-01）**\n\n待发送的数据比特串为 `1101011011`，采用 CRC 校验，生成多项式为 $P(X) = X^4 + X + 1$。\n\n(1) 试求应附加在数据后面的余数（FCS）及最终发送的帧。\n(2) 若该数据在传输过程中最后一个 `1` 翻转为 `0`（数据部分变成 `1101011010`），接收端能否检出差错？\n(3) 若传输过程中最后两个 `1` 均翻转为 `0`（数据部分变成 `1101011000`），接收端能否检出差错？\n(4) 采用 CRC 校验后，数据链路层的传输是否就变成了可靠传输？请说明理由。",
-      "options": [],
-      "answerMarkdown": "解：\n1. 生成多项式 $P(X) = X^4 + X + 1$ 对应的二进制除数为 $P = \\texttt{10011}$（阶数 $r = 4$）。在数据 `1101011011` 后补 $4$ 个 `0` 得 `11010110110000`，模 2 除以 `10011` 得商 `1100001010`，余数 **$\\text{FCS} = \\texttt{1110}$**，最终发送帧为 **`11010110111110`**。\n2. 最后一个 `1` 变 `0` 时，接收帧 `11010110101110` 模 2 除以 `10011` 得余数 **`0011`**（$\\neq 0$），**接收端能够检出差错**。\n3. 最后两个 `1` 均变 `0` 时，接收帧 `11010110001110` 模 2 除以 `10011` 得余数 **`0101`**（$\\neq 0$），**接收端能够检出差错**。\n4. **不能变成可靠传输**。CRC 仅能实现**无差错接受**（凡收下的帧无比特差错，错帧直接丢弃），但不能防止**帧丢失、帧重复和帧失序**；可靠传输还必须增加确认和重传机制。\n\n> **一句话核心考点**：考 CRC 生成多项式转除数、模 2 除法算 FCS、接收端检错及“无差错接受 ≠ 可靠传输”概念。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": false,
-      "hasMath": true,
-      "dedupeKey": "starred-tb-calc-t301",
-      "chapterId": "ch3",
-      "searchKeyword": "多项式转二进制除数：缺项补 ",
-      "anchors": [
-        {
-          "corpusId": "Ch1-3-P1160",
-          "sourceKind": "word_textbook",
-          "chapter": "第3章 数据链路层",
-          "section": "3.1 数据链路层的几个共同问题",
-          "page": "P60",
-          "searchPrefix": "在 M 后面添加 n 个 0。得到的$(k + "
-        },
-        {
-          "corpusId": "Ch1-3-P1196",
-          "sourceKind": "word_textbook",
-          "chapter": "第3章 数据链路层",
-          "section": "3.1 数据链路层的几个共同问题",
-          "page": "P61",
-          "searchPrefix": "最后再强调一下，在数据链路层若仅仅使用循环冗余校"
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t301",
-      "sourceLabel": "老师勾重点 · T3-01（第3章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-10",
-      "paperId": -35,
-      "num": 10,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · 3-20（第9版 T3-06）】1 km、1 Gbit/s CSMA/CD 网络最短帧长计算（习题 3-20 / 第9版 T3-06）**\n\n假定 $1\\text{ km}$ 长的 CSMA/CD 网络的数据率为 $1\\text{ Gbit/s}$。设信号在网络上的传播速率为 $200\\,000\\text{ km/s}$。求能够使用此协议的最短帧长（同时给出比特数与字节数）。",
-      "options": [],
-      "answerMarkdown": "1. **单程传播时延**：\n$$\\tau = \\frac{d}{v} = \\frac{1\\text{ km}}{200\\,000\\text{ km/s}} = 5 \\times 10^{-6}\\text{ s} = 5\\,\\mu\\text{s}$$\n2. **往返传播时延（争用期）**：\n$$2\\tau = 2 \\times 5\\,\\mu\\text{s} = 10\\,\\mu\\text{s}$$\n3. **能够使用 CSMA/CD 协议的最短帧长**：\n为保证在帧发完前能检测到碰撞，最短帧的发送时间不能小于 $2\\tau = 10\\,\\mu\\text{s}$，因此：\n$$L_{\\min} = 2\\tau \\times C = (10 \\times 10^{-6}\\text{ s}) \\times (1 \\times 10^{9}\\text{ bit/s}) = 10\\,000\\text{ bit} = 1250\\text{ 字节（B）}$$\n\n**答**：最短帧长为 **$10\\,000\\text{ bit}$**（即 **$1250\\text{ 字节}$**）。\n\n> **一句话核心考点**：CSMA/CD 最短帧长核心公式 L_min = 2τ × C = (2d/v) × C，务必乘 2（往返）并同时给出 bit 与 Byte。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": false,
-      "hasMath": true,
-      "dedupeKey": "starred-tb-calc-t306",
-      "chapterId": "ch3",
-      "searchKeyword": "CSMA/CD 边发边检碰撞",
-      "anchors": [
-        {
-          "corpusId": "Ch1-3-P1406",
-          "sourceKind": "word_textbook",
-          "chapter": "第3章 数据链路层",
-          "section": "3.3 以太网",
-          "page": "P70",
-          "searchPrefix": "以太网在发送数据时，若在争用期内（共发送了 64"
-        },
-        {
-          "corpusId": "Ch1-3-P1407",
-          "sourceKind": "word_textbook",
-          "chapter": "第3章 数据链路层",
-          "section": "3.3 以太网",
-          "page": "P70",
-          "searchPrefix": "前面已经讲过，信号在以太网上传播 1 km 大约"
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t306",
-      "sourceLabel": "老师勾重点 · 3-20 / T3-06（第3章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-11",
-      "paperId": -35,
-      "num": 11,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · 3-22（第9版 T3-07）】CSMA/CD 退避算法随机数 r = 100 等待时间计算（习题 3-22 / 第9版 T3-07）**\n\n假定在使用 CSMA/CD 协议的 $10\\text{ Mbit/s}$ 以太网中，某个站在发送数据时检测到碰撞，执行截断二进制指数退避算法时选择了随机数 $r = 100$。试问：\n\n(1) 这个站需要等待多长时间后才能再次发送数据？\n(2) 如果是 $100\\text{ Mbit/s}$ 的以太网（100BASE-T 半双工），等待时间又是多少？",
-      "options": [],
-      "answerMarkdown": "在 CSMA/CD 的截断二进制指数退避算法中，重传推迟的等待时间为 **$r$ 倍争用期（即 $r \\times 512\\text{ 比特时间}$）**。\n\n1. **$10\\text{ Mbit/s}$ 以太网**：\n   - 争用期 $2\\tau = \\frac{512\\text{ bit}}{10\\text{ Mbit/s}} = 51.2\\,\\mu\\text{s}$；\n   - 当 $r = 100$ 时，等待时间 $= 100 \\times 51.2\\,\\mu\\text{s} = 5120\\,\\mu\\text{s} = \\mathbf{5.12\\text{ ms}}$。\n\n2. **$100\\text{ Mbit/s}$ 以太网（快速以太网 100BASE-T）**：\n   - 保持最短帧长 $64\\text{ B}$（$512\\text{ bit}$）不变、网段最大长度缩至 $100\\text{ m}$，故争用期缩短为 $\\frac{512\\text{ bit}}{100\\text{ Mbit/s}} = 5.12\\,\\mu\\text{s}$；\n   - 当 $r = 100$ 时，等待时间 $= 100 \\times 5.12\\,\\mu\\text{s} = \\mathbf{512\\,\\mu\\text{s}}$（即 **$0.512\\text{ ms}$**）。\n\n> **一句话核心考点**：CSMA/CD 退避等待时间 = r × 512 比特时间：10M 乘 51.2 μs 得 5.12 ms，100M 保持 512 bit 不变乘 5.12 μs 得 512 μs。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": false,
-      "hasMath": true,
-      "dedupeKey": "starred-tb-calc-t307",
-      "chapterId": "ch3",
-      "searchKeyword": "基本退避时间 = 争用期 2",
-      "anchors": [
-        {
-          "corpusId": "Ch1-3-P1398",
-          "sourceKind": "word_textbook",
-          "chapter": "第3章 数据链路层",
-          "section": "3.3 以太网",
-          "page": "P70",
-          "searchPrefix": "(2) 从离散的整数集合 \\{0, 1, \\do"
-        },
-        {
-          "corpusId": "Ch1-3-P1669",
-          "sourceKind": "word_textbook",
-          "chapter": "第3章 数据链路层",
-          "section": "3.5 高速以太网",
-          "page": "P83",
-          "searchPrefix": "* 100 Mbit/s 以太网采取保持最短帧长"
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t307",
-      "sourceLabel": "老师勾重点 · 3-22 / T3-07（第3章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-12",
-      "paperId": -35,
-      "num": 12,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · T3-08】CSMA/CD 225 比特时间传播时延与最短帧碰撞检测判定（教材习题 T3-08）**\n\n假定站点 A 和站点 B 位于同一个 $10\\text{ Mbit/s}$ 以太网网段上，两站点间的单程传播时延为 $225\\text{ 比特时间}$。现假定 A 开始发送一帧，且在 A 发送结束之前 B 也开始发送一帧。\n\n(1) 如果 A 发送的是以太网所允许的最短帧，那么 A 在检测到与 B 发生碰撞之前能否将自己的数据发送完毕？（提示：考虑每个以太网帧在物理媒体上传送时前面还需增加 $8\\text{ B}$ 前同步码与帧开始定界符。）\n(2) 换言之，如果 A 在发送完毕之前未检测到碰撞，能否肯定 A 所发送的帧不会与 B 发送的帧发生碰撞？",
-      "options": [],
-      "answerMarkdown": "解：\n1. 设 $t = 0$ 时 A 开始发送以太网最短帧：最短 MAC 帧为 $64\\text{ B} = 512\\text{ bit}$，加上物理层 $7\\text{ B}$ 前同步码与 $1\\text{ B}$ 帧开始定界符（共 $64\\text{ bit}$），A 共需发送 $512 + 64 = 576\\text{ 比特时间}$ 才能发送完毕。\n2. A 的首比特在 $t = 225\\text{ 比特时间}$ 到达 B。此后 B 检测到信道忙，不会再发帧；故若发生碰撞，B 最晚只能在 $t < 225$（如 $224$ 比特时间）发出。\n3. 碰撞信号再经 $225\\text{ 比特时间}$ 传回 A，因此 A 最晚在 $t = 225 + 225 = 450\\text{ 比特时间}$（或 $449$ 比特时间）必然检测到碰撞。\n4. 因为 $450 < 512 < 576$，所以 **A 在检测到与 B 发生碰撞之前不可能将自己的数据发送完毕**；换言之，只要 A 在发送完毕前未检测到碰撞，**就可以肯定 A 所发帧绝不会与 B 发送的帧发生碰撞**。\n\n> **一句话核心考点**：考 CSMA/CD 争用期 2τ 与最短帧发送时间（含 8B 前导码）的因果判定逻辑。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": false,
-      "hasMath": true,
-      "dedupeKey": "starred-tb-calc-t308",
-      "chapterId": "ch3",
-      "searchKeyword": "最坏碰撞检测时间为往返 2τ",
-      "anchors": [
-        {
-          "corpusId": "Ch1-3-P1391",
-          "sourceKind": "word_textbook",
-          "chapter": "第3章 数据链路层",
-          "section": "3.3 以太网",
-          "page": "P69",
-          "searchPrefix": "从图 3-16 可看出，A 站在发送数据帧后至多"
-        },
-        {
-          "corpusId": "Ch1-3-P1511",
-          "sourceKind": "word_textbook",
-          "chapter": "第3章 数据链路层",
-          "section": "3.3 以太网",
-          "page": "P75",
-          "searchPrefix": "> 1 图 3-20 中的 7 字节前同步码和 "
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t308",
-      "sourceLabel": "老师勾重点 · T3-08（第3章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-13",
-      "paperId": -35,
-      "num": 13,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · T3-12】全交换机学院网（9 主机 + 2 服务器）最大总吞吐量计算（教材习题 T3-12）**\n\n某学院的中央以太网交换机有 6 个端口：上方 3 个端口分别与一系（交换机 A）、二系（交换机 B）、三系（交换机 C）相连，A、B、C 各自下挂 3 台主机（共 **9 台主机**）；右侧 2 个端口连接电子邮件服务器和万维网服务器（共 **2 台服务器**）；左侧 1 个端口连接通往互联网的路由器。A、B、C 均为 $100\\text{ Mbit/s}$ 以太网交换机，所有链路速率均为 $100\\text{ Mbit/s}$。\n\n假定 9 台主机中的任意一台都可与任何一台服务器或其他主机通信，试计算这 **9 台主机和 2 台服务器产生的总吞吐量的最大值**，并给出能达到该最大值的并发通信方案。",
-      "options": [],
-      "answerMarkdown": "解：\n1. 以太网交换机工作在全双工方式且具有并行性，各端口独享 $100\\text{ Mbit/s}$ 带宽，多对端口可同时无碰撞地通信。\n2. 系统中共有 $9$ 台主机和 $2$ 台服务器（共 $11$ 台端系统），每台设备的接入链路速率均为 $100\\text{ Mbit/s}$。\n3. 令一系和二系各有 2 台主机在系内全双工互传、另 1 台主机分别与邮件服务器和万维网服务器全双工双向通信，三系 3 台主机在系内循环互传（$C_1\\to C_2\\to C_3\\to C_1$）。此时每条链路的每个方向均不超过 $100\\text{ Mbit/s}$，全部 11 台设备均可同时以 $100\\text{ Mbit/s}$ 满速发送。\n4. 因此，这 9 台主机和 2 台服务器产生的总吞吐量最大值为：\n$$9 \\times 100 + 2 \\times 100 = 1100\\text{ Mbit/s} = 1.1\\text{ Gbit/s}$$\n\n> **一句话核心考点**：考以太网交换机端口独享带宽与全双工并行通信带来的总吞吐量倍增效应。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": false,
-      "hasMath": true,
-      "dedupeKey": "starred-tb-calc-t312",
-      "chapterId": "ch3",
-      "searchKeyword": "以太网交换机端口独享带宽 +",
-      "anchors": [
-        {
-          "corpusId": "Ch1-3-P1548",
-          "sourceKind": "word_textbook",
-          "chapter": "第3章 数据链路层",
-          "section": "3.4 以太网演变成星形网",
-          "page": "P77",
-          "searchPrefix": "然而基本上同时，以太网交换机（又称为交换式集线器"
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t312",
-      "sourceLabel": "老师勾重点 · T3-12（第3章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-14",
-      "paperId": -35,
-      "num": 14,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · T3-13】三系交换机替换为集线器后的最大总吞吐量计算（教材习题 T3-13）**\n\n假定习题 T3-12（图 3-27）中所有链路的速率仍为 $100\\text{ Mbit/s}$，中央设备仍为以太网交换机，但 **3 个系的以太网交换机全部替换为 $100\\text{ Mbit/s}$ 的集线器（Hub）**。试计算这 9 台主机和两台服务器产生的总吞吐量的最大值，并说明为什么比 T3-12 大幅下降。",
-      "options": [],
-      "answerMarkdown": "解：\n1. 集线器工作在物理层，逻辑上仍是共享总线，同一集线器内所有主机处于同一冲突域且半双工共享 $100\\text{ Mbit/s}$ 带宽，同一时刻至多 1 台主机发送。\n2. 三个系各有 1 台集线器（由中央交换机隔离为 3 个冲突域），故 9 台主机最多共产生 $3 \\times 100 = 300\\text{ Mbit/s}$ 吞吐量。\n3. 电子邮件服务器和万维网服务器仍直连中央以太网交换机的独立全双工端口，各自最大可产生 $100\\text{ Mbit/s}$ 吞吐量（如两台服务器彼此全双工通信，合计 $2 \\times 100 = 200\\text{ Mbit/s}$）。\n4. 故总吞吐量最大值为：$300 + 200 = 500\\text{ Mbit/s}$。相比 T3-12（$1100\\text{ Mbit/s}$），因三系失去交换机的并行与端口独享带宽能力而大幅下降 $600\\text{ Mbit/s}$。\n\n> **一句话核心考点**：考集线器（共享带宽/半双工/同冲突域）与以太网交换机（独享带宽/全双工并行）的定量对比。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": false,
-      "hasMath": true,
-      "dedupeKey": "starred-tb-calc-t313",
-      "chapterId": "ch3",
-      "searchKeyword": "集线器物理星形、逻辑总线：同",
-      "anchors": [
-        {
-          "corpusId": "Ch1-3-P1535",
-          "sourceKind": "word_textbook",
-          "chapter": "第3章 数据链路层",
-          "section": "3.4 以太网演变成星形网",
-          "page": "P77",
-          "searchPrefix": "集线器具有广播功能。例如，图 3-21(a)的 "
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t313",
-      "sourceLabel": "老师勾重点 · T3-13（第3章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-15",
-      "paperId": -35,
-      "num": 15,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · T3-15】6 端口以太网交换机自学习算法逐帧填表全解（教材习题 T3-15）**\n\n以太网交换机共有 6 个端口：端口 `1` 连主机 A，端口 `2` 连主机 B，端口 `3` 连主机 C，端口 `4` 连主机 D，端口 `5` 连主机 E，端口 `6` 连路由器（通往互联网）。\n\n假定初始时刻以太网交换机的帧交换表为空，先后依次发生以下 4 个发送动作，请逐行写出每一步完成后的**交换表状态**、**转发端口**及**转发说明**：\n\n| 序号 | 动作 |\n|---|---|\n| ① | A 发送帧给 D |\n| ② | D 发送帧给 A |\n| ③ | E 发送帧给 A |\n| ④ | A 发送帧给 E |",
-      "options": [],
-      "answerMarkdown": "| 动作 | 交换表的状态 | 向哪些端口转发帧 | 说明 |\n|---|---|---|---|\n| A 发送帧给 D | A → 端口 1 | 端口 2, 3, 4, 5, 6 | 记下 A 在端口 1；查表无 D，向除端口 1 外的所有其他端口广播转发 |\n| D 发送帧给 A | A → 端口 1；D → 端口 4 | 端口 1 | 记下 D 在端口 4；查表得知 A 在端口 1，直接从端口 1 单播转发 |\n| E 发送帧给 A | A → 端口 1；D → 端口 4；E → 端口 5 | 端口 1 | 记下 E 在端口 5；查表得知 A 在端口 1，直接从端口 1 单播转发 |\n| A 发送帧给 E | A → 端口 1；D → 端口 4；E → 端口 5 | 端口 5 | 更新 A 的有效时间；查表得知 E 在端口 5，直接从端口 5 单播转发 |\n\n> **一句话核心考点**：考以太网交换机自学习建表过程与泛洪/单播转发决策。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": true,
-      "hasMath": false,
-      "dedupeKey": "starred-tb-calc-t315",
-      "chapterId": "ch3",
-      "searchKeyword": "以太网交换机自学习算法两步铁",
-      "anchors": [
-        {
-          "corpusId": "Ch1-3-P1564",
-          "sourceKind": "word_textbook",
-          "chapter": "第3章 数据链路层",
-          "section": "3.4 以太网演变成星形网",
-          "page": "P78",
-          "searchPrefix": "假定 A 先向 B 发送一帧（源 MAC 地址为"
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t315",
-      "sourceLabel": "老师勾重点 · T3-15（第3章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-16",
-      "paperId": -35,
-      "num": 16,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · T4-04】CIDR / VLSM 自治系统 5 个局域网变长子网划分（教材习题 T4-04）**\n\n一个自治系统分配到的 IP 地址块为 `30.138.118/23`（共 512 个 IP 地址），包含 5 个局域网 LAN1～LAN5（连接关系见教材图 4-75，其中 LAN1 连接 3 台路由器至少需 3 个接口地址，最大局域网需分配 /24，其余按主机数从大到小依次需 /25、/26 或 /27、/29）。试按“先大后小、前缀不重叠”原则给每个局域网分配 CIDR 地址块（含官方两套标准答案与二叉树划分解法）。",
-      "options": [],
-      "answerMarkdown": "**谢希仁第 9 版官方标准答案（第一组）**：\n- `LAN3`：`30.138.118.0/24`（256 地址）\n- `LAN2`：`30.138.119.0/25`（128 地址）\n- `LAN5`：`30.138.119.128/26`（64 地址）\n- `LAN1`：`30.138.119.192/29`（8 地址，满足至少 3 个路由器接口）\n- `LAN4`：`30.138.119.200/29`（8 地址）\n（官方第二组等价解：LAN3=`30.138.119.0/24`，LAN2=`30.138.118.0/25`，LAN5=`30.138.118.128/27`，LAN1=`30.138.118.192/27`，LAN4=`30.138.118.224/27`，各前缀在二叉树上互不重叠即可得分。）\n\n> **一句话核心考点**：VLSM 划分子网先分大块再切小块，保证 2^h ≥ 主机+路由器接口+2 且起始地址对齐块大小。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": false,
-      "hasMath": false,
-      "dedupeKey": "starred-tb-calc-t404",
-      "chapterId": "ch4",
-      "searchKeyword": "VLSM 变长子网划分铁律：",
-      "anchors": [
-        {
-          "corpusId": "Ch4_Part1-P2148",
-          "sourceKind": "word_textbook",
-          "chapter": "第4章 网络层",
-          "section": "第4章 习题",
-          "page": "P174",
-          "searchPrefix": "T4-04 一个自治系统分配到的 IP 地址块为 30.138.118/23"
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t404",
-      "sourceLabel": "老师勾重点 · T4-04（第4章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-17",
-      "paperId": -35,
-      "num": 17,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · T4-05】大公司 192.77.33/24 总部与三部门 VLSM 前缀分配全解（教材习题 T4-05）**\n\n一个大公司有一个总部和 3 个下属部门，分配到的网络前缀是 `192.77.33.0/24`。网络布局如下图所示：总部共有 5 个局域网，其中 `LAN1`（50 台主机）、`LAN2`（10 台）、`LAN3`（28 台）、`LAN4`（10 台）连接到路由器 `R1`；`R1` 通过 `LAN5`（4 台主机）与 `R2` 相连；`R2` 经三条点对点广域网链路 `WAN1`、`WAN2`、`WAN3` 分别连接 `R3`（下挂 `LAN6` 20 台）、`R4`（下挂 `LAN7` 20 台）、`R5`（下挂 `LAN8` 25 台）。\n\n![原教材图示：谢希仁教材习题 T4-05 大公司网络拓扑原图（192.77.33/24）](materials/exam-figs/xie-ex4-30-corp.webp)\n\n试给每一个局域网（以及三条点对点广域网链路）分配一个合适且互不重叠的 CIDR 网络前缀。",
-      "options": [],
-      "answerMarkdown": "解（注：分配方案不唯一，以下按从大到小原则给出零重叠标准分配）：\n1. 先计算各子网所需最小地址块（含主机、路由器接口及全 0/全 1 两保留地址）：\n   - `LAN1`（50+1+2=53 ≤ 64）：`192.77.33.0/26`（`.0 ~ .63`）\n   - `LAN3`（28+1+2=31 ≤ 32）：`192.77.33.64/27`（`.64 ~ .95`）\n   - `LAN8`（25+1+2=28 ≤ 32）：`192.77.33.96/27`（`.96 ~ .127`）\n   - `LAN6`（20+1+2=23 ≤ 32）：`192.77.33.128/27`（`.128 ~ .159`）\n   - `LAN7`（20+1+2=23 ≤ 32）：`192.77.33.160/27`（`.160 ~ .191`）\n   - `LAN2`（10+1+2=13 ≤ 16）：`192.77.33.192/28`（`.192 ~ .207`）\n   - `LAN4`（10+1+2=13 ≤ 16）：`192.77.33.208/28`（`.208 ~ .223`）\n   - `LAN5`（4+2+2=8 ≤ 8）：`192.77.33.224/29`（`.224 ~ .231`）\n2. 若三条广域网链路也需编址（每条 2 个路由口 + 2 = 4 → `/30`）：\n   - `WAN1`：`192.77.33.232/30`；`WAN2`：`192.77.33.236/30`；`WAN3`：`192.77.33.240/30`（余 `.244 ~ .255` 备用）。\n\n> **一句话核心考点**：考复杂多网段拓扑下的 CIDR/VLSM 变长子网从大到小零重叠划分。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": true,
-      "hasTable": false,
-      "hasMath": false,
-      "dedupeKey": "starred-tb-calc-t405",
-      "chapterId": "ch4",
-      "searchKeyword": "VLSM 从大到小按 2^k",
-      "anchors": [
-        {
-          "corpusId": "Ch4_Part1-P170",
-          "sourceKind": "word_textbook",
-          "chapter": "第4章 网络层",
-          "section": "4.1 互联网协议 IP",
-          "page": "P95-98",
-          "searchPrefix": "CIDR 使用“斜线记法” (slash not"
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t405",
-      "sourceLabel": "老师勾重点 · T4-05（第4章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-18",
-      "paperId": -35,
-      "num": 18,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · T4-07】CIDR 地址前缀与 2.52.90.140 匹配判定（教材习题 T4-07）**\n\n以下的地址前缀中的哪一个地址与 `2.52.90.140` 匹配？请说明理由。\n\n(1) `0/4`；\n(2) `32/4`；\n(3) `4/6`；\n(4) `80/4`。",
-      "options": [],
-      "answerMarkdown": "四个前缀的长度均为 $4$ 位或 $6$ 位（不超过 $8$ 位），因此只需比较第 1 字节的二进制前 $n$ 位。\n\n目标地址 `2.52.90.140` 的第 1 字节为 $2 = (00000010)_2$，其前 $4$ 位为 `0000`，前 $6$ 位为 `000000`。\n\n将各前缀第 1 字节展开为 8 位二进制：\n- **(1) `0/4`**：$0 = (\\mathbf{0000}\\,0000)_2$，前 $4$ 位为 `0000`，与 `2` 的前 $4$ 位 `0000` **完全相同（匹配）**；\n- **(2) `32/4`**：$32 = (\\mathbf{0010}\\,0000)_2$，前 $4$ 位为 `0010` $\\ne$ `0000`（不匹配）；\n- **(3) `4/6`**：$4 = (\\mathbf{000001}\\,00)_2$，前 $6$ 位为 `000001` $\\ne$ `000000`（不匹配）；\n- **(4) `80/4`**：$80 = (\\mathbf{0101}\\,0000)_2$，前 $4$ 位为 `0101` $\\ne$ `0000`（不匹配）。\n\n**答**：只有 **前缀 (1) `0/4`** 与地址 `2.52.90.140` 匹配。\n\n> **一句话核心考点**：CIDR 前缀匹配只看高 n 位二进制是否一致（或看块大小 2^(8-n) 覆盖范围），切勿被简写前缀如 4/6 迷惑。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": false,
-      "hasMath": true,
-      "dedupeKey": "starred-tb-calc-t407",
-      "chapterId": "ch4",
-      "searchKeyword": "CIDR 省略后缀 0 的简",
-      "anchors": [
-        {
-          "corpusId": "Ch4_Part1-P170",
-          "sourceKind": "word_textbook",
-          "chapter": "第4章 网络层",
-          "section": "4.1 互联网协议 IP",
-          "page": "P95-98",
-          "searchPrefix": "CIDR 使用“斜线记法” (slash not"
-        },
-        {
-          "corpusId": "Ch4_Part1-P184",
-          "sourceKind": "word_textbook",
-          "chapter": "第4章 网络层",
-          "section": "4.1 互联网协议 IP",
-          "page": "P95-98",
-          "searchPrefix": "20 位前缀的地址掩码：255.255.240."
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t407",
-      "sourceLabel": "老师勾重点 · T4-07（第4章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-19",
-      "paperId": -35,
-      "num": 19,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · T4-13】连续 IP 地址段总地址数计算与边界聚合辨析（教材习题 T4-13）**\n\n假定一段连续 IPv4 地址的首地址为 `146.102.29.0`，末地址为 `146.102.32.255`。\n\n(1) 试求这个地址段共包含多少个 IP 地址？\n(2) 延伸思考：该地址段恰好包含 $2^{10} = 1024$ 个地址，能否用单个 `/22` 的 CIDR 地址块表示？为什么？",
-      "options": [],
-      "answerMarkdown": "解：\n1. 前两字节 `146.102` 相同，第三字节包含 `29, 30, 31, 32` 共 $32 - 29 + 1 = 4$ 个数值，每个对应第四字节 `0 ~ 255` 共 $256$ 个地址。\n2. 故总地址数为：\n$$\\text{地址数} = (32 - 29 + 1) \\times 256 = 4 \\times 256 = 1024\\text{ 个}$$（或由 $(\\texttt{146.102.32.255} - \\texttt{146.102.29.0}) + 1 = 3 \\times 256 + 255 + 1 = 1024$。）\n3. 延伸辨析：不能聚合成单个 `/22` CIDR 块，因为首地址第三字节 `29`（`0001 1101`）不是 $4$ 的整数倍，不满足 `/22` 的 $2^2$ 对齐边界。\n\n> **一句话核心考点**：考首末 IP 地址求地址总数公式及 CIDR 边界对齐条件辨析。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": false,
-      "hasMath": true,
-      "dedupeKey": "starred-tb-calc-t413",
-      "chapterId": "ch4",
-      "searchKeyword": "地址数 =  + 1；第三字",
-      "anchors": [
-        {
-          "corpusId": "Ch4_Part1-P2204",
-          "sourceKind": "word_textbook",
-          "chapter": "第4章",
-          "section": "4.11 多协议标签交换 MPLS",
-          "page": "P179",
-          "searchPrefix": "T4-13 假定一段地址的首字节为 146.10"
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t413",
-      "sourceLabel": "老师勾重点 · T4-13（第4章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-20",
-      "paperId": -35,
-      "num": 20,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · T4-14】/27 网络掩码、前缀/后缀长度与所在子网起止地址计算（教材习题 T4-14）**\n\n已知一个 `/27` 网络中有一个 IP 地址是 `167.199.170.82`。\n\n(1) 问这个网络的网络掩码、网络前缀长度和网络后缀（主机号）长度分别是多少？\n(2) 延伸必考：该地址所在子网的网络地址、广播地址及可用主机地址范围是什么？",
-      "options": [],
-      "answerMarkdown": "解：\n1. **网络前缀长度**：$27$ 位；\n2. **网络后缀长度**：$32 - 27 = 5$ 位；\n3. **网络掩码**：前 27 位为 `1`、后 5 位为 `0`，点分十进制为 **`255.255.255.224`**。\n4. **延伸定位**：`82 & 224 = 64`（步长 $2^5 = 32$），故所在子网网络地址为 `167.199.170.64/27`，广播地址为 `167.199.170.95`，可用主机范围为 `167.199.170.65` ~ `167.199.170.94`（共 30 台）。\n\n> **一句话核心考点**：考 CIDR 斜线记法到网络掩码、前/后缀位数以及按位与定位子网地址的快速换算。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": false,
-      "hasMath": true,
-      "dedupeKey": "starred-tb-calc-t414",
-      "chapterId": "ch4",
-      "searchKeyword": "IPv4 共 32 位 = ",
-      "anchors": [
-        {
-          "corpusId": "Ch4_Part1-P2205",
-          "sourceKind": "word_textbook",
-          "chapter": "第4章",
-          "section": "4.11 多协议标签交换 MPLS",
-          "page": "P179",
-          "searchPrefix": "T4-14 已知一个/27 网络中有一个地址是 "
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t414",
-      "sourceLabel": "老师勾重点 · T4-14（第4章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-21",
-      "paperId": -35,
-      "num": 21,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · T4-27】145.13.0.0/16 划分 4 子网、路由器转发表与转发过程全解（教材习题 T4-27）**\n\n网络 `145.13.0.0/16` 平均划分为 4 个 `/18` 子网 `N1`、`N2`、`N3`、`N4`，分别连接到路由器 R 的接口 `m0`、`m1`、`m2`、`m3`，路由器 R 的接口 `m4` 连接到互联网（图 4-78）：\n- `N1`（接口 `m0`）：`145.13.0.0/18`（主机如 `145.13.3.1`）\n- `N2`（接口 `m1`）：`145.13.64.0/18`（主机如 `145.13.64.1`）\n- `N3`（接口 `m2`）：`145.13.192.0/18`（主机如 `145.13.192.1`）\n- `N4`（接口 `m3`）：`145.13.128.0/18`（主机如 `145.13.128.1`）\n\n(1) 试给出路由器 R 的转发表（务必包含通往互联网的默认路由）。\n(2) 路由器 R 收到一个分组，其目的地址是 `145.13.160.78`。试写出按位与验算及最长前缀匹配转发过程。",
-      "options": [],
-      "answerMarkdown": "解：\n**(1) 路由器 R 的转发表**：\n\n| 目的网络 | 子网掩码 | 转发方式 / 下一跳 | 接口 |\n|---|---|---|---|\n| `145.13.0.0/18`（N1） | `255.255.192.0` | 直接交付 | `m0` |\n| `145.13.64.0/18`（N2） | `255.255.192.0` | 直接交付 | `m1` |\n| `145.13.192.0/18`（N3） | `255.255.192.0` | 直接交付 | `m2` |\n| `145.13.128.0/18`（N4） | `255.255.192.0` | 直接交付 | `m3` |\n| `0.0.0.0/0`（默认路由） | `0.0.0.0` | 发往互联网下一跳 | `m4` |\n\n**(2) 目的地址 `145.13.160.78` 的转发过程**：\n1. 将目的地址与 `/18` 掩码 `255.255.192.0` 逐位与（AND）：`160 (10100000) & 192 (11000000) = 128 (10000000)`，得网络地址 `145.13.128.0`。\n2. 与表项比对，同时命中 `145.13.128.0/18`（前缀 18）和默认路由 `0.0.0.0/0`（前缀 0）。\n3. 根据**最长前缀匹配原则**，优先匹配 `145.13.128.0/18`（N4），路由器 R 通过接口 **`m3`** 直接交付该分组。\n\n> **一句话核心考点**：考子网划分后的路由器转发表构建（含默认路由）及按位 AND + 最长前缀匹配转发。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": true,
-      "hasMath": false,
-      "dedupeKey": "starred-tb-calc-t427",
-      "chapterId": "ch4",
-      "searchKeyword": "路由器转发表含直连子网表项 ",
-      "anchors": [
-        {
-          "corpusId": "Ch4_Part1-P515",
-          "sourceKind": "word_textbook",
-          "chapter": "第4章 网络层",
-          "section": "4.2 IP 层转发分组的过程",
-          "page": "P111",
-          "searchPrefix": "还有一种特殊路由是默认路由 (default r"
-        },
-        {
-          "corpusId": "Ch4_Part1-P430",
-          "sourceKind": "word_textbook",
-          "chapter": "第4章 网络层",
-          "section": "4.2 IP 层转发分组的过程",
-          "page": "P108-109",
-          "searchPrefix": "我们在图 4-5 中已经描述了分组在互联网中逐跳"
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t427",
-      "sourceLabel": "老师勾重点 · T4-27（第4章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-22",
-      "paperId": -35,
-      "num": 22,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · T4-37】RIP 距离向量算法：路由器 B 收到 C 路由更新后的路由表全解（教材习题 T4-37）**\n\n假定网络中的路由器 B 原路由表如下：\n\n| 目的网络 | 距离 | 下一跳路由器 |\n|---|---|---|\n| `N1` | 7 | A |\n| `N2` | 2 | C |\n| `N6` | 8 | F |\n| `N8` | 4 | E |\n| `N9` | 4 | F |\n\n现在路由器 B 收到相邻路由器 C 发来的 RIP 路由更新信息：\n\n| 目的网络 | 距离 |\n|---|---|\n| `N2` | 4 |\n| `N3` | 8 |\n| `N6` | 4 |\n| `N8` | 3 |\n| `N9` | 5 |\n\n试求出路由器 B 更新后的路由表，并详细说明每一项的判定步骤。",
-      "options": [],
-      "answerMarkdown": "解：\n**第一步**：将 C 发来的路由信息全部距离 $+1$、下一跳设为 C，得到：`(N2, 5, C)`、`(N3, 9, C)`、`(N6, 5, C)`、`(N8, 4, C)`、`(N9, 6, C)`。\n\n**第二步**：逐项与 B 原路由表比较，得到路由器 B 更新后的路由表：\n\n| 目的网络 | 距离 | 下一跳 | 理由说明 |\n|---|---|---|---|\n| `N1` | 7 | A | 无新信息，保持不变 |\n| `N2` | 5 | C | 下一跳相同（均为 C），无论距离增减均无条件更新 |\n| `N3` | 9 | C | 原表无此网络，直接添加新项目 |\n| `N6` | 5 | C | 下一跳不同，新距离 $5 < 8$，更新为更短路径 |\n| `N8` | 4 | E | 下一跳不同，新距离 $4 = 4$（未缩短），保持不变 |\n| `N9` | 4 | F | 下一跳不同，新距离 $6 > 4$，保持不变 |\n\n> **一句话核心考点**：考 RIP 距离向量算法的“+1 加工”与 4 条更新分支（尤其“同跳变大也改”和“异跳相等不改”）。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": true,
-      "hasMath": true,
-      "dedupeKey": "starred-tb-calc-t437",
-      "chapterId": "ch4",
-      "searchKeyword": "RIP 距离向量两步更新铁律",
-      "anchors": [
-        {
-          "corpusId": "Ch4_Part1-P1181",
-          "sourceKind": "word_textbook",
-          "chapter": "第4章",
-          "section": "4.6 互联网的路由协议",
-          "page": "P138",
-          "searchPrefix": "(1) 若路由表中的目的网络中没有网络 Net，"
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t437",
-      "sourceLabel": "老师勾重点 · T4-37（第4章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-23",
-      "paperId": -35,
-      "num": 23,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · T5-13】TCP 加权平均往返时间 RTT_S 递推平滑计算（教材习题 T5-13）**\n\n已知第一次测得 TCP 的往返时间 $\\text{RTT}$ 是 $30\\text{ ms}$。接着收到了 3 个确认报文段，用它们测量出的往返时间样本 $\\text{RTT}$ 分别是 $26\\text{ ms}$、$32\\text{ ms}$ 和 $24\\text{ ms}$。设 $\\alpha = 0.1$。试计算每一次的新的加权平均往返时间值 $\\text{RTT}_S$，并讨论所得结果。",
-      "options": [],
-      "answerMarkdown": "初始 $\\text{RTT}_{S,0} = 30\\text{ ms}$，$\\alpha = 0.1$：\n- 第 1 次（样本 $26\\text{ ms}$）：$\\text{RTT}_{S,1} = 0.9\\times 30 + 0.1\\times 26 = \\mathbf{29.6\\text{ ms}}$；\n- 第 2 次（样本 $32\\text{ ms}$）：$\\text{RTT}_{S,2} = 0.9\\times 29.6 + 0.1\\times 32 = \\mathbf{29.84\\text{ ms}}$；\n- 第 3 次（样本 $24\\text{ ms}$）：$\\text{RTT}_{S,3} = 0.9\\times 29.84 + 0.1\\times 24 = \\mathbf{29.256\\text{ ms}}$。\n**讨论**：即使 $\\text{RTT}$ 样本值波动多达 $20\\%$，加权平均往返时间 $\\text{RTT}_S$ 的变化却非常小，有效抑制了偶发网络抖动对超时重传时间的影响。\n\n> **一句话核心考点**：新 RTT_S = (1-α)旧 RTT_S + α新样本；α 越小，平滑抗抖动越强。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": false,
-      "hasMath": true,
-      "dedupeKey": "starred-tb-calc-t513",
-      "chapterId": "ch5",
-      "searchKeyword": "RFC 6298 加权平均公",
-      "anchors": [
-        {
-          "corpusId": "Ch5-P1113",
-          "sourceKind": "word_textbook",
-          "chapter": "第5章 运输层",
-          "section": "第5章 习题",
-          "page": "P236",
-          "searchPrefix": "T5-13 已知第一次测得 TCP 的往返时间"
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t513",
-      "sourceLabel": "老师勾重点 · T5-13（第5章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-24",
-      "paperId": -35,
-      "num": 24,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · T5-14】TCP 慢启动传送 10 MB 文件所需 RTT、有效吞吐率与带宽利用率（教材习题 T5-14）**\n\n用 TCP 通过速率为 $1\\text{ Gbit/s}$ 的链路传送一个 $10\\text{ MB}$ 的文件。假定链路往返时延 $\\text{RTT} = 50\\text{ ms}$，TCP 选用窗口扩大选项使窗口达到最大可选值，发送端从慢启动开始发送（初始 $\\text{cwnd} = 1$ 个分组，每分组 $1\\text{ KB}$，忽略发送时延且无丢包）。(1) 经过多少个 $\\text{RTT}$ 后发送窗口达到 $1\\text{ MB}$？(2) 传送整个 $10\\text{ MB}$ 文件并收到全部确认共需多少个 $\\text{RTT}$？(3) 计算有效吞吐率与链路带宽利用率。",
-      "options": [],
-      "answerMarkdown": "(1) $1\\text{ MB} = 1024\\text{ KB} = 2^{10}\\text{ KB}$，慢启动每 $\\text{RTT}$ 翻倍，故需 **$10\\text{ RTT}$**。\n(2) 前 13 轮累计 $2^{13}-1=8191\\text{ KB} < 10240\\text{ KB}$，第 14 轮发送完毕并收齐确认，共需 **$14\\text{ RTT}$**（$0.7\\text{ s}$）；TCP 窗口扩大选项最大可达约 $1\\text{ GB}$，足够使用。\n(3) 有效吞吐率 $= \\dfrac{10\\times 2^{20}\\times 8}{14\\times 0.05} \\approx \\mathbf{119.8\\text{ Mbit/s}}$；链路带宽利用率 $= \\dfrac{119.8}{1000} = \\mathbf{11.98\\%}$。\n\n> **一句话核心考点**：慢启动指数增长使高带宽长时延链路在传中小文件时利用率偏低（14 RTT 仅 11.98%）。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": false,
-      "hasMath": true,
-      "dedupeKey": "starred-tb-calc-t514",
-      "chapterId": "ch5",
-      "searchKeyword": "慢启动指数增长 cwnd =",
-      "anchors": [
-        {
-          "corpusId": "Ch5-P1114",
-          "sourceKind": "word_textbook",
-          "chapter": "第5章 运输层",
-          "section": "第5章 习题",
-          "page": "P236",
-          "searchPrefix": "T5-14 用 TCP 通过速率为"
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t514",
-      "sourceLabel": "老师勾重点 · T5-14（第5章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-25",
-      "paperId": -35,
-      "num": 25,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · T5-17】TCP 拥塞窗口 cwnd-RTT 全周期演化与 RFC 5681 快恢复精析（教材习题 T5-17）**\n\n已知 TCP 拥塞窗口 $\\text{cwnd}$ 随 $\\text{RTT}$ 变化数据：RTT=0..5 为 1,2,4,8,16,32；RTT=6..15 为 33..42；RTT=16 为 26；RTT=17..20 为 21,22,23,24；RTT=21..25 为 1,2,4,8,16。试回答：(1) 指出慢启动与拥塞避免时间区间；(2) RTT=16 和 RTT=17 分别收到什么？(3) 为什么 RTT=15 后和 RTT=20 后变化截然不同？(4) 求 RTT=0/16/21 时的 ssthresh；(5) 第 70 个报文段在哪个 RTT 发出？(6) 若 RTT=25 时收到 3 个重复 ACK，求新 ssthresh 与 cwnd。",
-      "options": [],
-      "answerMarkdown": "- **慢启动**：`[RTT=0, 5]` 和 `[RTT=21, 25]`；\n- **拥塞避免**：`[RTT=5, 15]` 和 `[RTT=17, 20]`；\n- **RTT=16 / 17 事件**：RTT=16 收到 3 个重复确认后又收到 2 个重复确认（`21+3+2=26`）；RTT=17 收到新的确认（回落至 `21`）；\n- **RTT=15 后 vs RTT=20 后差异**：RTT=15 后收到 3 个重复确认（执行快重传+快恢复），RTT=20 后发生超时（`cwnd` 置 1 重新慢启动）；\n- **ssthresh**：RTT=0 为 **32**，RTT=16 为 **21**，RTT=21 为 **12**；\n- **第 70 报文段**：在 **`RTT = 6`** 发出；\n- **RTT=25 收 3-ACK**：新 `ssthresh = 8`，`cwnd = 8 + 3 = 11`。\n\n> **一句话核心考点**：通过 cwnd 曲线斜率与跌落形态反推慢启动、拥塞避免、3-ACK 快恢复与超时，并累加每轮发送量定位报文段轮次。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": false,
-      "hasMath": true,
-      "dedupeKey": "starred-tb-calc-t517",
-      "chapterId": "ch5",
-      "searchKeyword": "RFC 5681 快恢复规则",
-      "anchors": [
-        {
-          "corpusId": "Ch5-P1123",
-          "sourceKind": "word_textbook",
-          "chapter": "第5章 运输层",
-          "section": "第5章 习题",
-          "page": "P236",
-          "searchPrefix": "T5-17 TCP 的拥塞窗口"
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t517",
-      "sourceLabel": "老师勾重点 · T5-17（第5章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-26",
-      "paperId": -35,
-      "num": 26,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · T5-32】TCP 发送窗口与可用窗口 8 步动态演化（含迟到 ACK 忽略 · 教材习题 T5-32）**\n\n已知主机 A 要向主机 B 发送 $3\\text{ KB}$（$3072\\text{ B}$）数据，连接建立后 A 的发送窗口大小固定为 $2\\text{ KB}$（$2048\\text{ B}$），初始序号为 $0$。在以下 8 种相继发生的情况下，指出发送窗口区间 `[P1, P3-1]` 与可用窗口区间 `[P2, P3-1]`：(1) 发送 $1\\text{ KB}$；(2) 继续发送直至窗口用完；(3) 收到对第 1000 号字节的确认；(4) 再发 $850\\text{ B}$；(5) 收到 $\\text{ack}=900$；(6) 收到对第 2047 号字节的确认；(7) 发完剩下所有数据；(8) 收到 $\\text{ack}=3072$。",
-      "options": [],
-      "answerMarkdown": "8 步发送窗口与可用窗口变化如下（单位：字节序号）：\n(1) 发送窗口 `0~2047`，可用窗口 `1024~2047`；\n(2) 发送窗口 `0~2047`，可用窗口为 `0`（已用完）；\n(3) 确认至 1000 号字节（`ack=1001`），发送窗口右移至 `1001~3048`，可用窗口 `2048~3048`；\n(4) 发 850 B（`2048~2897`），发送窗口 `1001~3048`，可用窗口 `2898~3048`；\n(5) `ack=900` 为迟到旧确认，**忽略不变**（发送窗口仍 `1001~3048`，可用 `2898~3048`）；\n(6) 确认至 2047 号字节（`ack=2048`），发送窗口右移至 `2048~4095`，可用窗口 `2898~4095`；\n(7) 发完余下 `2898~3071`，发送窗口 `2048~4095`，可用窗口 `3072~4095`；\n(8) 收到 `ack=3072`，发送窗口右移至 `3072~5119`，全部 3 KB 数据传输确认完毕。\n\n> **一句话核心考点**：精确区分“确认第 k 号字节（左沿=k+1）”与“确认号 ack=m（左沿=m）”，且窗口左沿单调不减。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": false,
-      "hasMath": true,
-      "dedupeKey": "starred-tb-calc-t532",
-      "chapterId": "ch5",
-      "searchKeyword": "区分「对第 k 号字节的确认",
-      "anchors": [
-        {
-          "corpusId": "Ch5-P1175",
-          "sourceKind": "word_textbook",
-          "chapter": "第5章 运输层",
-          "section": "第5章 习题",
-          "page": "P239",
-          "searchPrefix": "T5-32 在本题中列出的 8 种情况下"
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t532",
-      "sourceLabel": "老师勾重点 · T5-32（第5章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
-      "id": "STAR-27",
-      "paperId": -35,
-      "num": 27,
-      "type": "问答题",
-      "score": "老师勾重点",
-      "stemMarkdown": "**【老师勾重点 · T5-34】TCP 有限状态机异常变迁：SYN-RCVD → FIN-WAIT-1 → CLOSING（教材习题 T5-34）**\n\nTCP 连接当前处于 `SYN-RCVD` 状态。以下两个事件相继发生：(1) 应用程序发送“关闭”原语；(2) 收到对方发来的 `FIN` 报文段。请对照 TCP 连接管理有限状态机，说明每一个事件之后连接的新状态以及发生的动作。",
-      "options": [],
-      "answerMarkdown": "(1) **动作**：向对端发送 **`FIN`** 报文段；**新状态**：进入 **`FIN-WAIT-1`** 状态。\n(2) **动作**：向对端发送 **`ACK`** 报文段；**新状态**：进入 **`CLOSING`** 状态（同时关闭）。\n\n> **一句话核心考点**：SYN-RCVD 主动关闭发 FIN 进 FIN-WAIT-1；FIN-WAIT-1 收到 FIN（非 ACK）发 ACK 进 CLOSING。",
-      "answerKeys": null,
-      "hasMermaid": false,
-      "hasDiagram": false,
-      "hasTable": false,
-      "hasMath": false,
-      "dedupeKey": "starred-tb-calc-t534",
-      "chapterId": "ch5",
-      "searchKeyword": "TCP 连接管理有限状态机",
-      "anchors": [
-        {
-          "corpusId": "Ch5-P1188",
-          "sourceKind": "word_textbook",
-          "chapter": "第5章 运输层",
-          "section": "第5章 习题",
-          "page": "P239",
-          "searchPrefix": "T5-34 TCP 连接处于 SYN-RCVD 状态"
-        }
-      ],
-      "pptAnchors": [],
-      "relatedProblemId": "tb-calc-t534",
-      "sourceLabel": "老师勾重点 · T5-34（第5章）",
-      "sourceBankId": "topic-t14",
-      "freq": 2,
-      "appearsInPapers": [
-        -35
-      ]
-    },
-    {
       "id": "KD26-EX-216",
       "paperId": -48,
       "num": 71,
@@ -107390,6 +106363,1780 @@
       "freq": 2,
       "appearsInPapers": [
         -39
+      ]
+    },
+    {
+      "id": "STAR-01",
+      "paperId": -35,
+      "num": 1,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T1-01】电路交换与分组交换总时延定量比较（教材习题 T1-01）**\n\n已知要发送的报文共 x (bit)。从源节点到目的节点共经过 k 段链路，每段链路的传播时延（原题亦写作传输时延）为 d (s)，数据率为 b (bit/s)。在电路交换中，电路的建立时延为 s (s)。在分组交换中，分组长度为 p (bit)，且各节点的排队等待时间、处理时延和分组首部开销均忽略不计。\n请问在什么样的条件下，分组交换的时延比电路交换的时延小？",
+      "options": [],
+      "answerMarkdown": "1. 电路交换总时延：\n必须先建立连接（耗时 s），连接建立后整份报文连续发送（发送时延 x/b），经 k 段链路传播直达目的节点（传播时延 kd，无中间存储转发），故：\nT_电路 = s + x/b + kd。\n\n2. 分组交换总时延：\n无需建立连接。假定 x 为 p 的整数倍（一般可写作 ⌈x/p⌉ 个分组），源节点连续发送全部报文耗时 x/b；报文共经过 k 段链路，即经过 (k - 1) 个中间转发节点，最后一个分组在每个中间节点存储转发各增加一次发送时延 p/b，共增加 (k - 1)p/b；加上 k 段链路传播时延 kd，故：\nT_分组 = x/b + (k - 1)p/b + kd。\n\n3. 比较条件：\n令 T_分组 < T_电路，即 x/b + (k - 1)p/b + kd < s + x/b + kd，\n两边消去 x/b 与 kd，得：\n(k - 1)p/b < s（即 s > (k - 1)p/b）。\n\n结论：当电路建立时延 s 大于分组在 (k - 1) 个中间节点上的存储转发总时延 (k - 1)p/b 时，分组交换的时延比电路交换小。\n\n> **一句话核心考点**：定量比较电路交换的“建连开销 s”与分组交换的“中间节点流水线存储转发开销 (k-1)p/b”。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": false,
+      "dedupeKey": "starred-tb-calc-t101",
+      "chapterId": "ch1",
+      "searchKeyword": "三种交换方式时间轴对比：电路",
+      "anchors": [
+        {
+          "corpusId": "Ch1-3-P253",
+          "sourceKind": "word_textbook",
+          "chapter": "第1章 概述",
+          "section": "1.3 互联网的组成",
+          "page": "P15",
+          "searchPrefix": "图 1-11 显示了电路交换、报文交换和分组交换"
+        },
+        {
+          "corpusId": "Ch1-3-P354",
+          "sourceKind": "word_textbook",
+          "chapter": "第1章 概述",
+          "section": "1.6 计算机网络的性能",
+          "page": "P20",
+          "searchPrefix": "(1) 发送时延  发送时延(transmiss"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t101",
+      "sourceLabel": "老师勾重点 · T1-01（第1章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-02",
+      "paperId": -35,
+      "num": 2,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T1-03】发送时延与传播时延对比及主导成分结论（教材习题 T1-03）**\n\n收发两端之间的传输距离为 $1000\\text{ km}$，信号在媒体上的传播速率为 $2\\times 10^8\\text{ m/s}$。试计算以下两种情况的发送时延和传播时延：(1) 数据长度为 $10^7\\text{ bit}$，数据发送速率为 $100\\text{ kbit/s}$；(2) 数据长度为 $10^3\\text{ bit}$，数据发送速率为 $1\\text{ Gbit/s}$。从以上计算结果可得出什么结论？",
+      "options": [],
+      "answerMarkdown": "(1) 发送时延 = **$100\\text{ s}$**，传播时延 = **$5\\text{ ms}$**；\n(2) 发送时延 = **$1\\ \\mu\\text{s}$**，传播时延 = **$5\\text{ ms}$**；\n(3) **结论**：若数据长度大而发送速率低，在总时延中**发送时延**往往大于传播时延；若数据长度短而发送速率高，**传播时延**就会成为总时延中的主要成分。\n\n> **一句话核心考点**：发送时延看 L/R，传播时延看 d/v；长报文低速由发送时延主导，短报文高速由传播时延主导。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t103",
+      "chapterId": "ch1",
+      "searchKeyword": "发送时延 L/R vs 传播",
+      "anchors": [
+        {
+          "corpusId": "Ch1-3-P668",
+          "sourceKind": "word_textbook",
+          "chapter": "第1章 概述",
+          "section": "第1章 习题",
+          "page": "P33",
+          "searchPrefix": "* T1-03  收发两端之间的传输距离为 1000 km"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t103",
+      "sourceLabel": "老师勾重点 · T1-03（第1章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-03",
+      "paperId": -35,
+      "num": 3,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T1-05】五层协议逐层封装开销与数据传输效率计算（教材习题 T1-05）**\n\n长度为 $100\\text{ B}$ 的应用层数据交给传输层传送，需加上 $20\\text{ B}$ 的 TCP 首部；再交给网络层传送，需加上 $20\\text{ B}$ 的 IP 首部；最后交给数据链路层的以太网传送，加上首部和尾部共 $18\\text{ B}$。\n\n(1) 试求此时数据的传输效率（定义：应用层数据长度除以所发送的总数据长度）。\n(2) 若应用层数据长度增大为 $1000\\text{ B}$，数据的传输效率是多少？对比结果说明了什么？",
+      "options": [],
+      "answerMarkdown": "解：\n1. 各层协议首部与尾部总开销为：$H = 20 + 20 + 18 = 58\\text{ B}$。\n2. 当应用层数据长度为 $100\\text{ B}$ 时，数据传输效率为：\n$$\\eta_1 = \\frac{100}{100 + 58} = \\frac{100}{158} \\approx 63.3\\%$$\n3. 当应用层数据长度为 $1000\\text{ B}$ 时，数据传输效率为：\n$$\\eta_2 = \\frac{1000}{1000 + 58} = \\frac{1000}{1058} \\approx 94.5\\%$$\n4. 结论：当应用层数据块越大时，固定首尾开销所占比例越小，数据传输效率显著提高。\n\n> **一句话核心考点**：考五层协议逐层封装的固定首尾开销累计与有效载荷传输效率公式。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t105",
+      "chapterId": "ch1",
+      "searchKeyword": "五层协议栈逐层封装总开销 H",
+      "anchors": [
+        {
+          "corpusId": "Ch1-3-P678",
+          "sourceKind": "word_textbook",
+          "chapter": "第1章 概述",
+          "section": "1.7 计算机网络体系结构",
+          "page": "P35",
+          "searchPrefix": "* T1-05  长度为 100 字节的应用层数"
+        },
+        {
+          "corpusId": "Ch1-3-P1508",
+          "sourceKind": "word_textbook",
+          "chapter": "第3章 数据链路层",
+          "section": "3.3 以太网",
+          "page": "P75",
+          "searchPrefix": "第 4 个字段是数据字段，其长度在 46 到 1"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t105",
+      "sourceLabel": "老师勾重点 · T1-05（第1章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-04",
+      "paperId": -35,
+      "num": 4,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T1-07】传播时延等于发送时延反求链路带宽（教材习题 T1-07）**\n\n有一个点对点链路，长度为 $50\\text{ km}$。若电磁波在此链路上的传播速率为 $2 \\times 10^8\\text{ m/s}$。\n\n(1) 试问链路的带宽（发送速率）应为多少，才能使传播时延和发送 $100\\text{ B}$ 分组的发送时延一样大？\n(2) 如果发送的是 $512\\text{ B}$ 长的分组，链路带宽又应为多少？",
+      "options": [],
+      "answerMarkdown": "解：\n1. 链路的传播时延为：\n$$t_{\\text{prop}} = \\frac{50 \\times 10^3\\text{ m}}{2 \\times 10^8\\text{ m/s}} = 2.5 \\times 10^{-4}\\text{ s} = 0.25\\text{ ms}$$\n2. 令发送时延等于传播时延，即 $t_{\\text{trans}} = \\dfrac{L}{C} = t_{\\text{prop}}$，得 $C = \\dfrac{L}{t_{\\text{prop}}}$：\n- 当分组长度为 $100\\text{ B} = 800\\text{ bit}$ 时：\n$$C_1 = \\frac{800}{2.5 \\times 10^{-4}} = 3.2 \\times 10^6\\text{ bit/s} = 3.2\\text{ Mbit/s}$$\n- 当分组长度为 $512\\text{ B} = 4096\\text{ bit}$ 时：\n$$C_2 = \\frac{4096}{2.5 \\times 10^{-4}} = 1.6384 \\times 10^7\\text{ bit/s} = 16.384\\text{ Mbit/s}$$\n\n> **一句话核心考点**：考传播时延与发送时延相等条件的方程建立及字节/比特、十进制带宽单位换算。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t107",
+      "chapterId": "ch1",
+      "searchKeyword": "传播时延公式 t_prop ",
+      "anchors": [
+        {
+          "corpusId": "Ch1-3-P360",
+          "sourceKind": "word_textbook",
+          "chapter": "第1章 概述",
+          "section": "1.6 计算机网络的性能",
+          "page": "P21",
+          "searchPrefix": "\\text{传播时延} = \\frac{\\tex"
+        },
+        {
+          "corpusId": "Ch1-3-P358",
+          "sourceKind": "word_textbook",
+          "chapter": "第1章 概述",
+          "section": "1.6 计算机网络的性能",
+          "page": "P21",
+          "searchPrefix": "由此可见，发送时延与发送的数据帧长度成正比，与发"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t107",
+      "sourceLabel": "老师勾重点 · T1-07（第1章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-05",
+      "paperId": -35,
+      "num": 5,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T1-11】报文交换 vs 分组交换（三段链路流水线总时延计算 · 教材习题 T1-11）**\n\n主机 A 向主机 B 发送一个长度为 $10^7\\text{ bit}$ 的报文，中间经过 2 个节点交换机（共 3 段链路），每段链路速率均为 $2\\text{ Mbit/s}$，忽略传播、处理和排队时延。(1) 报文交换下，报文到第 1 个交换机及到主机 B 各需多少时间？(2) 分组交换下将报文等分为 1000 个分组（忽略首部）连续发送，第 1 个分组到第 1 个交换机、第 1 个分组到主机 B、全部 1000 个分组到主机 B 各需多少时间？(3) 比较优缺点。",
+      "options": [],
+      "answerMarkdown": "(1) 报文交换：到第 1 个交换机需 **$5\\text{ s}$**；到主机 B 需 **$15\\text{ s}$**。\n(2) 分组交换：第 1 个分组到第 1 个交换机需 **$0.005\\text{ s}$**；到主机 B 需 **$0.015\\text{ s}$**；全部 1000 个分组到达主机 B 需 **$5.01\\text{ s}$**。\n(3) **比较**：分组交换利用流水线并行转发大幅缩短传输时延、出错只需重传单个小分组、所需交换机缓存更小；缺点是每个分组都要添加首部开销、且分组可能失序到达需在终点重装。\n\n> **一句话核心考点**：无传播时延下 k 段等速链路的分组交换总时间 = (n + k - 1) × (p/R)，流水线并行使时延远低于报文交换。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t111",
+      "chapterId": "ch1",
+      "searchKeyword": "存储转发流水线公式：报文交换",
+      "anchors": [
+        {
+          "corpusId": "Ch1-3-P692",
+          "sourceKind": "word_textbook",
+          "chapter": "第1章 概述",
+          "section": "第1章 习题",
+          "page": "P34",
+          "searchPrefix": "* T1-11  主机 A 向主机 B 发送一个长度为 10^7 比特的报文"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t111",
+      "sourceLabel": "老师勾重点 · T1-11（第1章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-06",
+      "paperId": -35,
+      "num": 6,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T1-13】多段串行链路瓶颈吞吐量与文件传送时间估算（教材习题 T1-13）**\n\n主机 A 到主机 B 的路径上有三段串行链路，其速率分别为 $2\\text{ Mbit/s}$、$1\\text{ Mbit/s}$ 和 $500\\text{ kbit/s}$。现在 A 向 B 发送一个大文件。\n\n(1) 试计算该文件传送的吞吐量。\n(2) 设文件长度为 $10\\text{ MB}$，而网络上没有其他流量，试问该文件从 A 传送到 B 大约需要多少时间？\n(3) 为什么这里只是计算“大约”的时间？",
+      "options": [],
+      "answerMarkdown": "解：\n1. **吞吐量**：三段串联链路在无其他流量时由瓶颈链路决定：\n$$R = \\min(2\\text{ Mbit/s},\\ 1\\text{ Mbit/s},\\ 500\\text{ kbit/s}) = 500\\text{ kbit/s}$$\n2. **大约传送时间**（按计网常用十进制 $1\\text{ MB} = 10^6\\text{ B}$）：\n$$t \\approx \\frac{10 \\times 10^6 \\times 8\\text{ bit}}{500 \\times 10^3\\text{ bit/s}} = 160\\text{ s}$$\n（注：若按 $1\\text{ MB} = 2^{20}\\text{ B}$ 计算，则约为 $167.8\\text{ s}$。）\n3. **为何仅是“大约”时间**：\n   - ① 计算忽略了文件分片后每段添加的 TCP、IP 及链路层首尾控制开销；\n   - ② 忽略了链路的传播时延以及中间路由器的处理时延与存储转发/排队时延；\n   - ③ 忽略了传输层建立连接（如 TCP 三次握手）、慢启动过程及可能出现的重传开销。\n\n> **一句话核心考点**：考串行链路吞吐量瓶颈效应（min 取短板）、大文件发送时间换算与理想化假设分析。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t113",
+      "chapterId": "ch1",
+      "searchKeyword": "串行链路吞吐量由最慢的瓶颈链",
+      "anchors": [
+        {
+          "corpusId": "Ch1-3-P348",
+          "sourceKind": "word_textbook",
+          "chapter": "第1章 概述",
+          "section": "1.6 计算机网络的性能",
+          "page": "P20",
+          "searchPrefix": "吞吐量(throughput)表示在单位时间内通"
+        },
+        {
+          "corpusId": "Ch1-3-P700",
+          "sourceKind": "word_textbook",
+          "chapter": "第1章 概述",
+          "section": "1.7 计算机网络体系结构",
+          "page": "P36",
+          "searchPrefix": "* T1-13  主机 A 到主机 B 的路径上"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t113",
+      "sourceLabel": "老师勾重点 · T1-13（第1章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-07",
+      "paperId": -35,
+      "num": 7,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T2-02】香农公式由带宽与速率反求信噪比比值与分贝（教材习题 T2-02）**\n\n假定要用 $3\\text{ kHz}$ 带宽的电话信道传送 $64\\text{ kbit/s}$ 的数据（无差错传输），试问这个信道应具有多高的信噪比（分别用比值 $S/N$ 和分贝 $\\text{dB}$ 来表示）？这个结果说明了什么问题？",
+      "options": [],
+      "answerMarkdown": "解：\n1. 根据香农公式 $C = W\\log_2(1 + S/N)$，代入 $W = 3000\\text{ Hz}$，$C = 64000\\text{ bit/s}$：\n$$\\log_2\\left(1 + \\frac{S}{N}\\right) = \\frac{64000}{3000} = \\frac{64}{3} \\approx 21.333$$\n2. 所需信噪比比值为：\n$$\\frac{S}{N} = 2^{64/3} - 1 \\approx 2.64 \\times 10^6$$\n3. 换算为分贝表示：\n$$\\text{SNR(dB)} = 10\\lg(2.642 \\times 10^6) \\approx 64.2\\text{ dB}$$\n4. 说明的问题：此信噪比要求极高（普通模拟电话线信噪比通常仅约 $30\\text{ dB}$），因此在传统 $3\\text{ kHz}$ 模拟电话信道上无法直接实现 $64\\text{ kbit/s}$ 的无差错传输。\n\n> **一句话核心考点**：考香农公式反求信噪比比值与分贝（dB）的互换及物理信道现实意义判断。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t202",
+      "chapterId": "ch2",
+      "searchKeyword": "香农公式 C = W·log",
+      "anchors": [
+        {
+          "corpusId": "Ch1-3-P799",
+          "sourceKind": "word_textbook",
+          "chapter": "第2章 物理层",
+          "section": "2.2 现代通信的基础知识",
+          "page": "P41",
+          "searchPrefix": "C = W\\log_2(1 + S/N)\\ (\\"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t202",
+      "sourceLabel": "老师勾重点 · T2-02（第2章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-08",
+      "paperId": -35,
+      "num": 8,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T2-03】香农公式反求信噪比倍数与极限速率增幅判定**\n\n用香农公式计算一下：假定信道带宽为 3100 Hz（注：复习(2).pptx S34 写作 300~3300 Hz 即 3000 Hz），最大信息传输速率为 35 kbit/s。\n（1）若想使最大信息传输速率增加 60%，问信噪比 S/N 应增大到多少倍？\n（2）如果在刚才计算出的基础上将信噪比 S/N 再增大到 10 倍，问最大信息传输速率能否再增加 20%？",
+      "options": [],
+      "answerMarkdown": "解：由香农公式 C = W log2(1 + S/N)，得 S/N = 2^(C/W) - 1。\n取教材带宽 W = 3100 Hz（若按 PPT 300~3300 Hz 则取 W = 3000 Hz）：\n（1）C1 = 35 kbit/s = 35000 bit/s 时：\n    (S/N)1 = 2^(35000/3100) - 1 ≈ 2503.53；\n  速率增加 60% 后，C2 = 35000 × 1.6 = 56000 bit/s：\n    (S/N)2 = 2^(56000/3100) - 1 ≈ 274131.93；\n  信噪比应增大到的倍数 = (S/N)2 / (S/N)1 ≈ 109.5 倍（若 W = 3000 Hz 则约 128.0 倍）。\n\n（2）将信噪比再增大 10 倍，即 (S/N)3 = 10 × 274131.93 = 2741319.3：\n    C3 = 3100 × log2(1 + 2741319.3) ≈ 66298 bit/s ≈ 66.30 kbit/s；\n  相对 C2 的增幅 = (66298 - 56000) / 56000 ≈ 18.39% < 20%（若 W = 3000 Hz 则增幅 17.80% < 20%）。\n  结论：【不能】再增加 20%。\n\n> **一句话核心考点**：考查香农公式正向与反向计算，并揭示高信噪比下对数增长导致的“提功率收益递减”规律。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": false,
+      "dedupeKey": "starred-tb-calc-shannon",
+      "chapterId": "ch2",
+      "searchKeyword": "香农公式 C = W log",
+      "anchors": [
+        {
+          "corpusId": "Ch1-3-P798",
+          "sourceKind": "word_textbook",
+          "chapter": "第2章 物理层",
+          "section": "2.2 现代通信的基础知识",
+          "page": "P41",
+          "searchPrefix": "在 1948 年，信息论的创始人香农(Shann"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-shannon",
+      "sourceLabel": "老师勾重点 · T2-03（第2章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-09",
+      "paperId": -35,
+      "num": 9,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · 2-16（旧2-16）】码分多址 CDMA 四站码片规格化内积解调（习题 2-16 · 旧 2-16）**\n\n共有四个站进行码分多址（CDMA）通信。四个站的码片序列为：\n\n- $A$：$(-1,\\,-1,\\,-1,\\,+1,\\,+1,\\,-1,\\,+1,\\,+1)$\n- $B$：$(-1,\\,-1,\\,+1,\\,-1,\\,+1,\\,+1,\\,+1,\\,-1)$\n- $C$：$(-1,\\,+1,\\,-1,\\,+1,\\,+1,\\,+1,\\,-1,\\,-1)$\n- $D$：$(-1,\\,+1,\\,-1,\\,-1,\\,-1,\\,-1,\\,+1,\\,-1)$\n\n现收到叠加后的码片序列 $S = (-1,\\,+1,\\,-3,\\,+1,\\,-1,\\,-3,\\,+1,\\,+1)$。问：哪个站发送数据了？发送数据的站发送的是 $1$ 还是 $0$？\n\n![复习2026-习题第4页原图：习题 2-16 CDMA 码片计算](./materials/kaodian-figs/fuxi26-p004.webp)",
+      "options": [],
+      "answerMarkdown": "设接收叠加码片序列为 $\\mathbf{S}=(-1,+1,-3,+1,-1,-3,+1,+1)$，码片长度 $m=8$，分别求 $\\mathbf{S}$ 与各站码片序列的规格化内积：\n\n1. **A 站**：$\\frac{1}{8}\\mathbf{S}\\cdot\\mathbf{A} = \\frac{+1-1+3+1-1+3+1+1}{8} = +1$ $\\Rightarrow$ **A 站发送了数据，发送的是比特 $1$**；\n2. **B 站**：$\\frac{1}{8}\\mathbf{S}\\cdot\\mathbf{B} = \\frac{+1-1-3-1-1-3+1-1}{8} = -1$ $\\Rightarrow$ **B 站发送了数据，发送的是比特 $0$**；\n3. **C 站**：$\\frac{1}{8}\\mathbf{S}\\cdot\\mathbf{C} = \\frac{+1+1+3+1-1-3-1-1}{8} = 0$ $\\Rightarrow$ **C 站未发送数据**；\n4. **D 站**：$\\frac{1}{8}\\mathbf{S}\\cdot\\mathbf{D} = \\frac{+1+1+3-1+1+3+1-1}{8} = +1$ $\\Rightarrow$ **D 站发送了数据，发送的是比特 $1$**。\n\n**答**：A、B、D 三个站发送了数据，C 站未发送；其中 **A 站发 1，B 站发 0，D 站发 1**（验算 $\\mathbf{A}-\\mathbf{B}+\\mathbf{D}=\\mathbf{S}$ 成立）。\n\n> **一句话核心考点**：CDMA 规格化内积解调：+1 对应发比特 1，-1 对应发比特 0，0 对应未发送，最后用向量加减反向验算可保满分。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": true,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t216",
+      "chapterId": "ch2",
+      "searchKeyword": "CDMA 规格化内积公式： ",
+      "anchors": [
+        {
+          "corpusId": "Ch1-3-P945",
+          "sourceKind": "word_textbook",
+          "chapter": "第2章 物理层",
+          "section": "2.4 信道复用技术",
+          "page": "P49",
+          "searchPrefix": "另一种共享信道的方法是码分复用 CDM (Cod"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t216",
+      "sourceLabel": "老师勾重点 · 2-16（第2章 · CDMA）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-10",
+      "paperId": -35,
+      "num": 10,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T3-01】CRC 模 2 除法求 FCS、1 位/2 位翻转检错与可靠传输辨析（教材习题 T3-01）**\n\n待发送的数据比特串为 `1101011011`，采用 CRC 校验，生成多项式为 $P(X) = X^4 + X + 1$。\n\n(1) 试求应附加在数据后面的余数（FCS）及最终发送的帧。\n(2) 若该数据在传输过程中最后一个 `1` 翻转为 `0`（数据部分变成 `1101011010`），接收端能否检出差错？\n(3) 若传输过程中最后两个 `1` 均翻转为 `0`（数据部分变成 `1101011000`），接收端能否检出差错？\n(4) 采用 CRC 校验后，数据链路层的传输是否就变成了可靠传输？请说明理由。",
+      "options": [],
+      "answerMarkdown": "解：\n1. 生成多项式 $P(X) = X^4 + X + 1$ 对应的二进制除数为 $P = \\texttt{10011}$（阶数 $r = 4$）。在数据 `1101011011` 后补 $4$ 个 `0` 得 `11010110110000`，模 2 除以 `10011` 得商 `1100001010`，余数 **$\\text{FCS} = \\texttt{1110}$**，最终发送帧为 **`11010110111110`**。\n2. 最后一个 `1` 变 `0` 时，接收帧 `11010110101110` 模 2 除以 `10011` 得余数 **`0011`**（$\\neq 0$），**接收端能够检出差错**。\n3. 最后两个 `1` 均变 `0` 时，接收帧 `11010110001110` 模 2 除以 `10011` 得余数 **`0101`**（$\\neq 0$），**接收端能够检出差错**。\n4. **不能变成可靠传输**。CRC 仅能实现**无差错接受**（凡收下的帧无比特差错，错帧直接丢弃），但不能防止**帧丢失、帧重复和帧失序**；可靠传输还必须增加确认和重传机制。\n\n> **一句话核心考点**：考 CRC 生成多项式转除数、模 2 除法算 FCS、接收端检错及“无差错接受 ≠ 可靠传输”概念。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t301",
+      "chapterId": "ch3",
+      "searchKeyword": "多项式转二进制除数：缺项补 ",
+      "anchors": [
+        {
+          "corpusId": "Ch1-3-P1160",
+          "sourceKind": "word_textbook",
+          "chapter": "第3章 数据链路层",
+          "section": "3.1 数据链路层的几个共同问题",
+          "page": "P60",
+          "searchPrefix": "在 M 后面添加 n 个 0。得到的$(k + "
+        },
+        {
+          "corpusId": "Ch1-3-P1196",
+          "sourceKind": "word_textbook",
+          "chapter": "第3章 数据链路层",
+          "section": "3.1 数据链路层的几个共同问题",
+          "page": "P61",
+          "searchPrefix": "最后再强调一下，在数据链路层若仅仅使用循环冗余校"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t301",
+      "sourceLabel": "老师勾重点 · T3-01（第3章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-11",
+      "paperId": -35,
+      "num": 11,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · 3-20（第9版 T3-06）】1 km、1 Gbit/s CSMA/CD 网络最短帧长计算（习题 3-20 / 第9版 T3-06）**\n\n假定 $1\\text{ km}$ 长的 CSMA/CD 网络的数据率为 $1\\text{ Gbit/s}$。设信号在网络上的传播速率为 $200\\,000\\text{ km/s}$。求能够使用此协议的最短帧长（同时给出比特数与字节数）。",
+      "options": [],
+      "answerMarkdown": "1. **单程传播时延**：\n$$\\tau = \\frac{d}{v} = \\frac{1\\text{ km}}{200\\,000\\text{ km/s}} = 5 \\times 10^{-6}\\text{ s} = 5\\,\\mu\\text{s}$$\n2. **往返传播时延（争用期）**：\n$$2\\tau = 2 \\times 5\\,\\mu\\text{s} = 10\\,\\mu\\text{s}$$\n3. **能够使用 CSMA/CD 协议的最短帧长**：\n为保证在帧发完前能检测到碰撞，最短帧的发送时间不能小于 $2\\tau = 10\\,\\mu\\text{s}$，因此：\n$$L_{\\min} = 2\\tau \\times C = (10 \\times 10^{-6}\\text{ s}) \\times (1 \\times 10^{9}\\text{ bit/s}) = 10\\,000\\text{ bit} = 1250\\text{ 字节（B）}$$\n\n**答**：最短帧长为 **$10\\,000\\text{ bit}$**（即 **$1250\\text{ 字节}$**）。\n\n> **一句话核心考点**：CSMA/CD 最短帧长核心公式 L_min = 2τ × C = (2d/v) × C，务必乘 2（往返）并同时给出 bit 与 Byte。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t306",
+      "chapterId": "ch3",
+      "searchKeyword": "CSMA/CD 边发边检碰撞",
+      "anchors": [
+        {
+          "corpusId": "Ch1-3-P1406",
+          "sourceKind": "word_textbook",
+          "chapter": "第3章 数据链路层",
+          "section": "3.3 以太网",
+          "page": "P70",
+          "searchPrefix": "以太网在发送数据时，若在争用期内（共发送了 64"
+        },
+        {
+          "corpusId": "Ch1-3-P1407",
+          "sourceKind": "word_textbook",
+          "chapter": "第3章 数据链路层",
+          "section": "3.3 以太网",
+          "page": "P70",
+          "searchPrefix": "前面已经讲过，信号在以太网上传播 1 km 大约"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t306",
+      "sourceLabel": "老师勾重点 · 3-20 / T3-06（第3章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-12",
+      "paperId": -35,
+      "num": 12,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · 3-22（第9版 T3-07）】CSMA/CD 退避算法随机数 r = 100 等待时间计算（习题 3-22 / 第9版 T3-07）**\n\n假定在使用 CSMA/CD 协议的 $10\\text{ Mbit/s}$ 以太网中，某个站在发送数据时检测到碰撞，执行截断二进制指数退避算法时选择了随机数 $r = 100$。试问：\n\n(1) 这个站需要等待多长时间后才能再次发送数据？\n(2) 如果是 $100\\text{ Mbit/s}$ 的以太网（100BASE-T 半双工），等待时间又是多少？",
+      "options": [],
+      "answerMarkdown": "在 CSMA/CD 的截断二进制指数退避算法中，重传推迟的等待时间为 **$r$ 倍争用期（即 $r \\times 512\\text{ 比特时间}$）**。\n\n1. **$10\\text{ Mbit/s}$ 以太网**：\n   - 争用期 $2\\tau = \\frac{512\\text{ bit}}{10\\text{ Mbit/s}} = 51.2\\,\\mu\\text{s}$；\n   - 当 $r = 100$ 时，等待时间 $= 100 \\times 51.2\\,\\mu\\text{s} = 5120\\,\\mu\\text{s} = \\mathbf{5.12\\text{ ms}}$。\n\n2. **$100\\text{ Mbit/s}$ 以太网（快速以太网 100BASE-T）**：\n   - 保持最短帧长 $64\\text{ B}$（$512\\text{ bit}$）不变、网段最大长度缩至 $100\\text{ m}$，故争用期缩短为 $\\frac{512\\text{ bit}}{100\\text{ Mbit/s}} = 5.12\\,\\mu\\text{s}$；\n   - 当 $r = 100$ 时，等待时间 $= 100 \\times 5.12\\,\\mu\\text{s} = \\mathbf{512\\,\\mu\\text{s}}$（即 **$0.512\\text{ ms}$**）。\n\n> **一句话核心考点**：CSMA/CD 退避等待时间 = r × 512 比特时间：10M 乘 51.2 μs 得 5.12 ms，100M 保持 512 bit 不变乘 5.12 μs 得 512 μs。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t307",
+      "chapterId": "ch3",
+      "searchKeyword": "基本退避时间 = 争用期 2",
+      "anchors": [
+        {
+          "corpusId": "Ch1-3-P1398",
+          "sourceKind": "word_textbook",
+          "chapter": "第3章 数据链路层",
+          "section": "3.3 以太网",
+          "page": "P70",
+          "searchPrefix": "(2) 从离散的整数集合 \\{0, 1, \\do"
+        },
+        {
+          "corpusId": "Ch1-3-P1669",
+          "sourceKind": "word_textbook",
+          "chapter": "第3章 数据链路层",
+          "section": "3.5 高速以太网",
+          "page": "P83",
+          "searchPrefix": "* 100 Mbit/s 以太网采取保持最短帧长"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t307",
+      "sourceLabel": "老师勾重点 · 3-22 / T3-07（第3章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-13",
+      "paperId": -35,
+      "num": 13,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T3-08】CSMA/CD 225 比特时间传播时延与最短帧碰撞检测判定（教材习题 T3-08）**\n\n假定站点 A 和站点 B 位于同一个 $10\\text{ Mbit/s}$ 以太网网段上，两站点间的单程传播时延为 $225\\text{ 比特时间}$。现假定 A 开始发送一帧，且在 A 发送结束之前 B 也开始发送一帧。\n\n(1) 如果 A 发送的是以太网所允许的最短帧，那么 A 在检测到与 B 发生碰撞之前能否将自己的数据发送完毕？（提示：考虑每个以太网帧在物理媒体上传送时前面还需增加 $8\\text{ B}$ 前同步码与帧开始定界符。）\n(2) 换言之，如果 A 在发送完毕之前未检测到碰撞，能否肯定 A 所发送的帧不会与 B 发送的帧发生碰撞？",
+      "options": [],
+      "answerMarkdown": "解：\n1. 设 $t = 0$ 时 A 开始发送以太网最短帧：最短 MAC 帧为 $64\\text{ B} = 512\\text{ bit}$，加上物理层 $7\\text{ B}$ 前同步码与 $1\\text{ B}$ 帧开始定界符（共 $64\\text{ bit}$），A 共需发送 $512 + 64 = 576\\text{ 比特时间}$ 才能发送完毕。\n2. A 的首比特在 $t = 225\\text{ 比特时间}$ 到达 B。此后 B 检测到信道忙，不会再发帧；故若发生碰撞，B 最晚只能在 $t < 225$（如 $224$ 比特时间）发出。\n3. 碰撞信号再经 $225\\text{ 比特时间}$ 传回 A，因此 A 最晚在 $t = 225 + 225 = 450\\text{ 比特时间}$（或 $449$ 比特时间）必然检测到碰撞。\n4. 因为 $450 < 512 < 576$，所以 **A 在检测到与 B 发生碰撞之前不可能将自己的数据发送完毕**；换言之，只要 A 在发送完毕前未检测到碰撞，**就可以肯定 A 所发帧绝不会与 B 发送的帧发生碰撞**。\n\n> **一句话核心考点**：考 CSMA/CD 争用期 2τ 与最短帧发送时间（含 8B 前导码）的因果判定逻辑。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t308",
+      "chapterId": "ch3",
+      "searchKeyword": "最坏碰撞检测时间为往返 2τ",
+      "anchors": [
+        {
+          "corpusId": "Ch1-3-P1391",
+          "sourceKind": "word_textbook",
+          "chapter": "第3章 数据链路层",
+          "section": "3.3 以太网",
+          "page": "P69",
+          "searchPrefix": "从图 3-16 可看出，A 站在发送数据帧后至多"
+        },
+        {
+          "corpusId": "Ch1-3-P1511",
+          "sourceKind": "word_textbook",
+          "chapter": "第3章 数据链路层",
+          "section": "3.3 以太网",
+          "page": "P75",
+          "searchPrefix": "> 1 图 3-20 中的 7 字节前同步码和 "
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t308",
+      "sourceLabel": "老师勾重点 · T3-08（第3章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-14",
+      "paperId": -35,
+      "num": 14,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T3-12】全交换机学院网（9 主机 + 2 服务器）最大总吞吐量计算（教材习题 T3-12）**\n\n某学院的中央以太网交换机有 6 个端口：上方 3 个端口分别与一系（交换机 A）、二系（交换机 B）、三系（交换机 C）相连，A、B、C 各自下挂 3 台主机（共 **9 台主机**）；右侧 2 个端口连接电子邮件服务器和万维网服务器（共 **2 台服务器**）；左侧 1 个端口连接通往互联网的路由器。A、B、C 均为 $100\\text{ Mbit/s}$ 以太网交换机，所有链路速率均为 $100\\text{ Mbit/s}$。\n\n假定 9 台主机中的任意一台都可与任何一台服务器或其他主机通信，试计算这 **9 台主机和 2 台服务器产生的总吞吐量的最大值**，并给出能达到该最大值的并发通信方案。",
+      "options": [],
+      "answerMarkdown": "解：\n1. 以太网交换机工作在全双工方式且具有并行性，各端口独享 $100\\text{ Mbit/s}$ 带宽，多对端口可同时无碰撞地通信。\n2. 系统中共有 $9$ 台主机和 $2$ 台服务器（共 $11$ 台端系统），每台设备的接入链路速率均为 $100\\text{ Mbit/s}$。\n3. 令一系和二系各有 2 台主机在系内全双工互传、另 1 台主机分别与邮件服务器和万维网服务器全双工双向通信，三系 3 台主机在系内循环互传（$C_1\\to C_2\\to C_3\\to C_1$）。此时每条链路的每个方向均不超过 $100\\text{ Mbit/s}$，全部 11 台设备均可同时以 $100\\text{ Mbit/s}$ 满速发送。\n4. 因此，这 9 台主机和 2 台服务器产生的总吞吐量最大值为：\n$$9 \\times 100 + 2 \\times 100 = 1100\\text{ Mbit/s} = 1.1\\text{ Gbit/s}$$\n\n> **一句话核心考点**：考以太网交换机端口独享带宽与全双工并行通信带来的总吞吐量倍增效应。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t312",
+      "chapterId": "ch3",
+      "searchKeyword": "以太网交换机端口独享带宽 +",
+      "anchors": [
+        {
+          "corpusId": "Ch1-3-P1548",
+          "sourceKind": "word_textbook",
+          "chapter": "第3章 数据链路层",
+          "section": "3.4 以太网演变成星形网",
+          "page": "P77",
+          "searchPrefix": "然而基本上同时，以太网交换机（又称为交换式集线器"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t312",
+      "sourceLabel": "老师勾重点 · T3-12（第3章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-15",
+      "paperId": -35,
+      "num": 15,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T3-13】三系交换机替换为集线器后的最大总吞吐量计算（教材习题 T3-13）**\n\n假定习题 T3-12（图 3-27）中所有链路的速率仍为 $100\\text{ Mbit/s}$，中央设备仍为以太网交换机，但 **3 个系的以太网交换机全部替换为 $100\\text{ Mbit/s}$ 的集线器（Hub）**。试计算这 9 台主机和两台服务器产生的总吞吐量的最大值，并说明为什么比 T3-12 大幅下降。",
+      "options": [],
+      "answerMarkdown": "解：\n1. 集线器工作在物理层，逻辑上仍是共享总线，同一集线器内所有主机处于同一冲突域且半双工共享 $100\\text{ Mbit/s}$ 带宽，同一时刻至多 1 台主机发送。\n2. 三个系各有 1 台集线器（由中央交换机隔离为 3 个冲突域），故 9 台主机最多共产生 $3 \\times 100 = 300\\text{ Mbit/s}$ 吞吐量。\n3. 电子邮件服务器和万维网服务器仍直连中央以太网交换机的独立全双工端口，各自最大可产生 $100\\text{ Mbit/s}$ 吞吐量（如两台服务器彼此全双工通信，合计 $2 \\times 100 = 200\\text{ Mbit/s}$）。\n4. 故总吞吐量最大值为：$300 + 200 = 500\\text{ Mbit/s}$。相比 T3-12（$1100\\text{ Mbit/s}$），因三系失去交换机的并行与端口独享带宽能力而大幅下降 $600\\text{ Mbit/s}$。\n\n> **一句话核心考点**：考集线器（共享带宽/半双工/同冲突域）与以太网交换机（独享带宽/全双工并行）的定量对比。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t313",
+      "chapterId": "ch3",
+      "searchKeyword": "集线器物理星形、逻辑总线：同",
+      "anchors": [
+        {
+          "corpusId": "Ch1-3-P1535",
+          "sourceKind": "word_textbook",
+          "chapter": "第3章 数据链路层",
+          "section": "3.4 以太网演变成星形网",
+          "page": "P77",
+          "searchPrefix": "集线器具有广播功能。例如，图 3-21(a)的 "
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t313",
+      "sourceLabel": "老师勾重点 · T3-13（第3章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-16",
+      "paperId": -35,
+      "num": 16,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T3-14】全部交换机替换为集线器后的学院网最大总吞吐量（教材习题 T3-14）**\n\n假定图 3-27 中所有链路的速率仍为 $100\\text{ Mbit/s}$，但**所有的以太网交换机（包括中央交换机以及 3 个系的交换机 A、B、C）全部替换为 $100\\text{ Mbit/s}$ 的集线器**，试计算这 9 台主机和两台服务器产生的总吞吐量的最大值，并与 T3-12、T3-13 做对比。",
+      "options": [],
+      "answerMarkdown": "**最大总吞吐量为 $100\\text{ Mbit/s}$。**\n\n**理由**：集线器工作在物理层，逻辑上属于共享总线且不能隔离碰撞域。当中央交换机及 3 个系的交换机全部替换为 $100\\text{ Mbit/s}$ 集线器后，整个学院网（全部 9 台主机和 2 台服务器）合并为一个单一的碰撞域，任意时刻全网只能有 1 个站点发送数据，因此总吞吐量的最大值为 **$100\\text{ Mbit/s}$**。\n\n> **一句话核心考点**：全集线器互联将整网合并为 1 个共享碰撞域，最大总吞吐量降为单链路速率 100 Mbit/s。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t314",
+      "chapterId": "ch3",
+      "searchKeyword": "集线器工作在物理层，只做比特",
+      "anchors": [
+        {
+          "corpusId": "Ch1-3-P1535",
+          "sourceKind": "word_textbook",
+          "chapter": "第3章 数据链路层",
+          "section": "3.4 以太网演变成星形网",
+          "page": "P77",
+          "searchPrefix": "集线器具有广播功能。例如，图 3-21(a)的 "
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t314",
+      "sourceLabel": "老师勾重点 · T3-14（第3章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-17",
+      "paperId": -35,
+      "num": 17,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T3-15】6 端口以太网交换机自学习算法逐帧填表全解（教材习题 T3-15）**\n\n以太网交换机共有 6 个端口：端口 `1` 连主机 A，端口 `2` 连主机 B，端口 `3` 连主机 C，端口 `4` 连主机 D，端口 `5` 连主机 E，端口 `6` 连路由器（通往互联网）。\n\n假定初始时刻以太网交换机的帧交换表为空，先后依次发生以下 4 个发送动作，请逐行写出每一步完成后的**交换表状态**、**转发端口**及**转发说明**：\n\n| 序号 | 动作 |\n|---|---|\n| ① | A 发送帧给 D |\n| ② | D 发送帧给 A |\n| ③ | E 发送帧给 A |\n| ④ | A 发送帧给 E |",
+      "options": [],
+      "answerMarkdown": "| 动作 | 交换表的状态 | 向哪些端口转发帧 | 说明 |\n|---|---|---|---|\n| A 发送帧给 D | A → 端口 1 | 端口 2, 3, 4, 5, 6 | 记下 A 在端口 1；查表无 D，向除端口 1 外的所有其他端口广播转发 |\n| D 发送帧给 A | A → 端口 1；D → 端口 4 | 端口 1 | 记下 D 在端口 4；查表得知 A 在端口 1，直接从端口 1 单播转发 |\n| E 发送帧给 A | A → 端口 1；D → 端口 4；E → 端口 5 | 端口 1 | 记下 E 在端口 5；查表得知 A 在端口 1，直接从端口 1 单播转发 |\n| A 发送帧给 E | A → 端口 1；D → 端口 4；E → 端口 5 | 端口 5 | 更新 A 的有效时间；查表得知 E 在端口 5，直接从端口 5 单播转发 |\n\n> **一句话核心考点**：考以太网交换机自学习建表过程与泛洪/单播转发决策。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": true,
+      "hasMath": false,
+      "dedupeKey": "starred-tb-calc-t315",
+      "chapterId": "ch3",
+      "searchKeyword": "以太网交换机自学习算法两步铁",
+      "anchors": [
+        {
+          "corpusId": "Ch1-3-P1564",
+          "sourceKind": "word_textbook",
+          "chapter": "第3章 数据链路层",
+          "section": "3.4 以太网演变成星形网",
+          "page": "P78",
+          "searchPrefix": "假定 A 先向 B 发送一帧（源 MAC 地址为"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t315",
+      "sourceLabel": "老师勾重点 · T3-15（第3章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-18",
+      "paperId": -35,
+      "num": 18,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T4-02】4 个 /24 地址块最大路由聚合计算（教材习题 T4-02）**\n\n有以下的 4 个 `/24` 地址块，试进行最大可能的聚合（路由聚合 / 构成超网）：\n\n- `212.56.132.0/24`\n- `212.56.133.0/24`\n- `212.56.134.0/24`\n- `212.56.135.0/24`",
+      "options": [],
+      "answerMarkdown": "四个 `/24` 地址块前两个字节均为 `212.56`（`11010100 00111000`，共 16 位相同），将第 3 字节展开为 8 位二进制：\n- `132` $= \\mathbf{100001}\\,00_2$\n- `133` $= \\mathbf{100001}\\,01_2$\n- `134` $= \\mathbf{100001}\\,10_2$\n- `135` $= \\mathbf{100001}\\,11_2$\n\n可见 4 个地址块的共同前缀为 $16 + 6 = 22$ 位（`11010100 00111000 100001`），且低 2 位恰好覆盖 `00~11` 全部 4 个子块。\n\n**答**：最大可能聚合后的 CIDR 地址块为 **`212.56.132.0/22`**。\n\n> **一句话核心考点**：路由聚合找最长公共二进制前缀并核对 2^k 对齐，212.56.132~135.0/24 恰好聚合为 212.56.132.0/22。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t402",
+      "chapterId": "ch4",
+      "searchKeyword": "CIDR 路由聚合 = 找所",
+      "anchors": [
+        {
+          "corpusId": "Ch4_Part1-P234",
+          "sourceKind": "word_textbook",
+          "chapter": "第4章 网络层",
+          "section": "4.1 互联网协议 IP",
+          "page": "P99-100",
+          "searchPrefix": "一个大的 CIDR 地址块中往往包含很多小地址块"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t402",
+      "sourceLabel": "老师勾重点 · T4-02（第4章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-19",
+      "paperId": -35,
+      "num": 19,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T4-04】CIDR / VLSM 自治系统 5 个局域网变长子网划分（教材习题 T4-04）**\n\n一个自治系统分配到的 IP 地址块为 `30.138.118/23`（共 512 个 IP 地址），包含 5 个局域网 LAN1～LAN5（连接关系见教材图 4-75，其中 LAN1 连接 3 台路由器至少需 3 个接口地址，最大局域网需分配 /24，其余按主机数从大到小依次需 /25、/26 或 /27、/29）。试按“先大后小、前缀不重叠”原则给每个局域网分配 CIDR 地址块（含官方两套标准答案与二叉树划分解法）。",
+      "options": [],
+      "answerMarkdown": "**谢希仁第 9 版官方标准答案（第一组）**：\n- `LAN3`：`30.138.118.0/24`（256 地址）\n- `LAN2`：`30.138.119.0/25`（128 地址）\n- `LAN5`：`30.138.119.128/26`（64 地址）\n- `LAN1`：`30.138.119.192/29`（8 地址，满足至少 3 个路由器接口）\n- `LAN4`：`30.138.119.200/29`（8 地址）\n（官方第二组等价解：LAN3=`30.138.119.0/24`，LAN2=`30.138.118.0/25`，LAN5=`30.138.118.128/27`，LAN1=`30.138.118.192/27`，LAN4=`30.138.118.224/27`，各前缀在二叉树上互不重叠即可得分。）\n\n> **一句话核心考点**：VLSM 划分子网先分大块再切小块，保证 2^h ≥ 主机+路由器接口+2 且起始地址对齐块大小。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": false,
+      "dedupeKey": "starred-tb-calc-t404",
+      "chapterId": "ch4",
+      "searchKeyword": "VLSM 变长子网划分铁律：",
+      "anchors": [
+        {
+          "corpusId": "Ch4_Part1-P2148",
+          "sourceKind": "word_textbook",
+          "chapter": "第4章 网络层",
+          "section": "第4章 习题",
+          "page": "P174",
+          "searchPrefix": "T4-04 一个自治系统分配到的 IP 地址块为 30.138.118/23"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t404",
+      "sourceLabel": "老师勾重点 · T4-04（第4章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-20",
+      "paperId": -35,
+      "num": 20,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T4-05】大公司 192.77.33/24 总部与三部门 VLSM 前缀分配全解（教材习题 T4-05）**\n\n一个大公司有一个总部和 3 个下属部门，分配到的网络前缀是 `192.77.33.0/24`。网络布局如下图所示：总部共有 5 个局域网，其中 `LAN1`（50 台主机）、`LAN2`（10 台）、`LAN3`（28 台）、`LAN4`（10 台）连接到路由器 `R1`；`R1` 通过 `LAN5`（4 台主机）与 `R2` 相连；`R2` 经三条点对点广域网链路 `WAN1`、`WAN2`、`WAN3` 分别连接 `R3`（下挂 `LAN6` 20 台）、`R4`（下挂 `LAN7` 20 台）、`R5`（下挂 `LAN8` 25 台）。\n\n![原教材图示：谢希仁教材习题 T4-05 大公司网络拓扑原图（192.77.33/24）](materials/exam-figs/xie-ex4-30-corp.webp)\n\n试给每一个局域网（以及三条点对点广域网链路）分配一个合适且互不重叠的 CIDR 网络前缀。",
+      "options": [],
+      "answerMarkdown": "解（注：分配方案不唯一，以下按从大到小原则给出零重叠标准分配）：\n1. 先计算各子网所需最小地址块（含主机、路由器接口及全 0/全 1 两保留地址）：\n   - `LAN1`（50+1+2=53 ≤ 64）：`192.77.33.0/26`（`.0 ~ .63`）\n   - `LAN3`（28+1+2=31 ≤ 32）：`192.77.33.64/27`（`.64 ~ .95`）\n   - `LAN8`（25+1+2=28 ≤ 32）：`192.77.33.96/27`（`.96 ~ .127`）\n   - `LAN6`（20+1+2=23 ≤ 32）：`192.77.33.128/27`（`.128 ~ .159`）\n   - `LAN7`（20+1+2=23 ≤ 32）：`192.77.33.160/27`（`.160 ~ .191`）\n   - `LAN2`（10+1+2=13 ≤ 16）：`192.77.33.192/28`（`.192 ~ .207`）\n   - `LAN4`（10+1+2=13 ≤ 16）：`192.77.33.208/28`（`.208 ~ .223`）\n   - `LAN5`（4+2+2=8 ≤ 8）：`192.77.33.224/29`（`.224 ~ .231`）\n2. 若三条广域网链路也需编址（每条 2 个路由口 + 2 = 4 → `/30`）：\n   - `WAN1`：`192.77.33.232/30`；`WAN2`：`192.77.33.236/30`；`WAN3`：`192.77.33.240/30`（余 `.244 ~ .255` 备用）。\n\n> **一句话核心考点**：考复杂多网段拓扑下的 CIDR/VLSM 变长子网从大到小零重叠划分。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": true,
+      "hasTable": false,
+      "hasMath": false,
+      "dedupeKey": "starred-tb-calc-t405",
+      "chapterId": "ch4",
+      "searchKeyword": "VLSM 从大到小按 2^k",
+      "anchors": [
+        {
+          "corpusId": "Ch4_Part1-P170",
+          "sourceKind": "word_textbook",
+          "chapter": "第4章 网络层",
+          "section": "4.1 互联网协议 IP",
+          "page": "P95-98",
+          "searchPrefix": "CIDR 使用“斜线记法” (slash not"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t405",
+      "sourceLabel": "老师勾重点 · T4-05（第4章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-21",
+      "paperId": -35,
+      "num": 21,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T4-07】CIDR 地址前缀与 2.52.90.140 匹配判定（教材习题 T4-07）**\n\n以下的地址前缀中的哪一个地址与 `2.52.90.140` 匹配？请说明理由。\n\n(1) `0/4`；\n(2) `32/4`；\n(3) `4/6`；\n(4) `80/4`。",
+      "options": [],
+      "answerMarkdown": "四个前缀的长度均为 $4$ 位或 $6$ 位（不超过 $8$ 位），因此只需比较第 1 字节的二进制前 $n$ 位。\n\n目标地址 `2.52.90.140` 的第 1 字节为 $2 = (00000010)_2$，其前 $4$ 位为 `0000`，前 $6$ 位为 `000000`。\n\n将各前缀第 1 字节展开为 8 位二进制：\n- **(1) `0/4`**：$0 = (\\mathbf{0000}\\,0000)_2$，前 $4$ 位为 `0000`，与 `2` 的前 $4$ 位 `0000` **完全相同（匹配）**；\n- **(2) `32/4`**：$32 = (\\mathbf{0010}\\,0000)_2$，前 $4$ 位为 `0010` $\\ne$ `0000`（不匹配）；\n- **(3) `4/6`**：$4 = (\\mathbf{000001}\\,00)_2$，前 $6$ 位为 `000001` $\\ne$ `000000`（不匹配）；\n- **(4) `80/4`**：$80 = (\\mathbf{0101}\\,0000)_2$，前 $4$ 位为 `0101` $\\ne$ `0000`（不匹配）。\n\n**答**：只有 **前缀 (1) `0/4`** 与地址 `2.52.90.140` 匹配。\n\n> **一句话核心考点**：CIDR 前缀匹配只看高 n 位二进制是否一致（或看块大小 2^(8-n) 覆盖范围），切勿被简写前缀如 4/6 迷惑。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t407",
+      "chapterId": "ch4",
+      "searchKeyword": "CIDR 省略后缀 0 的简",
+      "anchors": [
+        {
+          "corpusId": "Ch4_Part1-P170",
+          "sourceKind": "word_textbook",
+          "chapter": "第4章 网络层",
+          "section": "4.1 互联网协议 IP",
+          "page": "P95-98",
+          "searchPrefix": "CIDR 使用“斜线记法” (slash not"
+        },
+        {
+          "corpusId": "Ch4_Part1-P184",
+          "sourceKind": "word_textbook",
+          "chapter": "第4章 网络层",
+          "section": "4.1 互联网协议 IP",
+          "page": "P95-98",
+          "searchPrefix": "20 位前缀的地址掩码：255.255.240."
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t407",
+      "sourceLabel": "老师勾重点 · T4-07（第4章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-22",
+      "paperId": -35,
+      "num": 22,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T4-13】连续 IP 地址段总地址数计算与边界聚合辨析（教材习题 T4-13）**\n\n假定一段连续 IPv4 地址的首地址为 `146.102.29.0`，末地址为 `146.102.32.255`。\n\n(1) 试求这个地址段共包含多少个 IP 地址？\n(2) 延伸思考：该地址段恰好包含 $2^{10} = 1024$ 个地址，能否用单个 `/22` 的 CIDR 地址块表示？为什么？",
+      "options": [],
+      "answerMarkdown": "解：\n1. 前两字节 `146.102` 相同，第三字节包含 `29, 30, 31, 32` 共 $32 - 29 + 1 = 4$ 个数值，每个对应第四字节 `0 ~ 255` 共 $256$ 个地址。\n2. 故总地址数为：\n$$\\text{地址数} = (32 - 29 + 1) \\times 256 = 4 \\times 256 = 1024\\text{ 个}$$（或由 $(\\texttt{146.102.32.255} - \\texttt{146.102.29.0}) + 1 = 3 \\times 256 + 255 + 1 = 1024$。）\n3. 延伸辨析：不能聚合成单个 `/22` CIDR 块，因为首地址第三字节 `29`（`0001 1101`）不是 $4$ 的整数倍，不满足 `/22` 的 $2^2$ 对齐边界。\n\n> **一句话核心考点**：考首末 IP 地址求地址总数公式及 CIDR 边界对齐条件辨析。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t413",
+      "chapterId": "ch4",
+      "searchKeyword": "地址数 =  + 1；第三字",
+      "anchors": [
+        {
+          "corpusId": "Ch4_Part1-P2204",
+          "sourceKind": "word_textbook",
+          "chapter": "第4章",
+          "section": "4.11 多协议标签交换 MPLS",
+          "page": "P179",
+          "searchPrefix": "T4-13 假定一段地址的首字节为 146.10"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t413",
+      "sourceLabel": "老师勾重点 · T4-13（第4章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-23",
+      "paperId": -35,
+      "num": 23,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T4-14】/27 网络掩码、前缀/后缀长度与所在子网起止地址计算（教材习题 T4-14）**\n\n已知一个 `/27` 网络中有一个 IP 地址是 `167.199.170.82`。\n\n(1) 问这个网络的网络掩码、网络前缀长度和网络后缀（主机号）长度分别是多少？\n(2) 延伸必考：该地址所在子网的网络地址、广播地址及可用主机地址范围是什么？",
+      "options": [],
+      "answerMarkdown": "解：\n1. **网络前缀长度**：$27$ 位；\n2. **网络后缀长度**：$32 - 27 = 5$ 位；\n3. **网络掩码**：前 27 位为 `1`、后 5 位为 `0`，点分十进制为 **`255.255.255.224`**。\n4. **延伸定位**：`82 & 224 = 64`（步长 $2^5 = 32$），故所在子网网络地址为 `167.199.170.64/27`，广播地址为 `167.199.170.95`，可用主机范围为 `167.199.170.65` ~ `167.199.170.94`（共 30 台）。\n\n> **一句话核心考点**：考 CIDR 斜线记法到网络掩码、前/后缀位数以及按位与定位子网地址的快速换算。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t414",
+      "chapterId": "ch4",
+      "searchKeyword": "IPv4 共 32 位 = ",
+      "anchors": [
+        {
+          "corpusId": "Ch4_Part1-P2205",
+          "sourceKind": "word_textbook",
+          "chapter": "第4章",
+          "section": "4.11 多协议标签交换 MPLS",
+          "page": "P179",
+          "searchPrefix": "T4-14 已知一个/27 网络中有一个地址是 "
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t414",
+      "sourceLabel": "老师勾重点 · T4-14（第4章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-24",
+      "paperId": -35,
+      "num": 24,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T4-15】/27 地址块（含 167.199.170.82）地址数、首地址与末地址计算（教材习题 T4-15）**\n\n已知条件同上题（T4-14：某 `/27` 网络包含主机地址 `167.199.170.82`），试求这个地址块的：\n\n(1) 地址数是多少？\n(2) 首地址（最小地址）与末地址（最大地址）各是多少？（请同时给出二进制与点分十进制形式。）",
+      "options": [],
+      "answerMarkdown": "已知前缀长度为 $27$ 位，主机号（后缀）为 $32 - 27 = 5$ 位，且 `167.199.170.82` 的二进制为 `10100111 11000111 10101010 01010010`：\n\n1. **地址块的地址数**：$2^{32-27} = 2^5 = \\mathbf{32}$ 个（其中可指派主机地址为 $30$ 个）。\n2. **地址块的首地址（后 5 位置全 0）**：\n   - 二进制：`10100111 11000111 10101010 01000000`\n   - 点分十进制：**`167.199.170.64`**（即 `167.199.170.64/27`）。\n3. **地址块的末地址（后 5 位置全 1）**：\n   - 二进制：`10100111 11000111 10101010 01011111`\n   - 点分十进制：**`167.199.170.95`**（即 `167.199.170.95/27`）。\n\n> **一句话核心考点**：CIDR /27 块大小 32：前 27 位不变，后 5 位全 0 为首地址 .64，全 1 为末地址 .95，总地址数 32。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t415",
+      "chapterId": "ch4",
+      "searchKeyword": "CIDR /n 地址块：主机",
+      "anchors": [
+        {
+          "corpusId": "Ch4_Part1-P173",
+          "sourceKind": "word_textbook",
+          "chapter": "第4章 网络层",
+          "section": "4.1 互联网协议 IP",
+          "page": "P95-98",
+          "searchPrefix": "CIDR 把网络前缀都相同的所有连续的 IP 地"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t415",
+      "sourceLabel": "老师勾重点 · T4-15（第4章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-25",
+      "paperId": -35,
+      "num": 25,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T4-16】14.24.74.0/24 划分子网 N1(120)/N2(60)/N3(10) VLSM 方案（教材习题 T4-16）**\n\n某单位分配到一个地址块 `14.24.74.0/24`。该单位需要用到 3 个子网，对这 3 个子网的具体要求是：\n\n- 子网 $N_1$ 需要 $120$ 个地址；\n- 子网 $N_2$ 需要 $60$ 个地址；\n- 子网 $N_3$ 需要 $10$ 个地址。\n\n请给出该地址块的分配方案（按老师评分要求：写明**划分方法说明、各子网地址块、网络前缀以及首末地址**）。\n\n![复习2026-习题第9页原图：习题 T4-16 评分要求与解答](./materials/kaodian-figs/fuxi26-p009.webp)",
+      "options": [],
+      "answerMarkdown": "**划分方法说明**：原地址块 `14.24.74.0/24` 有 8 位主机号、共 256 个地址。采用变长子网掩码（VLSM）按主机需求从大到小依次分配：\n\n1. **子网 $N_1$（需 120 个地址）**：取总地址的一半（128 个，可用 126 个），主机号 7 位，网络前缀为 **`/25`**：\n   - 分配地址块：**`14.24.74.0/25`**\n   - 首地址：`14.24.74.0`，末地址：`14.24.74.127`。\n\n2. **子网 $N_2$（需 60 个地址）**：将剩下 128 个地址的一半（64 个，可用 62 个）分给 $N_2$，主机号 6 位，网络前缀为 **`/26`**：\n   - 分配地址块：**`14.24.74.128/26`**\n   - 首地址：`14.24.74.128`，末地址：`14.24.74.191`。\n\n3. **子网 $N_3$（需 10 个地址）**：从剩下的 64 个地址中分出 16 个（可用 14 个）给 $N_3$，主机号 4 位，网络前缀为 **`/28`**：\n   - 分配地址块：**`14.24.74.192/28`**\n   - 首地址：`14.24.74.192`，末地址：`14.24.74.207`。\n\n（剩余 `14.24.74.208 ~ 14.24.74.255` 共 48 个地址保留备用。）\n\n> **一句话核心考点**：VLSM 从大到小切分 2^h 对齐块：14.24.74.0/24 分为 .0/25(0–127)、.128/26(128–191)、.192/28(192–207)。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": true,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t416",
+      "chapterId": "ch4",
+      "searchKeyword": "VLSM 变长子网划分：必须",
+      "anchors": [
+        {
+          "corpusId": "Ch4_Part1-P236",
+          "sourceKind": "word_textbook",
+          "chapter": "第4章 网络层",
+          "section": "4.1 互联网协议 IP",
+          "page": "P99-100",
+          "searchPrefix": "图 4-11 给出的是 CIDR 地址块灵活分配"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t416",
+      "sourceLabel": "老师勾重点 · T4-16（第4章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-26",
+      "paperId": -35,
+      "num": 26,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T4-27】145.13.0.0/16 划分 4 子网、路由器转发表与转发过程全解（教材习题 T4-27）**\n\n网络 `145.13.0.0/16` 平均划分为 4 个 `/18` 子网 `N1`、`N2`、`N3`、`N4`，分别连接到路由器 R 的接口 `m0`、`m1`、`m2`、`m3`，路由器 R 的接口 `m4` 连接到互联网（图 4-78）：\n- `N1`（接口 `m0`）：`145.13.0.0/18`（主机如 `145.13.3.1`）\n- `N2`（接口 `m1`）：`145.13.64.0/18`（主机如 `145.13.64.1`）\n- `N3`（接口 `m2`）：`145.13.192.0/18`（主机如 `145.13.192.1`）\n- `N4`（接口 `m3`）：`145.13.128.0/18`（主机如 `145.13.128.1`）\n\n(1) 试给出路由器 R 的转发表（务必包含通往互联网的默认路由）。\n(2) 路由器 R 收到一个分组，其目的地址是 `145.13.160.78`。试写出按位与验算及最长前缀匹配转发过程。",
+      "options": [],
+      "answerMarkdown": "解：\n**(1) 路由器 R 的转发表**：\n\n| 目的网络 | 子网掩码 | 转发方式 / 下一跳 | 接口 |\n|---|---|---|---|\n| `145.13.0.0/18`（N1） | `255.255.192.0` | 直接交付 | `m0` |\n| `145.13.64.0/18`（N2） | `255.255.192.0` | 直接交付 | `m1` |\n| `145.13.192.0/18`（N3） | `255.255.192.0` | 直接交付 | `m2` |\n| `145.13.128.0/18`（N4） | `255.255.192.0` | 直接交付 | `m3` |\n| `0.0.0.0/0`（默认路由） | `0.0.0.0` | 发往互联网下一跳 | `m4` |\n\n**(2) 目的地址 `145.13.160.78` 的转发过程**：\n1. 将目的地址与 `/18` 掩码 `255.255.192.0` 逐位与（AND）：`160 (10100000) & 192 (11000000) = 128 (10000000)`，得网络地址 `145.13.128.0`。\n2. 与表项比对，同时命中 `145.13.128.0/18`（前缀 18）和默认路由 `0.0.0.0/0`（前缀 0）。\n3. 根据**最长前缀匹配原则**，优先匹配 `145.13.128.0/18`（N4），路由器 R 通过接口 **`m3`** 直接交付该分组。\n\n> **一句话核心考点**：考子网划分后的路由器转发表构建（含默认路由）及按位 AND + 最长前缀匹配转发。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": true,
+      "hasMath": false,
+      "dedupeKey": "starred-tb-calc-t427",
+      "chapterId": "ch4",
+      "searchKeyword": "路由器转发表含直连子网表项 ",
+      "anchors": [
+        {
+          "corpusId": "Ch4_Part1-P515",
+          "sourceKind": "word_textbook",
+          "chapter": "第4章 网络层",
+          "section": "4.2 IP 层转发分组的过程",
+          "page": "P111",
+          "searchPrefix": "还有一种特殊路由是默认路由 (default r"
+        },
+        {
+          "corpusId": "Ch4_Part1-P430",
+          "sourceKind": "word_textbook",
+          "chapter": "第4章 网络层",
+          "section": "4.2 IP 层转发分组的过程",
+          "page": "P108-109",
+          "searchPrefix": "我们在图 4-5 中已经描述了分组在互联网中逐跳"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t427",
+      "sourceLabel": "老师勾重点 · T4-27（第4章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-27",
+      "paperId": -35,
+      "num": 27,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T4-32】IPv6 地址零压缩简洁形式四小题精解（教材习题 T4-32）**\n\n试把以下的 IPv6 地址用**零压缩方法**写成简洁形式：\n\n(1) `0000:0000:0F53:6382:AB00:67DB:BB27:7332`\n(2) `0000:0000:0000:0000:0000:0000:004D:ABCD`\n(3) `0000:0000:0000:AF36:7328:0000:87AA:0398`\n(4) `2819:00AF:0000:0000:0000:0035:0CB2:B271`\n\n![复习2026-习题第15页原图：习题 T4-32 IPv6 零压缩解答](./materials/kaodian-figs/fuxi26-p015.webp)",
+      "options": [],
+      "answerMarkdown": "按照 IPv6 零压缩规则（省略各组前导零，保留末尾零，且 `::` 只能用一次并优先压缩最长的连续全零段）：\n\n- **(1)** `::F53:6382:AB00:67DB:BB27:7332`（注意 `AB00` 末尾的 `00` 不可省略）\n- **(2)** `::4D:ABCD`\n- **(3)** `::AF36:7328:0:87AA:398`（开头连续 3 组全 0 优先压为 `::`，第 6 组保留单个 `0`，绝不能用两次 `::`）\n- **(4)** `2819:AF::35:CB2:B271`\n\n（注：IPv6 十六进制字母大小写等价，如 `::f53:...` 与 `::F53:...` 均正确。）\n\n> **一句话核心考点**：IPv6 零压缩只去前导 0、不删末尾 0，整个地址最多用一次 :: 且优先压缩最长的连续全 0 段。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": true,
+      "hasTable": false,
+      "hasMath": false,
+      "dedupeKey": "starred-tb-calc-t432",
+      "chapterId": "ch4",
+      "searchKeyword": "IPv6 零压缩三条铁律：①",
+      "anchors": [
+        {
+          "corpusId": "Ch4_Part1-P708",
+          "sourceKind": "word_textbook",
+          "chapter": "第4章 网络层",
+          "section": "4.5 IPv6",
+          "page": "P118",
+          "searchPrefix": "由于在 IPv6 地址中经常出现许多 0，为此专"
+        },
+        {
+          "corpusId": "Ch4_Part1-P711",
+          "sourceKind": "word_textbook",
+          "chapter": "第4章 网络层",
+          "section": "4.5 IPv6",
+          "page": "P118",
+          "searchPrefix": "零压缩规定：任何地址对一连串连续的 0 零压缩只"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t432",
+      "sourceLabel": "老师勾重点 · T4-32（第4章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-28",
+      "paperId": -35,
+      "num": 28,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T4-37】RIP 距离向量算法：路由器 B 收到 C 路由更新后的路由表全解（教材习题 T4-37）**\n\n假定网络中的路由器 B 原路由表如下：\n\n| 目的网络 | 距离 | 下一跳路由器 |\n|---|---|---|\n| `N1` | 7 | A |\n| `N2` | 2 | C |\n| `N6` | 8 | F |\n| `N8` | 4 | E |\n| `N9` | 4 | F |\n\n现在路由器 B 收到相邻路由器 C 发来的 RIP 路由更新信息：\n\n| 目的网络 | 距离 |\n|---|---|\n| `N2` | 4 |\n| `N3` | 8 |\n| `N6` | 4 |\n| `N8` | 3 |\n| `N9` | 5 |\n\n试求出路由器 B 更新后的路由表，并详细说明每一项的判定步骤。",
+      "options": [],
+      "answerMarkdown": "解：\n**第一步**：将 C 发来的路由信息全部距离 $+1$、下一跳设为 C，得到：`(N2, 5, C)`、`(N3, 9, C)`、`(N6, 5, C)`、`(N8, 4, C)`、`(N9, 6, C)`。\n\n**第二步**：逐项与 B 原路由表比较，得到路由器 B 更新后的路由表：\n\n| 目的网络 | 距离 | 下一跳 | 理由说明 |\n|---|---|---|---|\n| `N1` | 7 | A | 无新信息，保持不变 |\n| `N2` | 5 | C | 下一跳相同（均为 C），无论距离增减均无条件更新 |\n| `N3` | 9 | C | 原表无此网络，直接添加新项目 |\n| `N6` | 5 | C | 下一跳不同，新距离 $5 < 8$，更新为更短路径 |\n| `N8` | 4 | E | 下一跳不同，新距离 $4 = 4$（未缩短），保持不变 |\n| `N9` | 4 | F | 下一跳不同，新距离 $6 > 4$，保持不变 |\n\n> **一句话核心考点**：考 RIP 距离向量算法的“+1 加工”与 4 条更新分支（尤其“同跳变大也改”和“异跳相等不改”）。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": true,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t437",
+      "chapterId": "ch4",
+      "searchKeyword": "RIP 距离向量两步更新铁律",
+      "anchors": [
+        {
+          "corpusId": "Ch4_Part1-P1181",
+          "sourceKind": "word_textbook",
+          "chapter": "第4章",
+          "section": "4.6 互联网的路由协议",
+          "page": "P138",
+          "searchPrefix": "(1) 若路由表中的目的网络中没有网络 Net，"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t437",
+      "sourceLabel": "老师勾重点 · T4-37（第4章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-29",
+      "paperId": -35,
+      "num": 29,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T5-12】TCP 超时重传时间 RTO 双轮计算（1.5s → 2.5s，含 9 版双口径对照，T5-12）**\n\n假定 TCP 在开始建立连接时，发送方设定初始超时重传时间 $\\text{RTO} = 6\\text{ s}$（取 RFC 6298 推荐值 $\\alpha = 1/8 = 0.125$，$\\beta = 1/4 = 0.25$）。\n\n(1) 当发送方收到对方的连接确认报文段时，测量出第 1 个 $\\text{RTT}$ 样本值为 $1.5\\text{ s}$。试计算现在的 $\\text{RTT}_S$、$\\text{RTT}_D$ 和 $\\text{RTO}$ 值。\n(2) 当发送方发送数据报文段并收到确认时，测量出第 2 个 $\\text{RTT}$ 样本值为 $2.5\\text{ s}$。试计算现在的 $\\text{RTT}_S$、$\\text{RTT}_D$ 和 $\\text{RTO}$ 值。",
+      "options": [],
+      "answerMarkdown": "解（取 RFC 6298 推荐参数 $\\alpha = 1/8 = 0.125$，$\\beta = 1/4 = 0.25$）：\n**(1) 第 1 次测量 $\\text{RTT}_1 = 1.5\\text{ s}$**：\n- $\\text{RTT}_{S1} = \\text{RTT}_1 = 1.5\\text{ s}$\n- $\\text{RTT}_{D1} = \\dfrac{\\text{RTT}_1}{2} = 0.75\\text{ s}$\n- $\\text{RTO}_1 = \\text{RTT}_{S1} + 4\\text{RTT}_{D1} = 1.5 + 4 \\times 0.75 = \\mathbf{4.5\\text{ s}}$\n\n**(2) 第 2 次测量 $\\text{RTT}_2 = 2.5\\text{ s}$（按谢希仁第 9 版 / RFC 6298 用更新前的旧 $\\text{RTT}_S$ 计算 $\\text{RTT}_D$）**：\n- $\\text{RTT}_{D2} = (1 - 0.25) \\times 0.75 + 0.25 \\times |1.5 - 2.5| = 0.5625 + 0.25 = 0.8125\\text{ s}$\n- $\\text{RTT}_{S2} = (1 - 0.125) \\times 1.5 + 0.125 \\times 2.5 = 1.3125 + 0.3125 = 1.625\\text{ s}$\n- $\\text{RTO}_2 = \\text{RTT}_{S2} + 4\\text{RTT}_{D2} = 1.625 + 4 \\times 0.8125 = \\mathbf{4.875\\text{ s}}$\n（注：若按旧版先用新 $\\text{RTT}_{S2}=1.625\\text{ s}$ 算 $\\text{RTT}_{D2}'=0.78125\\text{ s}$，则 $\\text{RTO}_2' = 4.75\\text{ s}$。）\n\n> **一句话核心考点**：考 TCP 超时重传计时器 RTO 的初次样本初始化与 RFC 6298 迭代公式计算。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": true,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t512",
+      "chapterId": "ch5",
+      "searchKeyword": "RFC 6298 初次测量初",
+      "anchors": [
+        {
+          "corpusId": "Ch5-P703",
+          "sourceKind": "word_textbook",
+          "chapter": "第5章 传输层",
+          "section": "5.7.2 超时重传时间的选择",
+          "page": "P210",
+          "searchPrefix": "RFC 6298 建议在第一次测量 \\text{"
+        },
+        {
+          "corpusId": "Ch5-P706",
+          "sourceKind": "word_textbook",
+          "chapter": "第5章 传输层",
+          "section": "5.7.2 超时重传时间的选择",
+          "page": "P210",
+          "searchPrefix": "这里 \\beta 是个小于 1 的系数，其推荐值"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t512",
+      "sourceLabel": "老师勾重点 · T5-12（第5章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-30",
+      "paperId": -35,
+      "num": 30,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T5-13】TCP 加权平均往返时间 RTT_S 递推平滑计算（教材习题 T5-13）**\n\n已知第一次测得 TCP 的往返时间 $\\text{RTT}$ 是 $30\\text{ ms}$。接着收到了 3 个确认报文段，用它们测量出的往返时间样本 $\\text{RTT}$ 分别是 $26\\text{ ms}$、$32\\text{ ms}$ 和 $24\\text{ ms}$。设 $\\alpha = 0.1$。试计算每一次的新的加权平均往返时间值 $\\text{RTT}_S$，并讨论所得结果。",
+      "options": [],
+      "answerMarkdown": "初始 $\\text{RTT}_{S,0} = 30\\text{ ms}$，$\\alpha = 0.1$：\n- 第 1 次（样本 $26\\text{ ms}$）：$\\text{RTT}_{S,1} = 0.9\\times 30 + 0.1\\times 26 = \\mathbf{29.6\\text{ ms}}$；\n- 第 2 次（样本 $32\\text{ ms}$）：$\\text{RTT}_{S,2} = 0.9\\times 29.6 + 0.1\\times 32 = \\mathbf{29.84\\text{ ms}}$；\n- 第 3 次（样本 $24\\text{ ms}$）：$\\text{RTT}_{S,3} = 0.9\\times 29.84 + 0.1\\times 24 = \\mathbf{29.256\\text{ ms}}$。\n**讨论**：即使 $\\text{RTT}$ 样本值波动多达 $20\\%$，加权平均往返时间 $\\text{RTT}_S$ 的变化却非常小，有效抑制了偶发网络抖动对超时重传时间的影响。\n\n> **一句话核心考点**：新 RTT_S = (1-α)旧 RTT_S + α新样本；α 越小，平滑抗抖动越强。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t513",
+      "chapterId": "ch5",
+      "searchKeyword": "RFC 6298 加权平均公",
+      "anchors": [
+        {
+          "corpusId": "Ch5-P1113",
+          "sourceKind": "word_textbook",
+          "chapter": "第5章 运输层",
+          "section": "第5章 习题",
+          "page": "P236",
+          "searchPrefix": "T5-13 已知第一次测得 TCP 的往返时间"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t513",
+      "sourceLabel": "老师勾重点 · T5-13（第5章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-31",
+      "paperId": -35,
+      "num": 31,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T5-14】TCP 慢启动传送 10 MB 文件所需 RTT、有效吞吐率与带宽利用率（教材习题 T5-14）**\n\n用 TCP 通过速率为 $1\\text{ Gbit/s}$ 的链路传送一个 $10\\text{ MB}$ 的文件。假定链路往返时延 $\\text{RTT} = 50\\text{ ms}$，TCP 选用窗口扩大选项使窗口达到最大可选值，发送端从慢启动开始发送（初始 $\\text{cwnd} = 1$ 个分组，每分组 $1\\text{ KB}$，忽略发送时延且无丢包）。(1) 经过多少个 $\\text{RTT}$ 后发送窗口达到 $1\\text{ MB}$？(2) 传送整个 $10\\text{ MB}$ 文件并收到全部确认共需多少个 $\\text{RTT}$？(3) 计算有效吞吐率与链路带宽利用率。",
+      "options": [],
+      "answerMarkdown": "(1) $1\\text{ MB} = 1024\\text{ KB} = 2^{10}\\text{ KB}$，慢启动每 $\\text{RTT}$ 翻倍，故需 **$10\\text{ RTT}$**。\n(2) 前 13 轮累计 $2^{13}-1=8191\\text{ KB} < 10240\\text{ KB}$，第 14 轮发送完毕并收齐确认，共需 **$14\\text{ RTT}$**（$0.7\\text{ s}$）；TCP 窗口扩大选项最大可达约 $1\\text{ GB}$，足够使用。\n(3) 有效吞吐率 $= \\dfrac{10\\times 2^{20}\\times 8}{14\\times 0.05} \\approx \\mathbf{119.8\\text{ Mbit/s}}$；链路带宽利用率 $= \\dfrac{119.8}{1000} = \\mathbf{11.98\\%}$。\n\n> **一句话核心考点**：慢启动指数增长使高带宽长时延链路在传中小文件时利用率偏低（14 RTT 仅 11.98%）。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t514",
+      "chapterId": "ch5",
+      "searchKeyword": "慢启动指数增长 cwnd =",
+      "anchors": [
+        {
+          "corpusId": "Ch5-P1114",
+          "sourceKind": "word_textbook",
+          "chapter": "第5章 运输层",
+          "section": "第5章 习题",
+          "page": "P236",
+          "searchPrefix": "T5-14 用 TCP 通过速率为"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t514",
+      "sourceLabel": "老师勾重点 · T5-14（第5章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-32",
+      "paperId": -35,
+      "num": 32,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T5-17】TCP 拥塞窗口 cwnd-RTT 全周期演化与 RFC 5681 快恢复精析（教材习题 T5-17）**\n\n已知 TCP 拥塞窗口 $\\text{cwnd}$ 随 $\\text{RTT}$ 变化数据：RTT=0..5 为 1,2,4,8,16,32；RTT=6..15 为 33..42；RTT=16 为 26；RTT=17..20 为 21,22,23,24；RTT=21..25 为 1,2,4,8,16。试回答：(1) 指出慢启动与拥塞避免时间区间；(2) RTT=16 和 RTT=17 分别收到什么？(3) 为什么 RTT=15 后和 RTT=20 后变化截然不同？(4) 求 RTT=0/16/21 时的 ssthresh；(5) 第 70 个报文段在哪个 RTT 发出？(6) 若 RTT=25 时收到 3 个重复 ACK，求新 ssthresh 与 cwnd。",
+      "options": [],
+      "answerMarkdown": "- **慢启动**：`[RTT=0, 5]` 和 `[RTT=21, 25]`；\n- **拥塞避免**：`[RTT=5, 15]` 和 `[RTT=17, 20]`；\n- **RTT=16 / 17 事件**：RTT=16 收到 3 个重复确认后又收到 2 个重复确认（`21+3+2=26`）；RTT=17 收到新的确认（回落至 `21`）；\n- **RTT=15 后 vs RTT=20 后差异**：RTT=15 后收到 3 个重复确认（执行快重传+快恢复），RTT=20 后发生超时（`cwnd` 置 1 重新慢启动）；\n- **ssthresh**：RTT=0 为 **32**，RTT=16 为 **21**，RTT=21 为 **12**；\n- **第 70 报文段**：在 **`RTT = 6`** 发出；\n- **RTT=25 收 3-ACK**：新 `ssthresh = 8`，`cwnd = 8 + 3 = 11`。\n\n> **一句话核心考点**：通过 cwnd 曲线斜率与跌落形态反推慢启动、拥塞避免、3-ACK 快恢复与超时，并累加每轮发送量定位报文段轮次。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t517",
+      "chapterId": "ch5",
+      "searchKeyword": "RFC 5681 快恢复规则",
+      "anchors": [
+        {
+          "corpusId": "Ch5-P1123",
+          "sourceKind": "word_textbook",
+          "chapter": "第5章 运输层",
+          "section": "第5章 习题",
+          "page": "P236",
+          "searchPrefix": "T5-17 TCP 的拥塞窗口"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t517",
+      "sourceLabel": "老师勾重点 · T5-17（第5章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-33",
+      "paperId": -35,
+      "num": 33,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T5-32】TCP 发送窗口与可用窗口 8 步动态演化（含迟到 ACK 忽略 · 教材习题 T5-32）**\n\n已知主机 A 要向主机 B 发送 $3\\text{ KB}$（$3072\\text{ B}$）数据，连接建立后 A 的发送窗口大小固定为 $2\\text{ KB}$（$2048\\text{ B}$），初始序号为 $0$。在以下 8 种相继发生的情况下，指出发送窗口区间 `[P1, P3-1]` 与可用窗口区间 `[P2, P3-1]`：(1) 发送 $1\\text{ KB}$；(2) 继续发送直至窗口用完；(3) 收到对第 1000 号字节的确认；(4) 再发 $850\\text{ B}$；(5) 收到 $\\text{ack}=900$；(6) 收到对第 2047 号字节的确认；(7) 发完剩下所有数据；(8) 收到 $\\text{ack}=3072$。",
+      "options": [],
+      "answerMarkdown": "8 步发送窗口与可用窗口变化如下（单位：字节序号）：\n(1) 发送窗口 `0~2047`，可用窗口 `1024~2047`；\n(2) 发送窗口 `0~2047`，可用窗口为 `0`（已用完）；\n(3) 确认至 1000 号字节（`ack=1001`），发送窗口右移至 `1001~3048`，可用窗口 `2048~3048`；\n(4) 发 850 B（`2048~2897`），发送窗口 `1001~3048`，可用窗口 `2898~3048`；\n(5) `ack=900` 为迟到旧确认，**忽略不变**（发送窗口仍 `1001~3048`，可用 `2898~3048`）；\n(6) 确认至 2047 号字节（`ack=2048`），发送窗口右移至 `2048~4095`，可用窗口 `2898~4095`；\n(7) 发完余下 `2898~3071`，发送窗口 `2048~4095`，可用窗口 `3072~4095`；\n(8) 收到 `ack=3072`，发送窗口右移至 `3072~5119`，全部 3 KB 数据传输确认完毕。\n\n> **一句话核心考点**：精确区分“确认第 k 号字节（左沿=k+1）”与“确认号 ack=m（左沿=m）”，且窗口左沿单调不减。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "starred-tb-calc-t532",
+      "chapterId": "ch5",
+      "searchKeyword": "区分「对第 k 号字节的确认",
+      "anchors": [
+        {
+          "corpusId": "Ch5-P1175",
+          "sourceKind": "word_textbook",
+          "chapter": "第5章 运输层",
+          "section": "第5章 习题",
+          "page": "P239",
+          "searchPrefix": "T5-32 在本题中列出的 8 种情况下"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t532",
+      "sourceLabel": "老师勾重点 · T5-32（第5章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "STAR-34",
+      "paperId": -35,
+      "num": 34,
+      "type": "问答题",
+      "score": "老师勾重点",
+      "stemMarkdown": "**【老师勾重点 · T5-34】TCP 有限状态机异常变迁：SYN-RCVD → FIN-WAIT-1 → CLOSING（教材习题 T5-34）**\n\nTCP 连接当前处于 `SYN-RCVD` 状态。以下两个事件相继发生：(1) 应用程序发送“关闭”原语；(2) 收到对方发来的 `FIN` 报文段。请对照 TCP 连接管理有限状态机，说明每一个事件之后连接的新状态以及发生的动作。",
+      "options": [],
+      "answerMarkdown": "(1) **动作**：向对端发送 **`FIN`** 报文段；**新状态**：进入 **`FIN-WAIT-1`** 状态。\n(2) **动作**：向对端发送 **`ACK`** 报文段；**新状态**：进入 **`CLOSING`** 状态（同时关闭）。\n\n> **一句话核心考点**：SYN-RCVD 主动关闭发 FIN 进 FIN-WAIT-1；FIN-WAIT-1 收到 FIN（非 ACK）发 ACK 进 CLOSING。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": false,
+      "dedupeKey": "starred-tb-calc-t534",
+      "chapterId": "ch5",
+      "searchKeyword": "TCP 连接管理有限状态机",
+      "anchors": [
+        {
+          "corpusId": "Ch5-P1188",
+          "sourceKind": "word_textbook",
+          "chapter": "第5章 运输层",
+          "section": "第5章 习题",
+          "page": "P239",
+          "searchPrefix": "T5-34 TCP 连接处于 SYN-RCVD 状态"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t534",
+      "sourceLabel": "老师勾重点 · T5-34（第5章）",
+      "sourceBankId": "topic-t14",
+      "freq": 2,
+      "appearsInPapers": [
+        -35
+      ]
+    },
+    {
+      "id": "KD-CH5OUT-MCQ01",
+      "paperId": -48,
+      "num": 72,
+      "type": "单选题",
+      "score": "2分",
+      "stemMarkdown": "【第5章录音复习提纲 5.1 · 端口场景】某浏览器使用本地临时端口 `53000` 访问普通 HTTP 服务器（熟知端口 `80`）。关于请求报文段与服务器响应报文段的源/目的端口以及交付机制，下列说法**正确**的是（ ）。",
+      "options": [
+        {
+          "key": "A",
+          "text": "请求报文段源端口 80、目的端口 53000；网络层根据目的端口把报文交给 HTTP 进程"
+        },
+        {
+          "key": "B",
+          "text": "请求报文段源端口 53000、目的端口 80；到达服务器后运输层按目的端口 80 分用给 HTTP 进程，响应报文段源端口 80、目的端口 53000"
+        },
+        {
+          "key": "C",
+          "text": "请求与响应的源端口均为 53000、目的端口均为 80，且 16 位端口号具有全球唯一意义"
+        },
+        {
+          "key": "D",
+          "text": "临时端口 53000 属于熟知端口范围（0–1023），由 IANA 统一永久分配"
+        }
+      ],
+      "answerMarkdown": "**答案：B**\n\n- **请求方向（客户端 → 服务器）**：源端口 = `53000`（短暂端口 `49152–65535`），目的端口 = `80`（HTTP 熟知端口 `0–1023`）；\n- **服务器交付（分用）**：网络层按**目的 IP 地址**送到主机，运输层再按**目的端口 `80`** 分用给 HTTP 服务进程；\n- **响应方向（服务器 → 客户端）**：源端口与目的端口对调，源端口 = `80`、目的端口 = `53000`；\n- **易错排雷**：16 位软件端口号**只具有本地意义**（排除 C），且 `53000` 属于短暂端口 `49152–65535`（排除 D）。",
+      "answerKeys": [
+        "B"
+      ],
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": false,
+      "dedupeKey": "kd-ch5out-mcq01-port-http53000",
+      "chapterId": "ch5",
+      "searchKeyword": "端口复用与分用",
+      "anchors": [
+        {
+          "corpusId": "Ch5-P91",
+          "sourceKind": "word_textbook",
+          "chapter": "第5章 传输层",
+          "section": "5.1.3 传输层的端口",
+          "page": "P188",
+          "searchPrefix": "传输层的复用和分用功能也是类似的。应用层所有的应"
+        }
+      ],
+      "pptAnchors": [],
+      "sourceLabel": "第5章录音复习提纲 5.1（录音 00:00–01:56）",
+      "sourceBankId": "kaodian-2026",
+      "freq": 2,
+      "appearsInPapers": [
+        -48
+      ]
+    },
+    {
+      "id": "KD-CH5OUT-MCQ02",
+      "paperId": -48,
+      "num": 73,
+      "type": "单选题",
+      "score": "2分",
+      "stemMarkdown": "【第5章录音复习提纲 5.3 · 重点辨析】对比数据链路层的循环冗余检验（CRC）与运输层 TCP 的可靠交付，以下表述最准确的是（ ）。",
+      "options": [
+        {
+          "key": "A",
+          "text": "只要数据链路层启用了 CRC 检验，就可以完全取代 TCP 的可靠交付机制"
+        },
+        {
+          "key": "B",
+          "text": "CRC 仅负责检测比特差错（实现无差错接受），而 TCP 可靠交付还通过序号、确认与重传解决报文段丢失、重复和乱序问题"
+        },
+        {
+          "key": "C",
+          "text": "CRC 能够自动纠正传输中的丢失帧与失序帧，TCP 只负责端到端字节流分段"
+        },
+        {
+          "key": "D",
+          "text": "TCP 与 UDP 均提供面向连接的可靠交付，区别仅在于 UDP 首部只有 8 字节"
+        }
+      ],
+      "answerMarkdown": "**答案：B**\n\n依据 12 月 2 日录音（02:00–02:57）与教材第 3、5 章：\n- 数据链路层 **CRC** 仅检测帧内比特差错（收到的帧大概率无比特错，即“无差错接受”），**不能解决丢帧、重复帧和失序帧**；\n- 运输层 **TCP** 借助序号、确认、超时重传等机制，向应用层提供**无差错、不丢失、不重复、按序到达**的端到端可靠交付。",
+      "answerKeys": [
+        "B"
+      ],
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": false,
+      "dedupeKey": "kd-ch5out-mcq02-crc-vs-tcp",
+      "chapterId": "ch5",
+      "searchKeyword": "TCP可靠交付与CRC区别",
+      "anchors": [
+        {
+          "corpusId": "Ch5-P91",
+          "sourceKind": "word_textbook",
+          "chapter": "第5章 传输层",
+          "section": "5.1.3 传输层的端口",
+          "page": "P188",
+          "searchPrefix": "传输层的复用和分用功能也是类似的。应用层所有的应"
+        }
+      ],
+      "pptAnchors": [],
+      "sourceLabel": "第5章录音复习提纲 5.3（录音 02:00–02:57）",
+      "sourceBankId": "kaodian-2026",
+      "freq": 2,
+      "appearsInPapers": [
+        -48
+      ]
+    },
+    {
+      "id": "KD-CH5OUT-MCQ03",
+      "paperId": -48,
+      "num": 74,
+      "type": "单选题",
+      "score": "2分",
+      "stemMarkdown": "【第5章录音复习提纲 5.6.1 · PPT P75–77 指针算例】不考虑拥塞控制，A 收到 B 发来的确认报文段，其中 `ack = 31`、`rwnd = 20`（字节）。A 已发送字节 `31–41` 但尚未收到确认。若用 `P1`（窗口左边界）、`P2`（下一个待发新字节）、`P3`（窗口右边界之外第一个字节）描述发送窗口，则三指针值及可用窗口大小分别为（ ）。",
+      "options": [
+        {
+          "key": "A",
+          "text": "P1 = 31，P2 = 41，P3 = 50，可用窗口为 9 字节"
+        },
+        {
+          "key": "B",
+          "text": "P1 = 31，P2 = 42，P3 = 51，已发未确认 11 字节，可用窗口为 9 字节"
+        },
+        {
+          "key": "C",
+          "text": "P1 = 31，P2 = 42，P3 = 50，已发未确认 11 字节，可用窗口为 8 字节"
+        },
+        {
+          "key": "D",
+          "text": "P1 = 30，P2 = 41，P3 = 51，已发未确认 11 字节，可用窗口为 10 字节"
+        }
+      ],
+      "answerMarkdown": "**答案：B**\n\n- 窗口覆盖范围：`a` 至 `a + W - 1` = `31` 至 `50`（共 $20$ 字节），故左边界 `P1 = 31`，右边界外首字节 `P3 = 31 + 20 = 51`；\n- 已发送 `31–41` 共 $41 - 31 + 1 = 11$ 字节，下一待发新字节 `P2 = 42`；\n- 验证公式：发送窗口 `P3 - P1 = 51 - 31 = 20`；已发未确认 `P2 - P1 = 42 - 31 = 11` 字节；**可用窗口 `P3 - P2 = 51 - 42 = 9` 字节**（覆盖 `42–50`）。",
+      "answerKeys": [
+        "B"
+      ],
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": false,
+      "dedupeKey": "kd-ch5out-mcq03-p1p2p3-31-42-51",
+      "chapterId": "ch5",
+      "searchKeyword": "TCP滑动窗口指针P1P2P3",
+      "anchors": [
+        {
+          "corpusId": "Ch5-P410",
+          "sourceKind": "word_textbook",
+          "chapter": "第5章 传输层",
+          "section": "5.5 TCP 报文段的首部格式",
+          "page": "P199",
+          "searchPrefix": "（2）序号 占 32 位，其范围是 [0, 2^"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t532",
+      "sourceLabel": "第5章录音复习提纲 5.6.1（PPT P75–77）",
+      "sourceBankId": "kaodian-2026",
+      "freq": 2,
+      "appearsInPapers": [
+        -48
+      ]
+    },
+    {
+      "id": "KD-CH5OUT-MCQ04",
+      "paperId": -48,
+      "num": 75,
+      "type": "单选题",
+      "score": "2分",
+      "stemMarkdown": "【第5章录音复习提纲 5.7 · PPT P95 乱序与零窗口】主机 A 向 B 发送字节流（初始 `rwnd = 400`，每段 100 B，初始序号 1）。前两段 `1–100`、`101–200` 正常到达，第 3 段 `201–300` 途中丢失，随后 `301–400` 与 `401–500` 先行到达 B 并被缓存。下列说法**错误**的是（ ）。",
+      "options": [
+        {
+          "key": "A",
+          "text": "当 301–400 先到达 B 时，B 能连续确认的最高字节仍只到 200，故仍回复 ack = 201"
+        },
+        {
+          "key": "B",
+          "text": "当 A 超时重传的 201–300 到达 B 补齐缺口后，B 的累积确认号可直接跃升为 ack = 501"
+        },
+        {
+          "key": "C",
+          "text": "当 B 随后回复 rwnd = 0 时，A 启动持续计时器，到期发送零窗口探测报文段以防死锁"
+        },
+        {
+          "key": "D",
+          "text": "当 301–400 到达 B 时，B 应立即回复 ack = 401 以确认刚刚收到的报文段"
+        }
+      ],
+      "answerMarkdown": "**答案：D（错误）**\n\nTCP 采用**累积确认**：`ack` 必须填写接收方期望收到的**最早缺失字节序号**。\n- 缺口 `201–300` 未补齐前，即便 `301–400` 已经缓存，B 也只能回复 **`ack = 201`**，不能回复 `401`（故 D 错误）；\n- 补齐 `201–300` 后，B 缓存中 `1–500` 全部连续，累积确认直接跃升至 **`ack = 501`**（B 正确）；\n- 收到 `rwnd = 0` 后发送方启动**持续计时器**定时发零窗口探测报文段，防止窗口重新开放通知丢失引发双方死等（C 正确）。",
+      "answerKeys": [
+        "D"
+      ],
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": false,
+      "dedupeKey": "kd-ch5out-mcq04-outoforder-ack201-501",
+      "chapterId": "ch5",
+      "searchKeyword": "TCP乱序累积确认与持续计时器",
+      "anchors": [
+        {
+          "corpusId": "Ch5-P410",
+          "sourceKind": "word_textbook",
+          "chapter": "第5章 传输层",
+          "section": "5.5 TCP 报文段的首部格式",
+          "page": "P199",
+          "searchPrefix": "（2）序号 占 32 位，其范围是 [0, 2^"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-tcp-seq-all",
+      "sourceLabel": "第5章录音复习提纲 5.7（录音 05:45–10:44）",
+      "sourceBankId": "kaodian-2026",
+      "freq": 2,
+      "appearsInPapers": [
+        -48
+      ]
+    },
+    {
+      "id": "KD-CH5OUT-MCQ05",
+      "paperId": -48,
+      "num": 76,
+      "type": "单选题",
+      "score": "2分",
+      "stemMarkdown": "【第5章录音复习提纲 5.8 · 录音补充快恢复细节】设某 TCP 连接当前拥塞窗口 `cwnd = 16`（单位：报文段）。若发送方连续收到 **3 个重复 ACK**，按 12 月 2 日课堂录音补充的详细快恢复口径，新的 `ssthresh`、刚进入快恢复时的临时 `cwnd` 以及收到确认新数据的 ACK 后回落的 `cwnd` 依次为（ ）。",
+      "options": [
+        {
+          "key": "A",
+          "text": "ssthresh = 8，临时 cwnd = 1，收到新 ACK 后 cwnd = 8"
+        },
+        {
+          "key": "B",
+          "text": "ssthresh = 8，临时 cwnd = 11（ssthresh + 3），收到新 ACK 后回落到 cwnd = 8 并进入拥塞避免"
+        },
+        {
+          "key": "C",
+          "text": "ssthresh = 16，临时 cwnd = 19，收到新 ACK 后回落到 cwnd = 16"
+        },
+        {
+          "key": "D",
+          "text": "ssthresh = 8，临时 cwnd = 8，收到新 ACK 后降为 cwnd = 4"
+        }
+      ],
+      "answerMarkdown": "**答案：B**\n\n依据录音（约 11:07–11:59）与 RFC 5681 详细快恢复口径：\n1. `ssthresh = cwnd / 2 = 16 / 2 = 8`；\n2. 收到第 3 个重复 ACK 表明已有 3 个后续报文段离开网络到达接收端，因此临时将窗口设为 **`cwnd = ssthresh + 3 = 8 + 3 = 11`**；\n3. 收到能确认新数据的 ACK 后，退出快恢复，将窗口**回落到 `cwnd = ssthresh = 8`**，随后进入拥塞避免（每 RTT 线性加 1）。\n（对比：若是**超时**，则 `ssthresh = 8`、`cwnd = 1` 重新慢开始；若按 PPT 简化图画法，3 个重复 ACK 直接画到 `cwnd = 8`。）",
+      "answerKeys": [
+        "B"
+      ],
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": false,
+      "dedupeKey": "kd-ch5out-mcq05-fast-recovery-16-11-8",
+      "chapterId": "ch5",
+      "searchKeyword": "TCP快恢复ssthresh+3双口径",
+      "anchors": [
+        {
+          "corpusId": "Ch5-P741",
+          "sourceKind": "word_textbook",
+          "chapter": "第5章 传输层",
+          "section": "5.8.1 利用滑动窗口实现流量控制",
+          "page": "P212",
+          "searchPrefix": "就可能来不及接收，这就会造成数据的丢失。所谓流量"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t517",
+      "sourceLabel": "第5章录音复习提纲 5.8（录音 11:07–11:59）",
+      "sourceBankId": "kaodian-2026",
+      "freq": 2,
+      "appearsInPapers": [
+        -48
+      ]
+    },
+    {
+      "id": "KD-CH5OUT-CALC01",
+      "paperId": -48,
+      "num": 77,
+      "type": "问答题",
+      "score": "考点必练",
+      "stemMarkdown": "**【第5章录音复习提纲 5.1 & 5.3 · 课堂自查题】**\n\n(1) 假设客户端浏览器使用本地临时端口 `53000` 访问采用普通 HTTP（TCP `80` 端口）的 Web 服务器。请写出**请求报文段**与**响应报文段**各自的源端口和目的端口，并说明请求到达服务器后如何交付给目标应用进程。\n(2) 简述数据链路层的 **CRC 检验**与运输层 **TCP 可靠交付**各自解决什么问题，为何有了 CRC 仍需 TCP？",
+      "options": [],
+      "answerMarkdown": "**(1) 端口与交付过程**：\n- **请求报文段（浏览器 → 服务器）**：源端口 = `53000`（客户端短暂端口 `49152–65535`），目的端口 = `80`（HTTP 熟知端口）；\n- **交付与分用**：网络层按**目的 IP 地址**把 IP 数据报交付给目标服务器主机；主机运输层再根据 TCP 首部中的**目的端口 `80`** 执行**分用**，将数据准确交给 HTTP 服务进程；\n- **响应报文段（服务器 → 浏览器）**：源端口 = `80`，目的端口 = `53000`。\n\n**(2) CRC 与 TCP 可靠交付的区别**：\n- 数据链路层 **CRC** 仅负责**比特差错检测**（凡收下的数据帧大概率无比特差错，实现“无差错接受”），出错帧直接丢弃；\n- 运输层 **TCP 可靠交付**在端到端层面上通过序号、确认、超时重传与缓存排序，进一步解决**报文段丢失、重复、失序**问题，向应用进程保证无差错、不丢失、不重复且按序到达的字节流。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": false,
+      "dedupeKey": "kd-ch5out-calc01-port-crc-tcp",
+      "chapterId": "ch5",
+      "searchKeyword": "端口分用与TCP可靠交付",
+      "anchors": [
+        {
+          "corpusId": "Ch5-P91",
+          "sourceKind": "word_textbook",
+          "chapter": "第5章 传输层",
+          "section": "5.1.3 传输层的端口",
+          "page": "P188",
+          "searchPrefix": "传输层的复用和分用功能也是类似的。应用层所有的应"
+        }
+      ],
+      "pptAnchors": [],
+      "sourceLabel": "第5章录音复习提纲 5.1 & 5.3（录音重点）",
+      "sourceBankId": "kaodian-2026",
+      "freq": 2,
+      "appearsInPapers": [
+        -48
+      ]
+    },
+    {
+      "id": "KD-CH5OUT-CALC02",
+      "paperId": -48,
+      "num": 78,
+      "type": "问答题",
+      "score": "考点计算",
+      "stemMarkdown": "**【第5章录音复习提纲 5.7 · PPT P95 11 步流量控制与乱序确认核心大题】**\n\n设 A 向 B 发送字节流，初始序号为 `1`，B 通告初始窗口 `rwnd = 400` 字节，每段载荷 `100` 字节。\n- A 依次发送第 1 段（`1–100`）、第 2 段（`101–200`）、第 3 段（`201–300`，途中丢失）；\n- A 收到 B 回复的 `ack = 201, rwnd = 300` 后，继续发送 `301–400` 和 `401–500`（均到达 B 并被缓存）；\n- 随后 A 超时重传 `201–300`，B 收到后回复 `ack = 501, rwnd = 100`；\n- A 再发送 `501–600`，收到 B 回复 `ack = 601, rwnd = 0`。\n\n请：(1) 写出每一步 A 侧的**已发未确认区间**与**可用窗口区间**；\n(2) 解释为什么 `301–400` 先到达 B 时，B 仍只能回复 `ack = 201`；\n(3) 说明最后收到 `rwnd = 0` 后，A 如何避免死锁。",
+      "options": [],
+      "answerMarkdown": "**(1) A 侧发送窗口两区间 11 步演化表**：\n\n| 步骤 / A 侧事件 | 已发未确认 | 可用窗口 |\n| :--- | :--- | :--- |\n| 1. 起始，`rwnd = 400` | 空 | `1–400` |\n| 2. 发送第 1 段（1–100） | `1–100` | `101–400` |\n| 3. 发送第 2 段（101–200） | `1–200` | `201–400` |\n| 4. 发送第 3 段（201–300，丢失） | `1–300` | `301–400` |\n| 5. 收到 `ack = 201, rwnd = 300`（窗口 201–500） | `201–300` | `301–500` |\n| 6. 发送 `301–400` | `201–400` | `401–500` |\n| 7. 发送 `401–500` | `201–500` | 空 |\n| 8. 超时重传 `201–300`，等待确认 | `201–500` | 空 |\n| 9. 收到 `ack = 501, rwnd = 100`（窗口 501–600） | 空 | `501–600` |\n| 10. 发送 `501–600` | `501–600` | 空 |\n| 11. 收到 `ack = 601, rwnd = 0` | 空 | 空 |\n\n**(2) 乱序仍回 `ack = 201` 的原因**：TCP 使用**累积确认**，`ack` 表示接收方期望收到的下一个**按序**字节。第 3 段 `201–300` 丢失后，B 虽可暂存窗口内失序到达的 `301–400`，但连续收齐的字节仅止于 `200`，最早缺口为 `201`，故只能回复 `ack = 201`；直到重传的 `201–300` 到达补齐空洞，B 才一次性跃升回复 `ack = 501`。\n\n**(3) 零窗口防死锁**：A 收到 `rwnd = 0` 后启动**持续计时器（persistence timer）**，到期时发送**零窗口探测报文段**询问 B 的最新窗口值，避免 B 后续“窗口非零通知”丢失导致双方无限期互等。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": true,
+      "hasMath": false,
+      "dedupeKey": "kd-ch5out-calc02-p95-11step-flow",
+      "chapterId": "ch5",
+      "searchKeyword": "TCP流量控制乱序确认11步表",
+      "anchors": [
+        {
+          "corpusId": "Ch5-P410",
+          "sourceKind": "word_textbook",
+          "chapter": "第5章 传输层",
+          "section": "5.5 TCP 报文段的首部格式",
+          "page": "P199",
+          "searchPrefix": "（2）序号 占 32 位，其范围是 [0, 2^"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-tcp-seq-all",
+      "sourceLabel": "第5章录音复习提纲 5.7（录音 05:45–10:44 · PPT P95）",
+      "sourceBankId": "kaodian-2026",
+      "freq": 2,
+      "appearsInPapers": [
+        -48
+      ]
+    },
+    {
+      "id": "KD-CH5OUT-CALC03",
+      "paperId": -48,
+      "num": 79,
+      "type": "问答题",
+      "score": "考点计算",
+      "stemMarkdown": "**【第5章录音复习提纲 5.8 · 超时 vs 三重复 ACK 双口径对比与 AIMD】**\n\n设某 TCP 连接当前拥塞窗口 $cwnd = 16$（单位：报文段）。\n(1) 若此时发生**重传超时**，$ssthresh$ 与 $cwnd$ 如何变化？随后采用什么算法增长？\n(2) 若此时连续收到 **3 个重复 ACK**，请分别按**录音补充的详细快恢复口径**（`ssthresh + 3`）和 **PPT 简化画法**写出 $ssthresh$ 与 $cwnd$ 的变化过程，并解释为什么要临时加 3。\n(3) 简述什么是 **AIMD**（加法增大、乘法减小）以及路由器主动队列管理 **AQM / RED** 的基本思想。",
+      "options": [],
+      "answerMarkdown": "**(1) 重传超时**：\n- 新门限 $ssthresh = \\max(\\text{原 }cwnd / 2,\\, 2) = 16 / 2 = \\mathbf{8}$；\n- 拥塞窗口置为 $cwnd = \\mathbf{1}$，重新进入**慢开始**阶段（每轮近似翻倍 `1 → 2 → 4 → 8`，到达 `ssthresh = 8` 后转入拥塞避免每轮 `+1`）。\n\n**(2) 连续收到 3 个重复 ACK（快重传 + 快恢复）**：\n- 立即重传所缺报文段，并将门限更新为 $ssthresh = 16 / 2 = \\mathbf{8}$；\n- **录音详细口径（约 11:07–11:59）**：收到第 3 个重复 ACK 时临时设 $cwnd = ssthresh + 3 = \\mathbf{11}$（原因：3 个重复 ACK 表明已有 3 个后续报文段离开网络到达接收端，可临时放大 3 个报文段）；收到确认新数据的 ACK 后，$cwnd$ 回落到 $ssthresh = \\mathbf{8}$，转入拥塞避免；\n- **PPT 简化图画法**：直接将 $cwnd$ 置为 $ssthresh = \\mathbf{8}$，随后执行拥塞避免线性增长。\n\n**(3) AIMD 与 AQM/RED**：\n- **AIMD**：拥塞避免阶段每 RTT 线性加 1 称为**加法增大（AI）**，出现拥塞丢包信号后将门限乘以 $1/2$ 减半称为**乘法减小（MD）**；\n- **AQM / RED**：主动队列管理在路由器队列尚未完全满溢、刚出现拥塞征兆时就按概率提前随机丢弃分组，让发送端更早感知拥塞、避免全局同步。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "kd-ch5out-calc03-timeout-3dupack-aimd",
+      "chapterId": "ch5",
+      "searchKeyword": "TCP快恢复与AIMD",
+      "anchors": [
+        {
+          "corpusId": "Ch5-P741",
+          "sourceKind": "word_textbook",
+          "chapter": "第5章 传输层",
+          "section": "5.8.1 利用滑动窗口实现流量控制",
+          "page": "P212",
+          "searchPrefix": "就可能来不及接收，这就会造成数据的丢失。所谓流量"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t517",
+      "sourceLabel": "第5章录音复习提纲 5.8（录音 10:44–12:17）",
+      "sourceBankId": "kaodian-2026",
+      "freq": 2,
+      "appearsInPapers": [
+        -48
+      ]
+    },
+    {
+      "id": "KD-CH5OUT-TSEQ-FLOW",
+      "paperId": -47,
+      "num": 49,
+      "type": "问答题",
+      "score": "考点计算",
+      "stemMarkdown": "**【第5章录音复习提纲 5.7 · PPT P95 11 步流量控制与乱序确认核心大题】**\n\n设 A 向 B 发送字节流，初始序号为 `1`，B 通告初始窗口 `rwnd = 400` 字节，每段载荷 `100` 字节。\n- A 依次发送第 1 段（`1–100`）、第 2 段（`101–200`）、第 3 段（`201–300`，途中丢失）；\n- A 收到 B 回复的 `ack = 201, rwnd = 300` 后，继续发送 `301–400` 和 `401–500`（均到达 B 并被缓存）；\n- 随后 A 超时重传 `201–300`，B 收到后回复 `ack = 501, rwnd = 100`；\n- A 再发送 `501–600`，收到 B 回复 `ack = 601, rwnd = 0`。\n\n请：(1) 写出每一步 A 侧的**已发未确认区间**与**可用窗口区间**；\n(2) 解释为什么 `301–400` 先到达 B 时，B 仍只能回复 `ack = 201`；\n(3) 说明最后收到 `rwnd = 0` 后，A 如何避免死锁。",
+      "options": [],
+      "answerMarkdown": "**(1) A 侧发送窗口两区间 11 步演化表**：\n\n| 步骤 / A 侧事件 | 已发未确认 | 可用窗口 |\n| :--- | :--- | :--- |\n| 1. 起始，`rwnd = 400` | 空 | `1–400` |\n| 2. 发送第 1 段（1–100） | `1–100` | `101–400` |\n| 3. 发送第 2 段（101–200） | `1–200` | `201–400` |\n| 4. 发送第 3 段（201–300，丢失） | `1–300` | `301–400` |\n| 5. 收到 `ack = 201, rwnd = 300`（窗口 201–500） | `201–300` | `301–500` |\n| 6. 发送 `301–400` | `201–400` | `401–500` |\n| 7. 发送 `401–500` | `201–500` | 空 |\n| 8. 超时重传 `201–300`，等待确认 | `201–500` | 空 |\n| 9. 收到 `ack = 501, rwnd = 100`（窗口 501–600） | 空 | `501–600` |\n| 10. 发送 `501–600` | `501–600` | 空 |\n| 11. 收到 `ack = 601, rwnd = 0` | 空 | 空 |\n\n**(2) 乱序仍回 `ack = 201` 的原因**：TCP 使用**累积确认**，`ack` 表示接收方期望收到的下一个**按序**字节。第 3 段 `201–300` 丢失后，B 虽可暂存窗口内失序到达的 `301–400`，但连续收齐的字节仅止于 `200`，最早缺口为 `201`，故只能回复 `ack = 201`；直到重传的 `201–300` 到达补齐空洞，B 才一次性跃升回复 `ack = 501`。\n\n**(3) 零窗口防死锁**：A 收到 `rwnd = 0` 后启动**持续计时器（persistence timer）**，到期时发送**零窗口探测报文段**询问 B 的最新窗口值，避免 B 后续“窗口非零通知”丢失导致双方无限期互等。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": true,
+      "hasMath": false,
+      "dedupeKey": "kd-ch5out-calc02-p95-11step-flow",
+      "chapterId": "ch5",
+      "searchKeyword": "TCP流量控制乱序确认11步表",
+      "anchors": [
+        {
+          "corpusId": "Ch5-P410",
+          "sourceKind": "word_textbook",
+          "chapter": "第5章 传输层",
+          "section": "5.5 TCP 报文段的首部格式",
+          "page": "P199",
+          "searchPrefix": "（2）序号 占 32 位，其范围是 [0, 2^"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-tcp-seq-all",
+      "sourceLabel": "第5章录音复习提纲 5.7（录音 05:45–10:44 · PPT P95）",
+      "sourceBankId": "topic-tcp-seq",
+      "freq": 2,
+      "appearsInPapers": [
+        -48,
+        -47
+      ]
+    },
+    {
+      "id": "KD-CH5OUT-TWND-CWND",
+      "paperId": -44,
+      "num": 9,
+      "type": "问答题",
+      "score": "考点计算",
+      "stemMarkdown": "**【第5章录音复习提纲 5.8 · 超时 vs 三重复 ACK 双口径对比与 AIMD】**\n\n设某 TCP 连接当前拥塞窗口 $cwnd = 16$（单位：报文段）。\n(1) 若此时发生**重传超时**，$ssthresh$ 与 $cwnd$ 如何变化？随后采用什么算法增长？\n(2) 若此时连续收到 **3 个重复 ACK**，请分别按**录音补充的详细快恢复口径**（`ssthresh + 3`）和 **PPT 简化画法**写出 $ssthresh$ 与 $cwnd$ 的变化过程，并解释为什么要临时加 3。\n(3) 简述什么是 **AIMD**（加法增大、乘法减小）以及路由器主动队列管理 **AQM / RED** 的基本思想。",
+      "options": [],
+      "answerMarkdown": "**(1) 重传超时**：\n- 新门限 $ssthresh = \\max(\\text{原 }cwnd / 2,\\, 2) = 16 / 2 = \\mathbf{8}$；\n- 拥塞窗口置为 $cwnd = \\mathbf{1}$，重新进入**慢开始**阶段（每轮近似翻倍 `1 → 2 → 4 → 8`，到达 `ssthresh = 8` 后转入拥塞避免每轮 `+1`）。\n\n**(2) 连续收到 3 个重复 ACK（快重传 + 快恢复）**：\n- 立即重传所缺报文段，并将门限更新为 $ssthresh = 16 / 2 = \\mathbf{8}$；\n- **录音详细口径（约 11:07–11:59）**：收到第 3 个重复 ACK 时临时设 $cwnd = ssthresh + 3 = \\mathbf{11}$（原因：3 个重复 ACK 表明已有 3 个后续报文段离开网络到达接收端，可临时放大 3 个报文段）；收到确认新数据的 ACK 后，$cwnd$ 回落到 $ssthresh = \\mathbf{8}$，转入拥塞避免；\n- **PPT 简化图画法**：直接将 $cwnd$ 置为 $ssthresh = \\mathbf{8}$，随后执行拥塞避免线性增长。\n\n**(3) AIMD 与 AQM/RED**：\n- **AIMD**：拥塞避免阶段每 RTT 线性加 1 称为**加法增大（AI）**，出现拥塞丢包信号后将门限乘以 $1/2$ 减半称为**乘法减小（MD）**；\n- **AQM / RED**：主动队列管理在路由器队列尚未完全满溢、刚出现拥塞征兆时就按概率提前随机丢弃分组，让发送端更早感知拥塞、避免全局同步。",
+      "answerKeys": null,
+      "hasMermaid": false,
+      "hasDiagram": false,
+      "hasTable": false,
+      "hasMath": true,
+      "dedupeKey": "kd-ch5out-calc03-timeout-3dupack-aimd",
+      "chapterId": "ch5",
+      "searchKeyword": "TCP快恢复与AIMD",
+      "anchors": [
+        {
+          "corpusId": "Ch5-P741",
+          "sourceKind": "word_textbook",
+          "chapter": "第5章 传输层",
+          "section": "5.8.1 利用滑动窗口实现流量控制",
+          "page": "P212",
+          "searchPrefix": "就可能来不及接收，这就会造成数据的丢失。所谓流量"
+        }
+      ],
+      "pptAnchors": [],
+      "relatedProblemId": "tb-calc-t517",
+      "sourceLabel": "第5章录音复习提纲 5.8（录音 10:44–12:17）",
+      "sourceBankId": "topic-tcp-wnd",
+      "freq": 2,
+      "appearsInPapers": [
+        -48,
+        -44
       ]
     }
   ]

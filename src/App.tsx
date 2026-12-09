@@ -1033,10 +1033,10 @@ export default function App() {
     },
     reader: {
       title: '全库资料定位与原始资料库',
-      subtitle: '统一检索教材 Word（4,775 段）、30 份 PPT（5,425 页，含桌面考点全部 7 份课件）、教案/大纲/笔记/408 真题（1,662 页）与 119 份本地课程原件。',
+      subtitle: '统一检索教材 Word（4,775 段）、30 份 PPT（5,425 页，含桌面考点全部 8 份资料）、教案/大纲/笔记/408 真题/第5章录音提纲（1,671 页节）与 120 份本地课程原件。',
       stats: [
-        { val: '11,862', label: '可检索页段' },
-        { val: `${manifest ? manifest.totalFiles : 119}`, label: '课程原件' },
+        { val: '11,871', label: '可检索页段' },
+        { val: `${manifest ? manifest.totalFiles : 120}`, label: '课程原件' },
       ],
     },
   };
@@ -1096,11 +1096,11 @@ export default function App() {
               type="button"
               className="topbar-starred-btn"
               onClick={() => handleJumpToExtraBank(-35)}
-              title="一键直达全部 27 道老师勾的重点考察习题（第 1～5 章已归拢）"
+              title={`一键直达全部 ${TEACHER_STARRED_EXERCISES.length} 道老师勾的重点考察习题（第 1～5 章已归拢）`}
             >
               <Star size={14} aria-hidden="true" />
-              <span className="topbar-starred-btn__full">老师勾27题</span>
-              <span className="topbar-starred-btn__short" aria-hidden="true">勾27题</span>
+              <span className="topbar-starred-btn__full">老师勾{TEACHER_STARRED_EXERCISES.length}题</span>
+              <span className="topbar-starred-btn__short" aria-hidden="true">勾{TEACHER_STARRED_EXERCISES.length}题</span>
             </button>
 
             <button

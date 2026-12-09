@@ -42,6 +42,7 @@ const BANK_ID_TO_PAPER: Record<string, number> = {
   'kaodian-ch3-deck': -49,
   'kaodian-ch4-deck': -48,
   'kaodian-ch5-jiang': -47,
+  'kaodian-ch5-outline': -48,
 };
 
 const NOTE_DOC_KEY_MAP: Record<string, string> = {
@@ -59,6 +60,7 @@ const NOTE_DOC_KEY_MAP: Record<string, string> = {
   'kaodian-ch3-deck': 'kaodian-ch3-deck',
   'kaodian-ch4-deck': 'kaodian-ch4-deck',
   'kaodian-ch5-jiang': 'kaodian-ch5-jiang',
+  'kaodian-ch5-outline': 'kaodian-ch5-outline',
 };
 
 interface Props {
@@ -1176,9 +1178,10 @@ export function TextbookReader({
               {filteredArchiveFiles.map((f) => {
                 const href = `${baseUrl}${f.urlPath}`;
                 const isPdfFile = f.ext === 'pdf';
+                const isHtmlFile = f.ext === 'html';
                 const previewPdf = f.previewPdfUrl ?? (isPdfFile ? f.urlPath : undefined);
                 const isPptDeck = f.ext === 'pptx' || f.ext === 'ppt';
-                const canPreview = isPdfFile || f.ext === 'md';
+                const canPreview = isPdfFile || f.ext === 'md' || isHtmlFile;
                 const isPptOrSyl = isPptDeck || f.fileName === '复习大纲.doc';
                 const isWordBook = f.category.includes('教材 Word');
                 const extraBankPaper = f.paperId ?? BANK_ID_TO_PAPER[f.id];
@@ -1271,9 +1274,14 @@ export function TextbookReader({
                         </button>
                       )}
                       {canPreview && (
-                        <a className="btn btn--quiet btn--sm" href={href} target="_blank" rel="noreferrer">
+                        <a
+                          className={isHtmlFile ? 'btn btn--primary btn--sm' : 'btn btn--quiet btn--sm'}
+                          href={href}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
                           <ExternalLink size={13} aria-hidden="true" />
-                          新窗口
+                          {isHtmlFile ? '打开交互提纲' : '新窗口'}
                         </a>
                       )}
                       {isPptOrSyl && (

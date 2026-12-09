@@ -33,9 +33,9 @@ export const MCQ_TOPIC_DEFS: McqTopicDef[] = [
   },
   {
     id: 'mcq-kaodian',
-    shortLabel: '★ 考点7份课件纯选',
-    title: '【考点文件夹全7份课件】Ch1–Ch5 讲义 + 复习.pptx 全考点纯选择题',
-    desc: '直接从桌面 考点 文件夹全部 7 份课件（1,192 页）逐页抽取的 42 道必考单选题，直击期末核心概念与易错点。',
+    shortLabel: '★ 考点8份资料纯选',
+    title: '【考点文件夹全8份资料】Ch1–Ch5 讲义 + 复习.pptx + 第5章录音提纲纯选择题',
+    desc: '直接从桌面 考点 文件夹全部 8 份资料（7 份 PPT 共 1,192 页 + 第 5 章录音复习提纲 HTML）逐页抽取的 47 道必考单选题，直击期末核心概念与易错点。',
   },
   {
     id: 'mcq-tcp-seq',

@@ -292,8 +292,14 @@ function buildRealExamBank(problems: Problem[]): {
     const answerKeys = p.correctOption ? [p.correctOption] : undefined;
     const qType: MockQuestionType = p.type === 'mcq' ? '单选题' : '问答题';
     const rawKw = p.triggers[0]?.knowledgePoint || p.title;
+    const cleanClause = rawKw
+      .replace(/[（(].*?[）)]/g, '')
+      .split(/[：:、，,；;+→]/)[0]
+      .trim();
     const searchKeyword =
-      rawKw.replace(/[（(].*?[）)]/g, '').trim().slice(0, 14) || p.title.slice(0, 12);
+      cleanClause && cleanClause.length <= 20
+        ? cleanClause
+        : p.title.replace(/[（(].*?[）)]/g, '').split(/[：:、，,；;+→]/)[0].trim();
 
     const cleanStem =
       options.length > 0
@@ -1602,7 +1608,7 @@ export function MockExamBank({
         ? '\n' + q.options.map((o) => `${o.key}. ${o.text}`).join('\n')
         : '';
     const ansSummary = q.answerMarkdown
-      ? `\n\n【平台官方参考答案】\n${q.answerMarkdown.slice(0, 600)}`
+      ? `\n\n【平台官方参考答案】\n${q.answerMarkdown}`
       : '';
     const prompt = [
       `请按「教材 Word 原文逐字核对 + PPT 优先 + 区分原文定义与推导起点 + 旁批注集合」的方式带我精讲并核验下面这道题（${formatPaperShortLabel(q)} [${q.type} | ${q.score}]）：`,
@@ -2543,7 +2549,7 @@ export function MockExamBank({
               >
                 <BookOpen size={13} aria-hidden="true" />
                 <span>
-                  教材 {(anc.section || anc.chapter).slice(0, 14)} {anc.page}
+                  教材 {anc.section || anc.chapter} {anc.page}
                 </span>
               </button>
             ))}
@@ -3619,7 +3625,7 @@ export function MockExamBank({
                   ['extra', `扩展题库4套 (${extraQuestions.length.toLocaleString()})`],
                   ['highfreq', `高频母题 (${dataset.summary.repeatedUnique})`],
                   ['search', `全库检索 (${allQuestions.length.toLocaleString()})`],
-                  ['papers', `当前套卷 (${activePaper ? activePaper.title.slice(0, 10) : '套卷'})`],
+                  ['papers', `当前套卷 (${activePaper ? activePaper.title : '套卷'})`],
                 ] as Array<[ListMode, string]>
               ).map(([id, label]) => (
                 <button
@@ -3993,7 +3999,7 @@ export function MockExamBank({
                         >
                           <BookOpen size={13} aria-hidden="true" />
                           <span>
-                            教材 {(anc.section || anc.chapter).slice(0, 14)} {anc.page}
+                            教材 {anc.section || anc.chapter} {anc.page}
                           </span>
                         </button>
                       ))}

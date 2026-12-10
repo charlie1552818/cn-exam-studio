@@ -361,7 +361,7 @@ export function ProblemWalkthrough({
               <div className="trigger-kp">立刻想到：{trig.knowledgePoint}</div>
               <div>
                 <strong>为什么会想到：</strong>
-                {trig.why}
+                <RichInline text={trig.why} />
               </div>
               <LocatorBar
                 locator={trig.locator}
@@ -489,12 +489,12 @@ export function ProblemWalkthrough({
 
                 <div className="step-margin-strip">
                   <strong>对应教材旁批注：</strong>
-                  {opt.marginNote}
+                  <RichInline text={opt.marginNote} />
                 </div>
 
                 <div className="option-verdict">
                   <strong>本选项考试直接写法：</strong>
-                  {opt.examReadyVerdict}
+                  <RichInline text={opt.examReadyVerdict} />
                 </div>
               </article>
             ))}
@@ -543,7 +543,7 @@ export function ProblemWalkthrough({
 
                 <div className="step-margin-strip">
                   <strong>写到教材对应处的旁批注：</strong>
-                  {st.marginNote}
+                  <RichInline text={st.marginNote} />
                 </div>
               </article>
             ))}
@@ -628,7 +628,9 @@ export function ProblemWalkthrough({
                           </button>
                         )}
                       </td>
-                      <td>{item.note}</td>
+                      <td>
+                        <RichInline text={item.note} />
+                      </td>
                     </tr>
                   );
                 })}
@@ -707,15 +709,21 @@ export function ProblemWalkthrough({
           <div className="recap-grid">
             <div className="recap-cell">
               <div className="recap-cell__label">一句话说这题在考什么</div>
-              <p className="recap-cell__text">{prob.closingRecap.oneSentenceCore}</p>
+              <p className="recap-cell__text">
+                <RichInline text={prob.closingRecap.oneSentenceCore} />
+              </p>
             </div>
             <div className="recap-cell">
               <div className="recap-cell__label">看到题目里的哪个条件</div>
-              <p className="recap-cell__text">{prob.closingRecap.keyConditions}</p>
+              <p className="recap-cell__text">
+                <RichInline text={prob.closingRecap.keyConditions} />
+              </p>
             </div>
             <div className="recap-cell">
               <div className="recap-cell__label">为什么会想到这个知识点</div>
-              <p className="recap-cell__text">{prob.closingRecap.whyTriggered}</p>
+              <p className="recap-cell__text">
+                <RichInline text={prob.closingRecap.whyTriggered} />
+              </p>
             </div>
           </div>
         </div>

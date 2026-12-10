@@ -126,7 +126,7 @@ const MIND_MAPS: MindMapItem[] = [
     label: '第3章 链路层',
     file: 'ch3-mindmap.svg',
     chapterId: 'ch3',
-    caption: '第 3 章：成帧/透明传输/差错检测、CRC 模 2 除法、PPP、CSMA/CD 争用期 64B、交换机与 VLAN',
+    caption: '第 3 章：封装成帧 / 透明传输 / 差错检测、CRC 模 2 除法、PPP、CSMA/CD 争用期 64 字节、以太网交换机与 VLAN',
   },
   {
     id: 'ch4',
@@ -140,7 +140,7 @@ const MIND_MAPS: MindMapItem[] = [
     label: '第5章 运输层',
     file: 'ch5-mindmap.svg',
     chapterId: 'ch5',
-    caption: '第 5 章：复用分用与 UDP、TCP 首部与 RTO 迭代、三次握手/四次挥手 2MSL、流控与拥塞控制双口径',
+    caption: '第 5 章：复用分用与 UDP、TCP 首部与 RTO 迭代、三次握手 / 四次挥手 2MSL、流量控制与拥塞控制（含双口径对照）',
   },
   {
     id: 'ch6',
@@ -204,7 +204,7 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
       '时延带宽积 $= t_{\\text{prop}} \\times \\text{带宽}$；单位防坑：$1\\text{ GBps} = 8\\text{ Gbps}$',
       '电路 vs 分组交换（T1-01）：$t_{\\text{电路}} = s + \\frac{x}{b} + kd$，$t_{\\text{分组}} = \\frac{x}{b} + (k-1)\\frac{p}{b} + kd$；分组更快 $\\iff (k-1)\\frac{p}{b} < s$',
     ],
-    examTraps: 'A 卷计算 1 审题区分“开始发送到开始收到”（仅算传播时延）与“全部收到”（发送+传播）；1 GB 磁盘容量按 2^30 还是 10^9 建议注明口径。',
+    examTraps: 'A 卷计算 1 审题区分“开始发送到开始收到”（仅算传播时延）与“全部收到”（发送时延加传播时延）；1 GB 容量按 $2^{30}$ 还是 $10^9$ 建议注明口径。',
     pptFile: '01.pptx',
     textbookFileId: 'tb-ch1-3',
     pptFileId: 'ppt-01',
@@ -243,7 +243,7 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
       '奈氏准则：$C = 2W\\log_2 V$；香农公式：$C = W\\log_2(1 + S/N)$',
       '信噪比换算：$\\text{dB} = 10\\lg(S/N)$（如 $30\\text{ dB} \\Rightarrow S/N = 1000$）；CDMA 规格化内积 $= \\frac{1}{m}\\mathbf{S}\\cdot\\mathbf{T}$',
     ],
-    examTraps: '曼彻斯特编码存在“低→高为1”与教材“高→低为1”两种约定，作答时先声明所用约定；STDM 与 CDMA 码片计算属 PPT 高频重点。',
+    examTraps: '课程统一固定曼彻斯特编码约定为“位周期中点低电平到高电平表示 1，高电平到低电平表示 0”；统计时分复用（STDM）属 PPT 高频重点。',
     pptFile: '02.pptx',
     textbookFileId: 'tb-ch1-3',
     pptFileId: 'ppt-02',
@@ -263,7 +263,7 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
         corpusId: 'Ch1-3-P1231',
       },
       {
-        label: '3.3 以太网 CSMA/CD（载波监听、碰撞检测、争用期 51.2μs、最短帧长 64B、指数退避）',
+        label: '3.3 以太网 CSMA/CD（载波监听、碰撞检测、争用期 51.2 μs、最短帧长 64 字节、截断二进制指数退避）',
         cardId: 'kc-ch3-ppp-eth',
         corpusId: 'Ch1-3-P1382',
       },
@@ -297,7 +297,7 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
         corpusId: 'Ch4_Part1-P92',
       },
       {
-        label: '4.1.4–4.2 CIDR/VLSM 子网划分、IP 首部(20B)与分片、路由器最长前缀匹配转发',
+        label: '4.1.4–4.2 CIDR/VLSM 子网划分、IP 固定首部（20 字节）与分片、路由器最长前缀匹配转发',
         cardId: 'kc-ch4-cidr-forwarding',
         corpusId: 'Ch4_Part1-P173',
       },
@@ -332,12 +332,12 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
     layerTag: '第 4 层 运输层（TCP 报文段 / UDP 用户数据报）',
     sections: [
       {
-        label: '5.1–5.4 进程复用分用、熟知端口、UDP(8B+12B 伪首部) vs TCP 五大特点与面向字节流',
+        label: '5.1–5.4 进程复用分用、熟知端口、UDP（8 字节首部 + 12 字节伪首部）vs TCP 五大特点与面向字节流',
         cardId: 'kc-ch5-udp-tcp-basics',
         corpusId: 'Ch5-P91',
       },
       {
-        label: '5.5–5.6 TCP 首部(20B)、三报文握手防旧 SYN 与四报文释放（TIME-WAIT = 2MSL / 保活）',
+        label: '5.5–5.6 TCP 固定首部（20 字节）、三报文握手防旧 SYN 与四报文释放（TIME-WAIT = 2MSL / 保活计时器）',
         cardId: 'kc-ch5-tcp-conn',
         corpusId: 'Ch5-P407',
       },
@@ -361,7 +361,7 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
       '$\\text{RTT}_S^{\\text{新}} = 0.875\\,\\text{RTT}_S^{\\text{旧}} + 0.125\\,\\text{RTT}$；$\\text{RTT}_D^{\\text{新}} = 0.75\\,\\text{RTT}_D^{\\text{旧}} + 0.25|\\text{RTT}_S^{\\text{旧}}-\\text{RTT}|$',
       '$\\text{RTO} = \\text{RTT}_S + 4\\times\\text{RTT}_D$；发送窗口 $= \\min(\\text{rwnd},\\,\\text{cwnd})$',
     ],
-    examTraps: '第 9 版明确用旧 RTTS 算 RTTD；快恢复存在 PPT 经典口径（cwnd = ssthresh）与 9 版 RFC5681（cwnd = ssthresh + 3 MSS）差异，考试优先按 PPT 或双口径注明。',
+    examTraps: '第 9 版明确使用更新前的旧 $\\text{RTT}_S$ 计算 $\\text{RTT}_D$；快恢复存在 PPT 经典口径（$\\text{cwnd} = \\text{ssthresh}$）与第 9 版 RFC 5681（$\\text{cwnd} = \\text{ssthresh} + 3\\text{ MSS}$）差异，考试建议按授课口径作答并注明对照。',
     pptFile: '05.pptx',
     textbookFileId: 'tb-ch5',
     pptFileId: 'ppt-05',
@@ -461,7 +461,7 @@ const PORT_TABLE_ROWS = [
   { proto: 'SSH / Telnet', transport: 'TCP', port: '22 / 23', role: '加密远程登录 / 明文远程终端', chapterId: 'ch5', cardId: 'kc-ch5-udp-tcp-basics', corpusId: 'Ch5-P103' },
   { proto: 'SMTP', transport: 'TCP', port: '25', role: '邮件推送发送（7 位 ASCII + MIME）', chapterId: 'ch6', cardId: 'kc-ch6-www-mail', corpusId: '06-S134' },
   { proto: 'DNS', transport: 'UDP（区域传送用 TCP）', port: '53', role: '域名与 IP 地址层次解析', chapterId: 'ch6', cardId: 'kc-ch6-dns-ftp-http', corpusId: '06-S6' },
-  { proto: 'DHCP', transport: 'UDP', port: '67（服）/ 68（客）', role: '广播动态分配 IP/掩码/网关/DNS', chapterId: 'ch4', cardId: 'kc-ch4-icmp-dhcp', corpusId: 'Ch4_Part1-P672' },
+  { proto: 'DHCP', transport: 'UDP', port: '67（服务器端）/ 68（客户端）', role: '广播动态分配 IP 地址、子网掩码、默认网关与 DNS', chapterId: 'ch4', cardId: 'kc-ch4-icmp-dhcp', corpusId: 'Ch4_Part1-P672' },
   { proto: 'TFTP', transport: 'UDP', port: '69', role: '简单文件传送（小而轻量）', chapterId: 'ch6', cardId: 'kc-ch6-dns-ftp-http', corpusId: '06-S39' },
   { proto: 'HTTP / HTTPS', transport: 'TCP', port: '80 / 443', role: '万维网超文本传输（无状态 + Cookie）', chapterId: 'ch6', cardId: 'kc-ch6-www-mail', corpusId: '06-S72' },
   { proto: 'POP3 / IMAP', transport: 'TCP', port: '110 / 143', role: '从邮件服务器拉取/同步邮件', chapterId: 'ch6', cardId: 'kc-ch6-www-mail', corpusId: '06-S147' },
@@ -521,7 +521,7 @@ const ROUTING_AND_FORMAT_ROWS = [
   {
     topic: '合法公网主机 IP 四步排雷',
     rule: '4 段十进制、每段 0~255、非保留/非私网段、主机号非全 0 且非全 1',
-    keyPoint: '排除 0.x.x.x（本网）、127.x.x.x（环回）、224~255（组播/保留）及 RFC1918 私网（10/8、172.16~31/12、192.168/16）',
+    keyPoint: '排除 0.0.0.0/8（本网络）、127.0.0.0/8（环回测试）、224.0.0.0～255.255.255.255（多播与保留）以及私用地址块（10.0.0.0/8、172.16.0.0/12、192.168.0.0/16）',
     pitfall: '常见干扰项：单段 >255（如 809/309）、5 段格式、默认掩码下 .255 广播地址、或把 192.168.x.x 当公网主机 IP',
     chapterId: 'ch4',
     cardId: 'kc-ch4-ip-mac-arp',
@@ -537,9 +537,9 @@ const ROUTING_AND_FORMAT_ROWS = [
     corpusId: '06-S52',
   },
   {
-    topic: '顶级域名 gTLD & 邮箱 / 网管防混',
-    rule: '教育 .edu · 商业 .com · 政府 .gov · 非营利 .org · 网络服务 .net；邮箱：用户名@域名',
-    keyPoint: '域名自右向左级别递增；电子邮件格式为 用户名@邮件服务器域名（如 leedy168@126.com）；远程管设备用 SNMP（UDP 161/162）',
+    topic: '通用顶级域名（gTLD）、电子邮件格式与网络管理协议辨析',
+    rule: '教育 .edu · 商业 .com · 政府 .gov · 非营利组织 .org · 网络服务 .net；电子邮件：用户名@邮箱所在主机的域名',
+    keyPoint: '域名自右向左级别递增；电子邮件格式为 用户名@邮件服务器域名（如 leedy168@126.com）；远程管理网络设备使用 SNMP（UDP 161/162）',
     pitfall: '勿把用户名与域名顺序写反或漏 @；勿将 SNMP（简单网络管理协议）与 SMTP（简单邮件传送协议 TCP 25）混淆',
     chapterId: 'ch6',
     cardId: 'kc-ch6-www-mail',
@@ -1566,7 +1566,7 @@ export function KnowledgeFramework({
                       <AlertTriangle size={15} aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px', color: 'var(--color-warn-ink)' }} />
                       <p style={{ margin: 0, fontSize: 'var(--text-xs)' }}>
                         <strong>高频易错：</strong>
-                        {bp.examTraps}
+                        <RichInline text={bp.examTraps} />
                       </p>
                     </div>
                   </div>

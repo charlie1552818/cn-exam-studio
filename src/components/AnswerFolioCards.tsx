@@ -312,11 +312,6 @@ export function buildProblemFolioItems(
     pushProblemCid(c.cid, c.note, c.key, c.trig);
   }
 
-  // 3. Final instant fallback via relatedProblem citations when corpus is still loading
-  if (items.length === 0 && relatedProblem) {
-    return buildProblemFolioItems(relatedProblem, curatedHighlightMap, corpusMap);
-  }
-
   return items;
 }
 

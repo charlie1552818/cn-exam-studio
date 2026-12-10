@@ -28,6 +28,7 @@ import { LocatorBar, VerbatimCitationBlock } from './VerbatimLocatorBar';
 import { parsePptRefChips } from '../utils/pptRefParser';
 import { RichExamContent, RichInline } from './RichExamContent';
 import { AnswerFolioCards, buildProblemFolioItems } from './AnswerFolioCards';
+import { IpBinaryCheatSheet, shouldShowIpBinaryCheatSheet } from './IpBinaryCheatSheet';
 import { TEACHER_STARRED_BY_PID, TEACHER_STARRED_ID_SET } from '../data/teacherStarred';
 
 type SelfRating = 'mastered' | 'fuzzy' | 'missed';
@@ -586,6 +587,13 @@ export function ProblemWalkthrough({
                 <span>{copiedWhich === 'bundle' ? '已复制全套批注' : '复制全套批注'}</span>
               </button>
             </div>
+
+            {prob.chapterId === 'ch4' &&
+              shouldShowIpBinaryCheatSheet(null, `${prob.title} ${prob.stem}`) && (
+                <div style={{ marginBottom: 'var(--space-3)' }}>
+                  <IpBinaryCheatSheet defaultOpen={true} compact={false} />
+                </div>
+              )}
 
             <table className="bundle-table">
               <thead>

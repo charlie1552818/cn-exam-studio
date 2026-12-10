@@ -23,6 +23,7 @@ import type {
 } from '../types';
 import { HighlightedText, LocatorBar } from './VerbatimLocatorBar';
 import { RichInline } from './RichExamContent';
+import { IpBinaryCheatSheet, shouldShowIpBinaryCheatSheet } from './IpBinaryCheatSheet';
 import { parsePptRefChips } from '../utils/pptRefParser';
 import { ScrollStrip } from './UiPrimitives';
 
@@ -582,6 +583,20 @@ export function KnowledgeStudio({
           <p className="margin-note-body">
             <RichInline text={anc.marginNote} />
           </p>
+          {shouldShowIpBinaryCheatSheet(anc.corpusId, anc.marginNote) && (
+            <IpBinaryCheatSheet
+              defaultOpen={
+                anc.corpusId === 'Ch4_Part1-P173' ||
+                anc.corpusId === 'Ch4_Part1-P205' ||
+                anc.corpusId === 'Ch4_Part1-P208'
+              }
+              compact={
+                anc.corpusId !== 'Ch4_Part1-P173' &&
+                anc.corpusId !== 'Ch4_Part1-P205' &&
+                anc.corpusId !== 'Ch4_Part1-P208'
+              }
+            />
+          )}
           <label htmlFor={`note-${noteKey}`} className="visually-hidden">
             补充我的个人旁批注
           </label>

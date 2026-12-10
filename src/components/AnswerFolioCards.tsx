@@ -9,6 +9,7 @@ import type {
 } from '../types';
 import { HighlightedText, LocatorBar } from './VerbatimLocatorBar';
 import { RichInline } from './RichExamContent';
+import { IpBinaryCheatSheet, shouldShowIpBinaryCheatSheet } from './IpBinaryCheatSheet';
 
 export interface AnswerFolioItem {
   corpusId: string;
@@ -422,145 +423,158 @@ export function AnswerFolioCards({
       </div>
 
       <div className="answer-folio-list">
-        {visibleItems.map((item, idx) => {
-          const isChecked = Boolean(checkedIds[item.noteKey]);
-          const customNote = customNotes[item.noteKey] ?? '';
-          const imp = getImportanceMeta(item.importance);
-          const hasNextCard = idx + 1 < items.length;
-          const nextBtnLabel = hasNextCard
-            ? isChecked
-              ? '看下一处高亮'
-              : '勾完跳下一处'
-            : onNextQuestion
+        {(() => {
+          let ipSheetShownOnce = false;
+          return visibleItems.map((item, idx) => {
+            const isChecked = Boolean(checkedIds[item.noteKey]);
+            const customNote = customNotes[item.noteKey] ?? '';
+            const imp = getImportanceMeta(item.importance);
+            const hasNextCard = idx + 1 < items.length;
+            const nextBtnLabel = hasNextCard
               ? isChecked
-                ? '去下一题'
-                : '勾完去下一题'
-              : isChecked
-                ? '看教材上下文'
-                : '勾完看上下文';
+                ? '看下一处高亮'
+                : '勾完跳下一处'
+              : onNextQuestion
+                ? isChecked
+                  ? '去下一题'
+                  : '勾完去下一题'
+                : isChecked
+                  ? '看教材上下文'
+                  : '勾完看上下文';
+            const showIpSheet = shouldShowIpBinaryCheatSheet(
+              item.corpusId,
+              `${item.examTip ?? ''} ${item.marginNote} ${item.sourceTag ?? ''}`,
+            );
+            const openIpByDefault = showIpSheet && !ipSheetShownOnce;
+            if (showIpSheet) ipSheetShownOnce = true;
 
-          return (
-            <article
-              key={`${scopeId}-${item.corpusId}`}
-              id={`ans-folio-${scopeId}-${idx}`}
-              className={isChecked ? 'folio-row folio-row--checked folio-row--answer' : 'folio-row folio-row--answer'}
-            >
-              <div className="folio-passage">
-                <div className="role-quote">
-                  <div>
-                    <div className="folio-passage__head">
-                      <div className="folio-passage__badges">
-                        {items.length > 1 && (
-                          <span className="folio-index-pill num">
-                            考点 {idx + 1}/{items.length}
+            return (
+              <article
+                key={`${scopeId}-${item.corpusId}`}
+                id={`ans-folio-${scopeId}-${idx}`}
+                className={isChecked ? 'folio-row folio-row--checked folio-row--answer' : 'folio-row folio-row--answer'}
+              >
+                <div className="folio-passage">
+                  <div className="role-quote">
+                    <div>
+                      <div className="folio-passage__head">
+                        <div className="folio-passage__badges">
+                          {items.length > 1 && (
+                            <span className="folio-index-pill num">
+                              考点 {idx + 1}/{items.length}
+                            </span>
+                          )}
+                          <span className="folio-page-pill">
+                            {item.locator.page || '教材'} · ¶{item.locator.paraIndex}
                           </span>
-                        )}
-                        <span className="folio-page-pill">
-                          {item.locator.page || '教材'} · ¶{item.locator.paraIndex}
-                        </span>
-                        <span className={imp.cls}>{imp.label}</span>
-                        {item.sourceTag && (
-                          <span className="folio-source-tag">
-                            <RichInline text={item.sourceTag} />
-                          </span>
-                        )}
-                        {isChecked && (
-                          <span
-                            className="badge badge--success"
-                            style={{ padding: '1px 6px', fontSize: '11px' }}
-                          >
-                            <Check size={11} aria-hidden="true" />
-                            已勾书
-                          </span>
-                        )}
+                          <span className={imp.cls}>{imp.label}</span>
+                          {item.sourceTag && (
+                            <span className="folio-source-tag">
+                              <RichInline text={item.sourceTag} />
+                            </span>
+                          )}
+                          {isChecked && (
+                            <span
+                              className="badge badge--success"
+                              style={{ padding: '1px 6px', fontSize: '11px' }}
+                            >
+                              <Check size={11} aria-hidden="true" />
+                              已勾书
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          className="folio-quick-copy"
+                          title="复制本段段首去 Word Ctrl+F 快速找页"
+                          onClick={() => handleCopyPrefix(item.noteKey, item.locator.searchPrefix)}
+                        >
+                          {copiedKey === item.noteKey ? (
+                            <Check size={12} aria-hidden="true" />
+                          ) : (
+                            <Copy size={12} aria-hidden="true" />
+                          )}
+                          <span>{copiedKey === item.noteKey ? '已复制段首' : '复制段首'}</span>
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        className="folio-quick-copy"
-                        title="复制本段段首去 Word Ctrl+F 快速找页"
-                        onClick={() => handleCopyPrefix(item.noteKey, item.locator.searchPrefix)}
-                      >
-                        {copiedKey === item.noteKey ? (
-                          <Check size={12} aria-hidden="true" />
-                        ) : (
-                          <Copy size={12} aria-hidden="true" />
-                        )}
-                        <span>{copiedKey === item.noteKey ? '已复制段首' : '复制段首'}</span>
-                      </button>
+
+                      <p className="folio-text">
+                        <HighlightedText
+                          text={item.fullText}
+                          highlight={item.highlight}
+                          highlights={item.highlights}
+                        />
+                      </p>
                     </div>
 
-                    <p className="folio-text">
-                      <HighlightedText
-                        text={item.fullText}
-                        highlight={item.highlight}
-                        highlights={item.highlights}
+                    <LocatorBar
+                      locator={item.locator}
+                      onCopied={onCopied}
+                      onOpenContext={(cid) => onOpenContext(cid, item.highlight)}
+                    />
+                  </div>
+                </div>
+
+                <aside className="folio-margin" aria-label="教材旁批注">
+                  <div className="margin-head">
+                    <span className="margin-label">
+                      <span className="margin-badge-char" aria-hidden="true">
+                        批
+                      </span>
+                      <span>{item.examTip ? '本题针对性书旁批注' : '建议写在该段书旁'}</span>
+                    </span>
+                    <label className="check-toggle">
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => onToggleChecked(item.noteKey)}
                       />
-                    </p>
+                      <span>{isChecked ? '已勾到书上' : '标记已勾'}</span>
+                    </label>
                   </div>
 
-                  <LocatorBar
-                    locator={item.locator}
-                    onCopied={onCopied}
-                    onOpenContext={(cid) => onOpenContext(cid, item.highlight)}
-                  />
-                </div>
-              </div>
-
-              <aside className="folio-margin" aria-label="教材旁批注">
-                <div className="margin-head">
-                  <span className="margin-label">
-                    <span className="margin-badge-char" aria-hidden="true">
-                      批
-                    </span>
-                    <span>{item.examTip ? '本题针对性书旁批注' : '建议写在该段书旁'}</span>
-                  </span>
-                  <label className="check-toggle">
-                    <input
-                      type="checkbox"
-                      checked={isChecked}
-                      onChange={() => onToggleChecked(item.noteKey)}
-                    />
-                    <span>{isChecked ? '已勾到书上' : '标记已勾'}</span>
-                  </label>
-                </div>
-
-                <p className="margin-note-body">
-                  <RichInline text={item.examTip ?? item.marginNote} />
-                </p>
-
-                {item.examTip && item.marginNote && (
-                  <p className="margin-generic-note">
-                    <strong>教材通则：</strong>
-                    <RichInline text={item.marginNote} />
+                  <p className="margin-note-body">
+                    <RichInline text={item.examTip ?? item.marginNote} />
                   </p>
-                )}
 
-                <label htmlFor={`ans-note-${scopeId}-${idx}`} className="visually-hidden">
-                  补充我的个人旁批注
-                </label>
-                <textarea
-                  id={`ans-note-${scopeId}-${idx}`}
-                  className="personal-note-input"
-                  placeholder="补充我自己的易错提醒或纸质书页码记号…"
-                  value={customNote}
-                  onChange={(e) => onUpdateCustomNote(item.noteKey, e.target.value)}
-                />
+                  {item.examTip && item.marginNote && (
+                    <p className="margin-generic-note">
+                      <strong>教材通则：</strong>
+                      <RichInline text={item.marginNote} />
+                    </p>
+                  )}
 
-                <div className="margin-foot-row">
-                  <span className="autosave-hint">输入即自动保存到本机</span>
-                  <button
-                    type="button"
-                    className="fw-table-link"
-                    onClick={() => handleCheckAndAdvance(item, idx)}
-                  >
-                    <span>{nextBtnLabel}</span>
-                    <ArrowRight size={11} aria-hidden="true" />
-                  </button>
-                </div>
-              </aside>
-            </article>
-          );
-        })}
+                  {showIpSheet && (
+                    <IpBinaryCheatSheet defaultOpen={openIpByDefault} compact={!openIpByDefault} />
+                  )}
+
+                  <label htmlFor={`ans-note-${scopeId}-${idx}`} className="visually-hidden">
+                    补充我的个人旁批注
+                  </label>
+                  <textarea
+                    id={`ans-note-${scopeId}-${idx}`}
+                    className="personal-note-input"
+                    placeholder="补充我自己的易错提醒或纸质书页码记号…"
+                    value={customNote}
+                    onChange={(e) => onUpdateCustomNote(item.noteKey, e.target.value)}
+                  />
+
+                  <div className="margin-foot-row">
+                    <span className="autosave-hint">输入即自动保存到本机</span>
+                    <button
+                      type="button"
+                      className="fw-table-link"
+                      onClick={() => handleCheckAndAdvance(item, idx)}
+                    >
+                      <span>{nextBtnLabel}</span>
+                      <ArrowRight size={11} aria-hidden="true" />
+                    </button>
+                  </div>
+                </aside>
+              </article>
+            );
+          });
+        })()}
       </div>
 
       {hiddenCount > 0 && (

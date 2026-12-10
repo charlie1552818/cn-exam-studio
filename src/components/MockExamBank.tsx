@@ -2183,9 +2183,17 @@ export function MockExamBank({
                 清空
               </button>
             </div>
-            <div className="sheet-grid sheet-grid--reinf" role="grid" aria-label="错题强化追加答题卡">
-              {activeReinforcementTail.map((item, idx) =>
-                renderSheetCell(item, baseFocusQuestions.length + idx, false),
+            <div className="sheet-grid-tray sheet-grid-tray--reinf">
+              <div className="sheet-grid sheet-grid--reinf" role="grid" aria-label="错题强化追加答题卡">
+                {activeReinforcementTail.map((item, idx) =>
+                  renderSheetCell(item, baseFocusQuestions.length + idx, false),
+                )}
+              </div>
+              {activeReinforcementTail.length > 20 && (
+                <div className="sheet-grid-tray__foot num">
+                  <span>共新增 {activeReinforcementTail.length} 题（重练+关联）</span>
+                  <span>↕ 框内滚动查看</span>
+                </div>
               )}
             </div>
           </div>
@@ -2200,6 +2208,9 @@ export function MockExamBank({
           </span>
           <span className="sheet-legend__item">
             <span className="sheet-legend__dot sheet-legend__dot--picked">•</span>待交
+          </span>
+          <span className="sheet-legend__item">
+            <span className="sheet-legend__dot sheet-legend__dot--reinf">+</span>新增
           </span>
           <span className="sheet-legend__item">
             <span className="sheet-legend__dot sheet-legend__dot--cur" />当前

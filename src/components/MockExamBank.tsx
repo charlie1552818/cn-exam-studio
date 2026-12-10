@@ -2157,8 +2157,16 @@ export function MockExamBank({
             </div>
           </>
         ) : (
-          <div className="sheet-grid" role="grid" aria-label="题号跳转答题卡">
-            {baseFocusQuestions.map((item, idx) => renderSheetCell(item, idx, false))}
+          <div className="sheet-grid-tray">
+            <div className="sheet-grid" role="grid" aria-label="题号跳转答题卡">
+              {baseFocusQuestions.map((item, idx) => renderSheetCell(item, idx, false))}
+            </div>
+            {baseFocusQuestions.length > 35 && (
+              <div className="sheet-grid-tray__foot num">
+                <span>共 {baseFocusQuestions.length} 题（当前第 {Math.min(safeFocusIndex + 1, focusQuestions.length)} 题）</span>
+                <span>↕ 框内滚动看后续题号</span>
+              </div>
+            )}
           </div>
         )}
 

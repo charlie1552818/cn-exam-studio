@@ -24,7 +24,7 @@
         "detail": "每题 6 分，共 24 分"
       }
     ],
-    "verifiedQuotesCount": 324,
+    "verifiedQuotesCount": 332,
     "wordParagraphsIndexed": 4471,
     "ch6SlidesIndexed": 304
   },
@@ -624,6 +624,26 @@
             "当网络利用率达到其容量的 1/2 时，时延就要加倍",
             "当网络利用率接近最大值 1 时，网络产生的时延就趋于无穷大"
           ]
+        },
+        {
+          "corpusId": "Ch1-3-P340",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+          "paraIndex": 340,
+          "chapter": "第1章 概述",
+          "section": "1.6 计算机网络的性能",
+          "subHeading": "2. 带宽",
+          "page": "P19",
+          "searchPrefix": "> 1 注：在计算机领域，数的计算使用二进制，因",
+          "fullText": "> 1 注：在计算机领域，数的计算使用二进制，因此习惯上，千 = \\text{K} = 2^{10} = 1024，兆 = \\text{M} = 2^{20}，吉 = \\text{G} = 2^{30}，太 = \\text{T} = 2^{40}，拍 = \\text{P} = 2^{50}，艾 = \\text{E} = 2^{60}，泽 = \\text{Z} = 2^{70}，尧 = \\text{Y} = 2^{80}。此外，计算机中的数据量往往用字节 B 作为度量的单位（B 代表 byte）。通常 1 B = 8 bit。例如，15 GB 数据块的大小是 15 \\times 2^{30} \\times 8\\text{ bit}，而不是 15 \\times 10^9 \\times 8\\text{ bit}。但 10 Gbit/s 的速率则表示 10 \\times 10^9\\text{ bit/s}。在计算机领域中，所有的这些单位前缀都使用大写字母，但在通信领域中，只有“1000”使用小写“k”，其余前缀也都用大写。请注意，也有的书不这样严格区分，大写 K 既可表示 1000，又可表示 1024，因此这就需要特别小心，不要弄错。",
+          "highlight": "通常 1 B = 8 bit。",
+          "marginNote": "【速率换算两步防坑（P19 页脚注释 1）】①看大小写：大写 B = Byte（字节）、小写 b = bit（比特），1 B = 8 bit（1 GBps = 8 Gbps，漏乘 8 必错！）；②通信速率一律十进制 10^3 进率：1 G = 10^3 M = 10^6 K = 10^9（G 到 K 只跨两级是 10^6，到 bps 才是 10^9）。",
+          "importance": "trap",
+          "highlights": [
+            "通常 1 B = 8 bit。",
+            "但 10 Gbit/s 的速率则表示 10 \\times 10^9\\text{ bit/s}。",
+            "大写 K 既可表示 1000，又可表示 1024"
+          ]
         }
       ],
       "linkedProblems": [
@@ -783,7 +803,9 @@
           "importance": "high",
           "highlights": [
             "第 5 层加上必要的控制信息",
-            "第 4 层（传输层）收到这个数据单元后，加上本层的控制信息"
+            "第 4 层（传输层）收到这个数据单元后，加上本层的控制信息",
+            "不过到了第 2 层（数据链路层）后，控制信息被分成两部分，分别加到本层数据单元的首部(\\text{H}_2)和尾部(\\text{T}_2)",
+            "而第 1 层（物理层）由于是比特流的传送，所以不再加上控制信息。"
           ]
         },
         {
@@ -845,6 +867,25 @@
           "highlight": "(5) 能促进标准化工作。",
           "marginNote": "【分层优势⑤】每层功能和服务均有精确说明，促进国际标准化。",
           "importance": "high"
+        },
+        {
+          "corpusId": "Ch1-3-P556",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+          "paraIndex": 556,
+          "chapter": "第1章 概述",
+          "section": "1.7 计算机网络体系结构",
+          "subHeading": "(5) 物理层(physical layer)",
+          "page": "P30",
+          "searchPrefix": ">  * 接收端（主机 2）自下而上解封：第 1",
+          "fullText": ">  * 接收端（主机 2）自下而上解封：第 1 层接收 10100 比特流 110100 \\to 第 2 层（H₂ | 数据 | T₂） \\to 第 3 层（H₃ | 数据） \\to 第 4 层（图中印为 H₅ | 数据） \\to 第 5 层（数据） \\to 交付应用进程 AP₂。",
+          "highlight": "接收端（主机 2）自下而上解封",
+          "marginNote": "【防反向陷阱 · 接收端解封装】接收端（如从服务器下载文件的客户端）按自下而上顺序解封：比特 → 数据帧 → 数据包 → 数据段 → 数据；审题务必看清问的是服务器（发送封装）还是客户机（接收解封）！",
+          "importance": "trap",
+          "highlights": [
+            "接收端（主机 2）自下而上解封",
+            "交付应用进程 AP₂。"
+          ]
         }
       ],
       "linkedProblems": [
@@ -1401,7 +1442,11 @@
           "fullText": "最基本的复用就是频分复用 FDM (Frequency Division Multiplexing)和时分复用 TDM (Time Division Multiplexing)。频分复用是在频域讨论问题。例如，有 N 路信号要在某个信道中传送。可以使用调制的方法，把各路信号分别搬移到适当的频带中传送，使彼此不产生干扰，如图 2-14(a)所示。各路信号就在自己所分配到的频带中传送。而时分复用则是在时域讨论问题。时分复用把时间划分为一些等长的时分复用帧（即 TDM 帧）。每一路信号在每一个 TDM 帧中",
           "highlight": "最基本的复用就是频分复用 FDM (Frequency Division Multiplexing)和时分复用 TDM (Time Division Multiplexing)。",
           "marginNote": "【FDM vs TDM】FDM 在频域切分（同时间不同频带）；TDM 在时域划等长帧、固定时隙（不同时间同频带，无需额外地址标记）。",
-          "importance": "high"
+          "importance": "high",
+          "highlights": [
+            "最基本的复用就是频分复用 FDM (Frequency Division Multiplexing)和时分复用 TDM (Time Division Multiplexing)。",
+            "时分复用把时间划分为一些等长的时分复用帧（即 TDM 帧）。"
+          ]
         },
         {
           "corpusId": "Ch1-3-P941",
@@ -2306,6 +2351,40 @@
           "highlight": "S_{\\max} = \\frac{T_0}{T_0 + \\tau} = \\frac{1}{1 + a}",
           "marginNote": "【必背公式】以太网极限信道利用率 S_max = T_0 / (T_0 + τ) = 1 / (1 + a)，其中 a = τ / T_0。要让利用率高就必须让 a ≪ 1！",
           "importance": "core"
+        },
+        {
+          "corpusId": "Ch1-3-P1282",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+          "paraIndex": 1282,
+          "chapter": "第3章 数据链路层",
+          "section": "3.2 点对点协议 PPP",
+          "subHeading": "3. 零比特填充",
+          "page": "P64",
+          "searchPrefix": "上一节我们通过 PPP 帧的格式讨论了 PPP ",
+          "fullText": "上一节我们通过 PPP 帧的格式讨论了 PPP 帧是怎样组成的。但 PPP 链路一开始是怎样被初始化的？当用户家中的个人电脑通过光纤接入 ISP 后，个人电脑就通过路由器向 ISP 发送一系列的链路控制协议 LCP 分组（封装成多个 PPP 帧），以便建立 LCP 连接。在选择了将要使用的一些 PPP 参数后，还要进行网络层配置，网络控制协议 NCP 给新接入的用户个人电脑分配一个临时的 IP 地址。这样，用户个人电脑就可以接入互联网了。",
+          "highlight": "网络控制协议 NCP 给新接入的用户个人电脑分配一个临时的 IP 地址。",
+          "marginNote": "【PPP 拨号上网 IP 特征①】接入 Internet 期间由 ISP 通过 NCP 动态分配 1 个独立（全网唯一）且临时的 IP 地址，排掉“没有 IP”与“固定 IP”！",
+          "importance": "core",
+          "highlights": [
+            "网络控制协议 NCP 给新接入的用户个人电脑分配一个临时的 IP 地址。",
+            "这样，用户个人电脑就可以接入互联网了。"
+          ]
+        },
+        {
+          "corpusId": "Ch1-3-P1283",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+          "paraIndex": 1283,
+          "chapter": "第3章 数据链路层",
+          "section": "3.2 点对点协议 PPP",
+          "subHeading": "3. 零比特填充",
+          "page": "P64",
+          "searchPrefix": "当用户通信完毕时，NCP 释放网络层连接，收回原",
+          "fullText": "当用户通信完毕时，NCP 释放网络层连接，收回原来分配出去的 IP 地址。接着，LCP 释放数据链路层连接。最后释放的是物理层的连接。上述过程可用图 3-12 的状态图来描述。",
+          "highlight": "NCP 释放网络层连接，收回原来分配出去的 IP 地址。",
+          "marginNote": "【PPP 拨号上网 IP 特征②】下线断开时 NCP 立即收回该临时 IP 供他人复用，故下次拨号通常会变，绝不是固定 IP！",
+          "importance": "core"
         }
       ],
       "linkedProblems": [
@@ -2989,6 +3068,21 @@
           "highlight": "在它的首部中的源地址和目的地址始终分别是 IP1 和 IP2。",
           "marginNote": "【转发过程中 IP 不变 vs MAC 逐跳变】分组跨路由器转发全程中，IP 首部的源 IP 与目的 IP 始终保持不变（除非经 NAT），而每经过一段链路 MAC 帧首部的源/目的 MAC 都会重写！",
           "importance": "core"
+        },
+        {
+          "corpusId": "Ch4_Part1-P114",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch4_Part1.docx",
+          "paraIndex": 114,
+          "chapter": "第4章 网络层",
+          "section": "4.1 互联网协议 IP",
+          "subHeading": "4.1 互联网协议 IP",
+          "page": "P95-98",
+          "searchPrefix": "在 TCP/IP 体系中，IP 地址是一个最基本",
+          "fullText": "在 TCP/IP 体系中，IP 地址是一个最基本的概念。互联网上的设备如果没有 IP 地址，就无法和网上的其他设备进行通信。因此必须先弄清什么是 IP 地址。",
+          "highlight": "互联网上的设备如果没有 IP 地址，就无法和网上的其他设备进行通信。",
+          "marginNote": "【接入 Internet 必有 IP】只要连入 Internet 通信就必须分配合法 IP 地址，直接排除“没有自己的 IP 地址”！",
+          "importance": "core"
         }
       ],
       "linkedProblems": [
@@ -3351,6 +3445,51 @@
           "highlight": "经过路由聚合后，得出聚合前缀",
           "marginNote": "【最长前缀匹配防坑】转发表同时存在聚合后的短前缀和具体子网的长前缀时，路由器必须逐项 AND 匹配并选择前缀最长的那一条（最具体路由优先于聚合路由和 0.0.0.0/0 默认路由）。",
           "importance": "trap"
+        },
+        {
+          "corpusId": "Ch4_Part1-P206",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch4_Part1.docx",
+          "paraIndex": 206,
+          "chapter": "第4章 网络层",
+          "section": "4.1 互联网协议 IP",
+          "subHeading": "(2) 地址块",
+          "page": "P99-100",
+          "searchPrefix": "/25 255.255.255.128 128 ",
+          "fullText": "/25 255.255.255.128 128 1/2 个 C 类",
+          "highlight": "/25 255.255.255.128 128 1/2 个 C 类",
+          "marginNote": "【表 4-3 必背行 · /25】C 类借 1 位（k=1, h=7），掩码 255.255.255.128，最多仅划分 2 个子网（每子网 128 地址，可用 126），不够 6 个网段。",
+          "importance": "high"
+        },
+        {
+          "corpusId": "Ch4_Part1-P207",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch4_Part1.docx",
+          "paraIndex": 207,
+          "chapter": "第4章 网络层",
+          "section": "4.1 互联网协议 IP",
+          "subHeading": "(2) 地址块",
+          "page": "P99-100",
+          "searchPrefix": "/26 255.255.255.192 64 1",
+          "fullText": "/26 255.255.255.192 64 1/4 个 C 类",
+          "highlight": "/26 255.255.255.192 64 1/4 个 C 类",
+          "marginNote": "【表 4-3 必背行 · /26】C 类借 2 位（k=2, h=6），掩码 255.255.255.192，最多仅划分 4 个子网（每子网 64 地址，可用 62），仍不够 6 个网段。",
+          "importance": "high"
+        },
+        {
+          "corpusId": "Ch4_Part1-P208",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch4_Part1.docx",
+          "paraIndex": 208,
+          "chapter": "第4章 网络层",
+          "section": "4.1 互联网协议 IP",
+          "subHeading": "(2) 地址块",
+          "page": "P99-100",
+          "searchPrefix": "/27 255.255.255.224 32 1",
+          "fullText": "/27 255.255.255.224 32 1/8 个 C 类",
+          "highlight": "/27 255.255.255.224 32 1/8 个 C 类",
+          "marginNote": "【表 4-3 必背行 · /27】C 类借 3 位留 5 位（k=3, h=5），掩码 255.255.255.224，可划 8 个子网（扣首尾亦 6 个 ≥ 6）、每子网可用 32 - 2 = 30 台主机（≥ 26），双向约束唯一解！",
+          "importance": "core"
         }
       ],
       "linkedProblems": [
@@ -8587,19 +8726,27 @@
       "annotationBundle": [
         {
           "id": "ppt-mcq-01-ab-1",
-          "sourceTag": "速率单位换算",
+          "sourceTag": "批注 1 · 正文速率十进制进率",
           "locationLabel": "第1章 概述 · 1.6 计算机网络的性能 · P19（Computer_Network_Textbook_Ch1-3.docx 第336段）",
           "corpusId": "Ch1-3-P336",
           "searchPrefix": "我们知道，计算机发送的信号都是数字形式的。比特(",
-          "note": "【关键换算】大写 B = Byte = 8 bit，小写 b = bit；速率进率 1 G = 10^9、1 M = 10^6、1 K = 10^3，故 1 GBps = 8 Gbps = 8×10^6 Kbps！"
+          "note": "【通信速率进率 10^3】速率单位是 bit/s (bps)：k = 10^3、M = 10^6、G = 10^9；因此 1 G = 10^3 M = 10^6 K = 10^9（注意 G→K 只跨两级是 10^6，到 bps 才是 10^9！）。"
         },
         {
           "id": "ppt-mcq-01-ab-2",
-          "sourceTag": "网络带宽单位",
+          "sourceTag": "批注 1 · 页脚注释 1 B = 8 bit",
+          "locationLabel": "第1章 概述 · 1.6 计算机网络的性能 · P19（Computer_Network_Textbook_Ch1-3.docx 第340段）",
+          "corpusId": "Ch1-3-P340",
+          "searchPrefix": "> 1 注：在计算机领域，数的计算使用二进制，因",
+          "note": "【大小写 B/b 防坑铁律】大写 B = Byte（字节），小写 b = bit（比特），1 B = 8 bit！故 1 GBps = 8 Gbps = 8×10^3 Mbps = 8×10^6 Kbps = 8×10^9 bps（漏乘 8 误选 1×10^3 Mbps，跨错级误选 8×10^9 Kbps）！"
+        },
+        {
+          "id": "ppt-mcq-01-ab-3",
+          "sourceTag": "延伸辨析 · 网络带宽单位",
           "locationLabel": "第1章 概述 · 1.6 计算机网络的性能 · P20（Computer_Network_Textbook_Ch1-3.docx 第345段）",
           "corpusId": "Ch1-3-P345",
           "searchPrefix": "(2) 在计算机网络中，带宽用来表示网络中某通道",
-          "note": "【防混淆】网络带宽单位同样是 bit/s（bps/Kbps/Mbps/Gbps），切勿把 B(字节) 与 b(比特) 混为一谈。"
+          "note": "【防混淆】网络带宽同样以 bit/s（Kbps/Mbps/Gbps）计，遇到 B/b 混排题先做“大写 B → ×8 小写 b”再做 10^3 移位。"
         }
       ]
     },
@@ -8752,27 +8899,27 @@
       "annotationBundle": [
         {
           "id": "ppt-mcq-02-ab-1",
-          "sourceTag": "五层 PDU 顺序",
+          "sourceTag": "批注 2 · 五层 PDU 数据单位",
           "locationLabel": "第1章 概述 · 1.7 计算机网络体系结构 · P30（Computer_Network_Textbook_Ch1-3.docx 第548段）",
           "corpusId": "Ch1-3-P548",
           "searchPrefix": ">  * 左侧协议数据单元（各层数据的单位）：自",
-          "note": "【必背顺序】发送方自顶向下封装：应用层数据(报文) → 传输层数据段(报文段) → 网络层数据包(分组) → 数据链路层数据帧 → 物理层比特。"
+          "note": "【五层 PDU 对照】应用层=数据(报文) → 传输层=数据段(报文段) → 网络层=数据包(分组/IP数据报) → 数据链路层=数据帧 → 物理层=比特流。"
         },
         {
           "id": "ppt-mcq-02-ab-2",
-          "sourceTag": "发送端逐层封装",
+          "sourceTag": "批注 2 · 发送端自顶向下封装",
           "locationLabel": "第1章 概述 · 1.7 计算机网络体系结构 · P30（Computer_Network_Textbook_Ch1-3.docx 第558段）",
           "corpusId": "Ch1-3-P558",
           "searchPrefix": "假定主机 1 的应用进程 \\text{AP}_1",
-          "note": "【方向判定】审清题干是“在 HTTP 服务器上（发送方）”还是“在客户端（接收方）”：发送方自上而下封装，接收方自下而上解封装！"
+          "note": "【锁定发送方 HTTP 服务器】客户机下载文件时，HTTP 服务器是数据发送端，自上而下逐层加控制首部（第 2 层加首部 H2 和尾部 T2，第 1 层转比特流不加首部），顺序必为：数据 → 数据段 → 数据包 → 数据帧 → 比特！"
         },
         {
           "id": "ppt-mcq-02-ab-3",
-          "sourceTag": "协议数据单元 PDU",
-          "locationLabel": "第1章 概述 · 1.7 计算机网络体系结构 · P30（Computer_Network_Textbook_Ch1-3.docx 第559段）",
-          "corpusId": "Ch1-3-P559",
-          "searchPrefix": "图 1-17 的左边标注了各对等层之间传送的数据",
-          "note": "【概念锚定】对等层次之间传送的数据单位称为该层的协议数据单元 PDU。"
+          "sourceTag": "防反向陷阱 · 接收端解封装",
+          "locationLabel": "第1章 概述 · 1.7 计算机网络体系结构 · P30（Computer_Network_Textbook_Ch1-3.docx 第556段）",
+          "corpusId": "Ch1-3-P556",
+          "searchPrefix": ">  * 接收端（主机 2）自下而上解封：第 1",
+          "note": "【排除逆序选项】“比特 → 数据帧 → 数据包 → 数据段 → 数据”是客户机接收文件时的自下而上解封装顺序，而非 HTTP 服务器的发送封装顺序！"
         }
       ]
     },
@@ -8912,19 +9059,19 @@
       "annotationBundle": [
         {
           "id": "ppt-mcq-03-ab-1",
-          "sourceTag": "FDM vs TDM 区别",
+          "sourceTag": "批注 3 · 频域 FDM vs 时域 TDM",
           "locationLabel": "第2章 物理层 · 2.4 信道复用技术 · P47（Computer_Network_Textbook_Ch1-3.docx 第922段）",
           "corpusId": "Ch1-3-P922",
           "searchPrefix": "最基本的复用就是频分复用 FDM (Freque",
-          "note": "【排除 B】频分复用 FDM 按不同子频带区分，时分复用 TDM 按时间片（时隙）区分。"
+          "note": "【排除频分复用】频分复用 FDM 按不同子频带在频域区分；题干明确指明“一帧中的时间位置（时隙）”，直接锁定时分复用 TDM 家族！"
         },
         {
           "id": "ppt-mcq-03-ab-2",
-          "sourceTag": "同步 TDM 固定时隙",
+          "sourceTag": "批注 3 · 同步 TDM 固定时隙 vs 异步 STDM",
           "locationLabel": "第2章 物理层 · 2.4 信道复用技术 · P48（Computer_Network_Textbook_Ch1-3.docx 第925段）",
           "corpusId": "Ch1-3-P925",
           "searchPrefix": "占用固定序号的时隙。为简单起见，在图 2-14(",
-          "note": "【秒选 C】同步 TDM 每路信号周期性占用每帧中固定序号的时隙，仅靠位置即可识别身份、无需附加地址头；异步/统计 TDM 动态分配时隙必须加地址头。"
+          "note": "【同步 TDM vs 异步(统计) STDM 必考区分】①同步时分复用（普通 TDM）：每路在每帧占固定序号时隙，靠位置直接识别身份，不需要额外信息头（本题正解！）；②异步/统计时分复用（STDM）：按需动态抢占时隙，位置不固定，必须附加地址/信息头标志身份！"
         }
       ]
     },
@@ -9090,35 +9237,43 @@
       "annotationBundle": [
         {
           "id": "ppt-mcq-04-ab-1",
-          "sourceTag": "PPP 网络层地址协商",
-          "locationLabel": "第3章 数据链路层 · 3.2 点对点协议 PPP · P62（Computer_Network_Textbook_Ch1-3.docx 第1231段）",
-          "corpusId": "Ch1-3-P1231",
-          "searchPrefix": "(9) 网络层地址协商  PPP 协议必须提供一",
-          "note": "【核心依据】PPP 提供网络层地址配置机制，拨号接入 ISP 后由 ISP 临时动态分配一个 IP 地址（故非固定，排除 A）。"
+          "sourceTag": "批注 4 · P64 NCP 分配临时 IP",
+          "locationLabel": "第3章 数据链路层 · 3.2 点对点协议 PPP · P64（Computer_Network_Textbook_Ch1-3.docx 第1282段）",
+          "corpusId": "Ch1-3-P1282",
+          "searchPrefix": "上一节我们通过 PPP 帧的格式讨论了 PPP ",
+          "note": "【PPP 拨号上网核心依据①】链路建立并鉴别后，网络控制协议 NCP 给新接入的个人电脑动态分配一个临时的 IP 地址，使其能够接入 Internet 通信（排除“没有 IP”与“固定 IP”）。"
         },
         {
           "id": "ppt-mcq-04-ab-2",
-          "sourceTag": "PPP 组成 · NCP 协议",
-          "locationLabel": "第3章 数据链路层 · 3.2 点对点协议 PPP · P63（Computer_Network_Textbook_Ch1-3.docx 第1242段）",
-          "corpusId": "Ch1-3-P1242",
-          "searchPrefix": "(3) 网络控制协议 NCP (Network ",
-          "note": "【机制落实】IP 地址的动态分配与协商由 PPP 的网络控制协议 NCP（针对 IPv4 为 IPCP）完成。"
+          "sourceTag": "批注 4 · P64 断线收回 IP",
+          "locationLabel": "第3章 数据链路层 · 3.2 点对点协议 PPP · P64（Computer_Network_Textbook_Ch1-3.docx 第1283段）",
+          "corpusId": "Ch1-3-P1283",
+          "searchPrefix": "当用户通信完毕时，NCP 释放网络层连接，收回原",
+          "note": "【PPP 拨号上网核心依据②】通信完毕断开时 NCP 立即收回该临时 IP 地址供其他拨号用户复用，故每次拨号所获 IP 通常不同，绝非固定 IP！"
         },
         {
           "id": "ppt-mcq-04-ab-3",
-          "sourceTag": "IP 全网唯一独立性",
-          "locationLabel": "第4章 网络层 · 4.1 互联网协议 IP · P95-98（Computer_Network_Textbook_Ch4_Part1.docx 第126段）",
-          "corpusId": "Ch4_Part1-P126",
-          "searchPrefix": "起初 IP 地址采用由两个字段组成的两级结构。第",
-          "note": "【秒选 B】只要接入互联网进行通信，本次会话期间该机就拥有一个全网唯一、独立的公网临时 IP 地址。"
+          "sourceTag": "批注 4 · P95 无 IP 无法通信",
+          "locationLabel": "第4章 网络层 · 4.1 互联网协议 IP · P95-98（Computer_Network_Textbook_Ch4_Part1.docx 第114段）",
+          "corpusId": "Ch4_Part1-P114",
+          "searchPrefix": "在 TCP/IP 体系中，IP 地址是一个最基本",
+          "note": "【排除“没有自己的 IP 地址”】互联网上的任何主机如果没有 IP 地址，就无法与网上其他设备通信。"
         },
         {
           "id": "ppt-mcq-04-ab-4",
-          "sourceTag": "单接口单 IP",
+          "sourceTag": "批注 4 · P95 全网唯一独立性",
+          "locationLabel": "第4章 网络层 · 4.1 互联网协议 IP · P95-98（Computer_Network_Textbook_Ch4_Part1.docx 第126段）",
+          "corpusId": "Ch4_Part1-P126",
+          "searchPrefix": "起初 IP 地址采用由两个字段组成的两级结构。第",
+          "note": "【锁定“拥有独立的 IP 地址”】在线期间该临时 IP 在整个互联网范围内是唯一的，因此该机拥有自己独立的 IP 地址。"
+        },
+        {
+          "id": "ppt-mcq-04-ab-5",
+          "sourceTag": "排除“多个 IP” · 单接口单 IP",
           "locationLabel": "第4章 网络层 · 4.1 互联网协议 IP · P101-103（Computer_Network_Textbook_Ch4_Part1.docx 第248段）",
           "corpusId": "Ch4_Part1-P248",
           "searchPrefix": "(2) 实际上 IP 地址是标志一台主机（或路由",
-          "note": "【排除 D】普通个人电脑单拨号接口只需一个 IP 地址，多归属主机或路由器才有多个不同前缀的 IP。"
+          "note": "【排除“可以有多个 IP 地址”】单账号 PPP 拨号仅通过一个逻辑接口接入 ISP，只分配 1 个独立临时 IP 地址。"
         }
       ]
     },
@@ -9248,35 +9403,51 @@
       "annotationBundle": [
         {
           "id": "ppt-mcq-05-ab-1",
-          "sourceTag": "C 类地址默认 /24",
+          "sourceTag": "批注 5 · C 类默认 24 位网络号",
           "locationLabel": "第4章 网络层 · 4.1 互联网协议 IP · P95-98（Computer_Network_Textbook_Ch4_Part1.docx 第132段）",
           "corpusId": "Ch4_Part1-P132",
           "searchPrefix": "早期互联网采用的是分类的 IP 地址，也就是在图",
-          "note": "【起点】C 类地址默认 24 位网络号、8 位主机号（掩码 255.255.255.0）。"
+          "note": "【起点】C 类地址默认前 24 位网络号、后 8 位主机号（默认掩码 `255.255.255.0` 未划子网，仅 1 个网段，排除 A）。"
         },
         {
           "id": "ppt-mcq-05-ab-2",
-          "sourceTag": "子网数与主机数双约束",
+          "sourceTag": "批注 5 · 双向不等式夹逼公式",
           "locationLabel": "第4章 网络层 · 4.1 互联网协议 IP · P95-98（Computer_Network_Textbook_Ch4_Part1.docx 第179段）",
           "corpusId": "Ch4_Part1-P179",
           "searchPrefix": "这个地址块的 IP 地址共有 2^{12} 个，",
-          "note": "【双约束检验】6 个子网需借位 s≥3 (2^3=8≥6)；余主机位 h=8-3=5，可用主机 2^5-2=30≥26，刚好满足！"
+          "note": "【C 类划分子网双向卡位】后 8 位拆为 k 位子网 + h 位主机（k+h=8）：①子网数 2^k ≥ 6 ⇒ k ≥ 3（即使旧规扣首尾 2^3-2=6 也刚好满足）；②可用主机 2^h - 2 ≥ 26 ⇒ h ≥ 5（2^5-2=30 ≥ 26）。唯一整数解：k=3, h=5（前缀 /27）！"
         },
         {
           "id": "ppt-mcq-05-ab-3",
-          "sourceTag": "前缀 /27 推掩码",
-          "locationLabel": "第4章 网络层 · 4.1 互联网协议 IP · P95-98（Computer_Network_Textbook_Ch4_Part1.docx 第173段）",
-          "corpusId": "Ch4_Part1-P173",
-          "searchPrefix": "CIDR 把网络前缀都相同的所有连续的 IP 地",
-          "note": "【掩码速算】24+3 = /27，最后字节前 3 位为 1：`11100000` = 128+64+32 = 224 → `255.255.255.224`。"
-        },
-        {
-          "id": "ppt-mcq-05-ab-4",
-          "sourceTag": "表 4-3 C 类基准",
+          "sourceTag": "批注 5 · 表 4-3 /24 基准",
           "locationLabel": "第4章 网络层 · 4.1 互联网协议 IP · P99-100（Computer_Network_Textbook_Ch4_Part1.docx 第205段）",
           "corpusId": "Ch4_Part1-P205",
           "searchPrefix": "/24 255.255.255.0 256 1 ",
-          "note": "【防错对照】记住 /24→.0、/25→.128、/26→.192、/27→.224、/28→.240，考场秒选无计算失误。"
+          "note": "【排除 255.255.255.0】`/24` 未借子网位，只有 1 个网段，无法把 6 个办公楼隔在不同网段。"
+        },
+        {
+          "id": "ppt-mcq-05-ab-4",
+          "sourceTag": "批注 5 · 表 4-3 /25 排除 .128",
+          "locationLabel": "第4章 网络层 · 4.1 互联网协议 IP · P99-100（Computer_Network_Textbook_Ch4_Part1.docx 第206段）",
+          "corpusId": "Ch4_Part1-P206",
+          "searchPrefix": "/25 255.255.255.128 128 ",
+          "note": "【排除 255.255.255.128】`/25` 仅借 1 位，最多划分 2^1 = 2 个子网，远少于 6 个办公楼。"
+        },
+        {
+          "id": "ppt-mcq-05-ab-5",
+          "sourceTag": "批注 5 · 表 4-3 /26 排除 .192",
+          "locationLabel": "第4章 网络层 · 4.1 互联网协议 IP · P99-100（Computer_Network_Textbook_Ch4_Part1.docx 第207段）",
+          "corpusId": "Ch4_Part1-P207",
+          "searchPrefix": "/26 255.255.255.192 64 1",
+          "note": "【排除 255.255.255.192】`/26` 仅借 2 位，最多划分 2^2 = 4 个子网，仍不足 6 个办公楼。"
+        },
+        {
+          "id": "ppt-mcq-05-ab-6",
+          "sourceTag": "批注 5 · 表 4-3 /27 锁定 .224",
+          "locationLabel": "第4章 网络层 · 4.1 互联网协议 IP · P99-100（Computer_Network_Textbook_Ch4_Part1.docx 第208段）",
+          "corpusId": "Ch4_Part1-P208",
+          "searchPrefix": "/27 255.255.255.224 32 1",
+          "note": "【唯一正解 255.255.255.224】`/27` 借 3 位留 5 位（11100000 = 224），可划 8 个子网（≥6），每子网 32 地址、可用 30 台主机（≥26），双向约束同时满足！"
         }
       ]
     },

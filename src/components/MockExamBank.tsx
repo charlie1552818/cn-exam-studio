@@ -388,7 +388,7 @@ function formatPaperShortLabel(q: MockQuestion): string {
   if (q.paperId === -32) return `奈氏香农曼码专题 第${q.num}题`;
   if (q.paperId === -33) return `CRC专题 第${q.num}题`;
   if (q.paperId === -34) return `TCP停等/RTO专题 第${q.num}题`;
-  if (q.paperId === -35) return `老师勾34题 第${q.num}题`;
+  if (q.paperId === -35) return `老师勾重点 第${q.num}题`;
   if (q.paperId === -36) return `集线器/交换机专题 第${q.num}题`;
   if (q.paperId === -37) return `IP与MAC交互专题 第${q.num}题`;
   if (q.paperId === -38) return `TTL分片子网专题 第${q.num}题`;
@@ -400,7 +400,7 @@ function formatPaperShortLabel(q: MockQuestion): string {
   if (q.paperId === -45) return `TCP握手挥手状态机 第${q.num}题`;
   if (q.paperId === -46) return `各层协议首部专题 第${q.num}题`;
   if (q.paperId === -47) return `TCP序号确认号专题 第${q.num}题`;
-  if (q.paperId === -48) return `考点8份资料抽题 第${q.num}题`;
+  if (q.paperId === -48) return `考点14份资料抽题 第${q.num}题`;
   if (q.paperId === -49) return `CSMA/CD冲突检测 第${q.num}题`;
   return `试卷${String(q.paperId).padStart(2, '0')} 第${q.num}题`;
 }
@@ -1077,7 +1077,7 @@ export function MockExamBank({
         'topic-tcp-wnd': '【专题九】TCP 序号/确认号、rwnd 滑动窗口与 cwnd 拥塞控制',
         'topic-tcp-fsm': '【专题十】TCP 三次握手、四次挥手与有限状态机',
         'topic-headers': '【专题十一】各层协议首部全景（MAC / IPv4 / UDP / TCP）',
-        'topic-t14': '【专题十二】老师勾的重点考察习题全集（第 1～5 章全部 34 题）',
+        'topic-t14': '【专题十二】老师勾重点考察全集（34 课后题 + 28 第 9 版 PPT 勾画页码 · 共 62 题）',
       };
       return names[topicDeckFilter];
     }
@@ -3000,10 +3000,10 @@ export function MockExamBank({
           {(
             [
               ['real', '广工真题与必做', realQuestions.length],
-              ['starred', `★ 老师勾${starredQuestions.length || 34}题`, extraLoading ? null : starredQuestions.length],
+              ['starred', `★ 老师勾${starredQuestions.length || 62}题`, extraLoading ? null : starredQuestions.length],
               ['compose', '考场标准组卷', composedExam.questions.length],
               ['mcqtopic', '核心考点纯选特训', pureMcqTopicCounts.all ?? 0],
-              ['kaodian', '考点8份资料抽题', extraLoading ? null : kaodianQuestions.length],
+              ['kaodian', '考点14份资料抽题', extraLoading ? null : kaodianQuestions.length],
               ['topic', '14大专题特训', extraLoading ? null : topicQuestions.length],
               ['kaoyan', '408 真题与第9版解答', extraLoading ? null : kaoyanQuestions.length],
               ['ppt', 'PPT 与教材补盲', extraLoading ? null : pptQuestions.length],
@@ -3080,10 +3080,29 @@ export function MockExamBank({
                         ★ 老师勾的重点考察习题全集 · 第 1～5 章共 {starredQuestions.length} 题
                       </span>
                       <span className="compose-banner__rule">
-                        已含最新补录 T1-01、T3-14、T4-02、T4-15、T4-16、T4-32、T5-12，按第 1～5 章题号顺排
+                        含 34 道课后勾画原题 + 28 组第 9 版 PPT 勾画核心页码与 Word 12 条计算清单（每题配高清幻灯片原图与教材金橙高亮）
                       </span>
                     </div>
                     <div className="compose-banner__actions">
+                      <button
+                        type="button"
+                        className="btn btn--secondary btn--xs"
+                        onClick={() =>
+                          onOpenPdf({
+                            kind: 'pdf',
+                            pdfUrl: 'materials/kaodian/teacher-ppt-key-pages.pdf',
+                            title: '老师勾画第9版PPT页码清单 (12条)',
+                            subtitle: '老师勾画第9版PPT核心页码清单.docx',
+                            pageNum: 1,
+                            downloadUrl: 'materials/kaodian/teacher-ppt-key-pages.docx',
+                            downloadName: '老师勾画第9版PPT核心页码清单.docx',
+                            docKey: 'kaodian-9ed-docx-list',
+                          })
+                        }
+                      >
+                        <FileText size={12} aria-hidden="true" />
+                        <span>勾画12条页码清单 (PDF)</span>
+                      </button>
                       {onJumpToStarredProblems && (
                         <button
                           type="button"
@@ -3093,7 +3112,7 @@ export function MockExamBank({
                           }
                         >
                           <ClipboardCheck size={13} aria-hidden="true" />
-                          <span>切换到 {starredQuestions.length} 题分步精讲</span>
+                          <span>切换到 34 题分步精讲</span>
                         </button>
                       )}
                     </div>
@@ -3238,10 +3257,10 @@ export function MockExamBank({
               )}
 
               {focusDeck === 'kaodian' && (
-                <div className="compose-banner" role="region" aria-label="考点全8份资料抽题筛选与原件预览">
+                <div className="compose-banner" role="region" aria-label="考点全14份资料抽题筛选与原件预览">
                   <div className="compose-banner__top">
                     <div className="compose-banner__meta">
-                      <span className="badge badge--ink">考点文件夹全 8 份资料抽题（7份PPT + 第5章录音提纲）</span>
+                      <span className="badge badge--ink">考点文件夹全 14 份资料抽题（12份PPT + 第5章录音提纲 + 12条页码清单）</span>
                       <span className="compose-banner__rule num">
                         共 {kaodianQuestions.length} 题（纯单选{' '}
                         {kaodianQuestions.filter((q) => Boolean(q.answerKeys?.length)).length} + 计算/原图/提纲大题{' '}
@@ -3260,10 +3279,14 @@ export function MockExamBank({
                       </a>
                       {(
                         [
+                          ['materials/kaodian/teacher-ppt-key-pages.pdf', '勾画12条页码清单 (PDF)', '老师勾画第9版PPT核心页码清单.docx', 'kaodian-9ed-docx-list'],
+                          ['materials/kaodian/ch1-9ed-kaodian.pdf', '第1章第9版 (144页)', '第1章-第9版勾画课件.pptx', 'kaodian-9ed-ch1'],
+                          ['materials/kaodian/ch2-9ed-kaodian.pdf', '第2章第9版 (77页)', '第2章.pptx', 'kaodian-9ed-ch2'],
+                          ['materials/kaodian/ch3-9ed-kaodian.pdf', '第3章第9版 (133页)', '第3章-第9版勾画课件.pptx', 'kaodian-9ed-ch3'],
+                          ['materials/kaodian/ch4-9ed-kaodian.pdf', '第4章第9版 (385页)', '第4章-第9版勾画课件.pptx', 'kaodian-9ed-ch4'],
+                          ['materials/kaodian/ch5-9ed-kaodian.pdf', '第5章第9版 (197页)', '第5章.pptx', 'kaodian-9ed-ch5'],
                           ['materials/kaodian/fuxi-2026-exercises.pdf', '2026复习习题 (18页)', '复习2026 - 习题 (1).pptx', 'kaodian-fuxi-2026-ex'],
                           ['materials/kaodian/fuxi-review.pdf', '考前总复习 (217页)', '复习.pptx', 'kaodian-fuxi-review'],
-                          ['materials/kaodian/ch3-kaodian.pdf', '第3章CSMA/CD (154页)', '第3章.pptx', 'kaodian-ch3-deck'],
-                          ['materials/kaodian/ch5-jiang.pdf', '第5章TCP讲义 (172页)', '05--jiang.pptx', 'kaodian-ch5-jiang'],
                         ] as const
                       ).map(([pdfUrl, label, fname, dkey]) => (
                         <button
@@ -3277,7 +3300,7 @@ export function MockExamBank({
                               title: label,
                               subtitle: fname,
                               pageNum: 1,
-                              downloadUrl: pdfUrl.replace('.pdf', '.pptx'),
+                              downloadUrl: fname.endsWith('.docx') ? pdfUrl.replace('.pdf', '.docx') : pdfUrl.replace('.pdf', '.pptx'),
                               downloadName: fname,
                               docKey: dkey,
                             })
@@ -3459,7 +3482,7 @@ export function MockExamBank({
                       ['topic-tcp-wnd', `⑨ TCP窗口与拥塞 (${extraDataset?.summary.bankCounts['topic-tcp-wnd'] ?? 0})`],
                       ['topic-tcp-fsm', `⑩ 握手挥手/状态机 (${extraDataset?.summary.bankCounts['topic-tcp-fsm'] ?? 0})`],
                       ['topic-headers', `⑪ 各层协议首部 (${extraDataset?.summary.bankCounts['topic-headers'] ?? 0})`],
-                      ['topic-t14', `⑫ 老师勾34题全集 (${extraDataset?.summary.bankCounts['topic-t14'] ?? 34})`],
+                      ['topic-t14', `⑫ 老师勾重点全集 (${extraDataset?.summary.bankCounts['topic-t14'] ?? 62})`],
                     ] as Array<[TopicDeckFilter, string]>
                   ).map(([id, label]) => (
                     <button

@@ -33,9 +33,9 @@ export const MCQ_TOPIC_DEFS: McqTopicDef[] = [
   },
   {
     id: 'mcq-kaodian',
-    shortLabel: '★ 考点8份资料纯选',
-    title: '【考点文件夹全8份资料】Ch1–Ch5 讲义 + 复习.pptx + 第5章录音提纲纯选择题',
-    desc: '直接从桌面 考点 文件夹全部 8 份资料（7 份 PPT 共 1,192 页 + 第 5 章录音复习提纲 HTML）逐页抽取的 47 道必考单选题，直击期末核心概念与易错点。',
+    shortLabel: '★ 考点14份资料纯选',
+    title: '【考点文件夹全14份资料】第9版1–5章勾画课件 + 讲义 + 复习.pptx + 录音提纲纯选择题',
+    desc: '直接从桌面 考点 文件夹全部 14 份资料（含最新第 9 版 1–5 章 PPT 勾画核心页码、旧版讲义、总复习与第 5 章录音提纲）抽取的必考单选题，直击期末核心概念与易错点。',
   },
   {
     id: 'mcq-tcp-seq',
@@ -124,7 +124,7 @@ export function matchMcqTopic(q: MockQuestion, topicId: McqTopicId): boolean {
 
   switch (topicId) {
     case 'mcq-kaodian':
-      return bid === 'kaodian-2026';
+      return bid === 'kaodian-2026' || q.id.startsWith('STAR-PPT9-');
     case 'mcq-tcp-seq':
       return (
         bid === 'topic-tcp-seq' ||

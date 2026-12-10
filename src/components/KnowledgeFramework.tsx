@@ -21,6 +21,9 @@ import {
 import {
   TEACHER_STARRED_CHAPTER_GROUPS,
   TEACHER_STARRED_EXERCISES,
+  TEACHER_STARRED_PPT9_GROUPS,
+  TEACHER_STARRED_PPT9_ITEMS,
+  TEACHER_STARRED_TOTAL_COUNT,
 } from '../data/teacherStarred';
 import type {
   Chapter,
@@ -759,17 +762,17 @@ export function KnowledgeFramework({
             <div className="starred-hub__badges">
               <span className="badge badge--ink">
                 <Star size={12} aria-hidden="true" />
-                <span>老师勾的重点考察习题 · 全部 {TEACHER_STARRED_EXERCISES.length} 题已归拢</span>
+                <span>老师勾重点全集 · 共 {TEACHER_STARRED_TOTAL_COUNT} 题（{TEACHER_STARRED_EXERCISES.length} 课后题 + {TEACHER_STARRED_PPT9_ITEMS.length} 第9版PPT页）</span>
               </span>
               <span className="badge badge--accent num">
-                已掌握 {starredSolvedCount} / {TEACHER_STARRED_EXERCISES.length} 题
+                课后题已掌握 {starredSolvedCount} / {TEACHER_STARRED_EXERCISES.length} 题
               </span>
             </div>
             <h2 id="starred-hub-heading" className="starred-hub__title">
-              老师勾的重点考察习题总入口（第 1～5 章全部 {TEACHER_STARRED_EXERCISES.length} 题集中在一起）
+              老师勾的重点考察习题与第 9 版 PPT 页码总入口（全部 {TEACHER_STARRED_TOTAL_COUNT} 题归拢）
             </h2>
             <p className="starred-hub__sub">
-              已将所有勾出的重点题按章排齐（含最新补录 <strong>T1-01、T3-14、T4-02、T4-15、T4-16、T4-32、T5-12</strong>）；点任意题号直达分步精讲并顺序过完 {TEACHER_STARRED_EXERCISES.length} 题，或一键整套连刷。
+              上方 <strong>{TEACHER_STARRED_EXERCISES.length} 道课后重点习题</strong>点题号直达分步精讲；下方 <strong>{TEACHER_STARRED_PPT9_ITEMS.length} 组第 9 版 PPT 勾画页码与 Word 12 条计算清单</strong>已全部配原图抽题并入「★ 老师勾{TEACHER_STARRED_TOTAL_COUNT}题」一键连刷。
             </p>
           </div>
           <div className="starred-hub__actions">
@@ -779,7 +782,7 @@ export function KnowledgeFramework({
               onClick={() => onJumpToExtraBank(-35)}
             >
               <Layers size={14} aria-hidden="true" />
-              <span>一键连刷全部 {TEACHER_STARRED_EXERCISES.length} 题（刷题自测）</span>
+              <span>一键连刷全部 {TEACHER_STARRED_TOTAL_COUNT} 题（刷题自测）</span>
             </button>
             {onJumpToStarredProblems && (
               <button
@@ -791,6 +794,15 @@ export function KnowledgeFramework({
                 <span>{TEACHER_STARRED_EXERCISES.length} 题分步精讲合集</span>
               </button>
             )}
+            <a
+              className="btn btn--accent-outline btn--sm"
+              href={`${baseUrl}materials/kaodian/teacher-ppt-key-pages.pdf`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <ExternalLink size={13} aria-hidden="true" />
+              <span>勾画12条页码清单 (PDF)</span>
+            </a>
             <a
               className="btn btn--accent-outline btn--sm"
               href={`${baseUrl}materials/kaodian/ch5-review-outline.html`}
@@ -839,6 +851,32 @@ export function KnowledgeFramework({
             </div>
           ))}
         </div>
+
+        <div className="starred-hub__rows" style={{ marginTop: 'var(--space-3)', paddingTop: 'var(--space-3)', borderTop: '1px dashed var(--color-border-strong)' }}>
+          {TEACHER_STARRED_PPT9_GROUPS.map((grp) => (
+            <div key={grp.chapterId} className="starred-hub__row">
+              <div className="starred-hub__ch">
+                <strong>{grp.label}</strong>
+                <span className="num">{grp.items.length} 组</span>
+              </div>
+              <div className="starred-hub__pills">
+                {grp.items.map((item) => (
+                  <button
+                    key={item.questionId}
+                    type="button"
+                    className="starred-pill"
+                    title={`${grp.label} ${item.pages} · ${item.shortTopic}（点击进入老师勾62题专练）`}
+                    onClick={() => onJumpToExtraBank(-35)}
+                  >
+                    <span className="starred-pill__code num">{item.pages}</span>
+                    <span className="starred-pill__topic">{item.shortTopic}</span>
+                    <span className="starred-pill__new">新</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* 0. Fourteen Core Exam Special Topic Sprint Cards (Ch1-Ch5 Exam Scope + PPT Figures + Kaodian 7 Decks) */}
@@ -877,10 +915,10 @@ export function KnowledgeFramework({
             {
               paperId: -48,
               pid: 'tb-calc-t517',
-              tag: '考点全8份 · 79 题',
-              title: '考前考点全 8 份资料抽题（7份课件 + 第5章录音复习提纲 HTML）',
-              meta: '47 纯单选 + 32 计算/提纲',
-              desc: '1,192 页 PPT + 第5章 12月2日录音提纲全量抽取：新增浏览器 53000→80 端口对调、TCP vs CRC、P1/P2/P3 窗口、PPT P95 11 步表与录音快恢复 cwnd=ssthresh+3。',
+              tag: '考点全14份 · 80 题',
+              title: '考前考点全 14 份资料抽题（12份PPT + 录音提纲 + 12条页码清单）',
+              meta: '47 纯单选 + 33 计算/提纲',
+              desc: '全量收纳考点文件夹 14 份资料（含最新第9版 1–5 章 936 页课件、03/04 课件增补页、第5章录音提纲与 12 条计算页码清单）。',
             },
             {
               paperId: -47,
@@ -917,10 +955,10 @@ export function KnowledgeFramework({
             {
               paperId: -33,
               pid: 'tb-calc-t301',
-              tag: '专题三 · 15 题',
+              tag: '专题三 · 16 题',
               title: 'CRC 循环冗余校验与差错检测',
-              meta: '含 T3-01/02 · 模 2 除法',
-              desc: '覆盖逐位模 2 异或除法、多项式缺项补 0、接收端验错、1/2 位翻转检错与“无差错接受 ≠ 可靠传输”。',
+              meta: '含 T3-01/02 + 03.pptx 勘误',
+              desc: '覆盖逐位模 2 异或除法、多项式缺项补 0、03.pptx 第 30 页除数多项式防坑、1/2 位翻转检错与“无差错接受 ≠ 可靠传输”。',
             },
             {
               paperId: -36,
@@ -933,18 +971,18 @@ export function KnowledgeFramework({
             {
               paperId: -37,
               pid: 'exam-a-comp1',
-              tag: '专题五 · 7 题',
+              tag: '专题五 · 8 题',
               title: 'IP 地址与硬件地址 (MAC) 逐跳交互与 ARP',
-              meta: '含 H1→R1→R2→H2 PPT原图',
-              desc: '掌握端到端源/目的 IP 不变 vs 逐跳源/目的 MAC 改写、ARP 广播请求与单播响应及四种典型解析场景。',
+              meta: '含 04.pptx 新增第82页原图',
+              desc: '掌握端到端源/目的 IP 不变 vs 逐跳源/目的 MAC 改写、ARP 广播请求网关/主机 MAC 与单播响应及四种典型解析场景。',
             },
             {
               paperId: -38,
               pid: 'tb-calc-t404',
-              tag: '专题六 · 8 题',
+              tag: '专题六 · 10 题',
               title: 'IPv4 TTL、分片片偏移与子网划分/VLSM',
-              meta: '含 T4-04/05/13/14 + PPT原图',
-              desc: '攻克 TTL 逐跳减 1 与 ICMP 超时、分片载荷必为 8B 倍数与片偏移计算、30.138.118/23 变长子网划分二叉树。',
+              meta: '含 T4-04/05/13/14 + 04.pptx 第130页',
+              desc: '攻克 TTL 逐跳减 1 与 ICMP 超时、分片载荷必为 8B 倍数与片偏移计算、30.138.118/23 变长子网划分二叉树与三级编址透明性。',
             },
             {
               paperId: -39,
@@ -989,10 +1027,10 @@ export function KnowledgeFramework({
             {
               paperId: -35,
               pid: 'tb-calc-t101',
-              tag: '老师勾全集 · 34 题',
-              title: '老师勾的重点考察习题总通关专卷（第 1～5 章全 34 题）',
-              meta: '按章归拢 34 道勾题原题',
-              desc: '一卷集齐 T1-01/03/05/07/11/13、T2-02/03/2-16、T3-01/3-20/3-22/08/12/13/14/15、T4-02/04/05/07/13/14/15/16/27/32/37、T5-12/13/14/17/32/34！',
+              tag: '老师勾全集 · 62 题',
+              title: '老师勾重点考察全集（34 道课后习题 + 28 道第 9 版 PPT 勾画页码）',
+              meta: '按第 1～5 章全归拢 62 题',
+              desc: '集齐全部 34 道勾画课后习题 + 第 9 版 1–5 章 PPT 勾画核心页码与 Word 12 条计算清单（含 29 张高清幻灯片原图与 RIP 四步法则）！',
             },
           ].map((tp) => (
             <article key={tp.paperId} className="topic-sprint-card">

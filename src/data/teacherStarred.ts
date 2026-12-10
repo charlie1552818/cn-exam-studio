@@ -77,3 +77,69 @@ export const TEACHER_STARRED_CHAPTER_GROUPS: Array<{
   { chapterId: 'ch4', label: '第 4 章 网络层', items: TEACHER_STARRED_EXERCISES.filter((x) => x.chapterId === 'ch4') },
   { chapterId: 'ch5', label: '第 5 章 运输层', items: TEACHER_STARRED_EXERCISES.filter((x) => x.chapterId === 'ch5') },
 ];
+
+export interface TeacherStarredPpt9Item {
+  questionId: string;
+  chapterId: 'ch1' | 'ch2' | 'ch3' | 'ch4' | 'ch5';
+  pages: string;
+  shortTopic: string;
+}
+
+/**
+ * ALL 28 newly starred 9th-edition PPT key page groups (Ch1–Ch5) + 12-item Word checklist,
+ * stored directly inside extra-banks paperId=-35 (topic-t14) right after the 34 textbook exercises.
+ */
+export const TEACHER_STARRED_PPT9_ITEMS: readonly TeacherStarredPpt9Item[] = [
+  // 第 1 章（4 组）
+  { questionId: 'STAR-PPT9-CH1-01', chapterId: 'ch1', pages: 'P29–31', shortTopic: '边缘/核心部分' },
+  { questionId: 'STAR-PPT9-CH1-02', chapterId: 'ch1', pages: 'P57–58', shortTopic: '三种交换对比' },
+  { questionId: 'STAR-PPT9-CH1-03', chapterId: 'ch1', pages: 'P75–78', shortTopic: '吞吐量与四时延' },
+  { questionId: 'STAR-PPT9-CH1-04', chapterId: 'ch1', pages: 'P109–115', shortTopic: '五层体系与PDU' },
+
+  // 第 2 章（4 组）
+  { questionId: 'STAR-PPT9-CH2-01', chapterId: 'ch2', pages: 'P9', shortTopic: '信道单/半/全双工' },
+  { questionId: 'STAR-PPT9-CH2-02', chapterId: 'ch2', pages: 'P11–14', shortTopic: '曼彻斯特基带编码' },
+  { questionId: 'STAR-PPT9-CH2-03', chapterId: 'ch2', pages: 'P17–18/21–22', shortTopic: '极限容量与香农' },
+  { questionId: 'STAR-PPT9-CH2-04', chapterId: 'ch2', pages: 'P50–59', shortTopic: 'ISM与复用全景' },
+
+  // 第 3 章（5 组）
+  { questionId: 'STAR-PPT9-CH3-01', chapterId: 'ch3', pages: 'P12', shortTopic: '链路层三基本问题' },
+  { questionId: 'STAR-PPT9-CH3-02', chapterId: 'ch3', pages: 'P20–25', shortTopic: 'CRC模2除原例' },
+  { questionId: 'STAR-PPT9-CH3-03', chapterId: 'ch3', pages: 'P49–54', shortTopic: '网卡适配器作用' },
+  { questionId: 'STAR-PPT9-CH3-04', chapterId: 'ch3', pages: 'P62–67', shortTopic: 'CSMA/CD退避流程' },
+  { questionId: 'STAR-PPT9-CH3-05', chapterId: 'ch3', pages: 'P91–95', shortTopic: '集线器vs交换机' },
+
+  // 第 4 章（9 组）
+  { questionId: 'STAR-PPT9-CH4-01', chapterId: 'ch4', pages: 'P20/22–31/34', shortTopic: 'IP分类/特殊/CIDR' },
+  { questionId: 'STAR-PPT9-CH4-02', chapterId: 'ch4', pages: 'P36–38', shortTopic: '路由聚合与划分' },
+  { questionId: 'STAR-PPT9-CH4-03', chapterId: 'ch4', pages: 'P48/50–53/56', shortTopic: 'IP/MAC逐跳与ARP' },
+  { questionId: 'STAR-PPT9-CH4-04', chapterId: 'ch4', pages: 'P76–80', shortTopic: 'IPv4首部与分片' },
+  { questionId: 'STAR-PPT9-CH4-05', chapterId: 'ch4', pages: 'P91–95/97/99', shortTopic: '查表与最长前缀' },
+  { questionId: 'STAR-PPT9-CH4-06', chapterId: 'ch4', pages: 'P109', shortTopic: 'ICMP差错/询问' },
+  { questionId: 'STAR-PPT9-CH4-07', chapterId: 'ch4', pages: 'P140/185–186', shortTopic: 'IPv6零压缩与双栈' },
+  { questionId: 'STAR-PPT9-CH4-08', chapterId: 'ch4', pages: 'RIP P207–212', shortTopic: 'RIP四步+R6更新' },
+  { questionId: 'STAR-PPT9-CH4-09', chapterId: 'ch4', pages: 'P269/272–276', shortTopic: '路由器结构与排队' },
+
+  // 第 5 章（6 组）
+  { questionId: 'STAR-PPT9-CH5-01', chapterId: 'ch5', pages: 'P27', shortTopic: 'UDP六大特点' },
+  { questionId: 'STAR-PPT9-CH5-02', chapterId: 'ch5', pages: 'P37/40', shortTopic: '字节流与套接字' },
+  { questionId: 'STAR-PPT9-CH5-03', chapterId: 'ch5', pages: 'P64–83', shortTopic: 'TCP首部与扩大项' },
+  { questionId: 'STAR-PPT9-CH5-04', chapterId: 'ch5', pages: 'P88/97', shortTopic: '三握手与四挥手' },
+  { questionId: 'STAR-PPT9-CH5-05', chapterId: 'ch5', pages: 'P107/127', shortTopic: '发送窗口与流控' },
+  { questionId: 'STAR-PPT9-CH5-06', chapterId: 'ch5', pages: 'P145/148–159', shortTopic: '拥塞控制P159图' },
+] as const;
+
+export const TEACHER_STARRED_PPT9_GROUPS: Array<{
+  chapterId: 'ch1' | 'ch2' | 'ch3' | 'ch4' | 'ch5';
+  label: string;
+  items: TeacherStarredPpt9Item[];
+}> = [
+  { chapterId: 'ch1', label: '第 1 章 PPT', items: TEACHER_STARRED_PPT9_ITEMS.filter((x) => x.chapterId === 'ch1') },
+  { chapterId: 'ch2', label: '第 2 章 PPT', items: TEACHER_STARRED_PPT9_ITEMS.filter((x) => x.chapterId === 'ch2') },
+  { chapterId: 'ch3', label: '第 3 章 PPT', items: TEACHER_STARRED_PPT9_ITEMS.filter((x) => x.chapterId === 'ch3') },
+  { chapterId: 'ch4', label: '第 4 章 PPT', items: TEACHER_STARRED_PPT9_ITEMS.filter((x) => x.chapterId === 'ch4') },
+  { chapterId: 'ch5', label: '第 5 章 PPT', items: TEACHER_STARRED_PPT9_ITEMS.filter((x) => x.chapterId === 'ch5') },
+];
+
+export const TEACHER_STARRED_TOTAL_COUNT =
+  TEACHER_STARRED_EXERCISES.length + TEACHER_STARRED_PPT9_ITEMS.length;

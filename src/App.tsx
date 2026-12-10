@@ -11,7 +11,7 @@ import {
   Sun,
 } from 'lucide-react';
 import rawStudyData from './data/studyData.json';
-import { TEACHER_STARRED_EXERCISES } from './data/teacherStarred';
+import { TEACHER_STARRED_EXERCISES, TEACHER_STARRED_TOTAL_COUNT } from './data/teacherStarred';
 import type {
   ContextDrawerTarget,
   CorpusRecord,
@@ -1108,11 +1108,11 @@ export default function App() {
               type="button"
               className="topbar-starred-btn"
               onClick={() => handleJumpToExtraBank(-35)}
-              title={`一键直达全部 ${TEACHER_STARRED_EXERCISES.length} 道老师勾的重点考察习题（第 1～5 章已归拢）`}
+              title={`一键直达全部 ${TEACHER_STARRED_TOTAL_COUNT} 道老师勾重点题（34 课后题 + 28 第 9 版 PPT 页码题）`}
             >
               <Star size={14} aria-hidden="true" />
-              <span className="topbar-starred-btn__full">老师勾{TEACHER_STARRED_EXERCISES.length}题</span>
-              <span className="topbar-starred-btn__short" aria-hidden="true">勾{TEACHER_STARRED_EXERCISES.length}题</span>
+              <span className="topbar-starred-btn__full">老师勾{TEACHER_STARRED_TOTAL_COUNT}题</span>
+              <span className="topbar-starred-btn__short" aria-hidden="true">勾{TEACHER_STARRED_TOTAL_COUNT}题</span>
             </button>
 
             <button

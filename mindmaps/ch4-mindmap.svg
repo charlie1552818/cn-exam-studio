@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' ?>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='1123.20pt' height='951.84pt' viewBox='0 0 1123.20 951.84'>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='1123.20' height='951.84' viewBox='0 0 1123.20 951.84'>
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -21,11 +21,11 @@
 </defs>
 <rect width='100%' height='100%' style='stroke: none; fill: #F8F6F1;'/>
 <defs>
-  <clipPath id='cpMC4wMHwxMTIzLjIwfDAuMDB8OTUxLjg0'>
+  <clipPath id='cp1'>
     <rect x='0.00' y='0.00' width='1123.20' height='951.84' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpMC4wMHwxMTIzLjIwfDAuMDB8OTUxLjg0)'>
+<g>
 <rect x='0.00' y='0.00' width='1123.20' height='951.84' style='stroke-width: 0.75; stroke: none; fill: #F8F6F1;' />
 <polyline points='30.24,61.92 1092.96,61.92 ' style='stroke-width: 1.05; stroke: #161614;' />
 <polyline points='30.24,65.16 1092.96,65.16 ' style='stroke-width: 0.45; stroke: #A79F8F;' />

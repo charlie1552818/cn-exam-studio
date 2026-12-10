@@ -107,6 +107,15 @@ function loadUserState(): UserAnnotationState {
   }
 }
 
+function stripEphemeralReinfKeys<T>(rec: Record<string, T> | undefined): Record<string, T> {
+  if (!rec) return {};
+  const out: Record<string, T> = {};
+  for (const [k, v] of Object.entries(rec)) {
+    if (!k.includes('::reinf_')) out[k] = v;
+  }
+  return out;
+}
+
 function loadMockPracticeState(): MockPracticeState {
   const empty: MockPracticeState = {
     doneKeys: {},
@@ -124,12 +133,12 @@ function loadMockPracticeState(): MockPracticeState {
     if (!raw) return empty;
     const parsed = JSON.parse(raw) as Partial<MockPracticeState>;
     return {
-      doneKeys: parsed.doneKeys ?? {},
-      bookmarkedKeys: parsed.bookmarkedKeys ?? {},
-      selectedOptions: parsed.selectedOptions ?? {},
-      submittedKeys: parsed.submittedKeys ?? {},
-      selfNotes: parsed.selfNotes ?? {},
-      selfRatings: parsed.selfRatings ?? {},
+      doneKeys: stripEphemeralReinfKeys(parsed.doneKeys),
+      bookmarkedKeys: stripEphemeralReinfKeys(parsed.bookmarkedKeys),
+      selectedOptions: stripEphemeralReinfKeys(parsed.selectedOptions),
+      submittedKeys: stripEphemeralReinfKeys(parsed.submittedKeys),
+      selfNotes: stripEphemeralReinfKeys(parsed.selfNotes),
+      selfRatings: stripEphemeralReinfKeys(parsed.selfRatings),
       attemptHistory: parsed.attemptHistory ?? {},
       paperRounds: parsed.paperRounds ?? {},
       paperSubmissions: parsed.paperSubmissions ?? [],
@@ -1048,10 +1057,13 @@ export default function App() {
     },
     reader: {
       title: '全库资料定位与原始资料库',
-      subtitle: '统一检索教材 Word（4,775 段）、30 份 PPT（5,425 页，含桌面考点全部 8 份资料）、教案/大纲/笔记/408 真题/第5章录音提纲（1,671 页节）与 120 份本地课程原件。',
+      subtitle: `统一检索教材 Word（4,775 段）、35 份全套 PPT（${(pptCorpus?.length ?? 7530).toLocaleString()} 页，含第 9 版勾画与考点全 14 份资料）、课堂实录/教案/大纲/408 真题/补充题库（${(notesCorpus?.length ?? 1768).toLocaleString()} 页节）与 ${manifest ? manifest.totalFiles : 145} 份本地课程原件。`,
       stats: [
-        { val: '11,871', label: '可检索页段' },
-        { val: `${manifest ? manifest.totalFiles : 120}`, label: '课程原件' },
+        {
+          val: (4775 + (pptCorpus?.length ?? 7530) + (notesCorpus?.length ?? 1768)).toLocaleString(),
+          label: '可检索页段',
+        },
+        { val: `${manifest ? manifest.totalFiles : 145}`, label: '课程原件' },
       ],
     },
   };

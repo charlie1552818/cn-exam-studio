@@ -2070,8 +2070,8 @@ export function MockExamBank({
             <strong>{isCompose ? '考场标准答题卡' : '答题卡'}</strong>
             <span className="sheet-card__sub num">
               {isCompose
-                ? `${focusQuestions.length} 题 · 满分 ${composeScoreStats.totalMax} 分 · 卷 #${composeSeed}`
-                : `${focusQuestions.length} 题 · 第 ${currentRound} 轮`}
+                ? `${baseFocusQuestions.length} 题${activeReinforcementTail.length > 0 ? ` + ${activeReinforcementTail.length} 强化` : ''} · 满分 ${composeScoreStats.totalMax} 分 · 卷 #${composeSeed}`
+                : `${baseFocusQuestions.length} 题${activeReinforcementTail.length > 0 ? ` + ${activeReinforcementTail.length} 强化` : ''} · 第 ${currentRound} 轮`}
             </span>
           </div>
           {isCompose ? (
@@ -2858,19 +2858,28 @@ export function MockExamBank({
                 <span>{formatPptChipLabel(pa.docFile, pa.slideNum)}</span>
               </button>
             ))}
-            {q.anchors.slice(0, 2).map((anc, idx) => (
-              <button
-                key={`${anc.corpusId}-${idx}`}
-                type="button"
-                className="source-chip source-chip--muted"
-                onClick={() => onOpenContext(anc.corpusId, q.searchKeyword)}
-              >
-                <BookOpen size={13} aria-hidden="true" />
-                <span>
-                  教材 {anc.section || anc.chapter} {anc.page}
-                </span>
-              </button>
-            ))}
+            {(() => {
+              const seenTb = new Set<string>();
+              const uniqueAnchors = q.anchors.filter((anc) => {
+                const k = `${anc.section || anc.chapter}|${anc.page}`;
+                if (seenTb.has(k)) return false;
+                seenTb.add(k);
+                return true;
+              });
+              return uniqueAnchors.slice(0, 3).map((anc, idx) => (
+                <button
+                  key={`${anc.corpusId}-${idx}`}
+                  type="button"
+                  className="source-chip source-chip--muted"
+                  onClick={() => onOpenContext(anc.corpusId, q.searchKeyword)}
+                >
+                  <BookOpen size={13} aria-hidden="true" />
+                  <span>
+                    教材 {anc.section || anc.chapter} {anc.page}
+                  </span>
+                </button>
+              ));
+            })()}
             <button
               type="button"
               className="source-chip source-chip--muted"

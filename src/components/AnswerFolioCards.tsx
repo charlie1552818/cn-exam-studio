@@ -545,7 +545,7 @@ export function AnswerFolioCards({
                   )}
 
                   {showIpSheet && (
-                    <IpBinaryCheatSheet defaultOpen={openIpByDefault} compact={!openIpByDefault} />
+                    <IpBinaryCheatSheet defaultOpen={openIpByDefault} compact={true} />
                   )}
 
                   <label htmlFor={`ans-note-${scopeId}-${idx}`} className="visually-hidden">

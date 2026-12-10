@@ -110,7 +110,7 @@ const MIND_MAPS: MindMapItem[] = [
     label: '全书总纲',
     file: 'overview-mindmap.svg',
     chapterId: 'all',
-    caption: '《计算机网络》五层协议体系与第 1–6 章核心考点全景（R 4.6.1 svglite 矢量绘制）',
+    caption: '《计算机网络》五层协议体系与第 1–5 章考纲核心全景（R 4.6.1 svglite 矢量绘制）',
   },
   {
     id: 'ch1',
@@ -124,7 +124,7 @@ const MIND_MAPS: MindMapItem[] = [
     label: '第2章 物理层',
     file: 'ch2-mindmap.svg',
     chapterId: 'ch2',
-    caption: '第 2 章：物理层四大特性、奈氏准则与香农公式、曼彻斯特编码、FDM/TDM/STDM/WDM/CDMA',
+    caption: '第 2 章：物理层四大特性、奈氏准则与香农公式、曼彻斯特编码、FDM/TDM/STDM/WDM/OFDM',
   },
   {
     id: 'ch3',
@@ -138,7 +138,7 @@ const MIND_MAPS: MindMapItem[] = [
     label: '第4章 网络层',
     file: 'ch4-mindmap.svg',
     chapterId: 'ch4',
-    caption: '第 4 章：IPv4/CIDR/VLSM、最长前缀匹配、IP 分片、ARP 四种情况、RIP/OSPF/BGP、NAT/IPv6',
+    caption: '第 4 章：IPv4/CIDR/VLSM、最长前缀匹配、IP 分片、ARP 四种情况、RIP/OSPF/BGP、IPv6',
   },
   {
     id: 'ch5',
@@ -146,13 +146,6 @@ const MIND_MAPS: MindMapItem[] = [
     file: 'ch5-mindmap.svg',
     chapterId: 'ch5',
     caption: '第 5 章：复用分用与 UDP、TCP 首部与 RTO 迭代、三次握手 / 四次挥手 2MSL、流量控制与拥塞控制（含双口径对照）',
-  },
-  {
-    id: 'ch6',
-    label: '第6章 应用层',
-    file: 'ch6-mindmap.svg',
-    chapterId: 'ch6',
-    caption: '第 6 章：DNS 递归与迭代查询、HTTP 与 URL 全链路、FTP 双连接、SMTP/POP3/IMAP/MIME、DHCP/Socket',
   },
 ];
 
@@ -234,7 +227,7 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
         corpusId: 'Ch1-3-P814',
       },
       {
-        label: '2.4–2.5 信道复用技术（FDM / TDM / STDM / WDM / OFDM / CDMA 正交码片）与 SONET/SDH',
+        label: '2.4 信道复用技术（FDM / TDM / 统计时分复用 STDM / WDM / OFDM）',
         cardId: 'kc-ch2-multiplexing',
         corpusId: 'Ch1-3-P921',
       },
@@ -246,7 +239,7 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
     ],
     formulas: [
       '奈氏准则：$C = 2W\\log_2 V$；香农公式：$C = W\\log_2(1 + S/N)$',
-      '信噪比换算：$\\text{dB} = 10\\lg(S/N)$（如 $30\\text{ dB} \\Rightarrow S/N = 1000$）；CDMA 规格化内积 $= \\frac{1}{m}\\mathbf{S}\\cdot\\mathbf{T}$',
+      '信噪比换算：$\\text{dB} = 10\\lg(S/N)$（如 $30\\text{ dB} \\Rightarrow S/N = 1000$，不考码分复用 CDMA）',
     ],
     examTraps: '课程统一固定曼彻斯特编码约定为“位周期中点低电平到高电平表示 1，高电平到低电平表示 0”；统计时分复用（STDM）属 PPT 高频重点。',
     pptFile: '02.pptx',
@@ -661,6 +654,8 @@ export function KnowledgeFramework({
 }: KnowledgeFrameworkProps) {
   const [activeMapId, setActiveMapId] = useState<string>('overview');
   const [zoomPct, setZoomPct] = useState<number>(100);
+  const [mindmapError, setMindmapError] = useState<boolean>(false);
+  const [mindmapRetry, setMindmapRetry] = useState<number>(0);
   const [openMoreMenuId, setOpenMoreMenuId] = useState<string | null>(null);
 
   const baseUrl = import.meta.env.BASE_URL;
@@ -918,10 +913,10 @@ export function KnowledgeFramework({
         <div className="fw-section__head">
           <div>
             <h2 id="calc-topics-heading" className="fw-section__title">
-              14 大核心考纲专题特训 + 考点全 8 份资料抽题（仅第 1–5 章考纲 · 含 PPT 原图与第5章录音提纲）
+              14 大核心考纲专题特训 + 考点全 14 份资料与课堂实录抽题（仅第 1–5 章考纲）
             </h2>
             <p className="fw-section__sub">
-              已按考纲清除第 5 章之外与 4.7～4.9 题目；统一曼彻斯特编码为「低→高(↑)=1，高→低(↓)=0」；同步桌面「考点」全部 8 份资料（7 份 PPT 共 1,192 页 + 第 5 章录音复习提纲 HTML，抽题 79 道）、TCP 序号与确认号全源专题（49 题）、CSMA/CD 冲突检测特训（46 题）及核心考点纯选择题特训。
+              已按考纲清除第 5 章之外与 4.7～4.9 题目；统一曼彻斯特编码为「低→高(↑)=1，高→低(↓)=0」；同步考点全 14 份资料与 4 次课堂实录整理笔记（共 94 题）、TCP 序号与确认号全源专题（49 题）、CSMA/CD 冲突检测特训（46 题）及核心考点纯选择题特训。
             </p>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-xs)', flexShrink: 0 }}>
@@ -949,10 +944,10 @@ export function KnowledgeFramework({
             {
               paperId: -48,
               pid: 'tb-calc-t517',
-              tag: '考点全14份 · 80 题',
-              title: '考前考点全 14 份资料抽题（12份PPT + 录音提纲 + 12条页码清单）',
-              meta: '47 纯单选 + 33 计算/提纲',
-              desc: '全量收纳考点文件夹 14 份资料（含最新第9版 1–5 章 936 页课件、03/04 课件增补页、第5章录音提纲与 12 条计算页码清单）。',
+              tag: '考点+课堂 · 94 题',
+              title: '考前考点全 14 份资料 + 课堂实录抽题（12份PPT + 4次课堂笔记 + 12条页码清单）',
+              meta: '59 纯单选 + 35 计算/订正',
+              desc: '全量收纳考点文件夹 14 份资料与 10-03～11-09 全部课堂记录（含交换机自学习订正、全0/全1子网、VLSM、RIP/OSPF/BGP 封装与新版第9版 1–5 章课件）。',
             },
             {
               paperId: -47,
@@ -1123,6 +1118,7 @@ export function KnowledgeFramework({
                   onClick={() => {
                     setActiveMapId(m.id);
                     setZoomPct(100);
+                    setMindmapError(false);
                   }}
                 >
                   {m.label}
@@ -1134,8 +1130,8 @@ export function KnowledgeFramework({
               <button
                 type="button"
                 className="btn btn--quiet btn--sm"
-                onClick={() => setZoomPct((z) => Math.max(75, z - 25))}
-                disabled={zoomPct <= 75}
+                onClick={() => setZoomPct((z) => Math.max(50, z - 25))}
+                disabled={zoomPct <= 50}
                 aria-label="缩小思维导图"
               >
                 <ZoomOut size={14} aria-hidden="true" />
@@ -1177,14 +1173,35 @@ export function KnowledgeFramework({
             </div>
           </div>
 
-          <div className="mindmap-viewport" style={{ minHeight: '62vh' }}>
-            <div className="mindmap-canvas" style={{ width: `${zoomPct}%` }}>
-              <img
-                src={`${baseUrl}mindmaps/${activeMap.file}`}
-                alt={activeMap.caption}
-                className="mindmap-img"
-              />
-            </div>
+          <div className="mindmap-viewport">
+            {mindmapError ? (
+              <div className="state-panel state-panel--error" style={{ margin: 'var(--space-md) 0' }}>
+                <p>矢量思维导图（{activeMap.file}）加载受阻，请点击重试或新窗口打开原图。</p>
+                <button
+                  type="button"
+                  className="btn btn--primary btn--sm"
+                  onClick={() => {
+                    setMindmapError(false);
+                    setMindmapRetry((n) => n + 1);
+                  }}
+                >
+                  重新加载导图
+                </button>
+              </div>
+            ) : (
+              <div className="mindmap-canvas" style={{ width: `${zoomPct}%` }}>
+                <img
+                  key={`${activeMap.file}-${mindmapRetry}`}
+                  src={`${baseUrl}mindmaps/${activeMap.file}${mindmapRetry > 0 ? `?r=${mindmapRetry}` : ''}`}
+                  alt={activeMap.caption}
+                  className="mindmap-img"
+                  loading="eager"
+                  decoding="sync"
+                  onLoad={() => setMindmapError(false)}
+                  onError={() => setMindmapError(true)}
+                />
+              </div>
+            )}
           </div>
 
           {/* Clickable Framework Nodes -> Direct Golden-Orange Guided Textbook Walkthrough */}
@@ -1211,7 +1228,7 @@ export function KnowledgeFramework({
                 <Highlighter size={12} aria-hidden="true" />
                 <span>
                   {activeMap.chapterId === 'all'
-                    ? `一键带过全书 249 处高亮 (${totalBookDone}/${totalBookAnchors})`
+                    ? `一键带过全书 ${totalBookAnchors} 处高亮 (${totalBookDone}/${totalBookAnchors})`
                     : `从头带过本章全部高亮 (${chapterProgress[activeMap.chapterId]?.done ?? 0}/${chapterProgress[activeMap.chapterId]?.total ?? 0})`}
                 </span>
               </button>

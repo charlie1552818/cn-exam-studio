@@ -590,11 +590,7 @@ export function KnowledgeStudio({
                 anc.corpusId === 'Ch4_Part1-P205' ||
                 anc.corpusId === 'Ch4_Part1-P208'
               }
-              compact={
-                anc.corpusId !== 'Ch4_Part1-P173' &&
-                anc.corpusId !== 'Ch4_Part1-P205' &&
-                anc.corpusId !== 'Ch4_Part1-P208'
-              }
+              compact={true}
             />
           )}
           <label htmlFor={`note-${noteKey}`} className="visually-hidden">
@@ -670,7 +666,8 @@ export function KnowledgeStudio({
           {activeChapterObj && studyMode === 'cards' && (
             <span
               className="badge"
-              style={{ maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis' }}
+              style={{ whiteSpace: 'normal', lineHeight: 1.45, maxWidth: '100%' }}
+              title={activeChapterObj.recommendedExercises}
             >
               {activeChapterObj.recommendedExercises}
             </span>

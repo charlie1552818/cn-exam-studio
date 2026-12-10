@@ -485,9 +485,9 @@ export function TextbookReader({
             aria-selected={subTab === 'ppt'}
             onClick={() => setSubTab('ppt')}
           >
-            <span>23 份 PPT 与大纲</span>
+            <span>35 份 PPT 与大纲</span>
             <span className="underline-tab__count num">
-              {pptCorpus ? pptCorpus.length.toLocaleString() : '4,816'}
+              {pptCorpus ? pptCorpus.length.toLocaleString() : '7,530'}
             </span>
           </button>
           <button
@@ -497,9 +497,9 @@ export function TextbookReader({
             aria-selected={subTab === 'notesPdf'}
             onClick={() => setSubTab('notesPdf')}
           >
-            <span>笔记、教案与大纲</span>
+            <span>课堂笔记、教案与题库</span>
             <span className="underline-tab__count num">
-              {notesCorpus ? notesCorpus.length : 470}
+              {notesCorpus ? notesCorpus.length.toLocaleString() : '1,768'}
             </span>
           </button>
           <button
@@ -511,7 +511,7 @@ export function TextbookReader({
           >
             <span>课程原始资料库</span>
             <span className="underline-tab__count num">
-              {manifest ? manifest.totalFiles : 112}
+              {manifest ? manifest.totalFiles : 145}
             </span>
           </button>
           <button

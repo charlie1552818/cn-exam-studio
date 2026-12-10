@@ -138,7 +138,7 @@
 <rect x='233.28' y='677.98' width='191.52' height='40.32' style='stroke-width: 0.67; stroke: #A79F8F; fill: #EFECE4;' />
 <polyline points='233.28,677.98 424.80,677.98 ' style='stroke-width: 1.80; stroke: #A83324;' />
 <text x='241.92' y='695.45' style='font-size: 10.00px; font-weight: bold;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='110.34px' lengthAdjust='spacingAndGlyphs'>5.9 TCP 连接建立与释放</text>
-<text x='241.92' y='709.77' style='font-size: 7.90px;fill: #A83324; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='69.69px' lengthAdjust='spacingAndGlyphs'>三次握手 · 四次挥手</text>
+<text x='241.92' y='709.77' style='font-size: 7.90px;fill: #A83324; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='99.92px' lengthAdjust='spacingAndGlyphs'>三次握手 · 四次挥手 · 状态机</text>
 <rect x='469.44' y='607.89' width='622.08' height='40.11' style='stroke-width: 0.64; stroke: #1E4DB7; fill: #E9EFFB;' />
 <polyline points='469.44,648.00 469.44,607.89 ' style='stroke-width: 1.65; stroke: #A83324;' />
 <text x='478.80' y='625.04' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='383.48px' lengthAdjust='spacingAndGlyphs'>三次握手：C→S(SYN=1,seq=x) / S→C(SYN=1,ACK=1,seq=y,ack=x+1) / C→S(ACK=1,seq=x+</text>
@@ -153,8 +153,8 @@
 <text x='1054.08' y='677.54' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #F8F6F1; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='29.56px' lengthAdjust='spacingAndGlyphs'>高频简答</text>
 <rect x='469.44' y='701.49' width='622.08' height='40.11' style='stroke-width: 0.64; stroke: #1E4DB7; fill: #E9EFFB;' />
 <polyline points='469.44,741.60 469.44,701.49 ' style='stroke-width: 1.65; stroke: #A83324;' />
-<text x='478.80' y='718.64' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='394.97px' lengthAdjust='spacingAndGlyphs'>四次挥手（全双工各关一半）：FIN→ACK→(半关闭)→FIN→ACK；主动关闭方进入 TIME-WAIT 等待</text>
-<text x='478.80' y='731.10' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='23.34px' lengthAdjust='spacingAndGlyphs'>2MSL</text>
+<text x='478.80' y='718.64' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='392.88px' lengthAdjust='spacingAndGlyphs'>四次挥手与有限状态机：FIN→ACK(半关闭 CLOSE-WAIT)→FIN(LAST-ACK)→ACK；主动关闭方进 T</text>
+<text x='478.80' y='731.10' style='font-size: 8.80px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='42.25px' lengthAdjust='spacingAndGlyphs'>IME-WAIT</text>
 <rect x='1023.84' y='712.90' width='60.48' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #1E4DB7;' />
 <text x='1054.08' y='724.34' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #F8F6F1; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='31.98px' lengthAdjust='spacingAndGlyphs'>5.9 P222</text>
 <rect x='469.44' y='748.29' width='622.08' height='40.11' style='stroke-width: 0.64; stroke: #1E4DB7; fill: #E9EFFB;' />

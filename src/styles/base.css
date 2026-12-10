@@ -104,17 +104,22 @@ input,
 select,
 textarea {
   font: inherit;
+  font-family: var(--font-sans);
   color: inherit;
 }
 
 code,
 pre,
 .mono,
-.port-pill,
-.cite-chip,
 .inline-code {
   font-family: var(--font-mono);
   font-variant-ligatures: none;
+}
+
+.port-pill,
+.cite-chip {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
 }
 
 .num,

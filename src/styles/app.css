@@ -7863,3 +7863,304 @@ a.btn--primary {
 .ip-bin-sheet__more {
   align-self: flex-start;
 }
+
+/* ==========================================================================
+   Global Font Unification (Bundled PingFang SC site-wide; JiangxiZhuokai on
+   golden-orange textbook highlights; KaTeX on math; PingFang fallback on mono)
+   ========================================================================== */
+.progress-pill__num,
+.context-para__meta,
+.fw-zoom-val,
+.mat-size,
+.focus-card__num,
+.history-item__time,
+.slide-jump-input,
+.slide-jump-total,
+.progress-row__head strong,
+.compact-stat strong,
+.cite-chip,
+.cite-popover__filename,
+.cite-popover__prefix,
+.port-pill,
+.kbd-hint,
+.file-type-badge,
+.combobox__opt-id,
+.role-card__source,
+.kbd-tip,
+.attempt-list__time,
+.folio-page-pill,
+.folio-index-pill,
+.folio-source-tag,
+.word-prefix,
+.source-chip,
+.badge,
+.tag,
+.personal-note-input,
+.search-field__input,
+.text-input,
+.select-input,
+.combobox__input {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Global Dual Square-Frame Architectural System (Style 1 + Style 2)
+   Protected (UNTOUCHED): Answer Sheet (.sheet-card, .sheet-cell),
+   Active Quiz Question Card (.role-card--question),
+   Active Quiz Options (.option-card, .option-card__bubble, .option-lock-bar)
+   ========================================================================== */
+
+/* --- STYLE 1 (图一): Crisp 1.5px Black Frame + Solid Hard Offset Shadow --- */
+/* Tier 1A: Major top-level workbenches, decks, modals & drawers (3px offset) */
+.fw-card,
+.index-rail,
+.desk,
+.surface-card,
+.archive-filter-panel,
+.dashboard-panel__chart,
+.weak-panel,
+.exam-img-lightbox__inner,
+.sheet-panel {
+  border: 1.5px solid var(--frame-ink);
+  border-radius: 0px;
+  box-shadow: var(--frame-shadow-md);
+}
+
+.drawer-panel {
+  border-left: 2px solid var(--frame-ink);
+  border-radius: 0px;
+  box-shadow: -4px 0 0 var(--frame-ink);
+}
+
+/* Tier 1B: Primary content cards, textbook quotes, margin notes, callouts,
+   popovers, toolbars & featured cards (2px offset — matches .ip-bin-sheet) */
+.fw-chapter-card,
+.topic-sprint-card,
+.walkthrough-chapter-card,
+.fw-node-box,
+.layer-stack__row,
+.mindmap-viewport,
+.fw-card .mindmap-viewport,
+.detail-card-head,
+.guide-bar,
+.problem-toc,
+.verbatim-cite-block,
+.role-quote,
+.folio-margin,
+.ppt-well,
+.diff-callout,
+.walkthrough-prose,
+.answer-sheet,
+.role-answer,
+.role-warn,
+.role-info,
+.callout--warning,
+.callout--error,
+.diagram-frame,
+.mermaid-box,
+.rich-exam__figure,
+.material-card,
+.direct-locate-bar,
+.drawer-text-aside,
+.pdf-slide-stage,
+.pdf-load-card,
+.reader-margin-strip,
+.kpi-tile,
+.compose-banner,
+.compose-score-box,
+.calc-score-picker,
+.result-card,
+.role-card:not(.role-card--question),
+.state-panel,
+.progress-popover,
+.cite-popover,
+.more-menu-popover,
+.tip-popover,
+.combobox__panel,
+.toast-notice,
+.toast-pill,
+.btn--primary,
+a.btn--primary,
+.btn--gold,
+a.btn--gold {
+  border: 1.5px solid var(--frame-ink);
+  border-radius: 0px;
+  box-shadow: var(--frame-shadow-sm);
+}
+
+/* Preserve accent top/left accent bars cleanly without losing the 1.5px ink frame */
+.guide-bar,
+.topic-sprint-card,
+.reader-margin-strip,
+.diff-callout,
+.walkthrough-prose {
+  border-left: 3px solid var(--frame-ink);
+}
+
+.ppt-well {
+  border-top: 3px solid var(--frame-ink);
+}
+
+.role-warn {
+  border-left: 3px solid var(--color-warning);
+}
+
+.role-info {
+  border-left: 3px solid var(--frame-ink);
+}
+
+/* Interactive Style-1 hover lift (crisp offset step, zero blurry shadow) */
+.fw-chapter-card:hover,
+.topic-sprint-card:hover,
+.walkthrough-chapter-card:hover,
+.fw-node-box:hover,
+.material-card:hover,
+.result-card:hover,
+.btn--primary:hover:not(:disabled),
+a.btn--primary:hover,
+.btn--gold:hover:not(:disabled),
+a.btn--gold:hover {
+  border-color: var(--frame-ink);
+  box-shadow: var(--frame-shadow-md);
+}
+
+/* --- STYLE 2 (图二): Crisp Flat Square Frame (1px resting -> 2px bold ink active/hover, zero blur shadow) --- */
+.btn--secondary,
+a.btn--secondary,
+.btn--quiet,
+a.btn--quiet,
+.btn--accent-outline,
+a.btn--accent-outline,
+.btn-icon,
+.icon-btn:not(.icon-btn--xs),
+.topbar-search-btn,
+.progress-widget,
+.chip,
+.chip--gold,
+.chapter-chip,
+.archive-cat-chips .chapter-chip,
+.seg-group,
+.segmented,
+.mode-switch,
+.search-field,
+.select-input,
+.combobox__trigger,
+.text-input,
+.slide-jump-input,
+.personal-note-input,
+.cite-chip,
+.source-chip,
+.fw-bullet-link,
+.fw-table-link,
+.fw-bullet-link__badge,
+.folio-quick-copy,
+.folio-page-pill,
+.folio-source-tag,
+.browse-opt-pill,
+.role-stem__label,
+.cite-popover__prefix,
+.port-pill,
+.kbd-hint,
+.tag,
+.trigger-item,
+.weak-row,
+.starred-hub__row,
+.fw-node-strip,
+.archive-cat-chips,
+.ppt-deck-groups,
+.history-strip,
+.kpi-tile__icon,
+.exam-stat,
+.exam-code-block,
+.inline-code,
+.context-para,
+.empty-state,
+.skeleton-card,
+.rich-exam__figure-btn,
+.pdf-slide-canvas,
+.ip-bin-cell {
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0px;
+  box-shadow: none;
+}
+
+.badge {
+  border-radius: 0px;
+  box-shadow: none;
+}
+
+/* Style-2 hover state: crisp ink frame, flat zero blur */
+.btn--secondary:hover:not(:disabled),
+a.btn--secondary:hover,
+.btn--quiet:hover:not(:disabled),
+a.btn--quiet:hover,
+.btn-icon:hover:not(:disabled),
+.icon-btn:not(.icon-btn--xs):hover:not(:disabled),
+.topbar-search-btn:hover,
+.progress-widget:hover,
+.chip:hover,
+.chip--gold:hover,
+.chapter-chip:hover,
+.archive-cat-chips .chapter-chip:hover,
+.cite-chip:hover,
+.source-chip:hover,
+.fw-bullet-link:hover,
+.fw-table-link:hover,
+.folio-quick-copy:hover,
+.combobox__trigger:hover,
+.select-input:hover {
+  border-color: var(--frame-ink);
+  box-shadow: none;
+}
+
+.btn--accent-outline,
+a.btn--accent-outline {
+  border: 1.5px solid var(--frame-ink);
+  box-shadow: none;
+}
+
+.btn--accent-outline:hover:not(:disabled),
+a.btn--accent-outline:hover {
+  border-color: var(--frame-ink);
+  box-shadow: none;
+}
+
+/* Style-2 active / selected state (exact 图二 bold 2px black square border on crisp cream surface!) */
+.chip--active,
+.chip[aria-pressed="true"],
+.chapter-chip[aria-pressed="true"],
+.archive-cat-chips .chapter-chip[aria-pressed="true"] {
+  border: 2px solid var(--frame-ink);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.chip--gold[aria-pressed="true"],
+.chip--gold.chip--active {
+  border: 2px solid var(--frame-ink);
+  background: var(--color-ink);
+  color: var(--color-on-accent);
+  box-shadow: none;
+}
+
+.seg-btn[aria-pressed="true"],
+.segmented__btn[aria-pressed="true"],
+.mode-switch__btn[aria-pressed="true"] {
+  border: 1.5px solid var(--frame-ink);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.search-field:focus-within,
+.select-input:focus,
+.text-input:focus,
+.slide-jump-input:focus,
+.personal-note-input:focus {
+  border-color: var(--frame-ink);
+  box-shadow: inset 0 0 0 1px var(--frame-ink);
+}

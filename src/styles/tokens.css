@@ -1,51 +1,23 @@
 @font-face {
-  font-family: "PingFang Local";
-  src:
-    local("PingFang SC Regular"),
-    local("PingFangSC-Regular"),
-    local("苹方 常规"),
-    local("苹方-简 常规体"),
-    local("PingFang SC");
+  font-family: "PingFang Web";
+  src: url("../assets/fonts/pingfang-sc-regular.woff") format("woff");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "PingFang Local";
-  src:
-    local("PingFang SC Medium"),
-    local("PingFangSC-Medium"),
-    local("苹方 中等"),
-    local("苹方-简 中黑体");
+  font-family: "PingFang Web";
+  src: url("../assets/fonts/pingfang-sc-medium.woff") format("woff");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "PingFang Local";
-  src:
-    local("PingFang SC Semibold"),
-    local("PingFang SC Bold"),
-    local("PingFangSC-Semibold"),
-    local("PingFangSC-Bold"),
-    local("苹方 粗体"),
-    local("苹方-简 中粗体");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "PingFang Local";
-  src:
-    local("PingFang SC Bold"),
-    local("PingFang SC Heavy"),
-    local("PingFangSC-Bold"),
-    local("苹方 粗体"),
-    local("苹方 特粗");
-  font-weight: 700 800;
+  font-family: "PingFang Web";
+  src: url("../assets/fonts/pingfang-sc-semibold.woff") format("woff");
+  font-weight: 600 800;
   font-style: normal;
   font-display: swap;
 }
@@ -53,11 +25,10 @@
 @font-face {
   font-family: "JiangxiZhuokai";
   src:
+    url("../assets/fonts/jiangxizhuokai-subset.woff") format("woff"),
     local("江西拙楷"),
     local("jiangxizhuokai"),
-    local("jiangxizhuokai Regular"),
-    local("jiangxizhuokai-Regular"),
-    url("../assets/fonts/jiangxizhuokai-subset.woff") format("woff");
+    local("jiangxizhuokai Regular");
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
@@ -113,11 +84,11 @@
   --text-title: var(--text-18);
   --text-lead: var(--text-15);
 
-  /* Fonts: PingFang SC for Chinese body/UI, JiangxiZhuokai (江西拙楷) for golden-orange textbook highlights */
-  --font-sans: "PingFang SC", "PingFang Local", "苹方", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
-  --font-serif: "PingFang SC", "PingFang Local", "苹方", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  /* Fonts: Bundled genuine Apple PingFang SC ("PingFang Web") site-wide; JiangxiZhuokai (江西拙楷) for golden-orange textbook highlights */
+  --font-sans: "PingFang Web", "PingFang SC", "苹方", "Hiragino Sans GB", "Noto Sans SC", system-ui, sans-serif;
+  --font-serif: "PingFang Web", "PingFang SC", "苹方", "Hiragino Sans GB", "Noto Sans SC", system-ui, sans-serif;
   --font-highlight: "JiangxiZhuokai", "江西拙楷", "jiangxizhuokai", "STKaiti", "KaiTi", "Kaiti SC", serif;
-  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, "PingFang Web", "PingFang SC", ui-monospace, monospace;
   --font-display: var(--font-sans);
   --font-body: var(--font-sans);
   --font-stat: var(--font-sans);
@@ -253,6 +224,12 @@
   --shadow-float: 0 12px 28px -6px rgba(27, 26, 23, 0.16), 0 4px 8px rgba(27, 26, 23, 0.06);
   --shadow-nav-up: 0 -2px 10px rgba(27, 26, 23, 0.08);
 
+  /* Dual Square-Frame Architectural Tokens (Style 1 Hard-Shadow Ink Frame + Style 2 Crisp Flat Frame) */
+  --frame-ink: var(--color-ink);
+  --frame-shadow-sm: 2px 2px 0 var(--color-ink);
+  --frame-shadow-md: 3px 3px 0 var(--color-ink);
+  --frame-shadow-lg: 4px 4px 0 var(--color-ink);
+
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-fast: 120ms;
@@ -367,4 +344,9 @@
   --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.72), 0 6px 16px rgba(0, 0, 0, 0.48);
   --shadow-float: 0 14px 32px -6px rgba(0, 0, 0, 0.60);
   --shadow-nav-up: 0 -2px 12px rgba(0, 0, 0, 0.45);
+
+  --frame-ink: var(--color-border-strong);
+  --frame-shadow-sm: 2px 2px 0 #070605;
+  --frame-shadow-md: 3px 3px 0 #070605;
+  --frame-shadow-lg: 4px 4px 0 #070605;
 }

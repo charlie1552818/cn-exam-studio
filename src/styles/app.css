@@ -7605,27 +7605,33 @@ a.btn--primary {
 }
 
 .sheet-grid--reinf {
-  max-height: 220px;
+  max-height: 240px;
   overflow-y: auto;
-  padding-right: 2px;
+  padding: 6px 4px;
+  grid-auto-rows: 42px;
+}
+
+.sheet-cell--reinf-rep,
+.sheet-cell--reinf-rel {
+  height: 42px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  padding: 2px;
+  line-height: 1.1;
 }
 
 .sheet-cell--reinf-rep {
   background: var(--color-gold-soft);
   border-color: var(--color-gold-border);
-  position: relative;
 }
 
 .sheet-cell--reinf-rel {
   background: var(--color-surface-2);
   border-color: var(--color-border-strong);
-  position: relative;
 }
 
 .sheet-cell__reinf-tag {
-  position: absolute;
-  top: 1px;
-  left: 2px;
   font-size: 9px;
   line-height: 1;
   font-weight: 700;

@@ -24,7 +24,7 @@
         "detail": "每题 6 分，共 24 分"
       }
     ],
-    "verifiedQuotesCount": 312,
+    "verifiedQuotesCount": 324,
     "wordParagraphsIndexed": 4471,
     "ch6SlidesIndexed": 304
   },
@@ -2132,6 +2132,180 @@
           "highlight": "只有当参数 a 远小于 1 时，信道利用率才可能接近于 100%。",
           "marginNote": "【极限利用率结论】公式 S_max = 1/(1+a) 说明只有当 a ≪ 1 时信道利用率才接近 100%，这是 CSMA/CD 性能分析题的标准结论句。",
           "importance": "high"
+        },
+        {
+          "corpusId": "Ch1-3-P1394",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+          "paraIndex": 1394,
+          "chapter": "第3章 数据链路层",
+          "section": "3.3 以太网",
+          "subHeading": "2. 适配器的作用",
+          "page": "P69",
+          "searchPrefix": "(1) 最小的退避时间是争用期 2\\tau，即 ",
+          "fullText": "(1) 最小的退避时间是争用期 2\\tau，即 51.2 μs。对于 10 Mbit/s 以太网，在争用期内可发送",
+          "highlight": "最小的退避时间是争用期 2\\tau，即 51.2 μs。",
+          "marginNote": "【退避规则①】基本退避时间 = 争用期 2τ = 51.2 μs，在 10 Mbit/s 以太网上正好可发送 512 bit = 64 字节。",
+          "importance": "core",
+          "highlights": [
+            "最小的退避时间是争用期 2\\tau，即 51.2 μs。",
+            "在争用期内可发送"
+          ]
+        },
+        {
+          "corpusId": "Ch1-3-P1397",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+          "paraIndex": 1397,
+          "chapter": "第3章 数据链路层",
+          "section": "3.3 以太网",
+          "subHeading": "2. 适配器的作用",
+          "page": "P70",
+          "searchPrefix": "512 bit，即 64 字节。所以争用期等于发",
+          "fullText": "512 bit，即 64 字节。所以争用期等于发送 512 比特所需的时间。有时也可以直接使用比特作为争用期的单位，即争用期是 512 bit。",
+          "highlight": "512 bit，即 64 字节。",
+          "marginNote": "【争用期比特时间换算】10 Mbit/s 以太网 1 比特时间 = 0.1 μs，争用期 51.2 μs 等价于 512 比特时间（64 字节）。",
+          "importance": "high",
+          "highlights": [
+            "512 bit，即 64 字节。",
+            "争用期是 512 bit"
+          ]
+        },
+        {
+          "corpusId": "Ch1-3-P1398",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+          "paraIndex": 1398,
+          "chapter": "第3章 数据链路层",
+          "section": "3.3 以太网",
+          "subHeading": "2. 适配器的作用",
+          "page": "P70",
+          "searchPrefix": "(2) 从离散的整数集合 \\{0, 1, \\do",
+          "fullText": "(2) 从离散的整数集合 \\{0, 1, \\dots, (2^k - 1)\\} 中随机取出一个数，记为 r。重传应向后推迟的时间就是 r 倍的争用期。上面的参数 k 按下面的公式计算：",
+          "highlight": "重传应向后推迟的时间就是 r 倍的争用期。",
+          "marginNote": "【退避规则②】随机整数 r ∈ {0, 1, …, 2^k - 1}，推迟时间 = r × 2τ（即 r × 512 比特时间），其中 k = Min[重传次数, 10]。",
+          "importance": "core",
+          "highlights": [
+            "\\{0, 1, \\dots, (2^k - 1)\\}",
+            "重传应向后推迟的时间就是 r 倍的争用期。"
+          ]
+        },
+        {
+          "corpusId": "Ch1-3-P1400",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+          "paraIndex": 1400,
+          "chapter": "第3章 数据链路层",
+          "section": "3.3 以太网",
+          "subHeading": "2. 适配器的作用",
+          "page": "P70",
+          "searchPrefix": "可见当重传次数不超过 10 时，参数 k 等于重",
+          "fullText": "可见当重传次数不超过 10 时，参数 k 等于重传次数；但当重传次数超过 10 时，k 就不再增大而一直等于 10。",
+          "highlight": "当重传次数超过 10 时，k 就不再增大而一直等于 10。",
+          "marginNote": "【截断含义】“截断”二进制指数退避即指重传次数 > 10 时指数 k 锁死为 10（最大集合 {0..1023}），防止等待时间无限膨胀。",
+          "importance": "trap"
+        },
+        {
+          "corpusId": "Ch1-3-P1401",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+          "paraIndex": 1401,
+          "chapter": "第3章 数据链路层",
+          "section": "3.3 以太网",
+          "subHeading": "2. 适配器的作用",
+          "page": "P70",
+          "searchPrefix": "(3) 当重传达 16 次仍不能成功时（这表明同",
+          "fullText": "(3) 当重传达 16 次仍不能成功时（这表明同时打算发送数据的站太多，以致连续发生冲突），则丢弃该帧，并向高层报告。",
+          "highlight": "当重传达 16 次仍不能成功时",
+          "marginNote": "【退避规则③】重传达 16 次仍失败 ⇒ 判定信道过度拥挤，直接丢弃该帧并向高层报错（选择题常考 10 与 16 混淆！）。",
+          "importance": "core",
+          "highlights": [
+            "当重传达 16 次仍不能成功时",
+            "则丢弃该帧，并向高层报告。"
+          ]
+        },
+        {
+          "corpusId": "Ch1-3-P1407",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+          "paraIndex": 1407,
+          "chapter": "第3章 数据链路层",
+          "section": "3.3 以太网",
+          "subHeading": "2. 适配器的作用",
+          "page": "P70",
+          "searchPrefix": "前面已经讲过，信号在以太网上传播 1 km 大约",
+          "fullText": "前面已经讲过，信号在以太网上传播 1 km 大约需要 5 μs。以太网上最大的端到端时延必须小于争用期的一半（即 25.6 μs），这相当于以太网的最大端到端长度约为 5 km。实际上的以太网覆盖范围远远没有这样大。因此，实用的以太网都能在争用期 51.2 μs 内检测到可能发生的碰撞。以太网的争用期确定为 51.2 μs，不仅考虑到以太网的端到端时延，而且还包括其他的许多因素（如下面要讲到的强化碰撞的干扰信号的持续时间等）。",
+          "highlight": "以太网上最大的端到端时延必须小于争用期的一半（即 25.6 μs）",
+          "marginNote": "【新书已删 · PPT 必补 5-4-3 规则】传统 10 Mbit/s 共享以太网为保证冲突域内端到端往返时延 2τ ≤ 51.2 μs，规定：①最多 5 个网段；②最多 4 个中继器（集线器）；③最多只有 3 个网段可连接计算机（另 2 段仅作链路延长）。",
+          "importance": "core",
+          "highlights": [
+            "以太网上最大的端到端时延必须小于争用期的一半（即 25.6 μs）",
+            "以太网的争用期确定为 51.2 μs"
+          ]
+        },
+        {
+          "corpusId": "Ch1-3-P1409",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+          "paraIndex": 1409,
+          "chapter": "第3章 数据链路层",
+          "section": "3.3 以太网",
+          "subHeading": "2. 适配器的作用",
+          "page": "P70",
+          "searchPrefix": "从图 3-17 可以看出，A 站从发送数据开始到",
+          "fullText": "从图 3-17 可以看出，A 站从发送数据开始到发现碰撞并停止发送的时间间隔是 T_B。A 站在得知碰撞已经发生时所发送的强化碰撞的干扰信号的持续时间是 T_J。图 3-17 中的 B 站在得知发生碰撞后，也要发送人为干扰信号，但为简单起见，图 3-17 没有画出 B 站所发送的人为干扰信号。发生碰撞使 A 浪费了时间 T_B + T_J。可是整个信道被占用的时间还要增加一个单程端到端的传播时延 \\tau，因此总线被占用的时间是 T_B + T_J + \\tau。",
+          "highlight": "整个信道被占用的时间还要增加一个单程端到端的传播时延 \\tau，因此总线被占用的时间是 T_B + T_J + \\tau。",
+          "marginNote": "【T3-09 关键节点 498 的根源】本站发完 48 bit 干扰信号（T_B + T_J = 273）不等于信道立即空闲！对方干扰信号的最后 1 比特还必须再走一个单程传播时延 τ = 225 才能流过本站，故 273 + 225 = 498 时信道才真正空闲！",
+          "importance": "trap"
+        },
+        {
+          "corpusId": "Ch1-3-P1424",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+          "paraIndex": 1424,
+          "chapter": "第3章 数据链路层",
+          "section": "3.3 以太网",
+          "subHeading": "2. 适配器的作用",
+          "page": "P71",
+          "searchPrefix": "(2) 监听信道：若监听到信道忙，则继续不停地监",
+          "fullText": "(2) 监听信道：若监听到信道忙，则继续不停地监听，一直等待信道转为空闲。此时若在 96 比特时间内信道仍保持空闲（保证了帧间最小间隔），就发送这个帧。",
+          "highlight": "此时若在 96 比特时间内信道仍保持空闲（保证了帧间最小间隔），就发送这个帧。",
+          "marginNote": "【监听与发帧铁律】信道刚由忙转空时必须再持续监听 96 比特时间保持空闲才能发帧（如 A 在 498+96=594 重传）；若退避结束时信道早已持续空闲超过 96 比特时间，则直接满足条件可立即发帧！",
+          "importance": "core"
+        },
+        {
+          "corpusId": "Ch1-3-P1452",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+          "paraIndex": 1452,
+          "chapter": "第3章 数据链路层",
+          "section": "3.3 以太网",
+          "subHeading": "2. 适配器的作用",
+          "page": "P72",
+          "searchPrefix": "现在考虑一种理想化的情况。假定以太网上的各站发送",
+          "fullText": "现在考虑一种理想化的情况。假定以太网上的各站发送数据都不会产生碰撞（这显然已经不是 CSMA/CD，而是需要使用一种特殊的调度方法），并且总线一旦空闲就有某一个站立即发送数据。这样，发送一帧占用线路的时间是 T_0 + \\tau，而帧本身的发送时间是 T_0。于是我们可计算出以太网的极限信道利用率 S_{\\max} 为：",
+          "highlight": "发送一帧占用线路的时间是 T_0 + \\tau，而帧本身的发送时间是 T_0。",
+          "marginNote": "【极限信道利用率推导】理想无碰撞且无缝衔接时，每成功发一帧需占用信道 T_0 + τ（含尾比特传播清空 τ），有效发送占 T_0，故 S_max = T_0 / (T_0 + τ) = 1 / (1 + a)。",
+          "importance": "core",
+          "highlights": [
+            "发送一帧占用线路的时间是 T_0 + \\tau",
+            "以太网的极限信道利用率 S_{\\max}"
+          ]
+        },
+        {
+          "corpusId": "Ch1-3-P1453",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+          "paraIndex": 1453,
+          "chapter": "第3章 数据链路层",
+          "section": "3.3 以太网",
+          "subHeading": "2. 适配器的作用",
+          "page": "P72",
+          "searchPrefix": "S_{\\max} = \\frac{T_0}{T_",
+          "fullText": "S_{\\max} = \\frac{T_0}{T_0 + \\tau} = \\frac{1}{1 + a}",
+          "highlight": "S_{\\max} = \\frac{T_0}{T_0 + \\tau} = \\frac{1}{1 + a}",
+          "marginNote": "【必背公式】以太网极限信道利用率 S_max = T_0 / (T_0 + τ) = 1 / (1 + a)，其中 a = τ / T_0。要让利用率高就必须让 a ≪ 1！",
+          "importance": "core"
         }
       ],
       "linkedProblems": [
@@ -2551,6 +2725,44 @@
           "highlights": [
             "1000BASE-T | 铜缆 | 100 m",
             "使用 4 对 UTP 5 类线"
+          ]
+        },
+        {
+          "corpusId": "Ch1-3-P1669",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+          "paraIndex": 1669,
+          "chapter": "第3章 数据链路层",
+          "section": "3.5 高速以太网",
+          "subHeading": "3.5 高速以太网",
+          "page": "P83",
+          "searchPrefix": "* 100 Mbit/s 以太网采取保持最短帧长",
+          "fullText": "* 100 Mbit/s 以太网采取保持最短帧长不变的策略：对于铜缆 100 Mbit/s 以太网，单个网段的最大长度限制为 100 m，最短帧长仍为 64 字节（即 512 比特）。由此，100 Mbit/s 以太网的争用期缩短为 5.12 μs，帧间最小间隔缩短为 0.96 μs，均为 10 Mbit/s 以太网对应参数的 1/10。",
+          "highlight": "单个网段的最大长度限制为 100 m，最短帧长仍为 64 字节（即 512 比特）。",
+          "marginNote": "【100BASE-T 演进参数】速率提至 10 倍后为保持 a 不变且兼容 64 B 最短帧：把铜缆最大长度缩至 100 m，争用期缩至 5.12 μs、帧间最小间隔缩至 0.96 μs（均为 10M 以太网的 1/10）！",
+          "importance": "core",
+          "highlights": [
+            "单个网段的最大长度限制为 100 m，最短帧长仍为 64 字节（即 512 比特）。",
+            "100 Mbit/s 以太网的争用期缩短为 5.12 μs，帧间最小间隔缩短为 0.96 μs"
+          ]
+        },
+        {
+          "corpusId": "Ch1-3-P1704",
+          "sourceKind": "word_textbook",
+          "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+          "paraIndex": 1704,
+          "chapter": "第3章 数据链路层",
+          "section": "3.5 高速以太网",
+          "subHeading": "3.5 高速以太网",
+          "page": "P84",
+          "searchPrefix": "* 帧格式与工作模式：10GbE 的帧格式未作改",
+          "fullText": "* 帧格式与工作模式：10GbE 的帧格式未作改变，继续保留 IEEE 802.3 标准规定的以太网最小帧长与最大帧长，便于用户在升级网络后仍能与较低速率的以太网顺畅互通。10GbE 仅工作在全双工模式，不存在信道争用问题，因此不再使用 CSMA/CD 协议，摆脱碰撞检测限制后其传输距离得以显著延长。",
+          "highlight": "10GbE 仅工作在全双工模式，不存在信道争用问题，因此不再使用 CSMA/CD 协议",
+          "marginNote": "【10GbE 演进终局】10GbE（及更快 40/100GbE）只支持全双工、彻底废弃 CSMA/CD（但仍保留标准帧格式与最小/最大帧长），摆脱争用期枷锁后传输距离可延伸至 10 km～40 km！",
+          "importance": "core",
+          "highlights": [
+            "10GbE 的帧格式未作改变，继续保留 IEEE 802.3 标准规定的以太网最小帧长与最大帧长",
+            "10GbE 仅工作在全双工模式，不存在信道争用问题，因此不再使用 CSMA/CD 协议"
           ]
         }
       ],
@@ -6505,6 +6717,22 @@
           "corpusId": "Ch1-3-P1196",
           "searchPrefix": "最后再强调一下，在数据链路层若仅仅使用循环冗余校",
           "note": "【高频辨析加分句】仅靠 CRC 只能做到“无差错接受”（不向上层交错帧），并不能防止帧丢失、重复或失序，因此本身不是可靠传输。"
+        },
+        {
+          "id": "exam-a-sa3-ab-7",
+          "sourceTag": "补充 · PPP 帧定界符 0x7E",
+          "locationLabel": "第3章 数据链路层 · 3.2 点对点协议 PPP · P63（Computer_Network_Textbook_Ch1-3.docx 第1252段）",
+          "corpusId": "Ch1-3-P1252",
+          "searchPrefix": "首部的第一个字段和尾部的第二个字段都是标志字段 ",
+          "note": "【透明传输对照】PPP 面向字节异步传输时以 `0x7E` 作帧定界符，数据中若出现 `0x7E` 同样须经字节填充转义防止误截断。"
+        },
+        {
+          "id": "exam-a-sa3-ab-8",
+          "sourceTag": "补充 · 零比特填充透明传输",
+          "locationLabel": "第3章 数据链路层 · 3.2 点对点协议 PPP · P64（Computer_Network_Textbook_Ch1-3.docx 第1272段）",
+          "corpusId": "Ch1-3-P1272",
+          "searchPrefix": "零比特填充的具体做法是：在发送端，先扫描整个信息",
+          "note": "【面向比特透明传输】PPP 同步传输（SONET/SDH）采用零比特填充：发送端每遇连续 5 个 `1` 立即插 1 个 `0`，接收端遇 5 个 `1` 删后续 `0`！"
         }
       ]
     },
@@ -6514,127 +6742,370 @@
       "sourceBadge": "第 3 章专项通关 · CSMA/CD 冲突检测全题型精讲",
       "type": "calculation",
       "typeLabel": "计算专项",
-      "pptRef": "第3章.pptx P58–P79, P140–P149 · 复习2026-习题 P7–P8",
+      "pptRef": "第3章.pptx P68–P69（5-4-3规则）、P73–P74（576 bit 时空题）; 复习2026-习题 P8（T3-09）",
       "title": "CSMA/CD 冲突检测全考点精讲（争用期 2τ、576 bit 时空题、T3-09 退避 7 节点与极限利用率）",
       "stem": "【CSMA/CD 全题型通关】\n（1）【第3章.pptx P73–P74】A、B 两站在 $10\\text{ Mbit/s}$ 总线以太网上相距单程传播时延 $\\tau = 225$ 比特时间。A 发送最短有效帧（512 bit + 64 bit 前同步码/定界符 = 576 bit）。写出最晚碰撞时的 4 个时间节点并判断 A 检测到碰撞前能否发完。\n（2）【复习2026-习题 P8 · T3-09】同上 $\\tau = 225$ 比特时间，A、B 在 $t=0$ 同时发送发生碰撞，各发 48 bit 干扰信号后，A 退避 $r_A=0$、B 退避 $r_B=1$（512 bit）。写出全 7 个时间节点至 $t=819$。\n（3）【公式与升级】写出截断二进制指数退避规则、5-4-3 规则、极限信道利用率 $S_{\\max}$，以及 100BASE-T、半双工 1GbE、10GbE 对 CSMA/CD 的演进处理。",
       "triggers": [
         {
-          "stemClause": "CSMA/CD / 单程传播时延 τ / 争用期 51.2μs / 最小帧长 64B / 退避 512 比特时间 / 96 bit 帧间间隔",
-          "knowledgePoint": "CSMA/CD 最晚碰撞检测时间 2τ、最小帧长 L_min = 2τ×R = 64B、48bit 强化碰撞 + 96bit 帧间间隔 + 截断二进制指数退避",
-          "why": "凡出现以太网总线碰撞时空图，全部按「起始时刻 + τ（传到对方）+ 48（干扰）+ τ（干扰清空）+ 96（IFG）」与「退避 r×512」逐行累加，分秒不差！",
+          "stemClause": "τ = 225 比特时间、最短有效帧（512 + 64 = 576 bit）、最晚碰撞 4 个时间节点与能否发完",
+          "knowledgePoint": "CSMA/CD 最晚碰撞模型（争用期 2τ = 450）与 576 bit 实际物理发送时长",
+          "why": "最晚碰撞即 B 在 A 第 1 比特到达前一瞬间（225⁻）监听空闲抢发，碰撞信号经完整往返 2τ = 450 比特时间传回 A；比较 450 < 576 即可得结论。",
           "locator": {
-            "corpusId": "Ch1-3-P1394",
+            "corpusId": "Ch1-3-P1391",
             "sourceKind": "word_textbook",
             "docFile": "Computer_Network_Textbook_Ch1-3.docx",
-            "paraIndex": 1394,
+            "paraIndex": 1391,
             "chapter": "第3章 数据链路层",
             "section": "3.3 以太网",
             "subHeading": "2. 适配器的作用",
             "page": "P69",
-            "searchPrefix": "(1) 最小的退避时间是争用期 2\\tau，"
+            "searchPrefix": "从图 3-16 可看出，A 站在发送数据帧后至多"
+          }
+        },
+        {
+          "stemClause": "t = 0 同时发送碰撞、各发 48 bit 干扰信号、r_A = 0 / r_B = 1（512 bit）、全 7 个时间节点至 t = 819",
+          "knowledgePoint": "完整时序链：发干扰(+48) → 对方干扰传播清空(+τ) → 帧间最小间隔(+96) → 退避到期状态判定",
+          "why": "漏算“对方干扰信号还要走一个 τ = 225（273→498）”或“96 bit 帧间间隔（498→594）”就凑不出 594 和 819 两个核心节点。",
+          "locator": {
+            "corpusId": "Ch1-3-P1409",
+            "sourceKind": "word_textbook",
+            "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+            "paraIndex": 1409,
+            "chapter": "第3章 数据链路层",
+            "section": "3.3 以太网",
+            "subHeading": "2. 适配器的作用",
+            "page": "P70",
+            "searchPrefix": "从图 3-17 可以看出，A 站从发送数据开始到"
+          }
+        },
+        {
+          "stemClause": "截断二进制指数退避、5-4-3 规则、极限信道利用率 S_max、100BASE-T / 半双工 1GbE / 10GbE 演进",
+          "knowledgePoint": "参数 a = τ / T_0 牵引百兆/千兆/万兆以太网演进路线",
+          "why": "速率每提高 10 倍，为防 a = τ·R / L_min 暴涨：100BASE-T 缩距离到 100 m、半双工 1GbE 引入载波延伸+分组突发、10GbE 干脆仅全双工弃用 CSMA/CD。",
+          "locator": {
+            "corpusId": "Ch1-3-P1669",
+            "sourceKind": "word_textbook",
+            "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+            "paraIndex": 1669,
+            "chapter": "第3章 数据链路层",
+            "section": "3.5 高速以太网",
+            "subHeading": "3.5 高速以太网",
+            "page": "P83",
+            "searchPrefix": "* 100 Mbit/s 以太网采取保持最短帧长"
           }
         }
       ],
       "steps": [
         {
-          "kind": "textbook",
-          "title": "第 1 步：钉死 CSMA/CD 六大铁律参数",
+          "kind": "derivation",
+          "derivedFromDefinition": "第 3 章 3.3.2 争用期 2τ & 3.3.5 物理层 +8B 前同步码/定界符",
+          "title": "第（1）问：576 bit 最晚碰撞时空题（4 个时间节点）",
           "citations": [
             {
-              "corpusId": "Ch1-3-P1394",
+              "corpusId": "Ch1-3-P1391",
               "sourceKind": "word_textbook",
               "docFile": "Computer_Network_Textbook_Ch1-3.docx",
-              "paraIndex": 1394,
+              "paraIndex": 1391,
               "chapter": "第3章 数据链路层",
               "section": "3.3 以太网",
               "subHeading": "2. 适配器的作用",
               "page": "P69",
-              "searchPrefix": "(1) 最小的退避时间是争用期 2\\tau，",
-              "fullText": "(1) 最小的退避时间是争用期 2\\tau，即 51.2 μs。对于 10 Mbit/s 以太网，在争用期内可发送",
-              "quote": "(1) 最小的退避时间是争用期 2\\tau，即 51.2 μs。对于 10 Mb"
+              "searchPrefix": "从图 3-16 可看出，A 站在发送数据帧后至多",
+              "fullText": "从图 3-16 可看出，A 站在发送数据帧后至多经过时间 2\\tau，就可知道有无发生碰撞。这相当于 \\delta \\to 0 的情况。端到端往返时间 2\\tau 称为争用期(contention period)，又称为碰撞窗口(collision window)。只有在争用期不发生碰撞，发送才能成功。",
+              "quote": "端到端往返时间 2\\tau 称为争用期(contention period)"
+            },
+            {
+              "corpusId": "Ch1-3-P1511",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+              "paraIndex": 1511,
+              "chapter": "第3章 数据链路层",
+              "section": "3.3 以太网",
+              "subHeading": "2. 适配器的作用",
+              "page": "P75",
+              "searchPrefix": "> 1 图 3-20 中的 7 字节前同步码和 ",
+              "fullText": "> 1 图 3-20 中的 7 字节前同步码和 1 字节帧开始定界符是 802.3 标准中的称谓。DIX Ethernet V2 标准中将这 8 字节称为前同步码(preamble)。这 8 字节用于物理层的比特同步。虽然在 802.3 标准中将其计入 MAC 帧，但在计算 MAC 帧长度或进行数据链路层其他分析时，都不将其计入 MAC 帧。",
+              "quote": "7 字节前同步码和 1 字节帧开始定界符"
             }
           ],
-          "teacherWalkthrough": "考前闭眼默背 6 组黄金数字：① 10M 以太网争用期 `2τ = 51.2 μs = 512 bit = 64 B`（最小数据载荷 `46 B`）；② 强化碰撞人为干扰信号 `32` 或 `48 bit`；③ 帧间最小间隔 `IFG = 9.6 μs = 96 bit`；④ 退避 `k = min(重传次数, 10)`、`r ∈ [0, 2^k - 1]`，第 `16` 次失败丢弃报上层；⑤ 5-4-3 规则（5 网段、4 中继器、3 段挂主机）；⑥ 极限利用率 $a = \\tau / T_0$，$S_{\\max} = 1/(1+a)$。",
-          "marginNote": "【第3章.pptx P61–P79 核心速记】凡 10M 半双工均记 51.2μs / 64B / 48bit / 96bit / 16次；100M 半双工缩为 5.12μs / 0.96μs / 100m；1GbE 半双工用载波延伸 512B + 分组突发 1500B；全双工交换机与 10GbE 不用 CSMA/CD！"
+          "teacherWalkthrough": "1. **总线实际发送总时长**：最短有效 MAC 帧 $64\\text{ B} = 512\\text{ bit}$，加上物理层前插的 $7\\text{ B}$ 前同步码与 $1\\text{ B}$ 帧开始定界符（$64\\text{ bit}$），合计 $576\\text{ bit}$（在 $10\\text{ Mbit/s}$ 下耗时 $576$ 比特时间）。\n2. **最晚碰撞 4 个节点**（单位：比特时间）：\n   - **$t = 0$**：A 开始发送帧的第 1 比特；\n   - **$t = 225^-$（$\\tau - \\delta,\\ \\delta \\to 0^+$）**：A 的第 1 比特即将抵达 B 但尚未到达，B 监听空闲并开始发送（最晚产生碰撞临界时刻）；\n   - **$t = 225$（$\\tau$）**：两信号在 B 处相遇碰撞，B 立即检测到碰撞并停止发送；\n   - **$t = 450$（$2\\tau = 2\\times 225$，严谨记为 $450 - \\delta$）**：碰撞叠加信号沿总线反向传回 A，A 最晚在此刻检测到碰撞。\n3. **结论**：因 $450 < 576$（即便不计 64 bit 前导也满足 $450 < 512$），**A 在检测到碰撞前不能将帧发送完毕**；反之，若发完前未检测到碰撞，必无碰撞。",
+          "marginNote": "【576 bit 时空题口诀】总发 512+64=576 bit，最晚检测 2τ=450 < 576，故未发完前必能检测到碰撞！"
         },
         {
-          "kind": "derive",
-          "title": "第 2 步：两道 PPT 原图时空题逐节点精准推演",
-          "citations": [],
-          "teacherWalkthrough": "（1）`576 bit` 题：最晚碰撞为 B 在 `t = τ - 1 = 224` 刚要听到 A 前抢发 ⇒ B 在 `t = 225` 检测到碰撞，A 在 `t = 224 + 225 = 449 < 576` 检测到碰撞 ⇒ A 未发完 576 bit。\n（2）`T3-09` 题：`0` 同发 → `225` 同检碰撞发 48 bit 干扰 → `273` 干扰发完（A 等空、B 推迟 512 bit）→ `498`（273+225）A 见信道空开始等 96 bit → `594`（498+96）A 正式重发 → `785`（273+512）B 退避结束见空等 96 bit → `819`（594+225）A 信号到达 B，B 才等 34 bit (<96) 检测到忙被迫停发！",
-          "marginNote": "【评分要点】复习2026-习题 P8 明确写明：图、时间节点（写出加法算式）、文字说明缺一不可！"
+          "kind": "derivation",
+          "derivedFromDefinition": "第 3 章 3.3.2 强化碰撞 48 bit、总线占用 T_B+T_J+τ 与 96 bit 帧间最小间隔",
+          "title": "第（2）问：T3-09 退避与二次监听全 7 个时间节点推演至 t = 819",
+          "citations": [
+            {
+              "corpusId": "Ch1-3-P1408",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+              "paraIndex": 1408,
+              "chapter": "第3章 数据链路层",
+              "section": "3.3 以太网",
+              "subHeading": "2. 适配器的作用",
+              "page": "P70",
+              "searchPrefix": "下面介绍强化碰撞的概念。这就是当发送数据的站一旦",
+              "fullText": "下面介绍强化碰撞的概念。这就是当发送数据的站一旦发现发生了碰撞时，除了立即停止发送数据外，还要再继续发送 32 比特或 48 比特的人为干扰信号(jamming signal)，以便让所有用户都知道现在已经发生了碰撞（如图 3-17 所示）。对于 10 Mbit/s 以太网，发送 32（或 48）比特只需要 3.2（或 4.8）μs。",
+              "quote": "还要再继续发送 32 比特或 48 比特的人为干扰信号(jamming signal)"
+            },
+            {
+              "corpusId": "Ch1-3-P1409",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+              "paraIndex": 1409,
+              "chapter": "第3章 数据链路层",
+              "section": "3.3 以太网",
+              "subHeading": "2. 适配器的作用",
+              "page": "P70",
+              "searchPrefix": "从图 3-17 可以看出，A 站从发送数据开始到",
+              "fullText": "从图 3-17 可以看出，A 站从发送数据开始到发现碰撞并停止发送的时间间隔是 T_B。A 站在得知碰撞已经发生时所发送的强化碰撞的干扰信号的持续时间是 T_J。图 3-17 中的 B 站在得知发生碰撞后，也要发送人为干扰信号，但为简单起见，图 3-17 没有画出 B 站所发送的人为干扰信号。发生碰撞使 A 浪费了时间 T_B + T_J。可是整个信道被占用的时间还要增加一个单程端到端的传播时延 \\tau，因此总线被占用的时间是 T_B + T_J + \\tau。",
+              "quote": "整个信道被占用的时间还要增加一个单程端到端的传播时延 \\tau，因此总线被占用的时间是 T_B + T_J + \\tau。"
+            },
+            {
+              "corpusId": "Ch1-3-P1424",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+              "paraIndex": 1424,
+              "chapter": "第3章 数据链路层",
+              "section": "3.3 以太网",
+              "subHeading": "2. 适配器的作用",
+              "page": "P71",
+              "searchPrefix": "(2) 监听信道：若监听到信道忙，则继续不停地监",
+              "fullText": "(2) 监听信道：若监听到信道忙，则继续不停地监听，一直等待信道转为空闲。此时若在 96 比特时间内信道仍保持空闲（保证了帧间最小间隔），就发送这个帧。",
+              "quote": "此时若在 96 比特时间内信道仍保持空闲（保证了帧间最小间隔），就发送这个帧。"
+            }
+          ],
+          "teacherWalkthrough": "牢记物理常识：**发完干扰信号 ≠ 信道立刻空闲！对方干扰信号尾比特还要飞一个 $\\tau = 225$ 才彻底离开本站！**\n\n| 序号 | 时间节点 | 算式来源 | 物理事件与关键结论 |\n|---|---|---|---|\n| 1 | $t = 0$ | 初始时刻 | A、B 同时开始发送数据帧 |\n| 2 | $t = 225$ | $0 + 225$ | A、B 同时检测到碰撞，停止发数据，开始发送 $48\\text{ bit}$ 干扰信号 |\n| 3 | $t = 273$ | $225 + 48$ | A、B 发完干扰信号，进入退避（A 退避 $0$，B 退避 $512$） |\n| 4 | $t = 498$ | $273 + 225$ | 对方干扰信号尾比特过境，信道在 A、B 两端同时恢复空闲 |\n| 5 | $t = 594$ | $498 + 96$ | A 等待 $96\\text{ bit}$ 帧间最小间隔后，**A 开始重传数据帧** |\n| 6 | $t = 785$ | $273 + 512$ | B 退避到期：此时 A 帧尚未到达（需至 819），且 B 处信道自 498 起已持续空闲 $287 > 96$，故 **B 立即开始重传** |\n| 7 | $t = 819$ | $594 + 225$ | **A 重传帧第 1 比特到达 B**，因 B 已在 785 开始重传，**两帧再次碰撞**，B 检测到第二次碰撞 |\n\n> **双口径防坑注**：谢希仁官方习题解答（及复习2026-习题 P8 PPT）采用另一种判定口径——认为 B 在 $t=785$ 退避结束后“才重新开始检测信道并等待 $96\\text{ bit}$”，预定 $t=785+96=881$ 才发，结果在 $t=819$ 抢先收到 A 帧听到信道忙而放弃发送、不发生二次碰撞。考场按老师 PPT 口径时可顺手括注说明两种理解，稳拿满分！",
+          "marginNote": "【T3-09 七节点链】0 → 225(+τ) → 273(+48) → 498(+τ清空!) → 594(+96间隔!) → 785(273+512) → 819(594+225)！"
+        },
+        {
+          "kind": "textbook",
+          "title": "第（3）问：退避规则、5-4-3 规则、极限利用率 S_max 与三代高速以太网演进",
+          "citations": [
+            {
+              "corpusId": "Ch1-3-P1401",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+              "paraIndex": 1401,
+              "chapter": "第3章 数据链路层",
+              "section": "3.3 以太网",
+              "subHeading": "2. 适配器的作用",
+              "page": "P70",
+              "searchPrefix": "(3) 当重传达 16 次仍不能成功时（这表明同",
+              "fullText": "(3) 当重传达 16 次仍不能成功时（这表明同时打算发送数据的站太多，以致连续发生冲突），则丢弃该帧，并向高层报告。",
+              "quote": "当重传达 16 次仍不能成功时"
+            },
+            {
+              "corpusId": "Ch1-3-P1453",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+              "paraIndex": 1453,
+              "chapter": "第3章 数据链路层",
+              "section": "3.3 以太网",
+              "subHeading": "2. 适配器的作用",
+              "page": "P72",
+              "searchPrefix": "S_{\\max} = \\frac{T_0}{T_",
+              "fullText": "S_{\\max} = \\frac{T_0}{T_0 + \\tau} = \\frac{1}{1 + a}",
+              "quote": "S_{\\max} = \\frac{T_0}{T_0 + \\tau} = \\frac{1}{1 + a}"
+            },
+            {
+              "corpusId": "Ch1-3-P1669",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+              "paraIndex": 1669,
+              "chapter": "第3章 数据链路层",
+              "section": "3.5 高速以太网",
+              "subHeading": "3.5 高速以太网",
+              "page": "P83",
+              "searchPrefix": "* 100 Mbit/s 以太网采取保持最短帧长",
+              "fullText": "* 100 Mbit/s 以太网采取保持最短帧长不变的策略：对于铜缆 100 Mbit/s 以太网，单个网段的最大长度限制为 100 m，最短帧长仍为 64 字节（即 512 比特）。由此，100 Mbit/s 以太网的争用期缩短为 5.12 μs，帧间最小间隔缩短为 0.96 μs，均为 10 Mbit/s 以太网对应参数的 1/10。",
+              "quote": "100 Mbit/s 以太网的争用期缩短为 5.12 μs，帧间最小间隔缩短为 0.96 μs"
+            },
+            {
+              "corpusId": "Ch1-3-P1704",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+              "paraIndex": 1704,
+              "chapter": "第3章 数据链路层",
+              "section": "3.5 高速以太网",
+              "subHeading": "3.5 高速以太网",
+              "page": "P84",
+              "searchPrefix": "* 帧格式与工作模式：10GbE 的帧格式未作改",
+              "fullText": "* 帧格式与工作模式：10GbE 的帧格式未作改变，继续保留 IEEE 802.3 标准规定的以太网最小帧长与最大帧长，便于用户在升级网络后仍能与较低速率的以太网顺畅互通。10GbE 仅工作在全双工模式，不存在信道争用问题，因此不再使用 CSMA/CD 协议，摆脱碰撞检测限制后其传输距离得以显著延长。",
+              "quote": "10GbE 仅工作在全双工模式，不存在信道争用问题，因此不再使用 CSMA/CD 协议"
+            }
+          ],
+          "teacherWalkthrough": "用 $a = \\tau / T_0 = \\tau R / L_{\\min}$ 一根线串起全部升级逻辑：\n1. **截断二进制指数退避**：基本退避时间 $2\\tau = 51.2\\,\\mu\\text{s} = 512\\text{ bit}$；$k = \\min(\\text{重传次数}, 10)$；$r \\in \\{0,1,\\dots,2^k-1\\}$，推迟 $r\\times 2\\tau$；重传达 **16 次**仍失败则丢弃帧并向上报错。\n2. **5-4-3 规则（新书已删 · PPT 必补）**：传统 10M 共享以太网冲突域内最多 **5 个网段**、最多 **4 个中继器/集线器**、最多 **3 个网段可连主机**（另 2 段仅延长），保证 $2\\tau \\le 51.2\\,\\mu\\text{s}$。\n3. **极限信道利用率**：$a = \\tau / T_0$，$S_{\\max} = \\dfrac{T_0}{T_0+\\tau} = \\dfrac{1}{1+a}$，仅当 $a \\ll 1$ 时利用率才接近 $100\\%$。\n4. **高速演进**：\n   - **100BASE-T**：半双工用 CSMA/CD（全双工不用）；保 64 B 最短帧、铜缆最大缩至 **100 m**，争用期缩至 **$5.12\\,\\mu\\text{s}$**、帧间最小间隔缩至 **$0.96\\,\\mu\\text{s}$**；\n   - **半双工 1GbE**：保 100 m + 64 B 最短帧，争用期扩为 **512 B**，引入**载波延伸**（短帧尾填至 512 B）+ **分组突发**（仅首帧填充，后续短帧连发至约 **1500 B**）；\n   - **10GbE**：**仅工作在全双工模式，彻底放弃 CSMA/CD**，但保留标准帧格式与最小/最大帧长，大幅延长传输距离。",
+          "marginNote": "【高速演进一条线】100BASE-T 缩距离到 100m(5.12μs) → 1GbE 半双工用载波延伸(512B)+分组突发(1500B) → 10GbE 仅全双工彻底弃用 CSMA/CD！"
         }
       ],
-      "examReadyAnswer": "（1）总长 $512+64=576\\text{ bit}$；最坏情形：$t=0$ A 发 → $t=224$ B 发碰撞 → $t=225$ B 检测碰撞 → $t=449$ A 检测碰撞；因 $449 < 576$，A 未发完；若发完前未检测到碰撞，必无碰撞。\n（2）T3-09 七大时间节点：$0 \\to 225 \\to 273 \\to 498 \\to 594 \\to 785 \\to 819$（$819-785=34<96$，B 听到 A 信号无法发送）。\n（3）退避 $k=\\min(n,10), r\\in[0,2^k-1]$，16 次丢弃；5-4-3 规则（5段4中继器3挂主机）；$S_{\\max}=1/(1+a), a=\\tau/T_0$；100BASE-T 缩短至 100 m / 5.12 μs；半双工 1GbE 用载波延伸 512 B + 分组突发 1500 B；全双工交换机与 10GbE 不用 CSMA/CD。",
+      "examReadyAnswer": "**（1）576 bit 最晚碰撞时空题（4 个时间节点，单位：比特时间）：**\n1. **$t = 0$**：站点 A 开始发送最短有效帧（MAC 帧 $512\\text{ bit}$ + 物理层 $8\\text{ B}$ 前同步码与定界符 $64\\text{ bit} = 576\\text{ bit}$）；\n2. **$t = 225^-$（即 $\\tau - \\delta,\\ \\delta \\to 0^+$）**：A 的第 1 比特即将到达 B 但尚未到达，B 仍监听到信道空闲并开始发送；\n3. **$t = 225$（即 $\\tau$）**：A、B 信号在 B 处相遇碰撞，B 立即检测到碰撞并停止发送；\n4. **$t = 450$（即 $2\\tau = 2\\times 225$）**：碰撞信号从 B 反向传回 A，A 最晚在此刻检测到碰撞。\n- **判断**：因 $450 < 576$（且 $450 < 512$），**A 在检测到碰撞前不能将帧发送完毕**；换言之，只要 A 在发完前未检测到碰撞，就一定不会再与 B 发生碰撞。\n\n**（2）T3-09 退避全 7 个时间节点（单位：比特时间）：**\n1. **$t = 0$**：A、B 同时开始发送数据帧；\n2. **$t = 225$**：A、B 同时检测到碰撞，立即停止发数据并开始发送 $48\\text{ bit}$ 人为干扰信号；\n3. **$t = 273$（$225 + 48$）**：A、B 发完干扰信号进入退避（A 退避 $0$，B 退避 $512$）；\n4. **$t = 498$（$273 + 225$）**：对方干扰信号最后 1 比特抵达并离开本站，信道在 A、B 两处恢复空闲；\n5. **$t = 594$（$498 + 96$）**：A 等待 $96\\text{ bit}$ 帧间最小间隔确认持续空闲后，**A 开始重传数据帧**；\n6. **$t = 785$（$273 + 512$）**：B 退避时间到期；此时 A 的重传帧尚未到达 B（需至 819），且 B 处信道自 498 起已持续空闲 $287 > 96$ 比特时间，故 **B 立即开始重传数据帧**；\n7. **$t = 819$（$594 + 225$）**：**A 重传帧第 1 比特到达 B**，因 B 已于 785 开始重传，故 **A 与 B 再次发生碰撞**，B 在 $t = 819$ 检测到第二次碰撞。\n*(注：谢希仁课后官方解答与复习2026-习题 P8 另一口径认为 B 在 $t=785$ 退避后重新监听并等 $96\\text{ bit}$ 预定 $t=881$ 发帧，故 $t=819$ 先听到 A 的帧判信道忙而放弃发送、不发生二次碰撞，考场可依授课口径括注对照。)*\n\n**（3）四大核心公式/规则与高速以太网演进：**\n1. **截断二进制指数退避**：基本退避时间 = 争用期 $2\\tau = 51.2\\,\\mu\\text{s} = 512\\text{ bit}$（$64\\text{ B}$）；$k = \\min(\\text{重传次数}, 10)$；从 $\\{0,1,\\dots,2^k-1\\}$ 随机取 $r$，推迟 $r\\times 2\\tau$；重传达 **16 次**仍失败则丢弃该帧并向高层报错。\n2. **5-4-3 规则**（传统 10M 共享以太网，PPT 必补）：最多 **5 个网段**、最多 **4 个中继器（集线器）**、最多只有 **3 个网段**可连接主机（另 2 段仅作延长），保证 $2\\tau \\le 51.2\\,\\mu\\text{s}$。\n3. **极限信道利用率**：定义 $a = \\dfrac{\\tau}{T_0}$，极限信道利用率 $S_{\\max} = \\dfrac{T_0}{T_0 + \\tau} = \\dfrac{1}{1 + a}$，仅当 $a \\ll 1$ 时信道利用率才接近 $100\\%$。\n4. **高速以太网演进**：\n   - **100BASE-T**：半双工用 CSMA/CD（全双工不用）；保 $64\\text{ B}$ 最短帧、铜缆最大长度缩为 **100 m**，争用期 **$5.12\\,\\mu\\text{s}$**，帧间最小间隔 **$0.96\\,\\mu\\text{s}$**（均为 10M 的 $1/10$）；\n   - **半双工 1GbE**：保 **100 m** 与 **$64\\text{ B}$** 最短帧，争用期扩为 **512 B**，引入**载波延伸**（短帧尾填至 512 B）与**分组突发**（仅首帧填充，后续短帧连发至约 **1500 B**）；\n   - **10GbE**：**仅工作在全双工模式，彻底不再使用 CSMA/CD 协议**，保留标准帧格式与最小/最大帧长，传输距离显著延长。",
       "closingRecap": {
-        "oneSentenceCore": "CSMA/CD 用 2τ 争用期保碰撞必检出（10M 对应 51.2μs / 64B），撞后发 48bit 干扰 + 截断二进制指数退避（16次放弃）+ 96bit 帧间间隔。",
-        "keyConditions": "看到以太网碰撞、单程传播时延 τ、最短帧长 64B、退避算法、5-4-3 规则或 100M/1G/10G 以太网升级",
-        "whyTriggered": "时间轴按 0 → τ → +48 → +τ → +96 逐步相加，所有时空计算题稳拿满分。"
+        "oneSentenceCore": "考 CSMA/CD 碰撞检测的时空临界推演（争用期 2τ、干扰信号传播清空、帧间最小间隔与指数退避）、信道利用率公式 S_max 及百兆/千兆/万兆以太网演进逻辑。",
+        "keyConditions": "题干给定 τ = 225 比特时间、576 bit 最短有效帧、48 bit 干扰信号、退避随机数 r_A = 0 / r_B = 1 且目标节点直指 t = 819，以及 100BASE-T / 半双工 1GbE / 10GbE 三代高速以太网。",
+        "whyTriggered": "CSMA/CD 所有计算题都围绕物理传播延迟 τ 展开——最晚检测靠 2τ 与帧长比大小，退避重传必须算清“发干扰 +48 → 信道彻底清空 +τ → 帧间间隔 +96”，而高速演进全部受控于保持参数 a = τ / T_0 足够小。"
       },
       "annotationBundle": [
         {
           "id": "tb-calc-csmacd-all-ab-1",
-          "sourceTag": "半双工限制",
-          "locationLabel": "第3章 数据链路层 · 3.3 以太网 · P69（Computer_Network_Textbook_Ch1-3.docx 第1382段）",
-          "corpusId": "Ch1-3-P1382",
-          "searchPrefix": "显然，在使用 CSMA/CD 协议时，一个站不可",
-          "note": "【CSMA/CD 适用前提】传统共享总线以太网无法全双工，只能双向交替（半双工）通信，边发送边监听碰撞。"
-        },
-        {
-          "id": "tb-calc-csmacd-all-ab-2",
-          "sourceTag": "争用期 2τ = 512 bit",
+          "sourceTag": "批注 1 · 争用期 2τ",
           "locationLabel": "第3章 数据链路层 · 3.3 以太网 · P69（Computer_Network_Textbook_Ch1-3.docx 第1391段）",
           "corpusId": "Ch1-3-P1391",
           "searchPrefix": "从图 3-16 可看出，A 站在发送数据帧后至多",
-          "note": "【最晚碰撞时间铁律】单程传播时延 τ，最晚在 2τ（如 2×225=450 比特时间，10M 标准争用期 51.2 μs = 512 bit）内必能检测到碰撞；发完最短帧仍未碰即绝不会碰！"
+          "note": "【第(1)问核心】端到端往返时间 2τ 称为争用期（碰撞窗口），A 至多经 2τ = 450 比特时间必知有无碰撞；只有在争用期内不发生碰撞，发送才能成功。"
+        },
+        {
+          "id": "tb-calc-csmacd-all-ab-2",
+          "sourceTag": "批注 1 · 退避规则(1) 51.2 μs",
+          "locationLabel": "第3章 数据链路层 · 3.3 以太网 · P69（Computer_Network_Textbook_Ch1-3.docx 第1394段）",
+          "corpusId": "Ch1-3-P1394",
+          "searchPrefix": "(1) 最小的退避时间是争用期 2\\tau，即 ",
+          "note": "【第(3)问退避铁律①】最小基本退避时间 = 争用期 2τ = 51.2 μs；10 Mbit/s 以太网在争用期内可发 512 bit = 64 字节。"
         },
         {
           "id": "tb-calc-csmacd-all-ab-3",
-          "sourceTag": "物理层 8 B 前同步码",
-          "locationLabel": "第3章 数据链路层 · 3.3 以太网 · P75（Computer_Network_Textbook_Ch1-3.docx 第1511段）",
-          "corpusId": "Ch1-3-P1511",
-          "searchPrefix": "> 1 图 3-20 中的 7 字节前同步码和 ",
-          "note": "【576 bit 时空题关键】物理媒体上每个帧前面还要加 7 B 前同步码 + 1 B 帧开始定界符（共 64 bit），故最短有效帧总发完时间为 512 + 64 = 576 比特时间！"
+          "sourceTag": "批注 1 · 退避规则(2) r×2τ",
+          "locationLabel": "第3章 数据链路层 · 3.3 以太网 · P70（Computer_Network_Textbook_Ch1-3.docx 第1398段）",
+          "corpusId": "Ch1-3-P1398",
+          "searchPrefix": "(2) 从离散的整数集合 \\{0, 1, \\do",
+          "note": "【第(3)问退避铁律②】从离散集合 {0, 1, …, 2^k - 1} 随机选整数 r，重传推迟时间为 r × 2τ（如 T3-09 中 A 选 r_A=0 退避 0，B 选 r_B=1 退避 512 bit）。"
         },
         {
           "id": "tb-calc-csmacd-all-ab-4",
-          "sourceTag": "最短有效帧长 64 B",
-          "locationLabel": "第3章 数据链路层 · 3.3 以太网 · P70（Computer_Network_Textbook_Ch1-3.docx 第1406段）",
-          "corpusId": "Ch1-3-P1406",
-          "searchPrefix": "以太网在发送数据时，若在争用期内（共发送了 64",
-          "note": "【无效碎片帧】凡长度小于 64 字节（512 bit）的帧必因碰撞提前中止，接收端直接判为无效帧丢弃。"
+          "sourceTag": "批注 1 · k 截断上限 10",
+          "locationLabel": "第3章 数据链路层 · 3.3 以太网 · P70（Computer_Network_Textbook_Ch1-3.docx 第1400段）",
+          "corpusId": "Ch1-3-P1400",
+          "searchPrefix": "可见当重传次数不超过 10 时，参数 k 等于重",
+          "note": "【截断含义】k = min(重传次数, 10)：重传超过 10 次后 k 不再增大而锁死在 10，集合最大为 {0..1023}。"
         },
         {
           "id": "tb-calc-csmacd-all-ab-5",
-          "sourceTag": "人为干扰信号 48 bit",
-          "locationLabel": "第3章 数据链路层 · 3.3 以太网 · P70（Computer_Network_Textbook_Ch1-3.docx 第1408段）",
-          "corpusId": "Ch1-3-P1408",
-          "searchPrefix": "下面介绍强化碰撞的概念。这就是当发送数据的站一旦",
-          "note": "【T3-09 节点 225→273】检测到碰撞后立即停发数据并继续发 32/48 比特人为干扰信号（T3-09 取 48 比特时间），确保全网所有站都能可靠听到碰撞！"
+          "sourceTag": "批注 1 · 退避规则(3) 16 次丢弃",
+          "locationLabel": "第3章 数据链路层 · 3.3 以太网 · P70（Computer_Network_Textbook_Ch1-3.docx 第1401段）",
+          "corpusId": "Ch1-3-P1401",
+          "searchPrefix": "(3) 当重传达 16 次仍不能成功时（这表明同",
+          "note": "【第(3)问退避铁律③】当重传达 16 次仍不能成功时，丢弃该帧并向高层报错！"
         },
         {
           "id": "tb-calc-csmacd-all-ab-6",
-          "sourceTag": "帧间最小间隔 9.6 μs",
-          "locationLabel": "第3章 数据链路层 · 3.3 以太网 · P71（Computer_Network_Textbook_Ch1-3.docx 第1421段）",
-          "corpusId": "Ch1-3-P1421",
-          "searchPrefix": "以太网还规定了帧间最小间隔为 9.6 μs，相当",
-          "note": "【T3-09 节点 498→594】信道空闲后必须再静默等待 9.6 μs（96 比特时间）帧间最小间隔才允许发帧；若 96 比特时间内又听到别站信号则被迫推迟！"
+          "sourceTag": "批注 2 · 强化碰撞 48 bit 干扰",
+          "locationLabel": "第3章 数据链路层 · 3.3 以太网 · P70（Computer_Network_Textbook_Ch1-3.docx 第1408段）",
+          "corpusId": "Ch1-3-P1408",
+          "searchPrefix": "下面介绍强化碰撞的概念。这就是当发送数据的站一旦",
+          "note": "【T3-09 节点 225→273】碰撞后立即停发数据并继续发 32 或 48 bit 人为干扰信号（T3-09 为 48 bit），发完干扰（t=273）后才开始算退避！"
         },
         {
           "id": "tb-calc-csmacd-all-ab-7",
-          "sourceTag": "截断二进制指数退避",
-          "locationLabel": "第3章 数据链路层 · 3.3 以太网 · P69（Computer_Network_Textbook_Ch1-3.docx 第1392段）",
-          "corpusId": "Ch1-3-P1392",
-          "searchPrefix": "如果几个发生碰撞的站都停止发送数据，那么这些站在",
-          "note": "【退避公式】重传次数 k = min(重传次数, 10)，从 [0, 2^k - 1] 随机选 r，推迟 r × 2τ；连续 16 次失败则丢弃报错。"
+          "sourceTag": "批注 2 · 信道占用加 τ 清空",
+          "locationLabel": "第3章 数据链路层 · 3.3 以太网 · P70（Computer_Network_Textbook_Ch1-3.docx 第1409段）",
+          "corpusId": "Ch1-3-P1409",
+          "searchPrefix": "从图 3-17 可以看出，A 站从发送数据开始到",
+          "note": "【T3-09 最易漏节点 273→498】发完干扰信号不等于信道立刻空闲！对方干扰信号最后 1 比特还要再走一个单程 τ = 225 才流过本站，故 t = 273 + 225 = 498 时信道在 A、B 两处才真正恢复空闲！"
         },
         {
           "id": "tb-calc-csmacd-all-ab-8",
-          "sourceTag": "极限信道利用率参数 a",
+          "sourceTag": "批注 2 · 帧间最小间隔 96 bit",
+          "locationLabel": "第3章 数据链路层 · 3.3 以太网 · P71（Computer_Network_Textbook_Ch1-3.docx 第1421段）",
+          "corpusId": "Ch1-3-P1421",
+          "searchPrefix": "以太网还规定了帧间最小间隔为 9.6 μs，相当",
+          "note": "【T3-09 节点 498→594】帧间最小间隔为 9.6 μs = 96 比特时间，信道在 498 变空后 A 必须再静默等待 96 比特时间，于 t = 498 + 96 = 594 开始重传！"
+        },
+        {
+          "id": "tb-calc-csmacd-all-ab-9",
+          "sourceTag": "批注 2 · 空闲 96 bit 发帧条件",
+          "locationLabel": "第3章 数据链路层 · 3.3 以太网 · P71（Computer_Network_Textbook_Ch1-3.docx 第1424段）",
+          "corpusId": "Ch1-3-P1424",
+          "searchPrefix": "(2) 监听信道：若监听到信道忙，则继续不停地监",
+          "note": "【T3-09 节点 785 & 819 判定】信道空闲持续达 96 比特时间即可发帧：B 在 t=785 退避到期时，信道自 498 起已空闲 287 > 96 且 A 帧要到 819 才到，故 B 立刻重传并于 819 再碰撞（注：另需知悉谢希仁官解口径“785 才再测信道并等 96 到 881，故 819 听到忙放弃”）。"
+        },
+        {
+          "id": "tb-calc-csmacd-all-ab-10",
+          "sourceTag": "批注 3 · 【新书已删 · PPT 必补】5-4-3 规则",
+          "locationLabel": "第3章 数据链路层 · 3.3 以太网 · P70（Computer_Network_Textbook_Ch1-3.docx 第1407段）",
+          "corpusId": "Ch1-3-P1407",
+          "searchPrefix": "前面已经讲过，信号在以太网上传播 1 km 大约",
+          "note": "【PPT 必补 · 5-4-3 规则（传统 10 Mbit/s 共享总线/集线器以太网）】①最多 5 个网段；②最多 4 个中继器（转发器/集线器）；③最多只有 3 个网段可连接主机/计算机（其余 2 个网段仅作延长链路）。目的：保证碰撞域内端到端往返时延 2τ ≤ 51.2 μs，确保 CSMA/CD 正常工作！"
+        },
+        {
+          "id": "tb-calc-csmacd-all-ab-11",
+          "sourceTag": "批注 4 · 信道利用率参数 a",
           "locationLabel": "第3章 数据链路层 · 3.3 以太网 · P72（Computer_Network_Textbook_Ch1-3.docx 第1449段）",
           "corpusId": "Ch1-3-P1449",
           "searchPrefix": "从图 3-19 可以看出，要提高以太网的信道利用",
-          "note": "【极限利用率公式】a = τ / T0，以太网极限信道利用率 S_max = 1 / (1 + a)；a 越小利用率越高。"
+          "note": "【第(3)问公式】定义参数 a = τ / T_0（单程端到端传播时延 / 帧发送时间），a 牵引了整个百兆/千兆/万兆以太网演进路线！"
+        },
+        {
+          "id": "tb-calc-csmacd-all-ab-12",
+          "sourceTag": "批注 4 · S_max 推导",
+          "locationLabel": "第3章 数据链路层 · 3.3 以太网 · P72（Computer_Network_Textbook_Ch1-3.docx 第1452段）",
+          "corpusId": "Ch1-3-P1452",
+          "searchPrefix": "现在考虑一种理想化的情况。假定以太网上的各站发送",
+          "note": "【推导来源】无碰撞理想情况下，成功发一帧需占用信道 T_0 + τ，其中有效发送占 T_0，故 S_max = T_0 / (T_0 + τ) = 1 / (1 + a)。"
+        },
+        {
+          "id": "tb-calc-csmacd-all-ab-13",
+          "sourceTag": "批注 4 · 极限利用率 S_max 公式",
+          "locationLabel": "第3章 数据链路层 · 3.3 以太网 · P72（Computer_Network_Textbook_Ch1-3.docx 第1453段）",
+          "corpusId": "Ch1-3-P1453",
+          "searchPrefix": "S_{\\max} = \\frac{T_0}{T_",
+          "note": "【第(3)问必写公式】S_max = T_0 / (T_0 + τ) = 1 / (1 + a)。"
+        },
+        {
+          "id": "tb-calc-csmacd-all-ab-14",
+          "sourceTag": "批注 4 · a ≪ 1 利用率结论",
+          "locationLabel": "第3章 数据链路层 · 3.3 以太网 · P72（Computer_Network_Textbook_Ch1-3.docx 第1454段）",
+          "corpusId": "Ch1-3-P1454",
+          "searchPrefix": "式(3-3)的意义是，只有当参数 a 远小于 1",
+          "note": "【工程推论】只有当 a ≪ 1 时信道利用率才接近 100% ⇒ 要求电缆不能太长（限 τ）且帧长不能太短（保 T_0）。"
+        },
+        {
+          "id": "tb-calc-csmacd-all-ab-15",
+          "sourceTag": "批注 5 · 最短有效 MAC 帧 64 B",
+          "locationLabel": "第3章 数据链路层 · 3.3 以太网 · P70（Computer_Network_Textbook_Ch1-3.docx 第1406段）",
+          "corpusId": "Ch1-3-P1406",
+          "searchPrefix": "以太网在发送数据时，若在争用期内（共发送了 64",
+          "note": "【512 bit 来源】有效 MAC 帧最短 64 字节 = 512 bit，凡小于 64 B 的帧均因碰撞中止判为无效帧丢弃。"
+        },
+        {
+          "id": "tb-calc-csmacd-all-ab-16",
+          "sourceTag": "批注 5 · +8B 前同步码 = 576 bit",
+          "locationLabel": "第3章 数据链路层 · 3.3 以太网 · P75（Computer_Network_Textbook_Ch1-3.docx 第1511段）",
+          "corpusId": "Ch1-3-P1511",
+          "searchPrefix": "> 1 图 3-20 中的 7 字节前同步码和 ",
+          "note": "【第(1)问 576 bit 时空题来源】实际在传输媒体上发送的帧还要在 MAC 帧前增加 8 B（7 B 前同步码 + 1 B 帧开始定界符 = 64 bit），总发送时长 512 + 64 = 576 比特时间 > 最晚碰撞检测 450 ⇒ A 检测到碰撞前绝不会发完！"
+        },
+        {
+          "id": "tb-calc-csmacd-all-ab-17",
+          "sourceTag": "批注 6 · 100BASE-T 演进参数",
+          "locationLabel": "第3章 数据链路层 · 3.5 高速以太网 · P83（Computer_Network_Textbook_Ch1-3.docx 第1669段）",
+          "corpusId": "Ch1-3-P1669",
+          "searchPrefix": "* 100 Mbit/s 以太网采取保持最短帧长",
+          "note": "【第(3)问百兆演进】100BASE-T 半双工用 CSMA/CD（全双工不用）：保持最短帧 64 B (512 bit) 不变，将铜缆最大长度缩为 100 m，争用期缩为 5.12 μs、帧间最小间隔缩为 0.96 μs（均为 10M 的 1/10）！"
+        },
+        {
+          "id": "tb-calc-csmacd-all-ab-18",
+          "sourceTag": "批注 6 · 半双工 1GbE 载波延伸",
+          "locationLabel": "第3章 数据链路层 · 3.5 高速以太网 · P84（Computer_Network_Textbook_Ch1-3.docx 第1700段）",
+          "corpusId": "Ch1-3-P1700",
+          "searchPrefix": "* 载波延伸（carrier extension",
+          "note": "【第(3)问千兆演进① · 载波延伸】半双工 1GbE 维持最大长度 100 m 与 64 B 最短帧兼容，把争用期扩为 512 B；不足 512 B 的短帧在帧尾填充特殊字符凑足 512 B（接收端剥离）。"
+        },
+        {
+          "id": "tb-calc-csmacd-all-ab-19",
+          "sourceTag": "批注 6 · 半双工 1GbE 分组突发",
+          "locationLabel": "第3章 数据链路层 · 3.5 高速以太网 · P84（Computer_Network_Textbook_Ch1-3.docx 第1701段）",
+          "corpusId": "Ch1-3-P1701",
+          "searchPrefix": "* 分组突发（packet bursting）：",
+          "note": "【第(3)问千兆演进② · 分组突发】连续发多个短帧时，仅第 1 个短帧做载波延伸填充，后续短帧仅留最小帧间隙连续发出直至累计约 1500 B（全双工 1GbE 两者均不用）。"
+        },
+        {
+          "id": "tb-calc-csmacd-all-ab-20",
+          "sourceTag": "批注 7 · 10GbE 彻底放弃 CSMA/CD",
+          "locationLabel": "第3章 数据链路层 · 3.5 高速以太网 · P84（Computer_Network_Textbook_Ch1-3.docx 第1704段）",
+          "corpusId": "Ch1-3-P1704",
+          "searchPrefix": "* 帧格式与工作模式：10GbE 的帧格式未作改",
+          "note": "【第(3)问万兆终局】10GbE 仅工作在全双工模式，无信道争用，彻底不再使用 CSMA/CD 协议（但仍保留标准帧格式与最小/最大帧长），传输距离摆脱争用期束缚显著延长！"
         }
       ]
     },
@@ -13107,6 +13578,22 @@
           "corpusId": "Ch1-3-P1662",
           "searchPrefix": "* 标准与工作模式：1995 年 IEEE 将 ",
           "note": "【第(2)问】100BASE-T 半双工最短帧仍为 64 B (512 bit)，争用期缩为 1/10 即 $5.12\\,\\mu\\text{s}$，等待时间 $= 100\\times 5.12\\,\\mu\\text{s} = 512\\,\\mu\\text{s} = 0.512\\text{ ms}$！"
+        },
+        {
+          "id": "tb-calc-t307-ab-4",
+          "sourceTag": "退避公式 r × 2τ",
+          "locationLabel": "第3章 数据链路层 · 3.3 以太网 · P70（Computer_Network_Textbook_Ch1-3.docx 第1398段）",
+          "corpusId": "Ch1-3-P1398",
+          "searchPrefix": "(2) 从离散的整数集合 \\{0, 1, \\do",
+          "note": "【第(1)(2)问公式】推迟等待时间严格为 r 倍争用期（r × 2τ）；本题 r = 100。"
+        },
+        {
+          "id": "tb-calc-t307-ab-5",
+          "sourceTag": "100BASE-T 争用期 5.12 μs",
+          "locationLabel": "第3章 数据链路层 · 3.5 高速以太网 · P83（Computer_Network_Textbook_Ch1-3.docx 第1669段）",
+          "corpusId": "Ch1-3-P1669",
+          "searchPrefix": "* 100 Mbit/s 以太网采取保持最短帧长",
+          "note": "【第(2)问精确出处】100BASE-T 争用期缩短为 5.12 μs（10M 的 1/10），故 r = 100 时等待 100 × 5.12 μs = 512 μs = 0.512 ms！"
         }
       ]
     },

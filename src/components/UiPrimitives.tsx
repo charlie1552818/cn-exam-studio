@@ -119,7 +119,7 @@ export function UsageTipPopover({
               <div className="role-legend__grid">
                 <span className="role-swatch role-swatch--question">原题：暖白强边框卡片</span>
                 <span className="role-swatch role-swatch--guide">辅导精讲 / 推导起点：暖灰柔底 + 墨色竖条</span>
-                <span className="role-swatch role-swatch--textbook">教材原文：暖米古籍底 + 宋体高亮</span>
+                <span className="role-swatch role-swatch--textbook">教材原文：暖米纸底 + 金橙拙楷高亮</span>
                 <span className="role-swatch role-swatch--pitfall">防坑 / 错配提醒：赭石警示块</span>
                 <span className="role-swatch role-swatch--answer">标准答案：松绿标答卡</span>
               </div>

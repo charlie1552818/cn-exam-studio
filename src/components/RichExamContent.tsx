@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { ZoomIn, X } from 'lucide-react';
-import katex from 'katex';
+import { renderLatexHtml, tokenizeRichInline } from '../utils/autoLatex';
 
 let mermaidInitialized = false;
 
@@ -21,7 +21,7 @@ async function getMermaid() {
         secondaryColor: '#ECE6DA',
         tertiaryColor: '#F8F6F1',
         edgeLabelBackground: '#F8F6F1',
-        fontFamily: 'Noto Sans SC, Microsoft YaHei, sans-serif',
+        fontFamily: '"PingFang SC", "PingFang Local", "苹方", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif',
         fontSize: '13px',
       },
     });
@@ -89,18 +89,6 @@ function MermaidDiagram({ code }: { code: string }) {
   );
 }
 
-function renderLatexHtml(expr: string, displayMode: boolean): string {
-  try {
-    return katex.renderToString(expr.trim(), {
-      throwOnError: false,
-      displayMode,
-      strict: 'ignore',
-    });
-  } catch {
-    return expr;
-  }
-}
-
 function renderHighlightedSegment(text: string, highlight?: string) {
   const q = highlight?.trim();
   if (!q) return text;
@@ -124,51 +112,11 @@ function renderHighlightedSegment(text: string, highlight?: string) {
 }
 
 export function RichInline({ text, highlight }: { text: string; highlight?: string }) {
-  const nodes = useMemo(() => {
-    const out: Array<
-      | { kind: 'text'; val: string }
-      | { kind: 'bold'; val: string }
-      | { kind: 'code'; val: string }
-      | { kind: 'math'; val: string; display: boolean }
-    > = [];
-    // Match $$...$$, $...$, **...**, `...`, or bare LaTeX spans like S_{\max} = \frac{...}, \text{cwnd} = 1\text{ MSS}, or 2\tau
-    const re =
-      /\$\$([^$]+)\$\$|\$([^$\n]+)\$|\*\*([^*]+)\*\*|`([^`]+)`|((?:[a-zA-Z][a-zA-Z0-9]*[_^]\{(?:\\[a-zA-Z]+|[^{}])+\}|\\(?:text|sum|frac|times|le|ge|neq|approx|to|rightarrow|alpha|beta|gamma|delta|lambda|mu|sigma|omega|tau|sim|pm|circ|log|min|max|mathbf|mathrm)\b)(?:\\[a-zA-Z]+|\{(?:[^{}]|\{[^{}]*\})*\}|[0-9a-zA-Z_^()+\-*/=<>.,\s])*)/g;
-    let last = 0;
-    let m: RegExpExecArray | null;
-
-    while ((m = re.exec(text)) !== null) {
-      if (m.index > last) {
-        out.push({ kind: 'text', val: text.slice(last, m.index) });
-      }
-      if (m[1] !== undefined) {
-        out.push({ kind: 'math', val: m[1], display: true });
-      } else if (m[2] !== undefined) {
-        out.push({ kind: 'math', val: m[2], display: false });
-      } else if (m[3] !== undefined) {
-        out.push({ kind: 'bold', val: m[3] });
-      } else if (m[4] !== undefined) {
-        out.push({ kind: 'code', val: m[4] });
-      } else if (m[5] !== undefined) {
-        // Trim trailing punctuation/spaces and any unbalanced trailing parens from bare LaTeX match
-        const raw = m[5];
-        let trimmed = raw.replace(/[\s.,;:!?]+$/, '');
-        while (trimmed.endsWith(')') && (trimmed.match(/\(/g)?.length ?? 0) < (trimmed.match(/\)/g)?.length ?? 0)) {
-          trimmed = trimmed.slice(0, -1).replace(/[\s.,;:!?]+$/, '');
-        }
-        const trailing = raw.slice(trimmed.length);
-        out.push({ kind: 'math', val: trimmed, display: false });
-        if (trailing) {
-          out.push({ kind: 'text', val: trailing });
-        }
-      }
-      last = m.index + m[0].length;
-    }
-    if (last < text.length) {
-      out.push({ kind: 'text', val: text.slice(last) });
-    }
-    return out;
-  }, [text]);
+  const hasSearchHighlight = Boolean(highlight?.trim());
+  const nodes = useMemo(
+    () => tokenizeRichInline(text, !hasSearchHighlight),
+    [text, hasSearchHighlight],
+  );
 
   return (
     <>
@@ -190,10 +138,15 @@ export function RichInline({ text, highlight }: { text: string; highlight?: stri
             </code>
           );
         }
+        const cls = node.display
+          ? 'katex-display-wrap'
+          : node.isFormula
+            ? 'katex-inline-wrap katex-inline-wrap--formula'
+            : 'katex-inline-wrap katex-inline-wrap--atom';
         return (
           <span
             key={idx}
-            className={node.display ? 'katex-display-wrap' : 'katex-inline-wrap'}
+            className={cls}
             dangerouslySetInnerHTML={{ __html: renderLatexHtml(node.val, node.display) }}
           />
         );

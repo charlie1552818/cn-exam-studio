@@ -634,7 +634,9 @@ export function TextbookReader({
                                           ? '⚠ 易错防坑'
                                           : '高频考点'}
                                     </span>
-                                    <span>{curated.marginNote}</span>
+                                    <span>
+                                      <RichInline text={curated.marginNote} />
+                                    </span>
                                   </div>
                                   <button
                                     type="button"
@@ -702,7 +704,9 @@ export function TextbookReader({
                                   ? '⚠ 易错防坑'
                                   : '高频考点'}
                             </span>
-                            <span>{curated.marginNote}</span>
+                            <span>
+                              <RichInline text={curated.marginNote} />
+                            </span>
                           </div>
                           <button
                             type="button"

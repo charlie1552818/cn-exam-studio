@@ -21,6 +21,7 @@ import type {
   PptCorpusRecord,
 } from '../types';
 import { HighlightedText } from './VerbatimLocatorBar';
+import { RichInline } from './RichExamContent';
 import { PdfSlideCanvas } from './PdfSlideCanvas';
 
 interface Props {
@@ -527,7 +528,7 @@ export function ContextDrawer({
                           highlights={curatedPhrases}
                         />
                       ) : (
-                        rec.text
+                        <RichInline text={rec.text} />
                       )}
                     </p>
                     {curated && (
@@ -540,7 +541,9 @@ export function ContextDrawer({
                                 ? '⚠ 易错防坑'
                                 : '高频考点'}
                           </span>
-                          <span>{curated.marginNote}</span>
+                          <span>
+                            <RichInline text={curated.marginNote} />
+                          </span>
                         </div>
                         {onToggleChecked && (
                           <button

@@ -1762,12 +1762,46 @@ a.btn--quiet:hover {
 .katex-inline-wrap {
   display: inline-block;
   vertical-align: baseline;
+  color: var(--color-math-ink);
+  line-height: 1.28;
+}
+
+.katex-inline-wrap .katex {
+  font-size: 1.07em;
+  font-weight: 400;
+  color: inherit;
+}
+
+.katex-inline-wrap .katex .text,
+.katex-display-wrap .katex .text {
+  font-family: var(--font-sans);
+  font-size: 0.92em;
+  letter-spacing: 0.01em;
+}
+
+.katex-inline-wrap--atom {
+  margin-inline: 0.11em;
+}
+
+.katex-inline-wrap--formula {
+  margin-inline: 0.18em;
+  padding: 0.03em 0.32em 0.07em;
+  background: var(--color-math-bg);
+  border-bottom: 1px solid var(--color-math-underline);
 }
 
 .katex-display-wrap {
   display: block;
   overflow-x: auto;
-  padding-block: var(--space-xs);
+  padding: var(--space-2) var(--space-3);
+  margin: var(--space-2) 0;
+  background: var(--color-math-bg);
+  border-left: 2px solid var(--color-ink);
+  color: var(--color-math-ink);
+}
+
+.katex-display-wrap .katex {
+  font-size: 1.12em;
 }
 
 @media (max-width: 60rem) {
@@ -3696,10 +3730,10 @@ a.btn--quiet:hover {
 }
 
 .folio-text {
-  font-family: var(--font-serif);
-  font-size: 17px;
+  font-family: var(--font-sans);
+  font-size: 16.5px;
   font-weight: 400;
-  line-height: 1.8;
+  line-height: 1.88;
   max-width: var(--reading-max);
   color: var(--color-text);
 }
@@ -3714,14 +3748,28 @@ a.btn--quiet:hover {
 }
 
 .verbatim-mark {
+  font-family: var(--font-highlight);
+  font-size: 1.13em;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   background: linear-gradient(180deg, var(--color-textbook-mark-top) 0%, var(--color-textbook-mark) 100%);
   color: var(--color-textbook-mark-ink);
   border-bottom: 2px solid var(--color-textbook-mark-border);
   border-radius: 0;
-  padding: 1px 4px;
-  font-weight: 600;
+  padding: 1px 5px 2px;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+}
+
+.verbatim-mark .katex-inline-wrap .katex {
+  font-size: 0.96em;
+}
+
+.verbatim-mark .katex-inline-wrap--formula {
+  background: transparent;
+  border-bottom: 0;
+  padding: 0;
+  margin-inline: 0.12em;
 }
 
 .stem-well,
@@ -7390,17 +7438,17 @@ a.btn--primary {
 
 .margin-generic-note {
   margin: 0;
-  padding: 6px 8px;
-  font-size: var(--text-12);
-  line-height: 1.55;
-  color: var(--color-text-3);
+  padding: 7px 10px;
+  font-size: var(--text-13);
+  line-height: 1.68;
+  color: var(--color-text-2);
   background: var(--color-surface);
   border-left: 2px solid var(--color-border-strong);
   border-radius: 0px;
 }
 
 .margin-generic-note strong {
-  color: var(--color-text-2);
+  color: var(--color-text);
 }
 
 .answer-folio-list {

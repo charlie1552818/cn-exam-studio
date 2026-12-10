@@ -1,3 +1,68 @@
+@font-face {
+  font-family: "PingFang Local";
+  src:
+    local("PingFang SC Regular"),
+    local("PingFangSC-Regular"),
+    local("苹方 常规"),
+    local("苹方-简 常规体"),
+    local("PingFang SC");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PingFang Local";
+  src:
+    local("PingFang SC Medium"),
+    local("PingFangSC-Medium"),
+    local("苹方 中等"),
+    local("苹方-简 中黑体");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PingFang Local";
+  src:
+    local("PingFang SC Semibold"),
+    local("PingFang SC Bold"),
+    local("PingFangSC-Semibold"),
+    local("PingFangSC-Bold"),
+    local("苹方 粗体"),
+    local("苹方-简 中粗体");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PingFang Local";
+  src:
+    local("PingFang SC Bold"),
+    local("PingFang SC Heavy"),
+    local("PingFangSC-Bold"),
+    local("苹方 粗体"),
+    local("苹方 特粗");
+  font-weight: 700 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JiangxiZhuokai";
+  src:
+    local("江西拙楷"),
+    local("jiangxizhuokai"),
+    local("jiangxizhuokai Regular"),
+    local("jiangxizhuokai-Regular"),
+    url("../assets/fonts/jiangxizhuokai-subset.woff") format("woff");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
 
@@ -48,9 +113,10 @@
   --text-title: var(--text-18);
   --text-lead: var(--text-15);
 
-  /* Fonts */
-  --font-sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
-  --font-serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  /* Fonts: PingFang SC for Chinese body/UI, JiangxiZhuokai (江西拙楷) for golden-orange textbook highlights */
+  --font-sans: "PingFang SC", "PingFang Local", "苹方", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --font-serif: "PingFang SC", "PingFang Local", "苹方", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --font-highlight: "JiangxiZhuokai", "江西拙楷", "jiangxizhuokai", "STKaiti", "KaiTi", "Kaiti SC", serif;
   --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
   --font-display: var(--font-sans);
   --font-body: var(--font-sans);
@@ -108,6 +174,9 @@
   --color-textbook-mark-top: rgba(255, 198, 66, 0.24);
   --color-textbook-mark-border: #D97706;
   --color-textbook-mark-ink: #1B1A17;
+  --color-math-ink: #11100C;
+  --color-math-bg: rgba(27, 26, 23, 0.048);
+  --color-math-underline: rgba(155, 142, 120, 0.56);
   --color-gold-accent: #C96A08;
   --color-gold-accent-bright: #EA8415;
   --color-gold-soft: #FDF0D5;
@@ -257,6 +326,9 @@
   --color-textbook-mark-top: rgba(255, 198, 72, 0.20);
   --color-textbook-mark-border: #F59E0B;
   --color-textbook-mark-ink: #FFF7E6;
+  --color-math-ink: #FFF8E8;
+  --color-math-bg: rgba(241, 236, 225, 0.085);
+  --color-math-underline: rgba(241, 236, 225, 0.30);
   --color-gold-accent: #F59E0B;
   --color-gold-accent-bright: #FBBF24;
   --color-gold-soft: rgba(245, 158, 11, 0.16);

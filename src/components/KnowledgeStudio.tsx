@@ -22,6 +22,7 @@ import type {
   UserAnnotationState,
 } from '../types';
 import { HighlightedText, LocatorBar } from './VerbatimLocatorBar';
+import { RichInline } from './RichExamContent';
 import { parsePptRefChips } from '../utils/pptRefParser';
 import { ScrollStrip } from './UiPrimitives';
 
@@ -578,7 +579,9 @@ export function KnowledgeStudio({
               <span>{isChecked ? '已勾到书上' : '标记已勾'}</span>
             </label>
           </div>
-          <p className="margin-note-body">{anc.marginNote}</p>
+          <p className="margin-note-body">
+            <RichInline text={anc.marginNote} />
+          </p>
           <label htmlFor={`note-${noteKey}`} className="visually-hidden">
             补充我的个人旁批注
           </label>

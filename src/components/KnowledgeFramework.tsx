@@ -1874,9 +1874,15 @@ export function KnowledgeFramework({
                   <td>
                     <strong>{row.name}</strong>
                   </td>
-                  <td>{row.layerDevice}</td>
-                  <td>{row.mapping}</td>
-                  <td>{row.pitfall}</td>
+                  <td>
+                    <RichInline text={row.layerDevice} />
+                  </td>
+                  <td>
+                    <RichInline text={row.mapping} />
+                  </td>
+                  <td>
+                    <RichInline text={row.pitfall} />
+                  </td>
                   <td>
                     <button
                       type="button"
@@ -1917,9 +1923,15 @@ export function KnowledgeFramework({
                   <td>
                     <strong>{row.topic}</strong>
                   </td>
-                  <td>{row.rule}</td>
-                  <td>{row.keyPoint}</td>
-                  <td>{row.pitfall}</td>
+                  <td>
+                    <RichInline text={row.rule} />
+                  </td>
+                  <td>
+                    <RichInline text={row.keyPoint} />
+                  </td>
+                  <td>
+                    <RichInline text={row.pitfall} />
+                  </td>
                   <td>
                     <button
                       type="button"

@@ -12,6 +12,7 @@ import {
   FolderOpen,
   Highlighter,
   Layers,
+  Presentation,
   Search,
   Shuffle,
   Star,
@@ -23,6 +24,7 @@ import {
   TEACHER_STARRED_EXERCISES,
   TEACHER_STARRED_PPT9_GROUPS,
   TEACHER_STARRED_PPT9_ITEMS,
+  TEACHER_STARRED_PPT9_MCQ_COUNT,
   TEACHER_STARRED_TOTAL_COUNT,
 } from '../data/teacherStarred';
 import type {
@@ -630,7 +632,7 @@ interface KnowledgeFrameworkProps {
   onJumpToProblem?: (problemId: string) => void;
   onJumpToStarredProblems?: (problemId?: string) => void;
   onJumpToChapterQuiz: (chapterId: string) => void;
-  onJumpToExtraBank: (paperId: number) => void;
+  onJumpToExtraBank: (paperId: number, targetQuestionId?: string) => void;
   onJumpToReaderDoc: (docFile: string, isPpt: boolean) => void;
   onJumpToNotesSearch: () => void;
   onJumpToMaterialsArchive: () => void;
@@ -762,7 +764,7 @@ export function KnowledgeFramework({
             <div className="starred-hub__badges">
               <span className="badge badge--ink">
                 <Star size={12} aria-hidden="true" />
-                <span>老师勾重点全集 · 共 {TEACHER_STARRED_TOTAL_COUNT} 题（{TEACHER_STARRED_EXERCISES.length} 课后题 + {TEACHER_STARRED_PPT9_ITEMS.length} 第9版PPT页）</span>
+                <span>老师勾重点全集 · 共 {TEACHER_STARRED_TOTAL_COUNT} 题（{TEACHER_STARRED_EXERCISES.length} 课后题 + {TEACHER_STARRED_PPT9_MCQ_COUNT} PPT纯选 + 5 PPT大题）</span>
               </span>
               <span className="badge badge--accent num">
                 课后题已掌握 {starredSolvedCount} / {TEACHER_STARRED_EXERCISES.length} 题
@@ -772,17 +774,25 @@ export function KnowledgeFramework({
               老师勾的重点考察习题与第 9 版 PPT 页码总入口（全部 {TEACHER_STARRED_TOTAL_COUNT} 题归拢）
             </h2>
             <p className="starred-hub__sub">
-              上方 <strong>{TEACHER_STARRED_EXERCISES.length} 道课后重点习题</strong>点题号直达分步精讲；下方 <strong>{TEACHER_STARRED_PPT9_ITEMS.length} 组第 9 版 PPT 勾画页码与 Word 12 条计算清单</strong>已全部配原图抽题并入「★ 老师勾{TEACHER_STARRED_TOTAL_COUNT}题」一键连刷。
+              上方 <strong>{TEACHER_STARRED_EXERCISES.length} 道课后重点习题</strong>点题号直达分步精讲；下方 <strong>{TEACHER_STARRED_PPT9_ITEMS.length} 组第 9 版 PPT 勾画页码</strong>（已配齐 <strong>{TEACHER_STARRED_PPT9_MCQ_COUNT} 道专属纯选择题</strong> + 5 道经典计算大题），点页码直达对应题，点右侧「翻原页」直开该页 PPT 原图。
             </p>
           </div>
           <div className="starred-hub__actions">
             <button
               type="button"
               className="btn btn--primary btn--sm"
+              onClick={() => onJumpToExtraBank(-511)}
+            >
+              <Shuffle size={14} aria-hidden="true" />
+              <span>专刷老师勾 PPT 页码纯选择题 ({TEACHER_STARRED_PPT9_MCQ_COUNT} 题)</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn--secondary btn--sm"
               onClick={() => onJumpToExtraBank(-35)}
             >
               <Layers size={14} aria-hidden="true" />
-              <span>一键连刷全部 {TEACHER_STARRED_TOTAL_COUNT} 题（刷题自测）</span>
+              <span>一键连刷全部 {TEACHER_STARRED_TOTAL_COUNT} 题</span>
             </button>
             {onJumpToStarredProblems && (
               <button
@@ -860,19 +870,43 @@ export function KnowledgeFramework({
                 <span className="num">{grp.items.length} 组</span>
               </div>
               <div className="starred-hub__pills">
-                {grp.items.map((item) => (
-                  <button
-                    key={item.questionId}
-                    type="button"
-                    className="starred-pill"
-                    title={`${grp.label} ${item.pages} · ${item.shortTopic}（点击进入老师勾62题专练）`}
-                    onClick={() => onJumpToExtraBank(-35)}
-                  >
-                    <span className="starred-pill__code num">{item.pages}</span>
-                    <span className="starred-pill__topic">{item.shortTopic}</span>
-                    <span className="starred-pill__new">新</span>
-                  </button>
-                ))}
+                {grp.items.map((item) => {
+                  const pdfPath = `materials/kaodian/${item.docFile.replace('.pptx', '.pdf')}`;
+                  const pptPath = `materials/kaodian/${item.docFile}`;
+                  return (
+                    <span key={item.questionId} className="starred-pill-split">
+                      <button
+                        type="button"
+                        className="starred-pill-split__main"
+                        title={`${grp.label} ${item.pages} · ${item.shortTopic}（点击直达对应刷题）`}
+                        onClick={() => onJumpToExtraBank(-35, item.questionId)}
+                      >
+                        <span className="starred-pill__code num">{item.pages}</span>
+                        <span className="starred-pill__topic">{item.shortTopic}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="starred-pill-split__ppt"
+                        title={`直接翻开 ${grp.label} 第 ${item.slideNum} 页 PDF 原图`}
+                        onClick={() =>
+                          onOpenPdf({
+                            kind: 'pdf',
+                            pdfUrl: pdfPath,
+                            title: `${grp.label} · ${item.pages} ${item.shortTopic}`,
+                            subtitle: `${item.docFile}（第 ${item.slideNum} 页）`,
+                            pageNum: item.slideNum,
+                            downloadUrl: pptPath,
+                            downloadName: item.docFile,
+                            docKey: `kaodian-9ed-${item.chapterId}`,
+                          })
+                        }
+                      >
+                        <Presentation size={11} aria-hidden="true" />
+                        <span>翻原页</span>
+                      </button>
+                    </span>
+                  );
+                })}
               </div>
             </div>
           ))}
@@ -1027,10 +1061,10 @@ export function KnowledgeFramework({
             {
               paperId: -35,
               pid: 'tb-calc-t101',
-              tag: '老师勾全集 · 62 题',
-              title: '老师勾重点考察全集（34 道课后习题 + 28 道第 9 版 PPT 勾画页码）',
-              meta: '按第 1～5 章全归拢 62 题',
-              desc: '集齐全部 34 道勾画课后习题 + 第 9 版 1–5 章 PPT 勾画核心页码与 Word 12 条计算清单（含 29 张高清幻灯片原图与 RIP 四步法则）！',
+              tag: '老师勾全集 · 90 题',
+              title: '老师勾重点考察全集（34 课后题 + 51 PPT 纯选 + 5 PPT 大题）',
+              meta: '第 1～5 章全归拢 90 题',
+              desc: '集齐 34 道勾画课后习题 + 51 道第 9 版 PPT 勾画页码纯选择题 + 5 道经典计算大题（每题配高清原图与直翻 PPT 页码）！',
             },
           ].map((tp) => (
             <article key={tp.paperId} className="topic-sprint-card">

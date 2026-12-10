@@ -83,50 +83,53 @@ export interface TeacherStarredPpt9Item {
   chapterId: 'ch1' | 'ch2' | 'ch3' | 'ch4' | 'ch5';
   pages: string;
   shortTopic: string;
+  docFile: string;
+  slideNum: number;
 }
 
 /**
- * ALL 28 newly starred 9th-edition PPT key page groups (Ch1–Ch5) + 12-item Word checklist,
- * stored directly inside extra-banks paperId=-35 (topic-t14) right after the 34 textbook exercises.
+ * ALL 29 newly starred 9th-edition PPT key page groups (Ch1–Ch5) + 12-item Word checklist,
+ * backed by 51 auto-gradable pure MCQs + 5 worked-example questions inside extra-banks paperId=-35.
  */
 export const TEACHER_STARRED_PPT9_ITEMS: readonly TeacherStarredPpt9Item[] = [
   // 第 1 章（4 组）
-  { questionId: 'STAR-PPT9-CH1-01', chapterId: 'ch1', pages: 'P29–31', shortTopic: '边缘/核心部分' },
-  { questionId: 'STAR-PPT9-CH1-02', chapterId: 'ch1', pages: 'P57–58', shortTopic: '三种交换对比' },
-  { questionId: 'STAR-PPT9-CH1-03', chapterId: 'ch1', pages: 'P75–78', shortTopic: '吞吐量与四时延' },
-  { questionId: 'STAR-PPT9-CH1-04', chapterId: 'ch1', pages: 'P109–115', shortTopic: '五层体系与PDU' },
+  { questionId: 'STAR-PPT9-CH1-01', chapterId: 'ch1', pages: 'P29–31', shortTopic: '边缘/核心部分', docFile: 'ch1-9ed-kaodian.pptx', slideNum: 29 },
+  { questionId: 'STAR-PPT9-CH1-02', chapterId: 'ch1', pages: 'P57–58', shortTopic: '三种交换对比', docFile: 'ch1-9ed-kaodian.pptx', slideNum: 57 },
+  { questionId: 'STAR-PPT9-CH1-03', chapterId: 'ch1', pages: 'P75–78', shortTopic: '吞吐量与四时延', docFile: 'ch1-9ed-kaodian.pptx', slideNum: 75 },
+  { questionId: 'STAR-PPT9-CH1-04', chapterId: 'ch1', pages: 'P109–115', shortTopic: '五层体系与PDU', docFile: 'ch1-9ed-kaodian.pptx', slideNum: 109 },
 
   // 第 2 章（4 组）
-  { questionId: 'STAR-PPT9-CH2-01', chapterId: 'ch2', pages: 'P9', shortTopic: '信道单/半/全双工' },
-  { questionId: 'STAR-PPT9-CH2-02', chapterId: 'ch2', pages: 'P11–14', shortTopic: '曼彻斯特基带编码' },
-  { questionId: 'STAR-PPT9-CH2-03', chapterId: 'ch2', pages: 'P17–18/21–22', shortTopic: '极限容量与香农' },
-  { questionId: 'STAR-PPT9-CH2-04', chapterId: 'ch2', pages: 'P50–59', shortTopic: 'ISM与复用全景' },
+  { questionId: 'STAR-PPT9-CH2-01', chapterId: 'ch2', pages: 'P9', shortTopic: '信道单/半/全双工', docFile: 'ch2-9ed-kaodian.pptx', slideNum: 9 },
+  { questionId: 'STAR-PPT9-CH2-02', chapterId: 'ch2', pages: 'P11–14', shortTopic: '曼彻斯特基带编码', docFile: 'ch2-9ed-kaodian.pptx', slideNum: 11 },
+  { questionId: 'STAR-PPT9-CH2-03', chapterId: 'ch2', pages: 'P17–18/21–22', shortTopic: '极限容量与香农', docFile: 'ch2-9ed-kaodian.pptx', slideNum: 17 },
+  { questionId: 'STAR-PPT9-CH2-04', chapterId: 'ch2', pages: 'P50–59', shortTopic: 'ISM与复用全景', docFile: 'ch2-9ed-kaodian.pptx', slideNum: 50 },
 
   // 第 3 章（5 组）
-  { questionId: 'STAR-PPT9-CH3-01', chapterId: 'ch3', pages: 'P12', shortTopic: '链路层三基本问题' },
-  { questionId: 'STAR-PPT9-CH3-02', chapterId: 'ch3', pages: 'P20–25', shortTopic: 'CRC模2除原例' },
-  { questionId: 'STAR-PPT9-CH3-03', chapterId: 'ch3', pages: 'P49–54', shortTopic: '网卡适配器作用' },
-  { questionId: 'STAR-PPT9-CH3-04', chapterId: 'ch3', pages: 'P62–67', shortTopic: 'CSMA/CD退避流程' },
-  { questionId: 'STAR-PPT9-CH3-05', chapterId: 'ch3', pages: 'P91–95', shortTopic: '集线器vs交换机' },
+  { questionId: 'STAR-PPT9-CH3-01', chapterId: 'ch3', pages: 'P12', shortTopic: '链路层三基本问题', docFile: 'ch3-9ed-kaodian.pptx', slideNum: 12 },
+  { questionId: 'STAR-PPT9-CH3-02', chapterId: 'ch3', pages: 'P20–25', shortTopic: 'CRC模2除原例', docFile: 'ch3-9ed-kaodian.pptx', slideNum: 20 },
+  { questionId: 'STAR-PPT9-CH3-03', chapterId: 'ch3', pages: 'P49–54', shortTopic: '网卡适配器作用', docFile: 'ch3-9ed-kaodian.pptx', slideNum: 49 },
+  { questionId: 'STAR-PPT9-CH3-04', chapterId: 'ch3', pages: 'P62–67', shortTopic: 'CSMA/CD退避流程', docFile: 'ch3-9ed-kaodian.pptx', slideNum: 62 },
+  { questionId: 'STAR-PPT9-CH3-05', chapterId: 'ch3', pages: 'P91–95', shortTopic: '集线器vs交换机', docFile: 'ch3-9ed-kaodian.pptx', slideNum: 91 },
 
   // 第 4 章（9 组）
-  { questionId: 'STAR-PPT9-CH4-01', chapterId: 'ch4', pages: 'P20/22–31/34', shortTopic: 'IP分类/特殊/CIDR' },
-  { questionId: 'STAR-PPT9-CH4-02', chapterId: 'ch4', pages: 'P36–38', shortTopic: '路由聚合与划分' },
-  { questionId: 'STAR-PPT9-CH4-03', chapterId: 'ch4', pages: 'P48/50–53/56', shortTopic: 'IP/MAC逐跳与ARP' },
-  { questionId: 'STAR-PPT9-CH4-04', chapterId: 'ch4', pages: 'P76–80', shortTopic: 'IPv4首部与分片' },
-  { questionId: 'STAR-PPT9-CH4-05', chapterId: 'ch4', pages: 'P91–95/97/99', shortTopic: '查表与最长前缀' },
-  { questionId: 'STAR-PPT9-CH4-06', chapterId: 'ch4', pages: 'P109', shortTopic: 'ICMP差错/询问' },
-  { questionId: 'STAR-PPT9-CH4-07', chapterId: 'ch4', pages: 'P140/185–186', shortTopic: 'IPv6零压缩与双栈' },
-  { questionId: 'STAR-PPT9-CH4-08', chapterId: 'ch4', pages: 'RIP P207–212', shortTopic: 'RIP四步+R6更新' },
-  { questionId: 'STAR-PPT9-CH4-09', chapterId: 'ch4', pages: 'P269/272–276', shortTopic: '路由器结构与排队' },
+  { questionId: 'STAR-PPT9-CH4-01', chapterId: 'ch4', pages: 'P20/22–31/34', shortTopic: 'IP分类/特殊/CIDR', docFile: 'ch4-9ed-kaodian.pptx', slideNum: 20 },
+  { questionId: 'STAR-PPT9-CH4-02', chapterId: 'ch4', pages: 'P36–38', shortTopic: '路由聚合与划分', docFile: 'ch4-9ed-kaodian.pptx', slideNum: 36 },
+  { questionId: 'STAR-PPT9-CH4-03', chapterId: 'ch4', pages: 'P48/50–53/56', shortTopic: 'IP/MAC逐跳与ARP', docFile: 'ch4-9ed-kaodian.pptx', slideNum: 48 },
+  { questionId: 'STAR-PPT9-CH4-04', chapterId: 'ch4', pages: 'P76–80', shortTopic: 'IPv4首部与分片', docFile: 'ch4-9ed-kaodian.pptx', slideNum: 76 },
+  { questionId: 'STAR-PPT9-CH4-05', chapterId: 'ch4', pages: 'P91–95/97/99', shortTopic: '查表与最长前缀', docFile: 'ch4-9ed-kaodian.pptx', slideNum: 91 },
+  { questionId: 'STAR-PPT9-CH4-06', chapterId: 'ch4', pages: 'P109', shortTopic: 'ICMP差错/询问', docFile: 'ch4-9ed-kaodian.pptx', slideNum: 109 },
+  { questionId: 'STAR-PPT9-CH4-07', chapterId: 'ch4', pages: 'P140/185–186', shortTopic: 'IPv6零压缩与双栈', docFile: 'ch4-9ed-kaodian.pptx', slideNum: 140 },
+  { questionId: 'STAR-PPT9-CH4-08', chapterId: 'ch4', pages: 'RIP P207–212', shortTopic: 'RIP四步+R6更新', docFile: 'ch4-9ed-kaodian.pptx', slideNum: 207 },
+  { questionId: 'STAR-PPT9-CH4-09', chapterId: 'ch4', pages: 'P269/272–276', shortTopic: '路由器结构与排队', docFile: 'ch4-9ed-kaodian.pptx', slideNum: 269 },
 
-  // 第 5 章（6 组）
-  { questionId: 'STAR-PPT9-CH5-01', chapterId: 'ch5', pages: 'P27', shortTopic: 'UDP六大特点' },
-  { questionId: 'STAR-PPT9-CH5-02', chapterId: 'ch5', pages: 'P37/40', shortTopic: '字节流与套接字' },
-  { questionId: 'STAR-PPT9-CH5-03', chapterId: 'ch5', pages: 'P64–83', shortTopic: 'TCP首部与扩大项' },
-  { questionId: 'STAR-PPT9-CH5-04', chapterId: 'ch5', pages: 'P88/97', shortTopic: '三握手与四挥手' },
-  { questionId: 'STAR-PPT9-CH5-05', chapterId: 'ch5', pages: 'P107/127', shortTopic: '发送窗口与流控' },
-  { questionId: 'STAR-PPT9-CH5-06', chapterId: 'ch5', pages: 'P145/148–159', shortTopic: '拥塞控制P159图' },
+  // 第 5 章（7 组）
+  { questionId: 'STAR-PPT9-CH5-01', chapterId: 'ch5', pages: 'P27', shortTopic: 'UDP六大特点', docFile: 'ch5-9ed-kaodian.pptx', slideNum: 27 },
+  { questionId: 'STAR-PPT9-CH5-02', chapterId: 'ch5', pages: 'P37/40', shortTopic: '字节流与套接字', docFile: 'ch5-9ed-kaodian.pptx', slideNum: 37 },
+  { questionId: 'STAR-PPT9-CH5-03', chapterId: 'ch5', pages: 'P64–67/79–83', shortTopic: 'TCP首部与扩大项', docFile: 'ch5-9ed-kaodian.pptx', slideNum: 64 },
+  { questionId: 'STAR-PPT9-CH5-03B', chapterId: 'ch5', pages: 'P68–78', shortTopic: '六大控制位/偏移', docFile: 'ch5-9ed-kaodian.pptx', slideNum: 71 },
+  { questionId: 'STAR-PPT9-CH5-04', chapterId: 'ch5', pages: 'P88/97', shortTopic: '三握手与四挥手', docFile: 'ch5-9ed-kaodian.pptx', slideNum: 88 },
+  { questionId: 'STAR-PPT9-CH5-05', chapterId: 'ch5', pages: 'P107/127', shortTopic: '发送窗口与流控', docFile: 'ch5-9ed-kaodian.pptx', slideNum: 107 },
+  { questionId: 'STAR-PPT9-CH5-06', chapterId: 'ch5', pages: 'P145/148–159', shortTopic: '拥塞控制P159图', docFile: 'ch5-9ed-kaodian.pptx', slideNum: 145 },
 ] as const;
 
 export const TEACHER_STARRED_PPT9_GROUPS: Array<{
@@ -141,5 +144,5 @@ export const TEACHER_STARRED_PPT9_GROUPS: Array<{
   { chapterId: 'ch5', label: '第 5 章 PPT', items: TEACHER_STARRED_PPT9_ITEMS.filter((x) => x.chapterId === 'ch5') },
 ];
 
-export const TEACHER_STARRED_TOTAL_COUNT =
-  TEACHER_STARRED_EXERCISES.length + TEACHER_STARRED_PPT9_ITEMS.length;
+export const TEACHER_STARRED_PPT9_MCQ_COUNT = 51;
+export const TEACHER_STARRED_TOTAL_COUNT = 90;

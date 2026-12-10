@@ -2,6 +2,7 @@ import type { MockQuestion } from '../types';
 
 export type McqTopicId =
   | 'all'
+  | 'mcq-ppt9-starred'
   | 'mcq-bw'
   | 'mcq-nyq'
   | 'mcq-crc'
@@ -29,7 +30,13 @@ export const MCQ_TOPIC_DEFS: McqTopicDef[] = [
     id: 'all',
     shortLabel: '全部核心考点纯选',
     title: '全部强调核心考点 · 纯选择题特训总库（第 1–5 章考纲）',
-    desc: '汇总全库（408 真题 + 考点2026课件 + 13大专题 + 60套模拟卷 + 扩展题库）命中全部重点考点的去重纯选择题。',
+    desc: '汇总全库（408 真题 + 考点2026课件 + 老师勾第9版PPT页码 + 13大专题 + 60套模拟卷 + 扩展题库）命中全部重点考点的去重纯选择题。',
+  },
+  {
+    id: 'mcq-ppt9-starred',
+    shortLabel: '★ 老师勾PPT页码纯选',
+    title: '【老师勾第9版PPT页码】Ch1–Ch5 全部勾画页码纯选择题专训（51 题）',
+    desc: '严格按老师勾出的第 1–5 章第 9 版 PPT 页码（Ch1 P29–31/57–58/75–78/109–115；Ch2 P9/11–14/17–18/21–22/50–59；Ch3 P12/20–25/49–54/62–67/91–95；Ch4 P20/22–31/34/38/48/50/56/95/109/140/185–186/RIP/269/272–276；Ch5 P27/37/40/64–83/88/97/107/145）逐页命制的 51 道自动判分单选题，每题支持直翻对应 PPT 原页！',
   },
   {
     id: 'mcq-kaodian',
@@ -123,6 +130,8 @@ export function matchMcqTopic(q: MockQuestion, topicId: McqTopicId): boolean {
   const hay = `${q.stemMarkdown} ${q.options.map((o) => o.text).join(' ')} ${q.searchKeyword ?? ''} ${q.sourceLabel ?? ''}`;
 
   switch (topicId) {
+    case 'mcq-ppt9-starred':
+      return q.id.startsWith('STAR-PPT9-');
     case 'mcq-kaodian':
       return bid === 'kaodian-2026' || q.id.startsWith('STAR-PPT9-');
     case 'mcq-tcp-seq':

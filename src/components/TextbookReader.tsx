@@ -43,6 +43,11 @@ const BANK_ID_TO_PAPER: Record<string, number> = {
   'kaodian-ch4-deck': -48,
   'kaodian-ch5-jiang': -47,
   'kaodian-ch5-outline': -48,
+  'cls-2026-11-09-notes': -48,
+  'cls-2026-11-02-notes': -48,
+  'cls-2026-10-26-notes': -48,
+  'cls-2026-10-19-transcript': -48,
+  'cls-2026-10-03-switch': -48,
 };
 
 const NOTE_DOC_KEY_MAP: Record<string, string> = {
@@ -61,6 +66,17 @@ const NOTE_DOC_KEY_MAP: Record<string, string> = {
   'kaodian-ch4-deck': 'kaodian-ch4-deck',
   'kaodian-ch5-jiang': 'kaodian-ch5-jiang',
   'kaodian-ch5-outline': 'kaodian-ch5-outline',
+  'cls-2026-10-03-switch': 'cls-2026-10-03-switch',
+  'cls-2026-10-19-transcript': 'cls-2026-10-19-ch4',
+  'cls-2026-10-26-notes': 'cls-2026-10-26-ch4',
+  'cls-2026-11-02-notes': 'cls-2026-11-02-ch4',
+  'cls-2026-11-09-notes': 'cls-2026-11-09-routing',
+  'cls-board-visuals': 'cls-board-visuals',
+  'supp-exam-qa': 'supp-exam-qa',
+  'supp-final-qa': 'supp-final-qa',
+  'supp-fundamentals': 'supp-fundamentals',
+  'supp-qbank-print': 'supp-qbank-print',
+  'supp-written-qa': 'supp-written-qa',
 };
 
 interface Props {
@@ -112,9 +128,26 @@ const PPT_DECK_GROUPS: Array<{
   items: Array<{ key: string; label: string }>;
 }> = [
   {
-    label: '赖粤班主课件（7份）',
+    label: '★ 新传考点与第9版勾画 PPT（12份）',
     items: [
-      { key: 'all', label: '全部课件与大纲（23份PPT）' },
+      { key: 'all', label: '全部课件与大纲（35份PPT）' },
+      { key: 'ch1-9ed-kaodian.pptx', label: '第9版第1章(勾画)' },
+      { key: 'ch2-9ed-kaodian.pptx', label: '第9版第2章(勾画)' },
+      { key: 'ch3-9ed-kaodian.pptx', label: '第9版第3章(勾画)' },
+      { key: 'ch4-9ed-kaodian.pptx', label: '第9版第4章(勾画)' },
+      { key: 'ch5-9ed-kaodian.pptx', label: '第9版第5章(勾画)' },
+      { key: '复习2026 - 习题 (1).pptx', label: '2026复习习题(18p)' },
+      { key: '复习.pptx', label: '考前总复习(217p)' },
+      { key: '01--jiang.pptx', label: '01--jiang讲义' },
+      { key: '02--jiang.pptx', label: '02--jiang讲义' },
+      { key: 'ch3-kaodian.pptx', label: '第3章CSMA/CD讲义' },
+      { key: 'ch4-kaodian.pptx', label: '第4章网络层讲义' },
+      { key: '05--jiang.pptx', label: '05--jiang讲义' },
+    ],
+  },
+  {
+    label: '赖粤班主课件（8份）',
+    items: [
       { key: '复习大纲.doc', label: '复习大纲' },
       { key: '复习(2).pptx', label: '期末总复习 PPT' },
       { key: '01.pptx', label: '01.pptx' },
@@ -771,13 +804,13 @@ export function TextbookReader({
           <div className="reader-toolbar">
             <div>
               <label htmlFor="ppt-search-input" className="visually-hidden">
-                在全部 23 份 PPT 课件与复习大纲中全文搜索
+                在全部 35 份 PPT 课件与复习大纲中全文搜索
               </label>
               <input
                 id="ppt-search-input"
                 type="search"
                 className="text-input"
-                placeholder="跨 23 份 PPT 与大纲搜任意页（如：快恢复、STDM、ARP、网络安全、无线局域网）"
+                placeholder="跨 35 份 PPT（含第9版勾画与考点讲义）搜任意页（如：快恢复、STDM、ARP、RIP、分片）"
                 value={pptQuery}
                 onChange={(e) => setPptQuery(e.target.value)}
               />
@@ -795,7 +828,7 @@ export function TextbookReader({
             )}
           </div>
 
-          <div className="ppt-deck-groups" role="group" aria-label="按全部 23 份 PPT 课件筛选">
+          <div className="ppt-deck-groups" role="group" aria-label="按全部 35 份 PPT 课件筛选">
             {PPT_DECK_GROUPS.map((grp) => (
               <div key={grp.label} className="ppt-deck-group">
                 <span className="ppt-deck-group__label">{grp.label}</span>
@@ -851,8 +884,8 @@ export function TextbookReader({
             <div>
               <p className="diagram-caption" style={{ marginBottom: 'var(--space-sm)' }}>
                 {pptQuery.trim()
-                  ? `在全部 23 份 PPT 与大纲中共命中 ${allPptMatches.length.toLocaleString()} 页，当前显示前 ${pptResults.length} 页。点击「查看原版幻灯片」可直接在站内渲染高清原页并翻页。`
-                  : `当前展示前 ${pptResults.length} / ${allPptMatches.length.toLocaleString()} 页课件预览，支持在全部 23 份 PPT 中精准检索与站内翻页。`}
+                  ? `在全部 35 份 PPT 与大纲中共命中 ${allPptMatches.length.toLocaleString()} 页，当前显示前 ${pptResults.length} 页。点击「查看原版幻灯片」可直接在站内渲染高清原页并翻页。`
+                  : `当前展示前 ${pptResults.length} / ${allPptMatches.length.toLocaleString()} 页课件预览，支持在全部 35 份 PPT（含新传第 9 版与考点讲义）中精准检索与站内翻页。`}
               </p>
 
               {pptResults.map((rec) => (
@@ -912,10 +945,10 @@ export function TextbookReader({
             <div className="archive-filter-panel__top">
               <div>
                 <h2 className="study-block__title" style={{ margin: 0 }}>
-                  教案、大纲、408 真题与考研笔记全文检索（{notesCorpus ? notesCorpus.length : 470} 页）
+                  课堂记录、教案、大纲、408 真题与补充题库全文检索（{notesCorpus ? notesCorpus.length : 1768} 页）
                 </h2>
                 <p className="diagram-caption" style={{ marginTop: '4px' }}>
-                  覆盖谢希仁第 9 版教学大纲、273 页官方教案、课程思政、官方习题解答、408 历年真题（含 2026）及考研笔记讲义，点「查看原版该页」直达高清 PDF。
+                  覆盖课堂录音整理笔记与板书、谢希仁第 9 版大纲/教案/习题解答、408 真题、考点讲义与 5 份补充期末题库，点「查看原版该页」直达高清 PDF。
                 </p>
               </div>
               <div style={{ width: 'min(360px, 100%)', flexShrink: 0 }}>
@@ -935,14 +968,25 @@ export function TextbookReader({
 
             <div className="archive-cat-chips" role="group" aria-label="按文档来源筛选">
               {[
-                { key: 'all', label: `全部文档 (${notesCorpus ? notesCorpus.length : 1662}页)` },
-                { key: 'kaodian-fuxi-2026-ex', label: '★ 2026复习习题 (18页)' },
-                { key: 'kaodian-fuxi-review', label: '★ 考前总复习 (217页)' },
-                { key: 'kaodian-ch1-jiang', label: '★ 考点第1章 (146页)' },
-                { key: 'kaodian-ch2-jiang', label: '★ 考点第2章 (96页)' },
-                { key: 'kaodian-ch3-deck', label: '★ 考点第3章CSMA/CD (154页)' },
-                { key: 'kaodian-ch4-deck', label: '★ 考点第4章 (389页)' },
-                { key: 'kaodian-ch5-jiang', label: '★ 考点第5章TCP (172页)' },
+                { key: 'all', label: `全部文档 (${notesCorpus ? notesCorpus.length : 1768}页)` },
+                { key: 'cls-2026-11-09-routing', label: '★ 11-09 课堂(RIP/OSPF/BGP)' },
+                { key: 'cls-2026-11-02-ch4', label: '★ 11-02 课堂(VLSM/LPM/ICMP)' },
+                { key: 'cls-2026-10-26-ch4', label: '★ 10-26 课堂(IPv4首部/分片)' },
+                { key: 'cls-2026-10-19-ch4', label: '★ 10-19 课堂原声转写' },
+                { key: 'cls-2026-10-03-switch', label: '★ 10-03 交换机自学习订正' },
+                { key: 'cls-board-visuals', label: '★ 课堂板书图集 (4页)' },
+                { key: 'kaodian-fuxi-2026-ex', label: '2026复习习题 (18页)' },
+                { key: 'kaodian-fuxi-review', label: '考前总复习 (217页)' },
+                { key: 'kaodian-ch1-jiang', label: '考点第1章 (146页)' },
+                { key: 'kaodian-ch2-jiang', label: '考点第2章 (96页)' },
+                { key: 'kaodian-ch3-deck', label: '考点第3章CSMA/CD (154页)' },
+                { key: 'kaodian-ch4-deck', label: '考点第4章 (389页)' },
+                { key: 'kaodian-ch5-jiang', label: '考点第5章TCP (172页)' },
+                { key: 'supp-qbank-print', label: '补充题库打印版 (30页)' },
+                { key: 'supp-written-qa', label: '补充笔试高频题 (12页)' },
+                { key: 'supp-exam-qa', label: '补充技术试题 (6页)' },
+                { key: 'supp-final-qa', label: '补充期末试题 (5页)' },
+                { key: 'supp-fundamentals', label: '补充基础要点 (5页)' },
                 { key: 'kaoyan-408', label: '408 考研真题含2026 (36页)' },
                 { key: 'solutions-9ed', label: '第9版官方习题解答 (18页)' },
                 { key: 'lesson-plan-9ed', label: '第9版官方教案 (273页)' },
@@ -1097,10 +1141,10 @@ export function TextbookReader({
             <div className="archive-filter-panel__top">
               <div>
                 <h2 className="study-block__title" style={{ margin: 0 }}>
-                  课程本地原始资料库（{manifest ? manifest.totalFiles : 112} 份原件）
+                  课程本地原始资料库（{manifest ? manifest.totalFiles : 145} 份原件）
                 </h2>
                 <p className="diagram-caption" style={{ marginTop: '4px' }}>
-                  完整收录谢希仁第 9 版教材 Word、23 份 PPT、官方教案/教学大纲/课程思政/重点习题解答、408 历年考研真题（含 2026）、手写思维图谱与 60 套模拟试卷单套原卷 PDF。
+                  完整收录课堂录音转写与板书笔记、谢希仁第 9 版教材 Word、35 份全套 PPT（含第 9 版勾画与考点讲义）、官方教案/大纲/重点习题解答、408 真题（含 2026）、补充期末题库、手写思维图谱与 60 套模拟试卷单套原卷 PDF。
                 </p>
               </div>
               <div style={{ width: 'min(300px, 100%)', flexShrink: 0 }}>

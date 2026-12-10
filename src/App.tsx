@@ -160,6 +160,7 @@ export default function App() {
   const [readerJumpNonce, setReaderJumpNonce] = useState<number>(0);
   const [mockSeedChapter, setMockSeedChapter] = useState<string | undefined>(undefined);
   const [mockSeedPaperId, setMockSeedPaperId] = useState<number | undefined>(undefined);
+  const [mockSeedQuestionId, setMockSeedQuestionId] = useState<string | undefined>(undefined);
   const [mockJumpNonce, setMockJumpNonce] = useState<number>(0);
   const [problemSeedCat, setProblemSeedCat] = useState<'all' | 't14'>('all');
   const [problemSeedNonce, setProblemSeedNonce] = useState<number>(0);
@@ -897,15 +898,17 @@ export default function App() {
 
   const handleJumpToChapterQuiz = useCallback((chapterId: string) => {
     setMockSeedPaperId(undefined);
+    setMockSeedQuestionId(undefined);
     setMockSeedChapter(chapterId);
     setMockJumpNonce((n) => n + 1);
     setActiveView('mockbank');
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
-  const handleJumpToExtraBank = useCallback((paperId: number) => {
+  const handleJumpToExtraBank = useCallback((paperId: number, targetQuestionId?: string) => {
     setMockSeedChapter(undefined);
     setMockSeedPaperId(paperId);
+    setMockSeedQuestionId(targetQuestionId);
     setMockJumpNonce((n) => n + 1);
     setActiveView('mockbank');
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -1108,7 +1111,7 @@ export default function App() {
               type="button"
               className="topbar-starred-btn"
               onClick={() => handleJumpToExtraBank(-35)}
-              title={`一键直达全部 ${TEACHER_STARRED_TOTAL_COUNT} 道老师勾重点题（34 课后题 + 28 第 9 版 PPT 页码题）`}
+              title={`一键直达全部 ${TEACHER_STARRED_TOTAL_COUNT} 道老师勾重点题（34 课后题 + 51 PPT 纯选 + 5 PPT 大题）`}
             >
               <Star size={14} aria-hidden="true" />
               <span className="topbar-starred-btn__full">老师勾{TEACHER_STARRED_TOTAL_COUNT}题</span>
@@ -1303,6 +1306,7 @@ export default function App() {
             onCopied={showToast}
             initialChapterFilter={mockSeedChapter}
             initialPaperId={mockSeedPaperId}
+            initialQuestionId={mockSeedQuestionId}
             initialJumpNonce={mockJumpNonce}
             practiceState={mockPractice}
             onQuizFocusChange={setQuizFocusMode}

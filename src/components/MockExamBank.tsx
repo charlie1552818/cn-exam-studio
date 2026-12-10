@@ -45,6 +45,12 @@ import {
   MCQ_TOPIC_DEFS,
   type McqTopicId,
 } from '../utils/mcqTopicClassifier';
+import {
+  appendWrongMcqReinforcement,
+  KNOWLEDGE_TAXONOMY_CORE,
+  type McqClassificationProfile,
+  type ReinforcedMockQuestion,
+} from '../utils/mcqReinforcementEngine';
 import type {
   Chapter,
   ContextDrawerTarget,
@@ -98,6 +104,26 @@ type QuizRuleMode = 'instant' | 'exam';
 type ListMode = 'real' | 'kaoyan' | 'ppt' | 'extra' | 'highfreq' | 'search' | 'papers';
 type ExtraBankFilter = 'all' | 'bank1' | 'bank2' | 'bank5' | 'bank7';
 type KaoyanDeckFilter = 'all' | 'kaoyan-408-mcq' | 'kaoyan-408-big' | 'kaoyan-sol-9ed';
+
+function formatPptChipLabel(docFile: string, slideNum: number): string {
+  const shortMap: Record<string, string> = {
+    'ch1-9ed-kaodian.pptx': '第9版第1章PPT',
+    'ch2-9ed-kaodian.pptx': '第9版第2章PPT',
+    'ch3-9ed-kaodian.pptx': '第9版第3章PPT',
+    'ch4-9ed-kaodian.pptx': '第9版第4章PPT',
+    'ch5-9ed-kaodian.pptx': '第9版第5章PPT',
+    '01--jiang.pptx': '考点讲义第1章',
+    '02--jiang.pptx': '考点讲义第2章',
+    'ch3-kaodian.pptx': '考点第3章PPT',
+    'ch4-kaodian.pptx': '考点第4章PPT',
+    '05--jiang.pptx': '考点讲义第5章',
+    '复习.pptx': '考前总复习PPT',
+    '复习2026 - 习题 (1).pptx': '2026复习习题PPT',
+    '复习(2).pptx': '期末复习(2)',
+  };
+  const label = shortMap[docFile] ?? `PPT ${docFile}`;
+  return `${label} P${slideNum}`;
+}
 type TopicDeckFilter =
   | 'all'
   | 'topic-tcp-seq'
@@ -587,6 +613,7 @@ interface MockExamBankProps {
   onCopied?: (msg: string) => void;
   initialChapterFilter?: string;
   initialPaperId?: number;
+  initialQuestionId?: string;
   initialJumpNonce?: number;
   practiceState: MockPracticeState;
   onQuizFocusChange?: (focused: boolean) => void;
@@ -649,6 +676,7 @@ export function MockExamBank({
   onCopied,
   initialChapterFilter,
   initialPaperId,
+  initialQuestionId,
   initialJumpNonce,
   practiceState,
   onQuizFocusChange,
@@ -673,7 +701,7 @@ export function MockExamBank({
   const [focusDeck, setFocusDeck] = useState<FocusDeck>(
     initialPaperId === -500
       ? 'compose'
-      : initialPaperId === -510
+      : initialPaperId === -510 || initialPaperId === -511
         ? 'mcqtopic'
         : initialPaperId === -35
           ? 'starred'
@@ -689,10 +717,24 @@ export function MockExamBank({
   const [composePreset, setComposePreset] = useState<ComposePreset>('balanced');
   const [composeSeed, setComposeSeed] = useState<number>(101);
   const [composeCalcScores, setComposeCalcScores] = useState<Record<string, number>>({});
-  const [mcqTopicFilter, setMcqTopicFilter] = useState<McqTopicId>('all');
+  const [mcqTopicFilter, setMcqTopicFilter] = useState<McqTopicId>(
+    initialPaperId === -511 ? 'mcq-ppt9-starred' : 'all',
+  );
   const [mcqIncludeMulti, setMcqIncludeMulti] = useState<boolean>(false);
   const [kaodianSubFilter, setKaodianSubFilter] = useState<'all' | 'mcq' | 'calc'>('all');
   const [starredChapterFilter, setStarredChapterFilter] = useState<'all' | 'ch1' | 'ch2' | 'ch3' | 'ch4' | 'ch5'>('all');
+  const [starredSourceFilter, setStarredSourceFilter] = useState<'all' | 'ppt9-mcq' | 'ppt9-all' | 'textbook'>('all');
+  const pendingTargetQidRef = useRef<string | null>(initialQuestionId ?? null);
+  const [reinforcementByDeck, setReinforcementByDeck] = useState<Record<string, ReinforcedMockQuestion[]>>({});
+  const [lastReinforcementNotice, setLastReinforcementNotice] = useState<{
+    deckKey: string;
+    categories: string[];
+    addedRepeats: number;
+    addedRelated: number;
+    totalTail: number;
+  } | null>(null);
+  const reinfProfileCacheRef = useRef<Map<string, McqClassificationProfile>>(new Map());
+  const reinfSeqRef = useRef<number>(0);
   const practiceStateRef = useRef<MockPracticeState>(practiceState);
   practiceStateRef.current = practiceState;
   const [selectedPaperId, setSelectedPaperId] = useState<number>(initialPaperId ?? -1);
@@ -775,12 +817,16 @@ export function MockExamBank({
       };
       if (initialPaperId === -500) {
         setFocusDeck('compose');
+      } else if (initialPaperId === -511) {
+        setFocusDeck('mcqtopic');
+        setMcqTopicFilter('mcq-ppt9-starred');
       } else if (initialPaperId === -510) {
         setFocusDeck('mcqtopic');
         setMcqTopicFilter('all');
       } else if (initialPaperId === -35) {
         setFocusDeck('starred');
         setStarredChapterFilter('all');
+        setStarredSourceFilter('all');
       } else if (initialPaperId === -48) {
         setFocusDeck('kaodian');
         setKaodianSubFilter('all');
@@ -795,14 +841,20 @@ export function MockExamBank({
         setSelectedPaperId(initialPaperId);
       }
       setTypeFilter('all');
-      setFocusIndex(0);
+      if (initialQuestionId) {
+        pendingTargetQidRef.current = initialQuestionId;
+      } else {
+        pendingTargetQidRef.current = null;
+        setFocusIndex(0);
+      }
     } else if (initialChapterFilter && initialChapterFilter !== 'all') {
       setWorkspaceMode('focus');
       setFocusDeck('chapter');
       setChapterFilter(initialChapterFilter);
+      pendingTargetQidRef.current = null;
       setFocusIndex(0);
     }
-  }, [initialChapterFilter, initialPaperId, initialJumpNonce]);
+  }, [initialChapterFilter, initialPaperId, initialQuestionId, initialJumpNonce]);
 
   const chapterTitleMap = useMemo(() => {
     const m: Record<string, string> = {};
@@ -912,6 +964,18 @@ export function MockExamBank({
     }
     return list;
   }, [allQuestions]);
+
+  // Full unique Ch1–Ch5 multiple-choice pool for wrong-MCQ spaced-interleaved reinforcement
+  const allMcqPool = useMemo(
+    () =>
+      uniqueQuestions.filter(
+        (q) =>
+          q.chapterId !== 'ch6' &&
+          (q.type === '单选题' || q.type === '多选题') &&
+          Boolean(q.answerKeys && q.answerKeys.length > 0),
+      ),
+    [uniqueQuestions],
+  );
 
   const doneUniqueCount = useMemo(
     () => uniqueQuestions.filter((q) => practiceState.doneKeys[q.dedupeKey]).length,
@@ -1103,7 +1167,7 @@ export function MockExamBank({
     focusDeck === 'compose'
       ? `${composePreset}-${composeSeed}`
       : focusDeck === 'starred'
-        ? starredChapterFilter
+        ? `${starredChapterFilter}-${starredSourceFilter}`
         : focusDeck === 'mcqtopic'
           ? `${mcqTopicFilter}-${mcqIncludeMulti ? 'm' : 's'}`
         : focusDeck === 'kaodian'
@@ -1122,15 +1186,28 @@ export function MockExamBank({
   }-r${currentRound}`;
   const isExamHandedIn = Boolean(examHandedInMap[examRoundKey]);
 
-  // Build focused single-question deck
-  const focusQuestions = useMemo(() => {
+  // Build base single-question deck (before dynamic wrong-MCQ reinforcement tail)
+  const baseFocusQuestions = useMemo(() => {
     if (focusDeck === 'compose') {
       return composedExam.questions;
     }
     if (focusDeck === 'starred') {
+      let sp = starredQuestions;
+      if (starredSourceFilter === 'ppt9-mcq') {
+        sp = sp.filter(
+          (q) =>
+            q.id.startsWith('STAR-PPT9-') &&
+            (q.type === '单选题' || q.type === '多选题') &&
+            Boolean(q.answerKeys && q.answerKeys.length > 0),
+        );
+      } else if (starredSourceFilter === 'ppt9-all') {
+        sp = sp.filter((q) => q.id.startsWith('STAR-PPT9-'));
+      } else if (starredSourceFilter === 'textbook') {
+        sp = sp.filter((q) => !q.id.startsWith('STAR-PPT9-'));
+      }
       return starredChapterFilter === 'all'
-        ? starredQuestions
-        : starredQuestions.filter((q) => q.chapterId === starredChapterFilter);
+        ? sp
+        : sp.filter((q) => q.chapterId === starredChapterFilter);
     }
     if (focusDeck === 'mcqtopic') {
       return pureMcqQuestions;
@@ -1193,6 +1270,7 @@ export function MockExamBank({
     composedExam.questions,
     starredQuestions,
     starredChapterFilter,
+    starredSourceFilter,
     pureMcqQuestions,
     kaodianQuestions,
     kaodianSubFilter,
@@ -1214,8 +1292,146 @@ export function MockExamBank({
     typeFilter,
   ]);
 
+  const activeReinforcementTail = useMemo(
+    () => reinforcementByDeck[examRoundKey] ?? [],
+    [reinforcementByDeck, examRoundKey],
+  );
+
+  const focusQuestions = useMemo<ReinforcedMockQuestion[]>(
+    () => [...baseFocusQuestions, ...activeReinforcementTail],
+    [baseFocusQuestions, activeReinforcementTail],
+  );
+
+  // Resolve exact question jump once deck data finishes loading
+  useEffect(() => {
+    const targetId = pendingTargetQidRef.current;
+    if (!targetId || baseFocusQuestions.length === 0) return;
+    const idx = baseFocusQuestions.findIndex((q) => q.id === targetId);
+    if (idx >= 0) {
+      setFocusIndex(idx);
+      pendingTargetQidRef.current = null;
+    }
+  }, [baseFocusQuestions]);
+
+  // Trigger dynamic wrong-MCQ reinforcement: append 3 repeats + ALL located related MCQs interleaved (never 3 consecutive repeats unless all others exhausted)
+  const triggerWrongMcqReinforcement = useCallback(
+    (missedList: MockQuestion[]) => {
+      const validMcqs = missedList.filter(
+        (m) =>
+          (m.type === '单选题' || m.type === '多选题') &&
+          Boolean(m.answerKeys && m.answerKeys.length > 0),
+      );
+      if (validMcqs.length === 0) return;
+
+      const answeredKeys = new Set<string>();
+      const curState = practiceStateRef.current;
+      for (const [k, v] of Object.entries(curState.submittedKeys)) {
+        if (v) answeredKeys.add(k);
+      }
+      for (const [k, v] of Object.entries(curState.selectedOptions)) {
+        if (v && v.length > 0) answeredKeys.add(k);
+      }
+      const baseDeckKeys = new Set(baseFocusQuestions.map((q) => q.dedupeKey));
+
+      let totalRep = 0;
+      let totalRel = 0;
+      let lastCats: string[] = [];
+      let finalLen = 0;
+
+      setReinforcementByDeck((prev) => {
+        let curTail = prev[examRoundKey] ?? [];
+        let seq = reinfSeqRef.current;
+        for (const missed of validMcqs) {
+          const res = appendWrongMcqReinforcement({
+            missed,
+            existingTail: curTail,
+            answeredKeys,
+            allMcqs: allMcqPool,
+            baseDeckDedupeKeys: baseDeckKeys,
+            seqStart: seq,
+            profileCache: reinfProfileCacheRef.current,
+          });
+          curTail = res.nextTail;
+          seq = res.nextSeq;
+          totalRep += res.addedRepeats;
+          totalRel += res.addedRelated;
+          if (res.triggerCategories.length > 0) lastCats = res.triggerCategories;
+        }
+        reinfSeqRef.current = seq;
+        finalLen = curTail.length;
+        return { ...prev, [examRoundKey]: curTail };
+      });
+
+      setLastReinforcementNotice({
+        deckKey: examRoundKey,
+        categories: lastCats.length > 0 ? lastCats : ['综合考点溯源'],
+        addedRepeats: totalRep,
+        addedRelated: totalRel,
+        totalTail: finalLen,
+      });
+      showToast(
+        `做错已扩展答题卡末尾：+${totalRep} 遍原题 + ${totalRel} 道同考点/同溯源题（已交错防连续三重复）`,
+      );
+    },
+    [allMcqPool, baseFocusQuestions, examRoundKey, showToast],
+  );
+
+  const handlePickMcqOption = useCallback(
+    (q: MockQuestion, origKey: string, isMulti: boolean, instant: boolean) => {
+      const alreadySubmitted = Boolean(practiceStateRef.current.submittedKeys[q.dedupeKey]);
+      onRecordOptionSelect(q.dedupeKey, origKey, isMulti, instant, q.answerKeys, currentRound);
+      if (
+        !alreadySubmitted &&
+        !isMulti &&
+        instant &&
+        (q.type === '单选题' || q.type === '多选题') &&
+        q.answerKeys &&
+        q.answerKeys.length > 0
+      ) {
+        const isCorrect = q.answerKeys.length === 1 && q.answerKeys[0] === origKey;
+        if (!isCorrect) {
+          triggerWrongMcqReinforcement([q]);
+        }
+      }
+    },
+    [currentRound, onRecordOptionSelect, triggerWrongMcqReinforcement],
+  );
+
+  const handleSubmitMultiWithReinforcement = useCallback(
+    (q: MockQuestion) => {
+      const sel = practiceStateRef.current.selectedOptions[q.dedupeKey] ?? [];
+      const alreadySubmitted = Boolean(practiceStateRef.current.submittedKeys[q.dedupeKey]);
+      onSubmitMultiOption(q.dedupeKey, q.answerKeys, currentRound);
+      if (
+        !alreadySubmitted &&
+        (q.type === '单选题' || q.type === '多选题') &&
+        q.answerKeys &&
+        q.answerKeys.length > 0 &&
+        sel.length > 0
+      ) {
+        const isCorrect = [...sel].sort().join('') === [...q.answerKeys].sort().join('');
+        if (!isCorrect) {
+          triggerWrongMcqReinforcement([q]);
+        }
+      }
+    },
+    [currentRound, onSubmitMultiOption, triggerWrongMcqReinforcement],
+  );
+
+  const handleClearReinforcement = useCallback(() => {
+    setReinforcementByDeck((prev) => {
+      if (!prev[examRoundKey]) return prev;
+      const next = { ...prev };
+      delete next[examRoundKey];
+      return next;
+    });
+    setLastReinforcementNotice((prev) => (prev?.deckKey === examRoundKey ? null : prev));
+    setFocusIndex((i) => Math.min(i, Math.max(0, baseFocusQuestions.length - 1)));
+    showToast('已清空本轮答题卡末尾的错题强化追加题');
+  }, [baseFocusQuestions.length, examRoundKey, showToast]);
+
   const safeFocusIndex = Math.min(focusIndex, Math.max(0, focusQuestions.length - 1));
-  const currentQuestion = focusQuestions[safeFocusIndex] ?? null;
+  const currentQuestion: ReinforcedMockQuestion | null = focusQuestions[safeFocusIndex] ?? null;
 
   const deckStats = useMemo(() => {
     let answered = 0;
@@ -1383,14 +1599,7 @@ export function MockExamBank({
           const sOpt = currentShuffledOptions[idx];
           const isMulti = currentQuestion.type === '多选题';
           const instant = quizRuleMode === 'instant' || isExamHandedIn;
-          onRecordOptionSelect(
-            currentQuestion.dedupeKey,
-            sOpt.origKey,
-            isMulti,
-            instant,
-            currentQuestion.answerKeys,
-            currentRound,
-          );
+          handlePickMcqOption(currentQuestion, sOpt.origKey, isMulti, instant);
           return;
         }
         if (e.key === 'Enter' && currentQuestion.type === '多选题') {
@@ -1398,11 +1607,7 @@ export function MockExamBank({
           if (sel.length > 0 && !practiceState.submittedKeys[currentQuestion.dedupeKey]) {
             e.preventDefault();
             if (quizRuleMode === 'instant') {
-              onSubmitMultiOption(
-                currentQuestion.dedupeKey,
-                currentQuestion.answerKeys,
-                currentRound,
-              );
+              handleSubmitMultiWithReinforcement(currentQuestion);
             } else {
               goNext();
             }
@@ -1420,9 +1625,8 @@ export function MockExamBank({
     goNext,
     quizRuleMode,
     isExamHandedIn,
-    onRecordOptionSelect,
-    onSubmitMultiOption,
-    currentRound,
+    handlePickMcqOption,
+    handleSubmitMultiWithReinforcement,
     practiceState.selectedOptions,
     practiceState.submittedKeys,
   ]);
@@ -1520,6 +1724,18 @@ export function MockExamBank({
     const sub = onSubmitExamRound(deckPaperKey, currentRound, focusQuestions, activeDeckTitle);
     setExamHandedInMap((prev) => ({ ...prev, [examRoundKey]: true }));
     setLastSubmission(sub);
+    if (quizRuleMode === 'exam' && sub.wrongQuestionIds.length > 0) {
+      const wrongSet = new Set(sub.wrongQuestionIds);
+      const missedMcqs = focusQuestions.filter(
+        (q) =>
+          wrongSet.has(q.id) &&
+          (q.type === '单选题' || q.type === '多选题') &&
+          Boolean(q.answerKeys && q.answerKeys.length > 0),
+      );
+      if (missedMcqs.length > 0) {
+        triggerWrongMcqReinforcement(missedMcqs);
+      }
+    }
     if (focusDeck === 'compose') {
       const mcqPts = sub.objectiveCorrect * EXAM_MCQ_SCORE;
       showToast(
@@ -1536,6 +1752,13 @@ export function MockExamBank({
       deckPaperKey,
       focusQuestions.map((q) => q.dedupeKey),
     );
+    setReinforcementByDeck((prev) => {
+      if (!prev[examRoundKey]) return prev;
+      const next = { ...prev };
+      delete next[examRoundKey];
+      return next;
+    });
+    setLastReinforcementNotice(null);
     if (focusDeck === 'compose') {
       setComposeCalcScores((prev) => {
         const next = { ...prev };
@@ -1762,7 +1985,7 @@ export function MockExamBank({
     const objPct =
       deckStats.objTotal > 0 ? Math.round((deckStats.objDone / deckStats.objTotal) * 100) : 0;
 
-    const renderSheetCell = (item: MockQuestion, idx: number, isCalcSlot = false) => {
+    const renderSheetCell = (item: ReinforcedMockQuestion, idx: number, isCalcSlot = false) => {
       const isCur = idx === safeFocusIndex;
       const sel = practiceState.selectedOptions[item.dedupeKey] ?? [];
       const note = practiceState.selfNotes[item.dedupeKey]?.trim() ?? '';
@@ -1777,15 +2000,26 @@ export function MockExamBank({
         g === 'wrong' ||
         (allowShowAnswer && (isCalcSlot ? calcSc !== undefined && calcSc < 6 : rating === 'missed'));
       const isPending = !isOk && !isWrong && hasAns;
+      const reinf = item.reinforcementMeta;
 
       let cls = 'sheet-cell num';
       if (isCalcSlot) cls += ' sheet-cell--calc';
+      if (reinf?.kind === 'repeat') cls += ' sheet-cell--reinf-rep';
+      else if (reinf?.kind === 'related') cls += ' sheet-cell--reinf-rel';
       if (isCur) cls += ' sheet-cell--active';
       if (isOk) cls += ' sheet-cell--ok';
       else if (isWrong) cls += ' sheet-cell--wrong';
       else if (isPending) cls += ' sheet-cell--picked';
 
-      const displayType = isCalcSlot ? '计算题 · 10分' : isCompose ? '选择题 · 2分' : item.type;
+      const displayType = reinf
+        ? reinf.kind === 'repeat'
+          ? `错题重练 ${reinf.repeatIndex}/${reinf.repeatTotal}`
+          : `关联巩固 · ${reinf.reasons[0] ?? '同考点'}`
+        : isCalcSlot
+          ? '计算题 · 10分'
+          : isCompose
+            ? '选择题 · 2分'
+            : item.type;
       const statusLabel =
         allowShowAnswer && isCalcSlot && calcSc !== undefined
           ? `自评 ${calcSc}/10分`
@@ -1811,6 +2045,11 @@ export function MockExamBank({
           }}
         >
           <span>{idx + 1}</span>
+          {reinf && (
+            <span className="sheet-cell__reinf-tag">
+              {reinf.kind === 'repeat' ? `重${reinf.repeatIndex}` : '关'}
+            </span>
+          )}
           {allowShowAnswer && isCalcSlot && calcSc !== undefined ? (
             <span className="sheet-cell__pts num">{calcSc}分</span>
           ) : (
@@ -1902,24 +2141,45 @@ export function MockExamBank({
               <span className="num">2分/题 · 共{composeScoreStats.mcqMax}分</span>
             </div>
             <div className="sheet-grid sheet-grid--part" role="grid" aria-label="选择题答题卡">
-              {focusQuestions
+              {baseFocusQuestions
                 .slice(0, composedExam.mcqCount)
                 .map((item, idx) => renderSheetCell(item, idx, false))}
             </div>
 
             <div className="sheet-section-title">
-              <span>二、计算题（{composedExam.mcqCount + 1}–{focusQuestions.length}）</span>
+              <span>二、计算题（{composedExam.mcqCount + 1}–{baseFocusQuestions.length}）</span>
               <span className="num">10分/题 · 共{composeScoreStats.calcMax}分</span>
             </div>
             <div className="sheet-grid sheet-grid--part sheet-grid--calc" role="grid" aria-label="计算题答题卡">
-              {focusQuestions
+              {baseFocusQuestions
                 .slice(composedExam.mcqCount)
                 .map((item, idx) => renderSheetCell(item, composedExam.mcqCount + idx, true))}
             </div>
           </>
         ) : (
           <div className="sheet-grid" role="grid" aria-label="题号跳转答题卡">
-            {focusQuestions.map((item, idx) => renderSheetCell(item, idx, false))}
+            {baseFocusQuestions.map((item, idx) => renderSheetCell(item, idx, false))}
+          </div>
+        )}
+
+        {activeReinforcementTail.length > 0 && (
+          <div className="sheet-reinf-section" aria-label="错题动态强化追加题区">
+            <div className="sheet-section-title sheet-section-title--reinf">
+              <span>错题强化追加（+{activeReinforcementTail.length} 题）</span>
+              <button
+                type="button"
+                className="btn btn--ghost btn--xs"
+                onClick={handleClearReinforcement}
+                title="清空本轮末尾追加的强化题"
+              >
+                清空
+              </button>
+            </div>
+            <div className="sheet-grid sheet-grid--reinf" role="grid" aria-label="错题强化追加答题卡">
+              {activeReinforcementTail.map((item, idx) =>
+                renderSheetCell(item, baseFocusQuestions.length + idx, false),
+              )}
+            </div>
           </div>
         )}
 
@@ -2177,13 +2437,75 @@ export function MockExamBank({
             </div>
           </header>
 
+          {/* Dynamic Wrong-MCQ Reinforcement Status Bar */}
+          {activeReinforcementTail.length > 0 && (
+            <div className="reinf-status-bar" role="status" aria-label="错题动态强化队列状态">
+              <div className="reinf-status-bar__body">
+                <span className="badge badge--ink">
+                  错题强化已激活（{KNOWLEDGE_TAXONOMY_CORE.length} 类四维分类核心）
+                </span>
+                <span className="reinf-status-bar__text">
+                  {lastReinforcementNotice && lastReinforcementNotice.deckKey === examRoundKey ? (
+                    <>
+                      命中「<strong>{lastReinforcementNotice.categories.join(' / ')}</strong>」· 末尾已追加{' '}
+                      <strong className="num">{activeReinforcementTail.length}</strong> 题（每错 1 题重复原题 3 遍 + 全部同考点/同溯源题交错混排，绝不连续三重复）
+                    </>
+                  ) : (
+                    <>
+                      答题卡末尾已动态扩展 <strong className="num">{activeReinforcementTail.length}</strong> 道强化巩固题（3 遍原题重练 + 全部关联题交错混排）
+                    </>
+                  )}
+                </span>
+              </div>
+              <div className="reinf-status-bar__actions">
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--xs"
+                  onClick={() => {
+                    const firstPendingIdx = activeReinforcementTail.findIndex(
+                      (it) => !practiceState.submittedKeys[it.dedupeKey],
+                    );
+                    setFocusIndex(
+                      baseFocusQuestions.length + (firstPendingIdx >= 0 ? firstPendingIdx : 0),
+                    );
+                  }}
+                >
+                  跳至强化区
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--xs"
+                  onClick={handleClearReinforcement}
+                >
+                  清空追加
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Elevated Question Stem Card */}
           <div className="role-card role-card--question">
             <div className="role-card__meta">
               <div className="badge-row">
                 <span className="badge badge--ink num">
-                  原题 · 第 {safeFocusIndex + 1} / {focusQuestions.length} 题
+                  {q.reinforcementMeta
+                    ? q.reinforcementMeta.kind === 'repeat'
+                      ? `错题重练 ${q.reinforcementMeta.repeatIndex}/${q.reinforcementMeta.repeatTotal} · 第 ${safeFocusIndex + 1} / ${focusQuestions.length} 题`
+                      : `关联巩固 · 第 ${safeFocusIndex + 1} / ${focusQuestions.length} 题`
+                    : `原题 · 第 ${safeFocusIndex + 1} / ${focusQuestions.length} 题`}
                 </span>
+                {q.reinforcementMeta && (
+                  <span
+                    className={
+                      q.reinforcementMeta.kind === 'repeat'
+                        ? 'badge badge--warning'
+                        : 'badge badge--accent'
+                    }
+                    title={q.reinforcementMeta.reasons.join('；')}
+                  >
+                    {q.reinforcementMeta.reasons.slice(0, 2).join(' · ')}
+                  </span>
+                )}
                 {isShuffledNow && (
                   <span className="badge">
                     <Shuffle size={12} aria-hidden="true" />
@@ -2239,13 +2561,11 @@ export function MockExamBank({
                     disabled={isOptionLocked}
                     onClick={() => {
                       if (isOptionLocked) return;
-                      onRecordOptionSelect(
-                        q.dedupeKey,
+                      handlePickMcqOption(
+                        q,
                         sOpt.origKey,
                         isMulti,
                         quizRuleMode === 'instant' || isExamHandedIn,
-                        q.answerKeys,
-                        currentRound,
                       );
                     }}
                   >
@@ -2281,7 +2601,7 @@ export function MockExamBank({
                   <button
                     type="button"
                     className="btn btn--primary btn--sm"
-                    onClick={() => onSubmitMultiOption(q.dedupeKey, q.answerKeys, currentRound)}
+                    onClick={() => handleSubmitMultiWithReinforcement(q)}
                   >
                     <Send size={13} aria-hidden="true" />
                     <span>提交本题判分</span>
@@ -2526,7 +2846,7 @@ export function MockExamBank({
                 </span>
               </button>
             )}
-            {(q.pptAnchors ?? []).slice(0, 2).map((pa, idx) => (
+            {(q.pptAnchors ?? []).slice(0, 4).map((pa, idx) => (
               <button
                 key={`${pa.pptId}-${idx}`}
                 type="button"
@@ -2535,9 +2855,7 @@ export function MockExamBank({
                 title={`${pa.docFile} 第${pa.slideNum}页：${pa.title}`}
               >
                 <Presentation size={13} aria-hidden="true" />
-                <span>
-                  PPT {pa.docFile}（P{pa.slideNum}）
-                </span>
+                <span>{formatPptChipLabel(pa.docFile, pa.slideNum)}</span>
               </button>
             ))}
             {q.anchors.slice(0, 2).map((anc, idx) => (
@@ -3000,10 +3318,10 @@ export function MockExamBank({
           {(
             [
               ['real', '广工真题与必做', realQuestions.length],
-              ['starred', `★ 老师勾${starredQuestions.length || 62}题`, extraLoading ? null : starredQuestions.length],
+              ['starred', `★ 老师勾${starredQuestions.length || 90}题`, extraLoading ? null : starredQuestions.length],
               ['compose', '考场标准组卷', composedExam.questions.length],
               ['mcqtopic', '核心考点纯选特训', pureMcqTopicCounts.all ?? 0],
-              ['kaodian', '考点14份资料抽题', extraLoading ? null : kaodianQuestions.length],
+              ['kaodian', '考点+课堂实录', extraLoading ? null : kaodianQuestions.length],
               ['topic', '14大专题特训', extraLoading ? null : topicQuestions.length],
               ['kaoyan', '408 真题与第9版解答', extraLoading ? null : kaoyanQuestions.length],
               ['ppt', 'PPT 与教材补盲', extraLoading ? null : pptQuestions.length],
@@ -3080,7 +3398,7 @@ export function MockExamBank({
                         ★ 老师勾的重点考察习题全集 · 第 1～5 章共 {starredQuestions.length} 题
                       </span>
                       <span className="compose-banner__rule">
-                        含 34 道课后勾画原题 + 28 组第 9 版 PPT 勾画核心页码与 Word 12 条计算清单（每题配高清幻灯片原图与教材金橙高亮）
+                        含 34 道课后勾画原题 + 51 道第 9 版 PPT 勾画页码纯选择题 + 5 道 PPT 例题计算大题（每题配高清幻灯片原页跳转与教材金橙高亮）
                       </span>
                     </div>
                     <div className="compose-banner__actions">
@@ -3116,6 +3434,38 @@ export function MockExamBank({
                         </button>
                       )}
                     </div>
+                  </div>
+                  <div className="compose-banner__presets" role="group" aria-label="按来源与章节筛选老师勾重点题">
+                    {(
+                      [
+                        ['all', `全部勾题 (${starredQuestions.length})`],
+                        [
+                          'ppt9-mcq',
+                          `★ PPT 页码纯选 (${starredQuestions.filter((q) => q.id.startsWith('STAR-PPT9-') && (q.type === '单选题' || q.type === '多选题')).length})`,
+                        ],
+                        [
+                          'ppt9-all',
+                          `第9版 PPT 全集 (${starredQuestions.filter((q) => q.id.startsWith('STAR-PPT9-')).length})`,
+                        ],
+                        [
+                          'textbook',
+                          `课后勾画原题 (${starredQuestions.filter((q) => !q.id.startsWith('STAR-PPT9-')).length})`,
+                        ],
+                      ] as const
+                    ).map(([sid, label]) => (
+                      <button
+                        key={sid}
+                        type="button"
+                        className={starredSourceFilter === sid ? 'chip chip--active chip--sm' : 'chip chip--sm'}
+                        aria-pressed={starredSourceFilter === sid}
+                        onClick={() => {
+                          setStarredSourceFilter(sid);
+                          setFocusIndex(0);
+                        }}
+                      >
+                        {label}
+                      </button>
+                    ))}
                   </div>
                   <div className="compose-banner__presets" role="group" aria-label="按章节筛选老师勾重点题">
                     {(
@@ -3482,7 +3832,7 @@ export function MockExamBank({
                       ['topic-tcp-wnd', `⑨ TCP窗口与拥塞 (${extraDataset?.summary.bankCounts['topic-tcp-wnd'] ?? 0})`],
                       ['topic-tcp-fsm', `⑩ 握手挥手/状态机 (${extraDataset?.summary.bankCounts['topic-tcp-fsm'] ?? 0})`],
                       ['topic-headers', `⑪ 各层协议首部 (${extraDataset?.summary.bankCounts['topic-headers'] ?? 0})`],
-                      ['topic-t14', `⑫ 老师勾重点全集 (${extraDataset?.summary.bankCounts['topic-t14'] ?? 62})`],
+                      ['topic-t14', `⑫ 老师勾重点全集 (${extraDataset?.summary.bankCounts['topic-t14'] ?? 90})`],
                     ] as Array<[TopicDeckFilter, string]>
                   ).map(([id, label]) => (
                     <button

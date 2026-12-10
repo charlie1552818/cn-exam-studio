@@ -7355,6 +7355,67 @@ a.btn--primary {
   color: var(--color-ink);
 }
 
+.starred-pill-split {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-surface);
+  box-shadow: 2px 2px 0 var(--color-ink);
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.starred-pill-split:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--color-ink);
+}
+
+.starred-pill-split__main {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: var(--text-12);
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.starred-pill-split__main:hover {
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.starred-pill-split__main:hover .starred-pill__topic {
+  color: var(--color-surface);
+  opacity: 0.92;
+}
+
+.starred-pill-split__ppt {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 7px;
+  border: 0;
+  border-left: 1px solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-surface-2);
+  color: var(--color-ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.starred-pill-split__ppt:hover {
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
 @media (max-width: 760px) {
   .starred-hub {
     padding: var(--space-3);
@@ -7488,4 +7549,90 @@ a.btn--primary {
   .folio-row--answer {
     grid-template-columns: 1fr;
   }
+}
+
+/* ==========================================================================
+   Wrong-MCQ Dynamic Spaced-Interleaved Reinforcement Queue UI
+   ========================================================================== */
+.reinf-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-gold-soft);
+  border: 1.5px solid var(--color-text);
+  box-shadow: 3px 3px 0 var(--color-text);
+  border-radius: 0px;
+}
+
+.reinf-status-bar__body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.reinf-status-bar__text {
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.reinf-status-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.sheet-reinf-section {
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 2px dashed var(--color-border-strong);
+}
+
+.sheet-section-title--reinf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--color-gold-ink);
+  font-weight: 700;
+}
+
+.sheet-grid--reinf {
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.sheet-cell--reinf-rep {
+  background: var(--color-gold-soft);
+  border-color: var(--color-gold-border);
+  position: relative;
+}
+
+.sheet-cell--reinf-rel {
+  background: var(--color-surface-2);
+  border-color: var(--color-border-strong);
+  position: relative;
+}
+
+.sheet-cell__reinf-tag {
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--color-gold-ink);
+  pointer-events: none;
+}
+
+.sheet-cell--reinf-rel .sheet-cell__reinf-tag {
+  color: var(--color-text-3);
 }

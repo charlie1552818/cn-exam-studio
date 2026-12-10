@@ -1,0 +1,242 @@
+% !TeX program = xelatex
+% 以太网交换机自学习与交换表建立 —— 课堂练习错因分析
+% 编译：xelatex main.tex （需 main.tex 与 fig-switch-learning.png 在同一目录）
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\setlist[itemize]{leftmargin=1.6em,topsep=3pt,itemsep=2pt}
+\setlist[enumerate]{leftmargin=1.8em,topsep=3pt,itemsep=2pt}
+
+\newcommand{\mac}[1]{\texttt{#1}}
+\newcommand{\yes}{\textcolor{green!45!black}{$\checkmark$}}
+\newcommand{\no}{\textcolor{red!75!black}{$\times$}}
+
+\title{\bfseries 以太网交换机自学习：交换表建立过程与错因分析}
+\author{计算机网络\\ 数据链路层 · 课堂练习订正}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+本题是数据链路层“交换机自学习算法”的经典练习：两台交换机互连，给定三帧的发送
+过程，要求写出各交换机交换表的最终内容。本文先给出正确答案的逐步推导，再重点分析
+本次作答的真正错因——\textbf{漏掉了第 2 帧在 $S_2$ 上引发的广播（泛洪）所留下的
+“A\,$\to$\,端口 5”表项}。除该表项外，其余内容与正确答案完全一致。
+\end{abstract}
+
+\section{题目}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig-switch-learning.png}
+  \caption{两台以太网交换机互连及初始交换表（图中所示为空表或题设初值）}
+  \label{fig:topology}
+\end{figure}
+
+由题图~\ref{fig:topology}：主机 A、B、C、D 分别接在交换机 $S_1$ 的端口 1、3、2、4，
+主机 E、F、G、H 分别接在交换机 $S_2$ 的端口 1、2、3、4，两台交换机之间用端口 5
+互连，端口 6 空闲。
+
+\noindent\textbf{假设}依次发生三帧发送：
+\begin{enumerate}[label=(\arabic*)]
+  \item A 向 B 发送一帧；
+  \item C 向 E 发送一帧；
+  \item E 向 A 发送一帧。
+\end{enumerate}
+\textbf{要求}：分析此时 $S_1$ 和 $S_2$ 的交换表内容分别是什么。
+
+\section{解题依据}
+
+交换机对每一帧都执行同一套“自学习＋转发”动作：
+
+\begin{itemize}
+  \item \textbf{自学习}：收到帧后，把该帧的\textbf{源 MAC 地址}与\textbf{入端口}的
+        对应关系写入（或刷新）交换表，并记下写入时间。表项老化时间通常为
+        $300$~s，本题三帧几乎同时发生，故\textbf{不会老化，表项只增不改}。
+  \item \textbf{转发}：查表中目的 MAC 地址对应的端口。
+    \begin{itemize}
+      \item 查到，且该端口不是入端口 $\Rightarrow$ \textbf{明确转发}（从该端口送出）；
+      \item 查到，且该端口就是入端口 $\Rightarrow$ \textbf{丢弃}（无需转发）；
+      \item 查不到 $\Rightarrow$ \textbf{泛洪}（广播），从除入端口外的所有其他端口送出。
+    \end{itemize}
+\end{itemize}
+
+关键结论（易错点）：\textbf{被泛洪出去的帧，对沿途每一台交换机来说仍然是一帧“收到的帧”，
+接收交换机照样要按“源 MAC--入端口”做一次自学习。}
+
+\section{逐步分析}
+
+先按“自学习”规则算出每一帧应写入的表项，再按“转发”规则确定它的去向。
+
+\subsection*{第 1 帧：A $\to$ B}
+
+\noindent\textbf{$S_1$ 侧（A 从端口 1 进入 $S_1$）}
+\begin{itemize}
+  \item 自学习：源地址 A、入端口 1 $\Rightarrow$ 写入 $(A,\ 1)$；
+  \item 转发：目的地址 B 在表中不存在（表空）$\Rightarrow$ \textbf{泛洪}，
+        从端口 2、3、4、5 送出（端口 1 是入端口，不回送）。
+\end{itemize}
+只有 B 会收下该帧（B 在端口 3 上）；端口 5 的帧送到 $S_2$。
+
+\noindent\textbf{$S_2$ 侧（该帧从端口 5 进入 $S_2$）}
+\begin{itemize}
+  \item 自学习：源地址 A、入端口 5 $\Rightarrow$ 写入 $(A,\ 5)$；
+  \item 转发：目的地址 B 在 $S_2$ 的表中也不存在 $\Rightarrow$ \textbf{泛洪}，
+        从端口 1、2、3、4 送出。
+\end{itemize}
+E、F、G、H 都不是 B，均丢弃该帧；但\textbf{$S_2$ 已经学到了 “A 在端口 5” 这条表项}。
+
+\subsection*{第 2 帧：C $\to$ E}
+
+\noindent\textbf{$S_1$ 侧（C 从端口 2 进入 $S_1$）}
+\begin{itemize}
+  \item 自学习：写入 $(C,\ 2)$；此时 $S_1$ 表为 $\{(A,1),\ (C,2)\}$；
+  \item 转发：目的地址 E 不在 $S_1$ 表中 $\Rightarrow$ \textbf{泛洪}，
+        从端口 1、3、4、5 送出（不回送端口 2）。
+\end{itemize}
+只有端口 5 的副本到达 $S_2$。
+
+\noindent\textbf{$S_2$ 侧（E 从端口 1 进入 $S_2$）}\hfill\textbf{← 本题失分点}
+\begin{itemize}
+  \item 自学习：写入 $(E,\ 1)$；
+  \item 转发：在写表之前，$S_2$ 中还没有 E，因此目的地址 E \textbf{查不到} $\Rightarrow$
+        \textbf{泛洪}，从端口 2、3、4、5 送出。
+  \item 泛洪的副本从\textbf{端口 5} 到达 $S_1$。$S_1$ 收到后同样要自学习：
+        源地址仍是 E，入端口是 5 $\Rightarrow$ $S_1$ 写入 $(E,\ 5)$。
+\end{itemize}
+\textbf{如果只记“E 接在 $S_2$ 端口 1”而忘记这次泛洪，$S_1$ 就会漏掉 $(E,5)$；
+如果只考虑 $S_2$ 自身的学习，则会漏掉第 1 帧泛洪留下的 $(A,5)$。}
+后者正是本次作答的错因。
+
+\subsection*{第 3 帧：E $\to$ A}
+
+\noindent\textbf{$S_2$ 侧（E 从端口 1 进入 $S_2$）}
+\begin{itemize}
+  \item 自学习：刷新 $(E,\ 1)$（表项已存在，只更新时间，不新增行）；
+  \item 转发：查表得目的地址 A 在\textbf{端口 5} $\Rightarrow$ \textbf{明确转发}，
+        只从端口 5 送出（\textbf{不再泛洪}）。
+\end{itemize}
+
+\noindent\textbf{$S_1$ 侧（该帧从端口 5 进入 $S_1$）}
+\begin{itemize}
+  \item 自学习：源地址 E、入端口 5 $\Rightarrow$ 刷新 $(E,\ 5)$（此时才第一次写入 $S_1$）；
+  \item 转发：查表得目的地址 A 在\textbf{端口 1} $\Rightarrow$ \textbf{明确转发}，
+        从端口 1 送给 A，A 接收成功。
+\end{itemize}
+若第 1 帧时漏学了 $(A,5)$，则 $S_2$ 这里查不到 A，第 3 帧就会被泛洪到 E、F、G、H，
+A 虽仍能收到，但网络多发了无谓的副本——这正是“漏掉一条表项”带来的实际后果。
+
+\section{参考答案：交换表内容}
+
+\begin{table}[htbp]
+  \centering
+  \caption{最终交换表（写入时间按帧的先后顺序标注）}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}>{\centering\arraybackslash}p{0.42\linewidth}
+                     >{\centering\arraybackslash}p{0.42\linewidth}@{}}
+    \toprule
+    \textbf{交换机 $S_1$} & \textbf{交换机 $S_2$} \\
+    \midrule
+    \begin{tabular}{c c c}
+      \toprule
+      MAC 地址 & 端口 & 写入时间 \\
+      \midrule
+      A & 1 & 第 1 帧 \\
+      C & 2 & 第 2 帧 \\
+      E & 5 & 第 3 帧 \\
+      \bottomrule
+    \end{tabular}
+    &
+    \begin{tabular}{c c c}
+      \toprule
+      MAC 地址 & 端口 & 写入时间 \\
+      \midrule
+      A & 5 & 第 1 帧 \\
+      C & 5 & 第 2 帧 \\
+      E & 1 & 第 2 帧 \\
+      \bottomrule
+    \end{tabular}
+    \\
+    \bottomrule
+  \end{tabular}
+  \label{tab:result}
+\end{table}
+
+\noindent 要点说明：
+\begin{itemize}
+  \item $S_2$ 中学到的 \textbf{C 在端口 5}，来自第 2 帧从 $S_1$ 泛洪过来的副本；
+        $S_1$ 中学到的 \textbf{E 在端口 5}，来自第 2 帧从 $S_2$ 泛洪过来的副本。
+        两条表项都是“\textbf{反向学习}”的产物，方向容易记反。
+  \item $S_2$ 的 \textbf{A 在端口 5} 来自第 1 帧的泛洪（A$\to$B 时 B 未知），
+        与第 3 帧的 E$\to$A 无关（第 3 帧时 $S_2$ 已有该表项，故只做明确转发）。
+  \item 表中不会出现 B、D、F、G、H：它们只收帧、不发帧，作为源地址未被任何交换机学到。
+  \item 第 3 帧在 $S_2$ 上是\textbf{明确转发}而非泛洪，这正是自学习收敛后的表现。
+\end{itemize}
+
+\section{错因分析}
+
+\subsection*{错在哪里}
+
+本次作答中，\textbf{除了 $S_2$ 交换表缺少表项“A\,$\to$\,端口 5”之外，其余内容与参
+考答案完全一致}（$S_1$ 的 A/1、C/2、E/5 三项，以及 $S_2$ 的 C/5、E/1 两项均正确）。
+也就是说，错误只有一处，属于\textbf{漏写一条表项}，而不是概念方向性错误。
+
+\subsection*{为什么会漏}
+
+\begin{enumerate}
+  \item \textbf{只盯“本交换机自己发出的帧”，忽略了“泛洪进来的帧也是收到的帧”。}
+        分析第 1 帧时，注意力集中在“A 在 $S_1$ 的端口 1、B 在 $S_1$ 的端口 3”，
+        把 A$\to$B 当成“$S_1$ 内部的事”，没有继续追踪那条被泛洪到端口 5 的副本。
+        实际上该副本到达 $S_2$ 后，$S_2$ 同样要执行自学习，写入 $(A,5)$。
+
+  \item \textbf{没有把“转发决策”和“自学习”分开逐步执行。}
+        如果严格按“先自学习（记源地址＋入端口），再查表转发”两步逐帧走一遍，
+        第 1 帧在 $S_2$ 的第 2 步会明确写出“B 未知 $\Rightarrow$ 泛洪”，
+        而泛洪这一动作本身就说明帧已进入 $S_2$、其源地址 A 已被记下。
+
+  \item \textbf{把 A 当成“只属于 $S_1$ 的主机”。}
+        A 确实接在 $S_1$ 端口 1，但从 $S_2$ 的角度看，A 在\textbf{互连端口 5 的那一侧}，
+        所以 $S_2$ 必须记 $(A,5)$。交换表记的是“\textbf{从本交换机的哪个端口能到达该 MAC}”，
+        而不是“该主机物理上插在哪台交换机的哪个口”。
+
+  \item \textbf{第 2、3 帧的“对称性”造成了思维惯性。}
+        第 2 帧里 $S_2$ 学到了 $(C,5)$、$S_1$ 学到了 $(E,5)$，这一对“反向学习”很显眼，
+        于是容易把注意力都放在 C 和 E 上，把第 1 帧里同样由泛洪产生的 $(A,5)$ 漏掉。
+\end{enumerate}
+
+\subsection*{纠正方法（做题自检清单）}
+
+\begin{itemize}
+  \item 画一个“\textbf{帧的传播箭头}”，每到一个交换机就停一次：先写自学习表项，再判断转发方式。
+  \item 用一句话核对每条表项的来源：“这条表项是由\textbf{哪一帧}、从\textbf{哪个端口}
+        进入\textbf{哪台}交换机产生的？”——$(A,5)\in S_2$ 对应第 1 帧、
+        $S_2$ 的端口 5，若答不上来就说明漏了泛洪。
+  \item 记住两条判据：\textbf{查到 $=$ 明确转发，查不到 $=$ 泛洪}；
+        \textbf{泛洪的帧仍会被邻居交换机自学习}。
+  \item 核对“表里没有谁”：B、D、F、G、H 只收不发，不应出现在任何一张表中。
+\end{itemize}
+
+\section{结论}
+
+\begin{enumerate}
+  \item 正确答案见表~\ref{tab:result}。$S_1$：A--1、C--2、E--5；$S_2$：A--5、C--5、E--1。
+  \item 本次作答\textbf{只有一处错误}：$S_2$ 的交换表少了“A\,$\to$\,端口 5”。
+  \item 错因是\textbf{在第 1 帧 A$\to$B 的分析中漏掉了泛洪}——没有意识到被泛洪到
+        互连端口的帧进入 $S_2$ 后，$S_2$ 会按其源地址 A 与入端口 5 完成一次自学习。
+  \item 其余表项（$S_1$ 的 A/1、C/2、E/5，$S_2$ 的 C/5、E/1）与正确答案一致，
+        说明“自学习规则”“明确转发/泛洪判据”本身已掌握，只需补上“\textbf{泛洪帧同样触发
+        邻居交换机的自学习}”这一环。
+\end{enumerate}
+
+\end{document}

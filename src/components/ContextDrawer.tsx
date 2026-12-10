@@ -46,7 +46,7 @@ const PPT_PDF_MAP: Record<string, { pdfUrl: string; materialUrl: string; totalSl
   '01.pptx': { pdfUrl: 'materials/ppt-pdf/01.pdf', materialUrl: 'materials/ppt/01.pptx', totalSlides: 188 },
   '02.pptx': { pdfUrl: 'materials/ppt-pdf/02.pdf', materialUrl: 'materials/ppt/02.pptx', totalSlides: 99 },
   '03.pptx': { pdfUrl: 'materials/ppt-pdf/03.pdf', materialUrl: 'materials/ppt/03.pptx', totalSlides: 196 },
-  '04.pptx': { pdfUrl: 'materials/ppt-pdf/04.pdf', materialUrl: 'materials/ppt/04.pptx', totalSlides: 413 },
+  '04.pptx': { pdfUrl: 'materials/ppt-pdf/04.pdf', materialUrl: 'materials/ppt/04.pptx', totalSlides: 416 },
   '05.pptx': { pdfUrl: 'materials/ppt-pdf/05.pdf', materialUrl: 'materials/ppt/05.pptx', totalSlides: 199 },
   '06.pptx': { pdfUrl: 'materials/ppt-pdf/06.pdf', materialUrl: 'materials/ppt/06.pptx', totalSlides: 309 },
   '复习(2).pptx': { pdfUrl: 'materials/ppt-pdf/review.pdf', materialUrl: 'materials/ppt/复习(2).pptx', totalSlides: 282 },
@@ -70,6 +70,20 @@ const PPT_PDF_MAP: Record<string, { pdfUrl: string; materialUrl: string; totalSl
     materialUrl: 'materials/ppt/ch4-8ed.pptx',
     totalSlides: 348,
   },
+  // 考点文件夹：第 9 版 1–5 章勾画课件 + Word 页码清单 + 讲义/总复习
+  'ch1-9ed-kaodian.pptx': { pdfUrl: 'materials/kaodian/ch1-9ed-kaodian.pdf', materialUrl: 'materials/kaodian/ch1-9ed-kaodian.pptx', totalSlides: 144 },
+  'ch2-9ed-kaodian.pptx': { pdfUrl: 'materials/kaodian/ch2-9ed-kaodian.pdf', materialUrl: 'materials/kaodian/ch2-9ed-kaodian.pptx', totalSlides: 77 },
+  'ch3-9ed-kaodian.pptx': { pdfUrl: 'materials/kaodian/ch3-9ed-kaodian.pdf', materialUrl: 'materials/kaodian/ch3-9ed-kaodian.pptx', totalSlides: 133 },
+  'ch4-9ed-kaodian.pptx': { pdfUrl: 'materials/kaodian/ch4-9ed-kaodian.pdf', materialUrl: 'materials/kaodian/ch4-9ed-kaodian.pptx', totalSlides: 385 },
+  'ch5-9ed-kaodian.pptx': { pdfUrl: 'materials/kaodian/ch5-9ed-kaodian.pdf', materialUrl: 'materials/kaodian/ch5-9ed-kaodian.pptx', totalSlides: 197 },
+  'teacher-ppt-key-pages.docx': { pdfUrl: 'materials/kaodian/teacher-ppt-key-pages.pdf', materialUrl: 'materials/kaodian/teacher-ppt-key-pages.docx', totalSlides: 2 },
+  '01--jiang.pptx': { pdfUrl: 'materials/kaodian/ch1-jiang.pdf', materialUrl: 'materials/kaodian/ch1-jiang.pptx', totalSlides: 146 },
+  '02--jiang.pptx': { pdfUrl: 'materials/kaodian/ch2-jiang.pdf', materialUrl: 'materials/kaodian/ch2-jiang.pptx', totalSlides: 96 },
+  'ch3-kaodian.pptx': { pdfUrl: 'materials/kaodian/ch3-kaodian.pdf', materialUrl: 'materials/kaodian/ch3-kaodian.pptx', totalSlides: 154 },
+  'ch4-kaodian.pptx': { pdfUrl: 'materials/kaodian/ch4-kaodian.pdf', materialUrl: 'materials/kaodian/ch4-kaodian.pptx', totalSlides: 389 },
+  '05--jiang.pptx': { pdfUrl: 'materials/kaodian/ch5-jiang.pdf', materialUrl: 'materials/kaodian/ch5-jiang.pptx', totalSlides: 172 },
+  '复习.pptx': { pdfUrl: 'materials/kaodian/fuxi-review.pdf', materialUrl: 'materials/kaodian/fuxi-review.pptx', totalSlides: 217 },
+  '复习2026 - 习题 (1).pptx': { pdfUrl: 'materials/kaodian/fuxi-2026-exercises.pdf', materialUrl: 'materials/kaodian/fuxi-2026-exercises.pptx', totalSlides: 18 },
 };
 
 function resolveTextbookDownloadUrl(docFile: string, baseUrl: string): string {

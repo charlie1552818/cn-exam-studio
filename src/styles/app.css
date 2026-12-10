@@ -3004,19 +3004,13 @@ a.btn--quiet:hover {
   }
 }
 
-/* Single-line Horizontal Scrollable Chip Row */
+/* Multi-line Wrapping Chip Row (prevents hidden chips on desktop) */
 .chip-scroll-row {
   display: flex;
   align-items: center;
   gap: var(--space-xs);
-  overflow-x: auto;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   padding-bottom: var(--space-3xs);
-  scrollbar-width: none;
-}
-
-.chip-scroll-row::-webkit-scrollbar {
-  display: none;
 }
 
 /* Compact Citation Chip & Popover */
@@ -4560,6 +4554,47 @@ a.btn--accent-outline:hover {
   opacity: 1;
 }
 
+.scroll-strip__arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 2px 2px 0 var(--color-ink);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.scroll-strip__arrow:hover {
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.scroll-strip__arrow--left {
+  left: 0;
+}
+
+.scroll-strip__arrow--right {
+  right: 0;
+}
+
+.scroll-strip--fade-l .scroll-strip__inner {
+  padding-left: 32px;
+}
+
+.scroll-strip--fade-r .scroll-strip__inner {
+  padding-right: 32px;
+}
+
 /* Filter Chips — Square Shadow + Black-Framed Layered Beige Buttons */
 .chip {
   display: inline-flex;
@@ -4640,12 +4675,13 @@ a.btn--accent-outline:hover {
   box-shadow: var(--shadow-sm);
 }
 
-/* Underline Sub-Tabs Bar */
+/* Underline Sub-Tabs Bar — Wrap cleanly so ALL 15 decks stay visible without horizontal scrolling */
 .subtabs-bar {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-4);
+  padding-bottom: 6px;
   border-bottom: 1px solid var(--color-border);
   margin-bottom: 0;
 }
@@ -4656,7 +4692,10 @@ a.btn--accent-outline:hover {
 }
 
 .underline-tabs-strip .scroll-strip__inner {
-  gap: 0;
+  flex-wrap: wrap;
+  overflow-x: visible;
+  row-gap: 4px;
+  column-gap: 14px;
   padding: 0;
 }
 
@@ -4664,13 +4703,13 @@ a.btn--accent-outline:hover {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 10px 4px;
-  margin-right: var(--space-4);
+  gap: 6px;
+  padding: 7px 3px 8px;
+  margin-right: 0;
   border: 0;
   background: transparent;
   color: var(--color-text-2);
-  font-size: var(--text-14);
+  font-size: var(--text-13);
   font-weight: 500;
   white-space: nowrap;
   flex-shrink: 0;

@@ -7281,3 +7281,77 @@ a.btn--primary {
     justify-content: flex-start;
   }
 }
+
+/* ==========================================================================
+   Answer-Embedded Textbook Golden-Orange Highlight + Margin Note Folio Cards
+   Mirrors KnowledgeStudio .folio-row cleanly inside Standard Answer panels
+   ========================================================================== */
+.answer-folio-wrap {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1.5px solid var(--color-border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.answer-folio-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.answer-folio-head__title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--text-13);
+  color: var(--color-ink);
+}
+
+.answer-folio-head__hint {
+  font-size: var(--text-12);
+  color: var(--color-text-3);
+}
+
+.answer-folio-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.folio-row--answer {
+  grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.folio-row--answer .folio-passage {
+  padding: var(--space-3) var(--space-4);
+}
+
+.folio-row--answer .folio-margin {
+  padding: var(--space-3);
+}
+
+.folio-row--answer .folio-text {
+  font-size: var(--text-14);
+  line-height: 1.85;
+}
+
+.folio-row--answer .personal-note-input {
+  min-height: 58px;
+}
+
+.answer-folio-more {
+  align-self: flex-start;
+}
+
+@media (max-width: 1120px) {
+  .folio-row--answer {
+    grid-template-columns: 1fr;
+  }
+}

@@ -15,12 +15,19 @@ import {
   StepForward,
   XCircle,
 } from 'lucide-react';
-import type { Chapter, Problem, UserAnnotationState } from '../types';
+import type {
+  Chapter,
+  CorpusRecord,
+  CuratedCorpusHighlight,
+  Problem,
+  UserAnnotationState,
+} from '../types';
 import { CwndChart, ManchesterDiagram, TopologyDiagram } from './InteractiveDiagrams';
 import { buildShuffledOptions, mapOrigKeysToDisplay } from '../utils/optionShuffle';
 import { LocatorBar, VerbatimCitationBlock } from './VerbatimLocatorBar';
 import { parsePptRefChips } from '../utils/pptRefParser';
 import { RichExamContent, RichInline } from './RichExamContent';
+import { AnswerFolioCards, buildProblemFolioItems } from './AnswerFolioCards';
 import { TEACHER_STARRED_BY_PID, TEACHER_STARRED_ID_SET } from '../data/teacherStarred';
 
 type SelfRating = 'mastered' | 'fuzzy' | 'missed';
@@ -42,6 +49,8 @@ function formatTime(ts: number): string {
 interface Props {
   chapters: Chapter[];
   problems: Problem[];
+  corpus?: CorpusRecord[] | null;
+  curatedHighlightMap: Record<string, CuratedCorpusHighlight>;
   selectedChapter: string;
   selectedProblemId: string;
   initialSourceCat?: SourceCategory;
@@ -52,6 +61,7 @@ interface Props {
   onSelectProblem: (pid: string) => void;
   onChangeStudyMode: (mode: 'practice' | 'guided' | 'blind') => void;
   onToggleChecked: (key: string) => void;
+  onUpdateCustomNote: (key: string, note: string) => void;
   onToggleSolved: (pid: string) => void;
   onPracticeMcqPick: (pid: string, label: string, isCorrect: boolean) => void;
   onPracticeDraftChange: (pid: string, draft: string) => void;
@@ -59,6 +69,7 @@ interface Props {
   onPracticeReset: (pid: string) => void;
   onOpenContext: (corpusId: string, highlight?: string) => void;
   onOpenPptRef: (docFile: string, slideNum: number, highlight?: string) => void;
+  onCopied?: (msg: string) => void;
 }
 
 type SourceCategory =
@@ -96,6 +107,8 @@ async function copyText(str: string): Promise<boolean> {
 export function ProblemWalkthrough({
   chapters,
   problems,
+  corpus,
+  curatedHighlightMap,
   selectedChapter,
   selectedProblemId,
   initialSourceCat,
@@ -106,6 +119,7 @@ export function ProblemWalkthrough({
   onSelectProblem,
   onChangeStudyMode,
   onToggleChecked,
+  onUpdateCustomNote,
   onToggleSolved,
   onPracticeMcqPick,
   onPracticeDraftChange,
@@ -113,6 +127,7 @@ export function ProblemWalkthrough({
   onPracticeReset,
   onOpenContext,
   onOpenPptRef,
+  onCopied,
 }: Props) {
   const [sourceCat, setSourceCat] = useState<SourceCategory>(initialSourceCat ?? 'all');
 
@@ -167,7 +182,30 @@ export function ProblemWalkthrough({
     return idx >= 0 ? idx : 0;
   }, [visibleProblems, selectedProblemId]);
 
+  const corpusMap = useMemo(() => {
+    const m = new Map<string, CorpusRecord>();
+    for (const r of corpus ?? []) m.set(r.id, r);
+    return m;
+  }, [corpus]);
+
   const activeProblem = visibleProblems[activeIndex] ?? null;
+  const activeFolioItems = useMemo(
+    () =>
+      activeProblem
+        ? buildProblemFolioItems(activeProblem, curatedHighlightMap, corpusMap)
+        : [],
+    [activeProblem, curatedHighlightMap, corpusMap],
+  );
+  const handleNextVisibleProblem = useMemo(
+    () =>
+      activeIndex < visibleProblems.length - 1
+        ? () => {
+            onSelectProblem(visibleProblems[activeIndex + 1].id);
+            window.scrollTo({ top: 0, behavior: 'auto' });
+          }
+        : undefined,
+    [activeIndex, visibleProblems, onSelectProblem],
+  );
 
   const totalUnits = activeProblem
     ? activeProblem.type === 'mcq'
@@ -634,9 +672,22 @@ export function ProblemWalkthrough({
             <p>答案已折叠，点击上方「揭晓考场标准答案与收尾复盘」核对得分点。</p>
           </div>
         ) : (
-          <div className="answer-sheet role-answer">
-            <RichExamContent markdown={prob.examReadyAnswer} />
-          </div>
+          <>
+            <div className="answer-sheet role-answer">
+              <RichExamContent markdown={prob.examReadyAnswer} />
+            </div>
+            <AnswerFolioCards
+              items={activeFolioItems}
+              scopeId={`prob-guided-${prob.id}`}
+              checkedIds={userState.checkedIds}
+              customNotes={userState.customNotes}
+              onToggleChecked={onToggleChecked}
+              onUpdateCustomNote={onUpdateCustomNote}
+              onOpenContext={onOpenContext}
+              onCopied={onCopied}
+              onNextQuestion={handleNextVisibleProblem}
+            />
+          </>
         )}
       </div>
 
@@ -859,6 +910,18 @@ export function ProblemWalkthrough({
             <div className="answer-sheet">
               <RichExamContent markdown={prob.examReadyAnswer} />
             </div>
+
+            <AnswerFolioCards
+              items={activeFolioItems}
+              scopeId={`prob-practice-${prob.id}`}
+              checkedIds={userState.checkedIds}
+              customNotes={userState.customNotes}
+              onToggleChecked={onToggleChecked}
+              onUpdateCustomNote={onUpdateCustomNote}
+              onOpenContext={onOpenContext}
+              onCopied={onCopied}
+              onNextQuestion={handleNextVisibleProblem}
+            />
 
             {!isMcq && (
               <div className="self-rate-row">

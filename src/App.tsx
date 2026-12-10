@@ -348,7 +348,10 @@ export default function App() {
 
   useEffect(() => {
     if (
-      (activeView === 'reader' || drawerTarget?.kind === 'textbook') &&
+      (activeView === 'reader' ||
+        activeView === 'mockbank' ||
+        activeView === 'problems' ||
+        drawerTarget?.kind === 'textbook') &&
       !corpus &&
       !corpusLoading &&
       !corpusError
@@ -965,6 +968,15 @@ export default function App() {
             checkKey: `${card.id}-a-${idx}`,
             cardId: card.id,
             cardTitle: card.title,
+            sourceKind: anc.sourceKind,
+            docFile: anc.docFile,
+            paraIndex: anc.paraIndex,
+            chapter: anc.chapter,
+            section: anc.section,
+            subHeading: anc.subHeading,
+            page: anc.page,
+            searchPrefix: anc.searchPrefix,
+            fullText: anc.fullText,
             highlight: anc.highlight,
             highlights: anc.highlights,
             marginNote: anc.marginNote,
@@ -1244,6 +1256,8 @@ export default function App() {
           <ProblemWalkthrough
             chapters={studyData.chapters}
             problems={studyData.problems}
+            corpus={corpus}
+            curatedHighlightMap={curatedHighlightMap}
             selectedChapter={selectedChapter}
             selectedProblemId={selectedProblemId}
             initialSourceCat={problemSeedCat}
@@ -1254,6 +1268,7 @@ export default function App() {
             onSelectProblem={setSelectedProblemId}
             onChangeStudyMode={setStudyMode}
             onToggleChecked={handleToggleChecked}
+            onUpdateCustomNote={handleUpdateCustomNote}
             onToggleSolved={handleToggleSolved}
             onPracticeMcqPick={handlePracticeMcqPick}
             onPracticeDraftChange={handlePracticeDraftChange}
@@ -1261,6 +1276,7 @@ export default function App() {
             onPracticeReset={handlePracticeReset}
             onOpenContext={handleOpenContext}
             onOpenPptRef={handleOpenPptRef}
+            onCopied={showToast}
           />
           </div>
         )}
@@ -1278,6 +1294,13 @@ export default function App() {
             onRetryExtraLoad={fetchExtraBanks}
             chapters={studyData.chapters}
             problems={studyData.problems}
+            corpus={corpus}
+            curatedHighlightMap={curatedHighlightMap}
+            checkedIds={userState.checkedIds}
+            customNotes={userState.customNotes}
+            onToggleChecked={handleToggleChecked}
+            onUpdateCustomNote={handleUpdateCustomNote}
+            onCopied={showToast}
             initialChapterFilter={mockSeedChapter}
             initialPaperId={mockSeedPaperId}
             initialJumpNonce={mockJumpNonce}

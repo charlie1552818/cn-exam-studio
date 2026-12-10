@@ -40,6 +40,15 @@ export interface CuratedCorpusHighlight {
   checkKey: string;
   cardId: string;
   cardTitle: string;
+  sourceKind: SourceKind;
+  docFile: string;
+  paraIndex: number;
+  chapter: string;
+  section: string;
+  subHeading: string;
+  page: string;
+  searchPrefix: string;
+  fullText: string;
   highlight: string;
   highlights?: string[];
   marginNote: string;

@@ -48,6 +48,8 @@ import {
 import type {
   Chapter,
   ContextDrawerTarget,
+  CorpusRecord,
+  CuratedCorpusHighlight,
   ExtraBanksDataset,
   MockAttemptRecord,
   MockExamDataset,
@@ -61,6 +63,7 @@ import type {
   Problem,
 } from '../types';
 import { RichExamContent, RichInline } from './RichExamContent';
+import { AnswerFolioCards, buildQuestionFolioItems } from './AnswerFolioCards';
 import { CwndChart, ManchesterDiagram, TopologyDiagram } from './InteractiveDiagrams';
 import { parsePptRefChips } from '../utils/pptRefParser';
 import {
@@ -548,6 +551,13 @@ interface MockExamBankProps {
   onRetryExtraLoad: () => void;
   chapters: Chapter[];
   problems: Problem[];
+  corpus?: CorpusRecord[] | null;
+  curatedHighlightMap: Record<string, CuratedCorpusHighlight>;
+  checkedIds: Record<string, boolean>;
+  customNotes: Record<string, string>;
+  onToggleChecked: (key: string) => void;
+  onUpdateCustomNote: (key: string, note: string) => void;
+  onCopied?: (msg: string) => void;
   initialChapterFilter?: string;
   initialPaperId?: number;
   initialJumpNonce?: number;
@@ -603,6 +613,13 @@ export function MockExamBank({
   onRetryExtraLoad,
   chapters,
   problems,
+  corpus,
+  curatedHighlightMap,
+  checkedIds,
+  customNotes,
+  onToggleChecked,
+  onUpdateCustomNote,
+  onCopied,
   initialChapterFilter,
   initialPaperId,
   initialJumpNonce,
@@ -775,6 +792,18 @@ export function MockExamBank({
     });
     return m;
   }, [problems]);
+
+  const problemById = useMemo(() => {
+    const m = new Map<string, Problem>();
+    for (const p of problems) m.set(p.id, p);
+    return m;
+  }, [problems]);
+
+  const corpusMap = useMemo(() => {
+    const m = new Map<string, CorpusRecord>();
+    for (const r of corpus ?? []) m.set(r.id, r);
+    return m;
+  }, [corpus]);
 
   const { realQuestions, realPapers } = useMemo(() => buildRealExamBank(problems), [problems]);
   const allExtraDatasetQuestions = useMemo(() => extraDataset?.questions ?? [], [extraDataset]);
@@ -1958,9 +1987,17 @@ export function MockExamBank({
       allowShowAnswer &&
       (revealedMap[q.id] === true ||
         (revealedMap[q.id] !== false &&
-          ((isObjective && grade !== 'ungraded' && hasRichExplanation) ||
+          ((isObjective && grade !== 'ungraded') ||
             (isExamHandedIn && !isObjective) ||
             (!isObjective && Boolean(selfRating)))));
+    const currentFolioItems = showAnswerPanel
+      ? buildQuestionFolioItems(
+          q,
+          curatedHighlightMap,
+          corpusMap,
+          q.relatedProblemId ? problemById.get(q.relatedProblemId) : null,
+        )
+      : [];
     const showOptionGrading = allowShowAnswer && (grade !== 'ungraded' || revealedMap[q.id] === true);
     const isShuffledNow = currentShuffledOptions.some((s) => s.wasShuffled);
     const isOptionLocked =
@@ -2408,6 +2445,18 @@ export function MockExamBank({
                   </div>
                 </div>
               )}
+
+              <AnswerFolioCards
+                items={currentFolioItems}
+                scopeId={q.id}
+                checkedIds={checkedIds}
+                customNotes={customNotes}
+                onToggleChecked={onToggleChecked}
+                onUpdateCustomNote={onUpdateCustomNote}
+                onOpenContext={onOpenContext}
+                onCopied={onCopied ?? showToast}
+                onNextQuestion={safeFocusIndex < focusQuestions.length - 1 ? goNext : undefined}
+              />
             </div>
           )}
 
@@ -3854,6 +3903,21 @@ export function MockExamBank({
                             </div>
                           </div>
                         )}
+                        <AnswerFolioCards
+                          items={buildQuestionFolioItems(
+                            q,
+                            curatedHighlightMap,
+                            corpusMap,
+                            q.relatedProblemId ? problemById.get(q.relatedProblemId) : null,
+                          )}
+                          scopeId={`list-${q.id}`}
+                          checkedIds={checkedIds}
+                          customNotes={customNotes}
+                          onToggleChecked={onToggleChecked}
+                          onUpdateCustomNote={onUpdateCustomNote}
+                          onOpenContext={onOpenContext}
+                          onCopied={onCopied ?? showToast}
+                        />
                       </div>
                     )}
 

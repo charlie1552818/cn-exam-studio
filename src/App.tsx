@@ -1029,7 +1029,7 @@ export default function App() {
   > = {
     knowledge: {
       title: '考纲精读与全书勾教材',
-      subtitle: '全书第 1～6 章 24 节 / 249 处必考原句金橙色高亮，支持「按节精读」与「全书逐页带过」逐段勾书。',
+      subtitle: `全书第 1～6 章 ${studyData.knowledgeCards.length} 组 / ${Object.keys(curatedHighlightMap).length} 处必考原句金橙色高亮，支持「按节精读」与「全书逐页带过」逐段勾书。`,
       stats: [
         { val: `${checkedNotesCount}/${totalNotesCount}`, label: '已勾批注' },
         { val: String(studyData.knowledgeCards.length), label: '精读卡组' },

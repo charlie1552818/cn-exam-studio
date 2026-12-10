@@ -18,6 +18,8 @@ export interface AnswerFolioItem {
   highlight: string;
   highlights?: string[];
   marginNote: string;
+  examTip?: string;
+  sourceTag?: string;
   importance?: 'core' | 'high' | 'trap';
   isCurated: boolean;
 }
@@ -68,7 +70,14 @@ function inferHighlightSentence(fullText: string, keyword?: string): string {
   return mid ?? sentences[0].slice(0, 96);
 }
 
-function fromCurated(cur: CuratedCorpusHighlight): AnswerFolioItem {
+function fromCurated(
+  cur: CuratedCorpusHighlight,
+  examTip?: string,
+  sourceTag?: string,
+): AnswerFolioItem {
+  const cleanTip = examTip?.trim();
+  const distinctTip =
+    cleanTip && cleanTip !== cur.marginNote.trim() ? cleanTip : undefined;
   return {
     corpusId: cur.corpusId,
     noteKey: cur.checkKey,
@@ -87,6 +96,8 @@ function fromCurated(cur: CuratedCorpusHighlight): AnswerFolioItem {
     highlight: cur.highlight,
     highlights: cur.highlights,
     marginNote: cur.marginNote,
+    examTip: distinctTip,
+    sourceTag: sourceTag?.trim() || undefined,
     importance: cur.importance,
     isCurated: true,
   };
@@ -104,13 +115,14 @@ export function buildQuestionFolioItems(
   const pushCorpusId = (
     cid: string,
     fallbackNote?: string,
+    sourceTag?: string,
     fallbackQuote?: string,
   ) => {
     if (!cid || seen.has(cid)) return;
     const cur = curatedHighlightMap[cid];
     if (cur) {
       seen.add(cid);
-      items.push(fromCurated(cur));
+      items.push(fromCurated(cur, fallbackNote, sourceTag));
       return;
     }
     const rec = corpusMap.get(cid);
@@ -140,33 +152,24 @@ export function buildQuestionFolioItems(
       fullText: rec.text,
       highlight: hl,
       marginNote: note,
+      sourceTag: sourceTag?.trim() || undefined,
       importance: 'high',
       isCurated: false,
     });
   };
 
-  // 1. Primary & secondary anchors attached to the question (enriched to 100% curated at anchors[0])
-  for (const anc of q.anchors ?? []) {
-    pushCorpusId(anc.corpusId);
-    if (items.length >= 2) break;
+  // 1. If linked to a deep hand-verified Problem walkthrough, emit ALL of its tailored annotationBundle cards first (zero truncation)
+  if (relatedProblem && (relatedProblem.annotationBundle?.length ?? 0) > 0) {
+    for (const ab of relatedProblem.annotationBundle) {
+      if (ab.corpusId) {
+        pushCorpusId(ab.corpusId, ab.note, ab.sourceTag);
+      }
+    }
   }
 
-  // 2. If linked to a deep Problem walkthrough, enrich with its hand-written annotationBundle if space remains
-  if (relatedProblem && items.length < 2) {
-    for (const ab of relatedProblem.annotationBundle ?? []) {
-      if (ab.corpusId) {
-        pushCorpusId(ab.corpusId, ab.note);
-        if (items.length >= 2) break;
-      }
-    }
-    if (items.length === 0) {
-      for (const trig of relatedProblem.triggers ?? []) {
-        if (trig.locator?.corpusId) {
-          pushCorpusId(trig.locator.corpusId, `【读题触发点】${trig.knowledgePoint}：${trig.why}`);
-          if (items.length >= 2) break;
-        }
-      }
-    }
+  // 2. Include ALL multi-concept anchors attached to the question (zero truncation)
+  for (const anc of q.anchors ?? []) {
+    pushCorpusId(anc.corpusId);
   }
 
   // 3. Final instant fallback via relatedProblem citations when corpus is still loading
@@ -214,15 +217,14 @@ export function buildProblemFolioItems(
     cid: string,
     bundleNote?: string,
     bundleKey?: string,
+    sourceTag?: string,
     triggerFallback?: { locator: TextbookLocator; note: string },
   ) => {
     if (!cid || seen.has(cid)) return;
     const cur = curatedHighlightMap[cid];
     if (cur) {
       seen.add(cid);
-      const base = fromCurated(cur);
-      // If problem has a specific exam-tailored bundle note, combine concisely if distinct
-      items.push(base);
+      items.push(fromCurated(cur, bundleNote, sourceTag));
       return;
     }
     const cit = citationByCid.get(cid);
@@ -263,53 +265,30 @@ export function buildProblemFolioItems(
       fullText,
       highlight: hl,
       marginNote: note,
+      sourceTag: sourceTag?.trim() || undefined,
       importance: 'core',
       isCurated: false,
     });
   };
 
-  // Prioritize curated triggers/citations first, then annotationBundle, then any remaining citations
-  const curatedCandidates: Array<{ cid: string; note?: string; key?: string }> = [];
-  const otherCandidates: Array<{
-    cid: string;
-    note?: string;
-    key?: string;
-    trig?: { locator: TextbookLocator; note: string };
-  }> = [];
-
-  for (const ab of prob.annotationBundle ?? []) {
-    if (!ab.corpusId) continue;
-    if (curatedHighlightMap[ab.corpusId]) {
-      curatedCandidates.push({ cid: ab.corpusId, note: ab.note, key: ab.id });
-    } else {
-      otherCandidates.push({ cid: ab.corpusId, note: ab.note, key: ab.id });
+  // Emit ALL hand-verified annotationBundle items in exact textbook/pedagogical order (NO truncation!)
+  if ((prob.annotationBundle?.length ?? 0) > 0) {
+    for (const ab of prob.annotationBundle) {
+      if (ab.corpusId) {
+        pushProblemCid(ab.corpusId, ab.note, ab.id, ab.sourceTag);
+      }
     }
-  }
-  for (const trig of prob.triggers ?? []) {
-    const cid = trig.locator?.corpusId;
-    if (!cid) continue;
-    const note = `【读题触发】${trig.knowledgePoint} —— ${trig.why}`;
-    if (curatedHighlightMap[cid]) {
-      curatedCandidates.push({ cid, note });
-    } else {
-      otherCandidates.push({ cid, note, trig: { locator: trig.locator, note } });
+  } else {
+    // Fallback if a problem has no annotationBundle: emit ALL triggers + step citations (NO truncation!)
+    for (const trig of prob.triggers ?? []) {
+      const cid = trig.locator?.corpusId;
+      if (!cid) continue;
+      const note = `【读题触发】${trig.knowledgePoint} —— ${trig.why}`;
+      pushProblemCid(cid, note, undefined, trig.knowledgePoint, { locator: trig.locator, note });
     }
-  }
-  for (const [cid] of citationByCid) {
-    if (curatedHighlightMap[cid]) {
-      curatedCandidates.push({ cid });
-    } else {
-      otherCandidates.push({ cid });
+    for (const [cid] of citationByCid) {
+      pushProblemCid(cid);
     }
-  }
-
-  for (const c of curatedCandidates) {
-    pushProblemCid(c.cid, c.note, c.key);
-    if (items.length >= 2) break;
-  }
-  for (const c of otherCandidates) {
-    if (items.length >= 2) break;
-    pushProblemCid(c.cid, c.note, c.key, c.trig);
   }
 
   return items;
@@ -338,13 +317,13 @@ export function AnswerFolioCards({
   onOpenContext,
   onCopied,
   onNextQuestion,
-  defaultExpandedCount = 1,
+  defaultExpandedCount = 99,
 }: AnswerFolioCardsProps) {
-  const [showAll, setShowAll] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   useEffect(() => {
-    setShowAll(false);
+    setCollapsed(false);
   }, [scopeId]);
 
   const checkedCount = useMemo(
@@ -352,7 +331,7 @@ export function AnswerFolioCards({
     [items, checkedIds],
   );
 
-  const visibleItems = showAll ? items : items.slice(0, defaultExpandedCount);
+  const visibleItems = collapsed ? items.slice(0, Math.min(2, defaultExpandedCount)) : items.slice(0, defaultExpandedCount);
   const hiddenCount = Math.max(0, items.length - visibleItems.length);
 
   const handleCopyPrefix = useCallback(
@@ -380,8 +359,8 @@ export function AnswerFolioCards({
         onToggleChecked(item.noteKey);
       }
       if (idx + 1 < items.length) {
-        if (!showAll && idx + 1 >= defaultExpandedCount) {
-          setShowAll(true);
+        if (collapsed) {
+          setCollapsed(false);
         }
         const nextId = `ans-folio-${scopeId}-${idx + 1}`;
         window.requestAnimationFrame(() => {
@@ -398,8 +377,7 @@ export function AnswerFolioCards({
       checkedIds,
       onToggleChecked,
       items.length,
-      showAll,
-      defaultExpandedCount,
+      collapsed,
       scopeId,
       onNextQuestion,
       onCopied,
@@ -414,12 +392,33 @@ export function AnswerFolioCards({
       <div className="answer-folio-head">
         <div className="answer-folio-head__title">
           <Highlighter size={14} aria-hidden="true" />
-          <strong>本题对应教材金橙色原句与书旁批注</strong>
+          <strong>本题全考点教材金橙色原句与书旁批注</strong>
           <span className="badge badge--accent num" style={{ padding: '1px 7px', fontSize: '11px' }}>
-            已勾书 {checkedCount}/{items.length}
+            共 {items.length} 处 · 已勾书 {checkedCount}/{items.length}
           </span>
         </div>
-        <span className="answer-folio-head__hint">勾选与个人笔记与「考纲精读」实时同步</span>
+        <div className="answer-folio-head__actions">
+          <span className="answer-folio-head__hint">勾选与个人笔记与「考纲精读」实时同步</span>
+          {items.length >= 4 && (
+            <button
+              type="button"
+              className="btn btn--quiet btn--xs"
+              onClick={() => setCollapsed((c) => !c)}
+            >
+              {collapsed ? (
+                <>
+                  <ChevronDown size={12} aria-hidden="true" />
+                  <span>展开全部 {items.length} 处</span>
+                </>
+              ) : (
+                <>
+                  <ChevronUp size={12} aria-hidden="true" />
+                  <span>收起部分</span>
+                </>
+              )}
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="answer-folio-list">
@@ -451,10 +450,18 @@ export function AnswerFolioCards({
                   <div>
                     <div className="folio-passage__head">
                       <div className="folio-passage__badges">
+                        {items.length > 1 && (
+                          <span className="folio-index-pill num">
+                            考点 {idx + 1}/{items.length}
+                          </span>
+                        )}
                         <span className="folio-page-pill">
                           {item.locator.page || '教材'} · ¶{item.locator.paraIndex}
                         </span>
                         <span className={imp.cls}>{imp.label}</span>
+                        {item.sourceTag && (
+                          <span className="folio-source-tag">{item.sourceTag}</span>
+                        )}
                         {isChecked && (
                           <span
                             className="badge badge--success"
@@ -503,7 +510,7 @@ export function AnswerFolioCards({
                     <span className="margin-badge-char" aria-hidden="true">
                       批
                     </span>
-                    <span>建议写在该段书旁</span>
+                    <span>{item.examTip ? '本题针对性书旁批注' : '建议写在该段书旁'}</span>
                   </span>
                   <label className="check-toggle">
                     <input
@@ -516,8 +523,15 @@ export function AnswerFolioCards({
                 </div>
 
                 <p className="margin-note-body">
-                  <RichInline text={item.marginNote} />
+                  <RichInline text={item.examTip ?? item.marginNote} />
                 </p>
+
+                {item.examTip && item.marginNote && (
+                  <p className="margin-generic-note">
+                    <strong>教材通则：</strong>
+                    <RichInline text={item.marginNote} />
+                  </p>
+                )}
 
                 <label htmlFor={`ans-note-${scopeId}-${idx}`} className="visually-hidden">
                   补充我的个人旁批注
@@ -551,20 +565,10 @@ export function AnswerFolioCards({
         <button
           type="button"
           className="btn btn--quiet btn--xs answer-folio-more"
-          onClick={() => setShowAll(true)}
+          onClick={() => setCollapsed(false)}
         >
           <ChevronDown size={13} aria-hidden="true" />
-          <span>展开其余 {hiddenCount} 处关联教材金橙原句</span>
-        </button>
-      )}
-      {showAll && items.length > defaultExpandedCount && (
-        <button
-          type="button"
-          className="btn btn--quiet btn--xs answer-folio-more"
-          onClick={() => setShowAll(false)}
-        >
-          <ChevronUp size={13} aria-hidden="true" />
-          <span>收起次要关联段落</span>
+          <span>展开其余 {hiddenCount} 处本题考点教材金橙原句</span>
         </button>
       )}
     </section>

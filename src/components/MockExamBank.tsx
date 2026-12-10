@@ -219,10 +219,10 @@ function buildRealExamBank(problems: Problem[]): {
 
     const anchors: MockQuestionAnchor[] = [];
     const seenCorpus = new Set<string>();
+    const citMap = new Map<string, MockQuestionAnchor>();
     for (const trig of p.triggers) {
-      if (trig.locator?.corpusId && !seenCorpus.has(trig.locator.corpusId)) {
-        seenCorpus.add(trig.locator.corpusId);
-        anchors.push({
+      if (trig.locator?.corpusId && !citMap.has(trig.locator.corpusId)) {
+        citMap.set(trig.locator.corpusId, {
           corpusId: trig.locator.corpusId,
           sourceKind: trig.locator.sourceKind,
           chapter: trig.locator.chapter,
@@ -231,25 +231,46 @@ function buildRealExamBank(problems: Problem[]): {
           searchPrefix: trig.locator.searchPrefix,
         });
       }
-      if (anchors.length >= 2) break;
+    }
+    for (const step of p.steps) {
+      for (const c of step.citations) {
+        if (c.corpusId && !citMap.has(c.corpusId)) {
+          citMap.set(c.corpusId, {
+            corpusId: c.corpusId,
+            sourceKind: c.sourceKind,
+            chapter: c.chapter,
+            section: c.section,
+            page: c.page,
+            searchPrefix: c.searchPrefix,
+          });
+        }
+      }
+    }
+    // Collect ALL hand-verified annotationBundle anchors first (no 2-item truncation!)
+    for (const ab of p.annotationBundle ?? []) {
+      if (!ab.corpusId || seenCorpus.has(ab.corpusId)) continue;
+      seenCorpus.add(ab.corpusId);
+      const known = citMap.get(ab.corpusId);
+      if (known) {
+        anchors.push(known);
+      } else {
+        const parts = ab.locationLabel.split(' · ');
+        anchors.push({
+          corpusId: ab.corpusId,
+          sourceKind: ab.corpusId.startsWith('06-') ? 'ch6_ppt' : 'word_textbook',
+          chapter: parts[0] || p.chapterId,
+          section: parts[1] || ab.sourceTag,
+          page: (parts[2] || '').split('（')[0].trim(),
+          searchPrefix: ab.searchPrefix || '',
+        });
+      }
     }
     if (anchors.length === 0) {
-      for (const step of p.steps) {
-        for (const c of step.citations) {
-          if (c.corpusId && !seenCorpus.has(c.corpusId)) {
-            seenCorpus.add(c.corpusId);
-            anchors.push({
-              corpusId: c.corpusId,
-              sourceKind: c.sourceKind,
-              chapter: c.chapter,
-              section: c.section,
-              page: c.page,
-              searchPrefix: c.searchPrefix,
-            });
-          }
-          if (anchors.length >= 2) break;
+      for (const anc of citMap.values()) {
+        if (!seenCorpus.has(anc.corpusId)) {
+          seenCorpus.add(anc.corpusId);
+          anchors.push(anc);
         }
-        if (anchors.length >= 2) break;
       }
     }
 

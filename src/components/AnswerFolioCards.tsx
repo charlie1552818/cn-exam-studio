@@ -460,7 +460,9 @@ export function AnswerFolioCards({
                         </span>
                         <span className={imp.cls}>{imp.label}</span>
                         {item.sourceTag && (
-                          <span className="folio-source-tag">{item.sourceTag}</span>
+                          <span className="folio-source-tag">
+                            <RichInline text={item.sourceTag} />
+                          </span>
                         )}
                         {isChecked && (
                           <span

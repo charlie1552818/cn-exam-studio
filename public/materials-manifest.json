@@ -1,14 +1,14 @@
 {
   "totalFiles": 120,
-  "totalSizeMB": 315.1,
-  "pptSlidesIndexed": 5425,
+  "totalSizeMB": 315.73,
+  "pptSlidesIndexed": 5950,
   "syllabusLinesIndexed": 63,
   "deckCounts": {
     "复习大纲.doc": 63,
-    "01.pptx": 185,
+    "01.pptx": 186,
     "02.pptx": 95,
-    "03.pptx": 180,
-    "04.pptx": 404,
+    "03.pptx": 181,
+    "04.pptx": 407,
     "05.pptx": 198,
     "06.pptx": 304,
     "复习(2).pptx": 279,
@@ -43,7 +43,7 @@
       "urlPath": "materials/textbook/Computer_Network_Textbook.docx",
       "ext": "docx",
       "sizeBytes": 535129,
-      "sizeLabel": "523 KB",
+      "sizeLabel": "522.6 KB",
       "chapterId": "all",
       "indexed": true,
       "note": "全书合集 Word 原件，适合电脑端全局 Ctrl+F 检索"
@@ -56,7 +56,7 @@
       "urlPath": "materials/textbook/Computer_Network_Textbook_Ch1-3.docx",
       "ext": "docx",
       "sizeBytes": 181826,
-      "sizeLabel": "178 KB",
+      "sizeLabel": "177.6 KB",
       "chapterId": "ch1",
       "indexed": true,
       "note": "本站第 1–3 章全部逐字引文与段首定位源文件"
@@ -69,7 +69,7 @@
       "urlPath": "materials/textbook/Computer_Network_Textbook_Ch4_Part1.docx",
       "ext": "docx",
       "sizeBytes": 158574,
-      "sizeLabel": "155 KB",
+      "sizeLabel": "154.9 KB",
       "chapterId": "ch4",
       "indexed": true,
       "note": "含 IP/CIDR/VLSM、ARP、ICMP、RIP/OSPF/BGP 完整正文"
@@ -82,7 +82,7 @@
       "urlPath": "materials/textbook/Computer_Network_Textbook_Ch4_Part2.docx",
       "ext": "docx",
       "sizeBytes": 119609,
-      "sizeLabel": "117 KB",
+      "sizeLabel": "116.8 KB",
       "chapterId": "ch4",
       "indexed": true,
       "note": "含 IPv6、NAT、VPN、MPLS 等网络层专题正文"
@@ -95,7 +95,7 @@
       "urlPath": "materials/textbook/Computer_Network_Textbook_Ch5.docx",
       "ext": "docx",
       "sizeBytes": 94852,
-      "sizeLabel": "93 KB",
+      "sizeLabel": "92.6 KB",
       "chapterId": "ch5",
       "indexed": true,
       "note": "含可靠传输、RTO、三次握手、四次挥手、拥塞控制原文"
@@ -123,7 +123,7 @@
       "previewPdfUrl": "materials/kaodian/fuxi-2026-exercises.pdf",
       "ext": "pptx",
       "sizeBytes": 369034,
-      "sizeLabel": "360 KB",
+      "sizeLabel": "360.4 KB",
       "chapterId": "all",
       "indexed": true,
       "note": "含 T2-02、T3-02 CRC 完整步骤、T3-09 CSMA/CD 时空图、T4-16/19/24/25/32/37、T5-12 RTO、T5-32 滑动窗口 8 步原图与老师评分要求，全部已抽题编入训练"
@@ -165,7 +165,7 @@
       "previewPdfUrl": "materials/kaodian/ch2-jiang.pdf",
       "ext": "pptx",
       "sizeBytes": 17194044,
-      "sizeLabel": "16.4 MB",
+      "sizeLabel": "16.40 MB",
       "chapterId": "ch2",
       "indexed": true,
       "note": "含单双工速判法、曼彻斯特自同步/锁相环原理、16-QAM 星座图、3 kHz/64 kbit/s 香农例题、光纤工程注意事项与 OFDMA/FDM/TDM/WDM（刷题中已排除不考的 CDMA）"
@@ -221,7 +221,7 @@
       "previewPdfUrl": "materials/ninth-ed/408-past-exams-2026.pdf",
       "ext": "pdf",
       "sizeBytes": 906608,
-      "sizeLabel": "885 KB",
+      "sizeLabel": "885.4 KB",
       "indexed": true,
       "note": "36 页高清原件（2009–2026 年 408 统考 63 道单选 + 9 道综合大题），已全量解析编入「题库刷题 → 408 考研与第9版官方」并支持站内逐页检索与预览"
     },
@@ -234,7 +234,7 @@
       "previewPdfUrl": "materials/ninth-ed/solutions-9ed.pdf",
       "ext": "docx",
       "sizeBytes": 775317,
-      "sizeLabel": "757 KB",
+      "sizeLabel": "757.1 KB",
       "indexed": true,
       "note": "覆盖第 1–9 章共 148 道教材重点课后习题官方参考答案与 19 幅原图，已编入「题库刷题」并附 18 页高清 PDF 站内预览与全文检索"
     },
@@ -247,7 +247,7 @@
       "previewPdfUrl": "materials/ninth-ed/syllabus-9ed.pdf",
       "ext": "doc",
       "sizeBytes": 86528,
-      "sizeLabel": "84 KB",
+      "sizeLabel": "84.5 KB",
       "indexed": true,
       "note": "第 9 版官方课程标准与教学大纲（7 页），已全文索引并附高清 PDF 站内在线预览"
     },
@@ -273,7 +273,7 @@
       "previewPdfUrl": "materials/ninth-ed/ideology-9ed.pdf",
       "ext": "doc",
       "sizeBytes": 117248,
-      "sizeLabel": "114 KB",
+      "sizeLabel": "114.5 KB",
       "indexed": true,
       "note": "24 页各章知识点对应课程思政案例与实施形式表，已全文索引并附高清 PDF 站内在线预览"
     },
@@ -285,7 +285,7 @@
       "urlPath": "materials/ppt/复习大纲.doc",
       "ext": "doc",
       "sizeBytes": 18706,
-      "sizeLabel": "18 KB",
+      "sizeLabel": "18.3 KB",
       "chapterId": "all",
       "indexed": true,
       "note": "官方期末复习提纲与课后习题点名清单（已全文入库检索）"
@@ -310,11 +310,11 @@
       "fileName": "01.pptx",
       "urlPath": "materials/ppt/01.pptx",
       "ext": "pptx",
-      "sizeBytes": 4459898,
-      "sizeLabel": "4.25 MB",
+      "sizeBytes": 4449234,
+      "sizeLabel": "4.24 MB",
       "chapterId": "ch1",
       "indexed": true,
-      "note": "已提取全部幻灯片文字入库，支持按页号定位"
+      "note": "覆盖 1.1–1.7 全部核心定义、性能指标公式与五层体系结构（已同步新版第 9 版封面，188 页，支持站内 PDF 预览）。"
     },
     {
       "id": "ppt-02",
@@ -336,11 +336,11 @@
       "fileName": "03.pptx",
       "urlPath": "materials/ppt/03.pptx",
       "ext": "pptx",
-      "sizeBytes": 10168488,
+      "sizeBytes": 10172316,
       "sizeLabel": "9.70 MB",
       "chapterId": "ch3",
       "indexed": true,
-      "note": "含 CRC、PPP、CSMA/CD 与以太网交换机自学习"
+      "note": "覆盖封装成帧、CRC 校验（含第 30 页除数多项式补充标注）、PPP、CSMA/CD、交换机自学习与 VLAN（196 页，支持站内 PDF 预览）。"
     },
     {
       "id": "ppt-04",
@@ -349,11 +349,11 @@
       "fileName": "04.pptx",
       "urlPath": "materials/ppt/04.pptx",
       "ext": "pptx",
-      "sizeBytes": 6835435,
-      "sizeLabel": "6.52 MB",
+      "sizeBytes": 7526678,
+      "sizeLabel": "7.18 MB",
       "chapterId": "ch4",
       "indexed": true,
-      "note": "含 ARP 四种典型情况、CIDR/VLSM、LPM 与 RIP/OSPF"
+      "note": "覆盖虚拟互连网络、新增第 5 页 IXP 边境线、新增第 82 页 IP/MAC+ARP 逐跳交互图、新增第 130 页划分子网与五类地址总览、CIDR 与 RIP/OSPF/BGP（已同步至最新 416 页，支持站内 PDF 预览）。"
     },
     {
       "id": "ppt-05",
@@ -389,7 +389,7 @@
       "urlPath": "materials/notes/计算机网络_2022-2023_A卷.pdf",
       "ext": "pdf",
       "sizeBytes": 879535,
-      "sizeLabel": "859 KB",
+      "sizeLabel": "858.9 KB",
       "chapterId": "all",
       "indexed": true,
       "note": "10 道真题已全部在本站「真题精讲」逐字拆解（文件名已脱敏）"
@@ -415,7 +415,7 @@
       "urlPath": "materials/exams/计算机网络模拟试卷合集_60套_含标准答案.docx",
       "ext": "docx",
       "sizeBytes": 547558,
-      "sizeLabel": "535 KB",
+      "sizeLabel": "534.7 KB",
       "chapterId": "all",
       "indexed": true,
       "note": "299 页、143 个原生表格、含 49 条勘误核对总表与 2,165 份答案"
@@ -428,7 +428,7 @@
       "urlPath": "materials/exams/计算机网络模拟试卷合集_60套_含标准答案.md",
       "ext": "md",
       "sizeBytes": 965718,
-      "sizeLabel": "943 KB",
+      "sizeLabel": "943.1 KB",
       "chapterId": "all",
       "indexed": true,
       "note": "22,586 行结构化文本，适合直接配合 AI Agent 检索核对"
@@ -441,7 +441,7 @@
       "urlPath": "materials/exams/计算机网络模拟试卷合集_60套.docx",
       "ext": "docx",
       "sizeBytes": 360304,
-      "sizeLabel": "352 KB",
+      "sizeLabel": "351.9 KB",
       "chapterId": "all",
       "indexed": true,
       "note": "191 页纯题无答案打印刷题版"
@@ -454,7 +454,7 @@
       "urlPath": "materials/exams/计算机网络模拟试卷合集_60套.md",
       "ext": "md",
       "sizeBytes": 582245,
-      "sizeLabel": "569 KB",
+      "sizeLabel": "568.6 KB",
       "chapterId": "all",
       "indexed": true,
       "note": "15,585 行纯题版，含 LaTeX 公式与 Mermaid 拓扑源码"
@@ -571,7 +571,7 @@
       "urlPath": "materials/banks/bank1-xie-exercises-81p.docx",
       "ext": "docx",
       "sizeBytes": 172240,
-      "sizeLabel": "168 KB",
+      "sizeLabel": "168.2 KB",
       "chapterId": "all",
       "indexed": true,
       "note": "已完整拆题入库并剥离防剧透答案，可在「题库刷题」直接单题刷题或下载原件"
@@ -584,7 +584,7 @@
       "urlPath": "materials/banks/bank2-23ch-exercises-56p.doc",
       "ext": "doc",
       "sizeBytes": 257536,
-      "sizeLabel": "252 KB",
+      "sizeLabel": "251.5 KB",
       "chapterId": "all",
       "indexed": true,
       "note": "已完整拆题入库并剥离防剧透答案，可在「题库刷题」直接单题刷题或下载原件"
@@ -597,7 +597,7 @@
       "urlPath": "materials/banks/bank5-final-mock.pdf",
       "ext": "pdf",
       "sizeBytes": 433226,
-      "sizeLabel": "423 KB",
+      "sizeLabel": "423.1 KB",
       "chapterId": "all",
       "indexed": true,
       "note": "已完整拆题入库并剥离防剧透答案，可在「题库刷题」直接单题刷题或下载原件"
@@ -610,7 +610,7 @@
       "urlPath": "materials/banks/bank7-comprehensive-30p.pdf",
       "ext": "pdf",
       "sizeBytes": 976436,
-      "sizeLabel": "954 KB",
+      "sizeLabel": "953.6 KB",
       "chapterId": "all",
       "indexed": true,
       "note": "已完整拆题入库并剥离防剧透答案，可在「题库刷题」直接单题刷题或下载原件"
@@ -753,7 +753,7 @@
       "urlPath": "materials/ppt/ch2-6ed.ppt",
       "ext": "ppt",
       "sizeBytes": 498688,
-      "sizeLabel": "487 KB",
+      "sizeLabel": "487.0 KB",
       "chapterId": "ch2",
       "indexed": true,
       "note": "共 61 页（1:1 原版幻灯片 PDF 已就绪），支持站内高清翻页预览与全文检索"
@@ -832,7 +832,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-01.pdf",
       "ext": "pdf",
       "sizeBytes": 205179,
-      "sizeLabel": "200 KB",
+      "sizeLabel": "200.4 KB",
       "indexed": true,
       "paperId": 1,
       "note": "54 题 · 问答题12 / 单选题26 / 多选题8 / 判断题8 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -846,7 +846,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-02.pdf",
       "ext": "pdf",
       "sizeBytes": 226246,
-      "sizeLabel": "221 KB",
+      "sizeLabel": "220.9 KB",
       "indexed": true,
       "paperId": 2,
       "note": "43 题 · 单选题26 / 多选题7 / 问答题10 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -860,7 +860,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-03.pdf",
       "ext": "pdf",
       "sizeBytes": 197494,
-      "sizeLabel": "193 KB",
+      "sizeLabel": "192.9 KB",
       "indexed": true,
       "paperId": 3,
       "note": "54 题 · 单选题26 / 多选题8 / 判断题8 / 问答题12 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -874,7 +874,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-04.pdf",
       "ext": "pdf",
       "sizeBytes": 185285,
-      "sizeLabel": "181 KB",
+      "sizeLabel": "180.9 KB",
       "indexed": true,
       "paperId": 4,
       "note": "34 题 · 单选题20 / 多选题5 / 问答题9 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -888,7 +888,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-05.pdf",
       "ext": "pdf",
       "sizeBytes": 197284,
-      "sizeLabel": "193 KB",
+      "sizeLabel": "192.7 KB",
       "indexed": true,
       "paperId": 5,
       "note": "35 题 · 单选题20 / 问答题15 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -902,7 +902,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-06.pdf",
       "ext": "pdf",
       "sizeBytes": 180671,
-      "sizeLabel": "176 KB",
+      "sizeLabel": "176.4 KB",
       "indexed": true,
       "paperId": 6,
       "note": "36 题 · 问答题16 / 单选题10 / 判断题10 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -916,7 +916,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-07.pdf",
       "ext": "pdf",
       "sizeBytes": 236915,
-      "sizeLabel": "231 KB",
+      "sizeLabel": "231.4 KB",
       "indexed": true,
       "paperId": 7,
       "note": "35 题 · 单选题19 / 填空题1 / 问答题15 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -930,7 +930,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-08.pdf",
       "ext": "pdf",
       "sizeBytes": 194310,
-      "sizeLabel": "190 KB",
+      "sizeLabel": "189.8 KB",
       "indexed": true,
       "paperId": 8,
       "note": "35 题 · 问答题15 / 单选题10 / 判断题10 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -944,7 +944,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-09.pdf",
       "ext": "pdf",
       "sizeBytes": 246373,
-      "sizeLabel": "241 KB",
+      "sizeLabel": "240.6 KB",
       "indexed": true,
       "paperId": 9,
       "note": "38 题 · 单选题19 / 填空题11 / 问答题8 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -958,7 +958,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-10.pdf",
       "ext": "pdf",
       "sizeBytes": 218444,
-      "sizeLabel": "213 KB",
+      "sizeLabel": "213.3 KB",
       "indexed": true,
       "paperId": 10,
       "note": "39 题 · 单选题20 / 填空题8 / 问答题11 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -972,7 +972,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-11.pdf",
       "ext": "pdf",
       "sizeBytes": 221001,
-      "sizeLabel": "216 KB",
+      "sizeLabel": "215.8 KB",
       "indexed": true,
       "paperId": 11,
       "note": "52 题 · 单选题20 / 填空题21 / 问答题11 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -986,7 +986,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-12.pdf",
       "ext": "pdf",
       "sizeBytes": 244903,
-      "sizeLabel": "239 KB",
+      "sizeLabel": "239.2 KB",
       "indexed": true,
       "paperId": 12,
       "note": "52 题 · 单选题20 / 填空题21 / 问答题11 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1000,7 +1000,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-13.pdf",
       "ext": "pdf",
       "sizeBytes": 419550,
-      "sizeLabel": "410 KB",
+      "sizeLabel": "409.7 KB",
       "indexed": true,
       "paperId": 13,
       "note": "27 题 · 问答题27 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1014,7 +1014,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-14.pdf",
       "ext": "pdf",
       "sizeBytes": 303108,
-      "sizeLabel": "296 KB",
+      "sizeLabel": "296.0 KB",
       "indexed": true,
       "paperId": 14,
       "note": "35 题 · 问答题16 / 单选题14 / 填空题5 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1028,7 +1028,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-15.pdf",
       "ext": "pdf",
       "sizeBytes": 258581,
-      "sizeLabel": "253 KB",
+      "sizeLabel": "252.5 KB",
       "indexed": true,
       "paperId": 15,
       "note": "32 题 · 问答题13 / 单选题15 / 填空题4 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1042,7 +1042,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-16.pdf",
       "ext": "pdf",
       "sizeBytes": 347433,
-      "sizeLabel": "339 KB",
+      "sizeLabel": "339.3 KB",
       "indexed": true,
       "paperId": 16,
       "note": "31 题 · 问答题12 / 单选题14 / 填空题5 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1056,7 +1056,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-17.pdf",
       "ext": "pdf",
       "sizeBytes": 231193,
-      "sizeLabel": "226 KB",
+      "sizeLabel": "225.8 KB",
       "indexed": true,
       "paperId": 17,
       "note": "35 题 · 问答题16 / 单选题15 / 填空题4 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1070,7 +1070,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-18.pdf",
       "ext": "pdf",
       "sizeBytes": 246672,
-      "sizeLabel": "241 KB",
+      "sizeLabel": "240.9 KB",
       "indexed": true,
       "paperId": 18,
       "note": "34 题 · 问答题15 / 单选题15 / 填空题4 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1084,7 +1084,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-19.pdf",
       "ext": "pdf",
       "sizeBytes": 337668,
-      "sizeLabel": "330 KB",
+      "sizeLabel": "329.8 KB",
       "indexed": true,
       "paperId": 19,
       "note": "34 题 · 问答题15 / 单选题14 / 填空题5 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1098,7 +1098,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-20.pdf",
       "ext": "pdf",
       "sizeBytes": 346102,
-      "sizeLabel": "338 KB",
+      "sizeLabel": "338.0 KB",
       "indexed": true,
       "paperId": 20,
       "note": "31 题 · 问答题12 / 单选题15 / 填空题4 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1112,7 +1112,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-21.pdf",
       "ext": "pdf",
       "sizeBytes": 378774,
-      "sizeLabel": "370 KB",
+      "sizeLabel": "369.9 KB",
       "indexed": true,
       "paperId": 21,
       "note": "35 题 · 问答题16 / 单选题15 / 填空题4 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1126,7 +1126,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-22.pdf",
       "ext": "pdf",
       "sizeBytes": 253226,
-      "sizeLabel": "247 KB",
+      "sizeLabel": "247.3 KB",
       "indexed": true,
       "paperId": 22,
       "note": "35 题 · 问答题16 / 单选题15 / 填空题4 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1140,7 +1140,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-23.pdf",
       "ext": "pdf",
       "sizeBytes": 376839,
-      "sizeLabel": "368 KB",
+      "sizeLabel": "368.0 KB",
       "indexed": true,
       "paperId": 23,
       "note": "35 题 · 问答题16 / 单选题15 / 填空题4 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1154,7 +1154,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-24.pdf",
       "ext": "pdf",
       "sizeBytes": 204166,
-      "sizeLabel": "199 KB",
+      "sizeLabel": "199.4 KB",
       "indexed": true,
       "paperId": 24,
       "note": "20 题 · 问答题10 / 单选题10 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1168,7 +1168,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-25.pdf",
       "ext": "pdf",
       "sizeBytes": 275895,
-      "sizeLabel": "269 KB",
+      "sizeLabel": "269.4 KB",
       "indexed": true,
       "paperId": 25,
       "note": "23 题 · 问答题13 / 单选题10 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1182,7 +1182,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-26.pdf",
       "ext": "pdf",
       "sizeBytes": 217418,
-      "sizeLabel": "212 KB",
+      "sizeLabel": "212.3 KB",
       "indexed": true,
       "paperId": 26,
       "note": "33 题 · 问答题23 / 单选题10 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1196,7 +1196,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-27.pdf",
       "ext": "pdf",
       "sizeBytes": 194421,
-      "sizeLabel": "190 KB",
+      "sizeLabel": "189.9 KB",
       "indexed": true,
       "paperId": 27,
       "note": "36 题 · 单选题15 / 问答题21 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1210,7 +1210,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-28.pdf",
       "ext": "pdf",
       "sizeBytes": 163832,
-      "sizeLabel": "160 KB",
+      "sizeLabel": "160.0 KB",
       "indexed": true,
       "paperId": 28,
       "note": "41 题 · 问答题26 / 单选题14 / 填空题1 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1224,7 +1224,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-29.pdf",
       "ext": "pdf",
       "sizeBytes": 242994,
-      "sizeLabel": "237 KB",
+      "sizeLabel": "237.3 KB",
       "indexed": true,
       "paperId": 29,
       "note": "37 题 · 问答题17 / 单选题19 / 填空题1 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1238,7 +1238,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-30.pdf",
       "ext": "pdf",
       "sizeBytes": 252390,
-      "sizeLabel": "246 KB",
+      "sizeLabel": "246.5 KB",
       "indexed": true,
       "paperId": 30,
       "note": "41 题 · 问答题21 / 单选题20 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1252,7 +1252,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-31.pdf",
       "ext": "pdf",
       "sizeBytes": 272935,
-      "sizeLabel": "267 KB",
+      "sizeLabel": "266.5 KB",
       "indexed": true,
       "paperId": 31,
       "note": "41 题 · 问答题21 / 单选题20 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1266,7 +1266,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-32.pdf",
       "ext": "pdf",
       "sizeBytes": 294928,
-      "sizeLabel": "288 KB",
+      "sizeLabel": "288.0 KB",
       "indexed": true,
       "paperId": 32,
       "note": "42 题 · 问答题22 / 单选题20 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1280,7 +1280,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-33.pdf",
       "ext": "pdf",
       "sizeBytes": 205345,
-      "sizeLabel": "201 KB",
+      "sizeLabel": "200.5 KB",
       "indexed": true,
       "paperId": 33,
       "note": "34 题 · 问答题24 / 单选题9 / 填空题1 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1294,7 +1294,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-34.pdf",
       "ext": "pdf",
       "sizeBytes": 232255,
-      "sizeLabel": "227 KB",
+      "sizeLabel": "226.8 KB",
       "indexed": true,
       "paperId": 34,
       "note": "25 题 · 单选题10 / 问答题13 / 填空题2 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1308,7 +1308,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-35.pdf",
       "ext": "pdf",
       "sizeBytes": 261149,
-      "sizeLabel": "255 KB",
+      "sizeLabel": "255.0 KB",
       "indexed": true,
       "paperId": 35,
       "note": "16 题 · 单选题9 / 填空题3 / 问答题4 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1322,7 +1322,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-36.pdf",
       "ext": "pdf",
       "sizeBytes": 230534,
-      "sizeLabel": "225 KB",
+      "sizeLabel": "225.1 KB",
       "indexed": true,
       "paperId": 36,
       "note": "28 题 · 单选题10 / 填空题4 / 问答题14 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1336,7 +1336,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-37.pdf",
       "ext": "pdf",
       "sizeBytes": 235042,
-      "sizeLabel": "230 KB",
+      "sizeLabel": "229.5 KB",
       "indexed": true,
       "paperId": 37,
       "note": "29 题 · 单选题10 / 填空题6 / 问答题13 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1350,7 +1350,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-38.pdf",
       "ext": "pdf",
       "sizeBytes": 216423,
-      "sizeLabel": "211 KB",
+      "sizeLabel": "211.4 KB",
       "indexed": true,
       "paperId": 38,
       "note": "26 题 · 单选题10 / 问答题14 / 填空题2 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1364,7 +1364,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-39.pdf",
       "ext": "pdf",
       "sizeBytes": 211139,
-      "sizeLabel": "206 KB",
+      "sizeLabel": "206.2 KB",
       "indexed": true,
       "paperId": 39,
       "note": "25 题 · 单选题10 / 问答题13 / 填空题2 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1378,7 +1378,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-40.pdf",
       "ext": "pdf",
       "sizeBytes": 216810,
-      "sizeLabel": "212 KB",
+      "sizeLabel": "211.7 KB",
       "indexed": true,
       "paperId": 40,
       "note": "25 题 · 单选题10 / 问答题14 / 填空题1 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1392,7 +1392,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-41.pdf",
       "ext": "pdf",
       "sizeBytes": 247749,
-      "sizeLabel": "242 KB",
+      "sizeLabel": "241.9 KB",
       "indexed": true,
       "paperId": 41,
       "note": "41 题 · 单选题12 / 填空题12 / 问答题17 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1406,7 +1406,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-42.pdf",
       "ext": "pdf",
       "sizeBytes": 286396,
-      "sizeLabel": "280 KB",
+      "sizeLabel": "279.7 KB",
       "indexed": true,
       "paperId": 42,
       "note": "39 题 · 单选题15 / 问答题15 / 填空题9 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1420,7 +1420,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-43.pdf",
       "ext": "pdf",
       "sizeBytes": 261288,
-      "sizeLabel": "255 KB",
+      "sizeLabel": "255.2 KB",
       "indexed": true,
       "paperId": 43,
       "note": "39 题 · 填空题19 / 单选题5 / 问答题15 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1434,7 +1434,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-44.pdf",
       "ext": "pdf",
       "sizeBytes": 325671,
-      "sizeLabel": "318 KB",
+      "sizeLabel": "318.0 KB",
       "indexed": true,
       "paperId": 44,
       "note": "39 题 · 填空题16 / 单选题8 / 问答题15 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1448,7 +1448,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-45.pdf",
       "ext": "pdf",
       "sizeBytes": 358255,
-      "sizeLabel": "350 KB",
+      "sizeLabel": "349.9 KB",
       "indexed": true,
       "paperId": 45,
       "note": "40 题 · 填空题20 / 单选题4 / 问答题16 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1462,7 +1462,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-46.pdf",
       "ext": "pdf",
       "sizeBytes": 254403,
-      "sizeLabel": "248 KB",
+      "sizeLabel": "248.4 KB",
       "indexed": true,
       "paperId": 46,
       "note": "39 题 · 填空题21 / 单选题3 / 问答题15 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1476,7 +1476,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-47.pdf",
       "ext": "pdf",
       "sizeBytes": 449297,
-      "sizeLabel": "439 KB",
+      "sizeLabel": "438.8 KB",
       "indexed": true,
       "paperId": 47,
       "note": "41 题 · 填空题16 / 单选题8 / 问答题17 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1490,7 +1490,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-48.pdf",
       "ext": "pdf",
       "sizeBytes": 366179,
-      "sizeLabel": "358 KB",
+      "sizeLabel": "357.6 KB",
       "indexed": true,
       "paperId": 48,
       "note": "40 题 · 单选题9 / 填空题15 / 问答题16 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1504,7 +1504,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-49.pdf",
       "ext": "pdf",
       "sizeBytes": 364332,
-      "sizeLabel": "356 KB",
+      "sizeLabel": "355.8 KB",
       "indexed": true,
       "paperId": 49,
       "note": "41 题 · 单选题9 / 填空题15 / 问答题17 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1518,7 +1518,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-50.pdf",
       "ext": "pdf",
       "sizeBytes": 334779,
-      "sizeLabel": "327 KB",
+      "sizeLabel": "326.9 KB",
       "indexed": true,
       "paperId": 50,
       "note": "38 题 · 填空题17 / 单选题7 / 问答题14 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1532,7 +1532,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-51.pdf",
       "ext": "pdf",
       "sizeBytes": 299473,
-      "sizeLabel": "292 KB",
+      "sizeLabel": "292.5 KB",
       "indexed": true,
       "paperId": 51,
       "note": "38 题 · 填空题17 / 单选题7 / 问答题14 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1546,7 +1546,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-52.pdf",
       "ext": "pdf",
       "sizeBytes": 374920,
-      "sizeLabel": "366 KB",
+      "sizeLabel": "366.1 KB",
       "indexed": true,
       "paperId": 52,
       "note": "38 题 · 填空题16 / 单选题8 / 问答题14 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1560,7 +1560,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-53.pdf",
       "ext": "pdf",
       "sizeBytes": 266746,
-      "sizeLabel": "260 KB",
+      "sizeLabel": "260.5 KB",
       "indexed": true,
       "paperId": 53,
       "note": "39 题 · 单选题5 / 填空题19 / 问答题15 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1574,7 +1574,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-54.pdf",
       "ext": "pdf",
       "sizeBytes": 318454,
-      "sizeLabel": "311 KB",
+      "sizeLabel": "311.0 KB",
       "indexed": true,
       "paperId": 54,
       "note": "38 题 · 单选题8 / 填空题16 / 问答题14 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1588,7 +1588,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-55.pdf",
       "ext": "pdf",
       "sizeBytes": 310181,
-      "sizeLabel": "303 KB",
+      "sizeLabel": "302.9 KB",
       "indexed": true,
       "paperId": 55,
       "note": "38 题 · 填空题17 / 单选题7 / 问答题14 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1602,7 +1602,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-56.pdf",
       "ext": "pdf",
       "sizeBytes": 290907,
-      "sizeLabel": "284 KB",
+      "sizeLabel": "284.1 KB",
       "indexed": true,
       "paperId": 56,
       "note": "37 题 · 单选题7 / 填空题17 / 问答题13 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1616,7 +1616,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-57.pdf",
       "ext": "pdf",
       "sizeBytes": 255445,
-      "sizeLabel": "249 KB",
+      "sizeLabel": "249.5 KB",
       "indexed": true,
       "paperId": 57,
       "note": "37 题 · 单选题6 / 填空题18 / 问答题13 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1630,7 +1630,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-58.pdf",
       "ext": "pdf",
       "sizeBytes": 405356,
-      "sizeLabel": "396 KB",
+      "sizeLabel": "395.9 KB",
       "indexed": true,
       "paperId": 58,
       "note": "36 题 · 填空题18 / 单选题6 / 问答题12 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1644,7 +1644,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-59.pdf",
       "ext": "pdf",
       "sizeBytes": 338794,
-      "sizeLabel": "331 KB",
+      "sizeLabel": "330.9 KB",
       "indexed": true,
       "paperId": 59,
       "note": "37 题 · 单选题6 / 填空题18 / 问答题13 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"
@@ -1658,7 +1658,7 @@
       "previewPdfUrl": "materials/mock60-pdfs/paper-60.pdf",
       "ext": "pdf",
       "sizeBytes": 349001,
-      "sizeLabel": "341 KB",
+      "sizeLabel": "340.8 KB",
       "indexed": true,
       "paperId": 60,
       "note": "37 题 · 填空题15 / 单选题9 / 问答题13 · 点击「预览」看高清原卷 PDF，点「刷题」直达本套在线互动刷题"

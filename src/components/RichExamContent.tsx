@@ -131,9 +131,9 @@ export function RichInline({ text, highlight }: { text: string; highlight?: stri
       | { kind: 'code'; val: string }
       | { kind: 'math'; val: string; display: boolean }
     > = [];
-    // Match $$...$$, $...$, **...**, `...`, or bare LaTeX spans like \text{cwnd} = 1\text{ MSS} or 2\tau
+    // Match $$...$$, $...$, **...**, `...`, or bare LaTeX spans like S_{\max} = \frac{...}, \text{cwnd} = 1\text{ MSS}, or 2\tau
     const re =
-      /\$\$([^$]+)\$\$|\$([^$\n]+)\$|\*\*([^*]+)\*\*|`([^`]+)`|(\\(?:text|sum|frac|times|le|ge|neq|approx|to|rightarrow|alpha|beta|gamma|delta|lambda|mu|sigma|omega|tau|sim|pm|circ|log|min|max|mathbf|mathrm)\b(?:\\[a-zA-Z]+|\{[^{}]*\}|[0-9a-zA-Z_^{}()+\-*/=<>.,\s])*)/g;
+      /\$\$([^$]+)\$\$|\$([^$\n]+)\$|\*\*([^*]+)\*\*|`([^`]+)`|((?:[a-zA-Z][a-zA-Z0-9]*[_^]\{(?:\\[a-zA-Z]+|[^{}])+\}|\\(?:text|sum|frac|times|le|ge|neq|approx|to|rightarrow|alpha|beta|gamma|delta|lambda|mu|sigma|omega|tau|sim|pm|circ|log|min|max|mathbf|mathrm)\b)(?:\\[a-zA-Z]+|\{(?:[^{}]|\{[^{}]*\})*\}|[0-9a-zA-Z_^()+\-*/=<>.,\s])*)/g;
     let last = 0;
     let m: RegExpExecArray | null;
 
@@ -150,9 +150,12 @@ export function RichInline({ text, highlight }: { text: string; highlight?: stri
       } else if (m[4] !== undefined) {
         out.push({ kind: 'code', val: m[4] });
       } else if (m[5] !== undefined) {
-        // Trim trailing punctuation/spaces from bare LaTeX match so prose punctuation stays outside KaTeX
+        // Trim trailing punctuation/spaces and any unbalanced trailing parens from bare LaTeX match
         const raw = m[5];
-        const trimmed = raw.replace(/[\s.,;:!?]+$/, '');
+        let trimmed = raw.replace(/[\s.,;:!?]+$/, '');
+        while (trimmed.endsWith(')') && (trimmed.match(/\(/g)?.length ?? 0) < (trimmed.match(/\)/g)?.length ?? 0)) {
+          trimmed = trimmed.slice(0, -1).replace(/[\s.,;:!?]+$/, '');
+        }
         const trailing = raw.slice(trimmed.length);
         out.push({ kind: 'math', val: trimmed, display: false });
         if (trailing) {

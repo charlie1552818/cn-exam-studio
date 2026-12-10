@@ -37,7 +37,7 @@ async function getPdfJs(): Promise<PdfJsModule> {
 
 function getSharedWorker(pdfjs: PdfJsModule): PdfWorkerInstance {
   if (!sharedWorker || sharedWorker.destroyed) {
-    sharedWorker = new pdfjs.PDFWorker({ name: 'cn-exam-pdf-worker' });
+    sharedWorker = new pdfjs.PDFWorker();
   }
   return sharedWorker;
 }

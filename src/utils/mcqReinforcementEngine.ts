@@ -403,6 +403,8 @@ export function classifyMcq(q: MockQuestion): McqClassificationProfile {
   };
 }
 
+export const REINF_STORAGE_KEY = 'cn-exam-studio-reinf-v2';
+
 export interface RelatedMcqMatch {
   question: MockQuestion;
   score: number;
@@ -411,6 +413,8 @@ export interface RelatedMcqMatch {
 
 export interface ReinforcementMeta {
   kind: 'repeat' | 'related';
+  /** Original question id (for lossless localStorage rehydration) */
+  baseId?: string;
   /** The base dedupeKey of the underlying question (used to enforce anti-clustering across repeats) */
   baseDedupeKey: string;
   /** The missed question that triggered this appended item */
@@ -427,6 +431,104 @@ export interface ReinforcementMeta {
 export type ReinforcedMockQuestion = MockQuestion & {
   reinforcementMeta?: ReinforcementMeta;
 };
+
+export interface StoredReinforcementItem {
+  id: string;
+  dedupeKey: string;
+  baseId: string;
+  baseDedupeKey: string;
+  reinforcementMeta: ReinforcementMeta;
+}
+
+export interface StoredDeckReinforcement {
+  cleared?: boolean;
+  seq: number;
+  items: StoredReinforcementItem[];
+  notice?: {
+    categories: string[];
+    addedRepeats: number;
+    addedRelated: number;
+  };
+}
+
+export type StoredReinforcementMap = Record<string, StoredDeckReinforcement>;
+
+export function isObjectiveReinforceable(q: MockQuestion): boolean {
+  return (
+    Boolean(q.answerKeys && q.answerKeys.length > 0) &&
+    (q.type === '单选题' || q.type === '多选题' || q.type === '判断题')
+  );
+}
+
+export function loadStoredReinforcementMap(): StoredReinforcementMap {
+  try {
+    const raw = window.localStorage.getItem(REINF_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    return parsed as StoredReinforcementMap;
+  } catch {
+    return {};
+  }
+}
+
+export function saveStoredReinforcementMap(map: StoredReinforcementMap): void {
+  try {
+    window.localStorage.setItem(REINF_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function collectActiveReinfDedupeKeys(): Set<string> {
+  const keys = new Set<string>();
+  const map = loadStoredReinforcementMap();
+  for (const entry of Object.values(map)) {
+    if (!entry || entry.cleared || !Array.isArray(entry.items)) continue;
+    for (const item of entry.items) {
+      if (item?.dedupeKey) keys.add(item.dedupeKey);
+    }
+  }
+  return keys;
+}
+
+export function serializeReinforcementTail(
+  tail: ReinforcedMockQuestion[],
+): StoredReinforcementItem[] {
+  const out: StoredReinforcementItem[] = [];
+  for (const item of tail) {
+    if (!item.reinforcementMeta) continue;
+    const baseId =
+      item.reinforcementMeta.baseId ?? item.id.replace(/__(?:rep\d+|rel)_\d+$/, '');
+    out.push({
+      id: item.id,
+      dedupeKey: item.dedupeKey,
+      baseId,
+      baseDedupeKey: item.reinforcementMeta.baseDedupeKey,
+      reinforcementMeta: { ...item.reinforcementMeta, baseId },
+    });
+  }
+  return out;
+}
+
+export function hydrateReinforcementTail(
+  items: StoredReinforcementItem[],
+  questionById: Map<string, MockQuestion>,
+  questionByDedupeKey: Map<string, MockQuestion>,
+): ReinforcedMockQuestion[] {
+  const out: ReinforcedMockQuestion[] = [];
+  for (const it of items) {
+    const base = questionById.get(it.baseId) ?? questionByDedupeKey.get(it.baseDedupeKey);
+    if (!base) continue;
+    out.push({
+      ...base,
+      id: it.id,
+      dedupeKey: it.dedupeKey,
+      reinforcementMeta: it.reinforcementMeta,
+    });
+  }
+  return out;
+}
 
 /**
  * Locate ALL related MCQs across the full corpus matching on:
@@ -452,6 +554,7 @@ export function findRelatedMcqsForMiss(
 
   const triggerProfile = getProfile(missed);
   const triggerCatSet = new Set(triggerProfile.categories);
+  const missedIsObjective = isObjectiveReinforceable(missed);
   const seenBase = new Set<string>(excludeBaseDedupeKeys);
   const missedBase = (missed as ReinforcedMockQuestion).reinforcementMeta?.baseDedupeKey ?? missed.dedupeKey;
   seenBase.add(missedBase);
@@ -460,9 +563,9 @@ export function findRelatedMcqsForMiss(
 
   for (const cand of allMcqs) {
     if (cand.chapterId === 'ch6') continue;
-    // Must be an actual multiple-choice question (单选题 / 多选题) with options & answerKeys
-    if (!cand.answerKeys || cand.answerKeys.length === 0) continue;
-    if (cand.type !== '单选题' && cand.type !== '多选题') continue;
+    // For objective misses (单选题 / 多选题 / 判断题), match ALL related objective questions.
+    // For subjective/calculation misses (问答题 / 填空题), match top related Ch1-Ch5 questions across corpus.
+    if (missedIsObjective && !isObjectiveReinforceable(cand)) continue;
     const candBase = (cand as ReinforcedMockQuestion).reinforcementMeta?.baseDedupeKey ?? cand.dedupeKey;
     if (seenBase.has(candBase)) continue;
 
@@ -523,10 +626,11 @@ export function findRelatedMcqsForMiss(
       }
     }
 
-    // Include ALL genuinely related MCQs (strong taxonomy, textbook corpusId, PPT provenance, or section + keyword cross)
+    // Include ALL genuinely related MCQs (uncapped); for subjective misses, keep high-precision matches
     if (score >= 34) {
       seenBase.add(candBase);
-      matches.push({ question: cand, score, reasons });
+      const sortBonus = !missedIsObjective && !isObjectiveReinforceable(cand) ? 10 : 0;
+      matches.push({ question: cand, score: score + sortBonus, reasons });
     }
   }
 
@@ -538,7 +642,8 @@ export function findRelatedMcqsForMiss(
     return (b.question.pptAnchors?.length ?? 0) - (a.question.pptAnchors?.length ?? 0);
   });
 
-  return { triggerProfile, matches };
+  const finalMatches = missedIsObjective ? matches : matches.slice(0, 12);
+  return { triggerProfile, matches: finalMatches };
 }
 
 /**
@@ -713,29 +818,38 @@ export function appendWrongMcqReinforcement(opts: {
   );
 
   // Strip any previous reinforcementMeta on the missed clone so it points cleanly to the original question
-  const cleanMissed: MockQuestion = { ...missed };
+  const missedBaseId =
+    (missed as ReinforcedMockQuestion).reinforcementMeta?.baseId ??
+    missed.id.replace(/__(?:rep\d+|rel)_\d+$/, '');
+  const cleanMissed: MockQuestion = { ...missed, id: missedBaseId };
   delete (cleanMissed as ReinforcedMockQuestion).reinforcementMeta;
+  const missedIsObj = isObjectiveReinforceable(cleanMissed);
 
-  // Create 3 fresh independent repeat copies of the exact missed MCQ
+  // Create 3 fresh independent repeat copies of the exact missed question
   const newRepeats: ReinforcedMockQuestion[] = [1, 2, 3].map((repIdx) => {
     seq += 1;
     return {
       ...cleanMissed,
-      id: `${cleanMissed.id}__rep${repIdx}_${seq}`,
+      id: `${missedBaseId}__rep${repIdx}_${seq}`,
       dedupeKey: `${missedBase}::reinf_rep${repIdx}_${seq}`,
       reinforcementMeta: {
         kind: 'repeat',
+        baseId: missedBaseId,
         baseDedupeKey: missedBase,
         triggerDedupeKey: missed.dedupeKey,
         repeatIndex: repIdx,
         repeatTotal: 3,
-        reasons: [`错题原题重练（第 ${repIdx} / 3 遍）`],
+        reasons: [
+          missedIsObj
+            ? `错题原题重练（第 ${repIdx} / 3 遍）`
+            : `不会原题重练（第 ${repIdx} / 3 遍）`,
+        ],
         triggerCategories: triggerProfile.categoryLabels,
       },
     };
   });
 
-  // Create fresh reinforcement cards for ALL located related MCQs
+  // Create fresh reinforcement cards for located related questions
   const newRelated: ReinforcedMockQuestion[] = matches.map((m) => {
     seq += 1;
     const relBase = m.question.dedupeKey;
@@ -745,6 +859,7 @@ export function appendWrongMcqReinforcement(opts: {
       dedupeKey: `${relBase}::reinf_rel_${seq}`,
       reinforcementMeta: {
         kind: 'related',
+        baseId: m.question.id,
         baseDedupeKey: relBase,
         triggerDedupeKey: missed.dedupeKey,
         reasons: m.reasons,

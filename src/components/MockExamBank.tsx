@@ -47,9 +47,15 @@ import {
 } from '../utils/mcqTopicClassifier';
 import {
   appendWrongMcqReinforcement,
+  hydrateReinforcementTail,
+  isObjectiveReinforceable,
   KNOWLEDGE_TAXONOMY_CORE,
+  loadStoredReinforcementMap,
+  saveStoredReinforcementMap,
+  serializeReinforcementTail,
   type McqClassificationProfile,
   type ReinforcedMockQuestion,
+  type StoredDeckReinforcement,
 } from '../utils/mcqReinforcementEngine';
 import type {
   Chapter,
@@ -646,6 +652,7 @@ interface MockExamBankProps {
     paperTitle?: string,
   ) => MockPaperSubmission;
   onStartNewRound: (paperId: number, dedupeKeys: string[]) => void;
+  onPurgePracticeKeys?: (dedupeKeys: string[]) => void;
   onUpdateSelfNote: (dedupeKey: string, note: string) => void;
   onOpenContext: (corpusId: string, highlight?: string) => void;
   onOpenPpt: (pptId: string, highlight?: string) => void;
@@ -688,6 +695,7 @@ export function MockExamBank({
   onResetQuestionRound,
   onSubmitExamRound,
   onStartNewRound,
+  onPurgePracticeKeys,
   onUpdateSelfNote,
   onOpenContext,
   onOpenPpt: _onOpenPpt,
@@ -726,6 +734,9 @@ export function MockExamBank({
   const [starredSourceFilter, setStarredSourceFilter] = useState<'all' | 'ppt9-mcq' | 'ppt9-all' | 'textbook'>('all');
   const pendingTargetQidRef = useRef<string | null>(initialQuestionId ?? null);
   const [reinforcementByDeck, setReinforcementByDeck] = useState<Record<string, ReinforcedMockQuestion[]>>({});
+  const reinforcementByDeckRef = useRef<Record<string, ReinforcedMockQuestion[]>>(reinforcementByDeck);
+  reinforcementByDeckRef.current = reinforcementByDeck;
+  const hydratedReinfKeysRef = useRef<Set<string>>(new Set());
   const [lastReinforcementNotice, setLastReinforcementNotice] = useState<{
     deckKey: string;
     categories: string[];
@@ -965,15 +976,25 @@ export function MockExamBank({
     return list;
   }, [allQuestions]);
 
-  // Full unique Ch1–Ch5 multiple-choice pool for wrong-MCQ spaced-interleaved reinforcement
-  const allMcqPool = useMemo(
+  const questionByDedupeKey = useMemo(() => {
+    const m = new Map<string, MockQuestion>();
+    for (const q of uniqueQuestions) {
+      m.set(q.dedupeKey, q);
+    }
+    return m;
+  }, [uniqueQuestions]);
+
+  // Full unique Ch1–Ch5 objective pool (单选题/多选题/判断题) & full Ch1–Ch5 pool for dynamic reinforcement
+  const allObjectivePool = useMemo(
     () =>
       uniqueQuestions.filter(
-        (q) =>
-          q.chapterId !== 'ch6' &&
-          (q.type === '单选题' || q.type === '多选题') &&
-          Boolean(q.answerKeys && q.answerKeys.length > 0),
+        (q) => q.chapterId !== 'ch6' && isObjectiveReinforceable(q),
       ),
+    [uniqueQuestions],
+  );
+
+  const allReinforceablePool = useMemo(
+    () => uniqueQuestions.filter((q) => q.chapterId !== 'ch6'),
     [uniqueQuestions],
   );
 
@@ -1163,27 +1184,28 @@ export function MockExamBank({
     return practiceState.paperRounds[deckPaperKey] ?? 1;
   }, [deckPaperKey, practiceState.paperRounds]);
 
-  const examRoundKey = `${focusDeck}-${
+  const examDeckBaseKey = `${focusDeck}-${
     focusDeck === 'compose'
       ? `${composePreset}-${composeSeed}`
       : focusDeck === 'starred'
         ? `${starredChapterFilter}-${starredSourceFilter}`
         : focusDeck === 'mcqtopic'
           ? `${mcqTopicFilter}-${mcqIncludeMulti ? 'm' : 's'}`
-        : focusDeck === 'kaodian'
-          ? kaodianSubFilter
-          : focusDeck === 'paper'
-            ? selectedPaperId
-            : focusDeck === 'kaoyan'
-              ? kaoyanDeckFilter
-              : focusDeck === 'topic'
-                ? topicDeckFilter
-                : focusDeck === 'ppt'
-                  ? pptDeckFilter
-                  : focusDeck === 'extra'
-                    ? extraBankFilter
-                    : chapterFilter
-  }-r${currentRound}`;
+          : focusDeck === 'kaodian'
+            ? kaodianSubFilter
+            : focusDeck === 'paper'
+              ? selectedPaperId
+              : focusDeck === 'kaoyan'
+                ? kaoyanDeckFilter
+                : focusDeck === 'topic'
+                  ? topicDeckFilter
+                  : focusDeck === 'ppt'
+                    ? pptDeckFilter
+                    : focusDeck === 'extra'
+                      ? extraBankFilter
+                      : chapterFilter
+  }`;
+  const examRoundKey = `${examDeckBaseKey}-r${currentRound}`;
   const isExamHandedIn = Boolean(examHandedInMap[examRoundKey]);
 
   // Build base single-question deck (before dynamic wrong-MCQ reinforcement tail)
@@ -1313,40 +1335,110 @@ export function MockExamBank({
     }
   }, [baseFocusQuestions]);
 
-  // Trigger dynamic wrong-MCQ reinforcement: append 3 repeats + ALL located related MCQs interleaved (never 3 consecutive repeats unless all others exhausted)
-  const triggerWrongMcqReinforcement = useCallback(
-    (missedList: MockQuestion[]) => {
-      const validMcqs = missedList.filter(
-        (m) =>
-          (m.type === '单选题' || m.type === '多选题') &&
-          Boolean(m.answerKeys && m.answerKeys.length > 0),
-      );
-      if (validMcqs.length === 0) return;
+  const persistDeckReinforcement = useCallback(
+    (deckKey: string, entry: StoredDeckReinforcement | null) => {
+      const map = loadStoredReinforcementMap();
+      if (entry === null) {
+        delete map[deckKey];
+      } else {
+        map[deckKey] = entry;
+      }
+      saveStoredReinforcementMap(map);
+    },
+    [],
+  );
 
-      const answeredKeys = new Set<string>();
+  const clearStoredReinforcementsByPrefix = useCallback((basePrefix: string) => {
+    const map = loadStoredReinforcementMap();
+    let changed = false;
+    for (const k of Object.keys(map)) {
+      if (
+        k === basePrefix ||
+        k.startsWith(`${basePrefix}-r`) ||
+        (basePrefix === 'compose' && k.startsWith('compose-'))
+      ) {
+        delete map[k];
+        changed = true;
+      }
+    }
+    if (changed) saveStoredReinforcementMap(map);
+  }, []);
+
+  const isFullCorpusReady =
+    !loading &&
+    !extraLoading &&
+    (Boolean(dataset) || Boolean(error)) &&
+    (Boolean(extraDataset) || Boolean(extraError));
+
+  // Hydrate persisted mid-round reinforcement tail OR auto-backfill from already-wrong questions in the active unfinished round
+  useEffect(() => {
+    if (!isFullCorpusReady || baseFocusQuestions.length === 0 || allQuestions.length === 0) {
+      return;
+    }
+    if (hydratedReinfKeysRef.current.has(examRoundKey)) {
+      return;
+    }
+    hydratedReinfKeysRef.current.add(examRoundKey);
+
+    const allowShowAnswer = quizRuleMode === 'instant' || isExamHandedIn;
+    const storedMap = loadStoredReinforcementMap();
+    const entry = storedMap[examRoundKey];
+
+    if (entry?.cleared) {
+      return;
+    }
+
+    let curTail: ReinforcedMockQuestion[] = [];
+    let seq = reinfSeqRef.current;
+    let restoredNotice = entry?.notice ?? null;
+
+    if (entry && Array.isArray(entry.items) && entry.items.length > 0) {
+      curTail = hydrateReinforcementTail(entry.items, questionById, questionByDedupeKey);
+      seq = Math.max(seq, entry.seq ?? 0);
+    }
+
+    // Check if any base questions are already marked wrong in this active round without a corresponding reinforcement trigger yet
+    if (allowShowAnswer) {
       const curState = practiceStateRef.current;
-      for (const [k, v] of Object.entries(curState.submittedKeys)) {
-        if (v) answeredKeys.add(k);
+      const triggeredSet = new Set<string>();
+      for (const it of curTail) {
+        if (it.reinforcementMeta?.triggerDedupeKey) {
+          triggeredSet.add(it.reinforcementMeta.triggerDedupeKey);
+        }
       }
-      for (const [k, v] of Object.entries(curState.selectedOptions)) {
-        if (v && v.length > 0) answeredKeys.add(k);
-      }
-      const baseDeckKeys = new Set(baseFocusQuestions.map((q) => q.dedupeKey));
 
-      let totalRep = 0;
-      let totalRel = 0;
-      let lastCats: string[] = [];
-      let finalLen = 0;
+      const missingWrong = baseFocusQuestions.filter((q) => {
+        if (q.chapterId === 'ch6') return false;
+        if (triggeredSet.has(q.dedupeKey)) return false;
+        if (q.answerKeys && q.answerKeys.length > 0) {
+          return getGradeResult(q, curState) === 'wrong';
+        }
+        return curState.selfRatings[q.dedupeKey] === 'missed';
+      });
 
-      setReinforcementByDeck((prev) => {
-        let curTail = prev[examRoundKey] ?? [];
-        let seq = reinfSeqRef.current;
-        for (const missed of validMcqs) {
+      if (missingWrong.length > 0) {
+        const answeredKeys = new Set<string>();
+        for (const [k, v] of Object.entries(curState.submittedKeys)) {
+          if (v) answeredKeys.add(k);
+        }
+        for (const [k, v] of Object.entries(curState.selectedOptions)) {
+          if (v && v.length > 0) answeredKeys.add(k);
+        }
+        for (const [k, v] of Object.entries(curState.selfRatings)) {
+          if (v) answeredKeys.add(k);
+        }
+        const baseDeckKeys = new Set(baseFocusQuestions.map((q) => q.dedupeKey));
+        let totalRep = 0;
+        let totalRel = 0;
+        let lastCats: string[] = [];
+
+        for (const missed of missingWrong) {
+          const isObj = isObjectiveReinforceable(missed);
           const res = appendWrongMcqReinforcement({
             missed,
             existingTail: curTail,
             answeredKeys,
-            allMcqs: allMcqPool,
+            allMcqs: isObj ? allObjectivePool : allReinforceablePool,
             baseDeckDedupeKeys: baseDeckKeys,
             seqStart: seq,
             profileCache: reinfProfileCacheRef.current,
@@ -1357,23 +1449,133 @@ export function MockExamBank({
           totalRel += res.addedRelated;
           if (res.triggerCategories.length > 0) lastCats = res.triggerCategories;
         }
-        reinfSeqRef.current = seq;
-        finalLen = curTail.length;
-        return { ...prev, [examRoundKey]: curTail };
+
+        restoredNotice = {
+          categories: lastCats.length > 0 ? lastCats : ['综合考点溯源'],
+          addedRepeats: totalRep,
+          addedRelated: totalRel,
+        };
+        persistDeckReinforcement(examRoundKey, {
+          cleared: false,
+          seq,
+          items: serializeReinforcementTail(curTail),
+          notice: restoredNotice,
+        });
+      }
+    }
+
+    reinfSeqRef.current = seq;
+    if (curTail.length > 0) {
+      reinforcementByDeckRef.current = {
+        ...reinforcementByDeckRef.current,
+        [examRoundKey]: curTail,
+      };
+      setReinforcementByDeck((prev) => ({ ...prev, [examRoundKey]: curTail }));
+      if (restoredNotice) {
+        setLastReinforcementNotice({
+          deckKey: examRoundKey,
+          categories: restoredNotice.categories,
+          addedRepeats: restoredNotice.addedRepeats,
+          addedRelated: restoredNotice.addedRelated,
+          totalTail: curTail.length,
+        });
+      }
+    }
+  }, [
+    allObjectivePool,
+    allQuestions.length,
+    allReinforceablePool,
+    baseFocusQuestions,
+    examRoundKey,
+    isExamHandedIn,
+    isFullCorpusReady,
+    persistDeckReinforcement,
+    questionByDedupeKey,
+    questionById,
+    quizRuleMode,
+  ]);
+
+  // Trigger dynamic wrong-question reinforcement: append 3 repeats + related questions interleaved (never 3 consecutive repeats unless all others exhausted)
+  const triggerWrongReinforcement = useCallback(
+    (missedList: MockQuestion[]) => {
+      const validMissed = missedList.filter((m) => m.chapterId !== 'ch6');
+      if (validMissed.length === 0) return;
+
+      const answeredKeys = new Set<string>();
+      const curState = practiceStateRef.current;
+      for (const [k, v] of Object.entries(curState.submittedKeys)) {
+        if (v) answeredKeys.add(k);
+      }
+      for (const [k, v] of Object.entries(curState.selectedOptions)) {
+        if (v && v.length > 0) answeredKeys.add(k);
+      }
+      for (const [k, v] of Object.entries(curState.selfRatings)) {
+        if (v) answeredKeys.add(k);
+      }
+      const baseDeckKeys = new Set(baseFocusQuestions.map((q) => q.dedupeKey));
+
+      let curTail = reinforcementByDeckRef.current[examRoundKey] ?? [];
+      let seq = reinfSeqRef.current;
+      let totalRep = 0;
+      let totalRel = 0;
+      let lastCats: string[] = [];
+
+      for (const missed of validMissed) {
+        const isObj = isObjectiveReinforceable(missed);
+        const res = appendWrongMcqReinforcement({
+          missed,
+          existingTail: curTail,
+          answeredKeys,
+          allMcqs: isObj ? allObjectivePool : allReinforceablePool,
+          baseDeckDedupeKeys: baseDeckKeys,
+          seqStart: seq,
+          profileCache: reinfProfileCacheRef.current,
+        });
+        curTail = res.nextTail;
+        seq = res.nextSeq;
+        totalRep += res.addedRepeats;
+        totalRel += res.addedRelated;
+        if (res.triggerCategories.length > 0) lastCats = res.triggerCategories;
+      }
+
+      reinfSeqRef.current = seq;
+      const cats = lastCats.length > 0 ? lastCats : ['综合考点溯源'];
+      reinforcementByDeckRef.current = {
+        ...reinforcementByDeckRef.current,
+        [examRoundKey]: curTail,
+      };
+      hydratedReinfKeysRef.current.add(examRoundKey);
+      persistDeckReinforcement(examRoundKey, {
+        cleared: false,
+        seq,
+        items: serializeReinforcementTail(curTail),
+        notice: {
+          categories: cats,
+          addedRepeats: totalRep,
+          addedRelated: totalRel,
+        },
       });
+      setReinforcementByDeck((prev) => ({ ...prev, [examRoundKey]: curTail }));
 
       setLastReinforcementNotice({
         deckKey: examRoundKey,
-        categories: lastCats.length > 0 ? lastCats : ['综合考点溯源'],
+        categories: cats,
         addedRepeats: totalRep,
         addedRelated: totalRel,
-        totalTail: finalLen,
+        totalTail: curTail.length,
       });
       showToast(
-        `做错已扩展答题卡末尾：+${totalRep} 遍原题 + ${totalRel} 道同考点/同溯源题（已交错防连续三重复）`,
+        `已扩展答题卡末尾：+${totalRep} 遍原题 + ${totalRel} 道同考点/同溯源题（已交错防连续三重复）`,
       );
     },
-    [allMcqPool, baseFocusQuestions, examRoundKey, showToast],
+    [
+      allObjectivePool,
+      allReinforceablePool,
+      baseFocusQuestions,
+      examRoundKey,
+      persistDeckReinforcement,
+      showToast,
+    ],
   );
 
   const handlePickMcqOption = useCallback(
@@ -1384,17 +1586,17 @@ export function MockExamBank({
         !alreadySubmitted &&
         !isMulti &&
         instant &&
-        (q.type === '单选题' || q.type === '多选题') &&
+        isObjectiveReinforceable(q) &&
         q.answerKeys &&
         q.answerKeys.length > 0
       ) {
         const isCorrect = q.answerKeys.length === 1 && q.answerKeys[0] === origKey;
         if (!isCorrect) {
-          triggerWrongMcqReinforcement([q]);
+          triggerWrongReinforcement([q]);
         }
       }
     },
-    [currentRound, onRecordOptionSelect, triggerWrongMcqReinforcement],
+    [currentRound, onRecordOptionSelect, triggerWrongReinforcement],
   );
 
   const handleSubmitMultiWithReinforcement = useCallback(
@@ -1404,21 +1606,47 @@ export function MockExamBank({
       onSubmitMultiOption(q.dedupeKey, q.answerKeys, currentRound);
       if (
         !alreadySubmitted &&
-        (q.type === '单选题' || q.type === '多选题') &&
+        isObjectiveReinforceable(q) &&
         q.answerKeys &&
         q.answerKeys.length > 0 &&
         sel.length > 0
       ) {
         const isCorrect = [...sel].sort().join('') === [...q.answerKeys].sort().join('');
         if (!isCorrect) {
-          triggerWrongMcqReinforcement([q]);
+          triggerWrongReinforcement([q]);
         }
       }
     },
-    [currentRound, onSubmitMultiOption, triggerWrongMcqReinforcement],
+    [currentRound, onSubmitMultiOption, triggerWrongReinforcement],
+  );
+
+  const handleRecordSubjectiveWithReinforcement = useCallback(
+    (q: MockQuestion, rating: SelfRating, mode: 'exam' | 'instant', round: number) => {
+      const prevRating = practiceStateRef.current.selfRatings[q.dedupeKey];
+      onRecordSubjective(q.dedupeKey, rating, mode, round);
+      if (rating === 'missed' && prevRating !== 'missed') {
+        triggerWrongReinforcement([q]);
+      }
+    },
+    [onRecordSubjective, triggerWrongReinforcement],
   );
 
   const handleClearReinforcement = useCallback(() => {
+    const removedKeys = (reinforcementByDeckRef.current[examRoundKey] ?? []).map(
+      (q) => q.dedupeKey,
+    );
+    if (removedKeys.length > 0) {
+      onPurgePracticeKeys?.(removedKeys);
+    }
+    const nextRef = { ...reinforcementByDeckRef.current };
+    delete nextRef[examRoundKey];
+    reinforcementByDeckRef.current = nextRef;
+    hydratedReinfKeysRef.current.add(examRoundKey);
+    persistDeckReinforcement(examRoundKey, {
+      cleared: true,
+      seq: reinfSeqRef.current,
+      items: [],
+    });
     setReinforcementByDeck((prev) => {
       if (!prev[examRoundKey]) return prev;
       const next = { ...prev };
@@ -1428,7 +1656,13 @@ export function MockExamBank({
     setLastReinforcementNotice((prev) => (prev?.deckKey === examRoundKey ? null : prev));
     setFocusIndex((i) => Math.min(i, Math.max(0, baseFocusQuestions.length - 1)));
     showToast('已清空本轮答题卡末尾的错题强化追加题');
-  }, [baseFocusQuestions.length, examRoundKey, showToast]);
+  }, [
+    baseFocusQuestions.length,
+    examRoundKey,
+    onPurgePracticeKeys,
+    persistDeckReinforcement,
+    showToast,
+  ]);
 
   const safeFocusIndex = Math.min(focusIndex, Math.max(0, focusQuestions.length - 1));
   const currentQuestion: ReinforcedMockQuestion | null = focusQuestions[safeFocusIndex] ?? null;
@@ -1439,6 +1673,8 @@ export function MockExamBank({
     let objCorrect = 0;
     let objWrong = 0;
     let objTotal = 0;
+    let subjMastered = 0;
+    let subjMissed = 0;
     for (const q of focusQuestions) {
       const sel = practiceState.selectedOptions[q.dedupeKey] ?? [];
       const note = practiceState.selfNotes[q.dedupeKey]?.trim() ?? '';
@@ -1455,9 +1691,13 @@ export function MockExamBank({
           objDone += 1;
           objWrong += 1;
         }
+      } else if (rating === 'mastered') {
+        subjMastered += 1;
+      } else if (rating === 'missed') {
+        subjMissed += 1;
       }
     }
-    return { answered, objDone, objCorrect, objWrong, objTotal };
+    return { answered, objDone, objCorrect, objWrong, objTotal, subjMastered, subjMissed };
   }, [focusQuestions, practiceState]);
 
   const getComposedCalcScore = useCallback(
@@ -1726,14 +1966,19 @@ export function MockExamBank({
     setLastSubmission(sub);
     if (quizRuleMode === 'exam' && sub.wrongQuestionIds.length > 0) {
       const wrongSet = new Set(sub.wrongQuestionIds);
-      const missedMcqs = focusQuestions.filter(
+      const alreadyTriggered = new Set(
+        (reinforcementByDeckRef.current[examRoundKey] ?? [])
+          .map((it) => it.reinforcementMeta?.triggerDedupeKey)
+          .filter((x): x is string => Boolean(x)),
+      );
+      const missedObjs = focusQuestions.filter(
         (q) =>
           wrongSet.has(q.id) &&
-          (q.type === '单选题' || q.type === '多选题') &&
-          Boolean(q.answerKeys && q.answerKeys.length > 0),
+          !alreadyTriggered.has(q.dedupeKey) &&
+          isObjectiveReinforceable(q),
       );
-      if (missedMcqs.length > 0) {
-        triggerWrongMcqReinforcement(missedMcqs);
+      if (missedObjs.length > 0) {
+        triggerWrongReinforcement(missedObjs);
       }
     }
     if (focusDeck === 'compose') {
@@ -1752,12 +1997,20 @@ export function MockExamBank({
       deckPaperKey,
       focusQuestions.map((q) => q.dedupeKey),
     );
-    setReinforcementByDeck((prev) => {
-      if (!prev[examRoundKey]) return prev;
-      const next = { ...prev };
-      delete next[examRoundKey];
-      return next;
-    });
+    clearStoredReinforcementsByPrefix(examDeckBaseKey);
+    const nextRef: Record<string, ReinforcedMockQuestion[]> = {};
+    for (const [k, v] of Object.entries(reinforcementByDeckRef.current)) {
+      if (k !== examRoundKey && !k.startsWith(`${examDeckBaseKey}-r`)) {
+        nextRef[k] = v;
+      }
+    }
+    reinforcementByDeckRef.current = nextRef;
+    for (const k of Array.from(hydratedReinfKeysRef.current)) {
+      if (k === examRoundKey || k.startsWith(`${examDeckBaseKey}-r`)) {
+        hydratedReinfKeysRef.current.delete(k);
+      }
+    }
+    setReinforcementByDeck(nextRef);
     setLastReinforcementNotice(null);
     if (focusDeck === 'compose') {
       setComposeCalcScores((prev) => {
@@ -1773,17 +2026,32 @@ export function MockExamBank({
     setHistoryOpenMap({});
     setLastSubmission(null);
     setFocusIndex(0);
-    showToast(`已开启第 ${currentRound + 1} 轮，选项已重新乱序`);
+    showToast(`已开启第 ${currentRound + 1} 轮重刷，选项已重新乱序，新增强化题已清零`);
   };
 
   const handleRecomposeExam = (nextPreset?: ComposePreset) => {
     const presetToUse = nextPreset ?? composePreset;
     const nextSeed = composeSeed + 1 + Math.floor(Math.random() * 7);
     const nextExam = composeStandardExam(allQuestions, presetToUse, nextSeed, practiceStateRef.current);
-    onStartNewRound(
-      -500,
-      nextExam.questions.map((q) => q.dedupeKey),
-    );
+    onStartNewRound(-500, [
+      ...composedExam.questions.map((q) => q.dedupeKey),
+      ...nextExam.questions.map((q) => q.dedupeKey),
+      ...activeReinforcementTail.map((q) => q.dedupeKey),
+    ]);
+    clearStoredReinforcementsByPrefix('compose');
+    const nextRef: Record<string, ReinforcedMockQuestion[]> = {};
+    for (const [k, v] of Object.entries(reinforcementByDeckRef.current)) {
+      if (!k.startsWith('compose-')) {
+        nextRef[k] = v;
+      }
+    }
+    reinforcementByDeckRef.current = nextRef;
+    for (const k of Array.from(hydratedReinfKeysRef.current)) {
+      if (k.startsWith('compose-')) hydratedReinfKeysRef.current.delete(k);
+    }
+    setReinforcementByDeck(nextRef);
+    setLastReinforcementNotice(null);
+    setComposeCalcScores({});
     setComposePreset(presetToUse);
     setComposeSeed(nextSeed);
     setDeckShuffleNonce((n) => n + 1);
@@ -1792,7 +2060,7 @@ export function MockExamBank({
     setLastSubmission(null);
     setFocusIndex(0);
     showToast(
-      `已组新卷 #${nextSeed}（${EXAM_MCQ_COUNT}选×${EXAM_MCQ_SCORE}分 + ${EXAM_CALC_COUNT}算×${EXAM_CALC_SCORE}分 = ${EXAM_TOTAL_SCORE}分）`,
+      `已组新卷 #${nextSeed}（${EXAM_MCQ_COUNT}选×${EXAM_MCQ_SCORE}分 + ${EXAM_CALC_COUNT}算×${EXAM_CALC_SCORE}分 = ${EXAM_TOTAL_SCORE}分），新增强化题已清零`,
     );
   };
 
@@ -2125,6 +2393,7 @@ export function MockExamBank({
                     {deckStats.objDone > 0
                       ? ` · 实时 ${Math.round((deckStats.objCorrect / deckStats.objDone) * 100)}%`
                       : ''}
+                    {deckStats.subjMissed > 0 ? ` · 主观不会 ${deckStats.subjMissed} 题` : ''}
                   </>
                 ) : (
                   <>本轮已答 {deckStats.answered} / {focusQuestions.length} 题（交卷后出分）</>
@@ -2232,13 +2501,14 @@ export function MockExamBank({
           <button
             type="button"
             className="btn btn--secondary btn--full"
+            title="开启新一轮重做（清空本轮作答并将末尾新增强化题清零）"
             onClick={() => {
               handleBeginFreshRound();
               onSelectCell?.();
             }}
           >
             <Play size={14} aria-hidden="true" />
-            <span>开第 {currentRound + 1} 轮重刷</span>
+            <span>开第 {currentRound + 1} 轮重刷{activeReinforcementTail.length > 0 ? '（新增清零）' : ''}</span>
           </button>
         </div>
       </div>
@@ -2467,11 +2737,11 @@ export function MockExamBank({
                   {lastReinforcementNotice && lastReinforcementNotice.deckKey === examRoundKey ? (
                     <>
                       命中「<strong>{lastReinforcementNotice.categories.join(' / ')}</strong>」· 末尾已追加{' '}
-                      <strong className="num">{activeReinforcementTail.length}</strong> 题（每错 1 题重复原题 3 遍 + 全部同考点/同溯源题交错混排，绝不连续三重复）
+                      <strong className="num">{activeReinforcementTail.length}</strong> 题（本轮做错/不会即自动追加 3 遍原题 + 同考点/同溯源题交错混排，重做新一轮自动清零）
                     </>
                   ) : (
                     <>
-                      答题卡末尾已动态扩展 <strong className="num">{activeReinforcementTail.length}</strong> 道强化巩固题（3 遍原题重练 + 全部关联题交错混排）
+                      答题卡末尾已动态扩展 <strong className="num">{activeReinforcementTail.length}</strong> 道强化巩固题（3 遍原题重练 + 关联题交错混排，重做新一轮自动清零）
                     </>
                   )}
                 </span>
@@ -2482,7 +2752,9 @@ export function MockExamBank({
                   className="btn btn--secondary btn--xs"
                   onClick={() => {
                     const firstPendingIdx = activeReinforcementTail.findIndex(
-                      (it) => !practiceState.submittedKeys[it.dedupeKey],
+                      (it) =>
+                        !practiceState.submittedKeys[it.dedupeKey] &&
+                        !practiceState.selfRatings[it.dedupeKey],
                     );
                     setFocusIndex(
                       baseFocusQuestions.length + (firstPendingIdx >= 0 ? firstPendingIdx : 0),
@@ -2708,6 +2980,7 @@ export function MockExamBank({
                             aria-pressed={active}
                             onClick={() => {
                               const scoreKey = `${composeSeed}:${q.dedupeKey}`;
+                              const prevPts = getComposedCalcScore(q);
                               setComposeCalcScores((prev) => ({ ...prev, [scoreKey]: pts }));
                               const mappedRating: SelfRating =
                                 pts >= 8 ? 'mastered' : pts >= 4 ? 'fuzzy' : 'missed';
@@ -2717,6 +2990,9 @@ export function MockExamBank({
                                 isExamHandedIn ? 'exam' : 'instant',
                                 currentRound,
                               );
+                              if (pts < 6 && (prevPts === undefined || prevPts >= 6)) {
+                                triggerWrongReinforcement([q]);
+                              }
                             }}
                           >
                             {pts} 分
@@ -2733,8 +3009,8 @@ export function MockExamBank({
                           className={selfRating === rt ? 'chip chip--active chip--sm' : 'chip chip--sm'}
                           aria-pressed={selfRating === rt}
                           onClick={() =>
-                            onRecordSubjective(
-                              q.dedupeKey,
+                            handleRecordSubjectiveWithReinforcement(
+                              q,
                               rt,
                               isExamHandedIn ? 'exam' : 'instant',
                               currentRound,

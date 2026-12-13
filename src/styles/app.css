@@ -8518,6 +8518,34 @@ body,
   word-break: break-word;
 }
 
+/* ProblemWalkthrough answer check header: never squash title into 1-char vertical column */
+.mock-answer-panel__head {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mock-answer-panel__title {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.mock-answer-panel__head .mock-pager {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.mock-answer-panel__head .btn {
+  max-width: 100%;
+  height: auto;
+  min-height: 30px;
+  padding-block: 4px;
+  white-space: normal;
+  text-align: left;
+}
+
 @media (max-width: 768px) {
   /* Keep 15 deck sub-tabs sleek single-row scrollable on mobile so question stays above the fold */
   .underline-tabs-strip .scroll-strip__inner {

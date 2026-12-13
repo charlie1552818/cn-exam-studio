@@ -29,7 +29,12 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import { buildShuffledOptions, mapOrigKeysToDisplay } from '../utils/optionShuffle';
+import {
+  buildShuffledOptions,
+  formatShuffleMappingSummary,
+  mapOrigKeysToDisplay,
+  remapOptionLettersInMarkdown,
+} from '../utils/optionShuffle';
 import {
   composeStandardExam,
   EXAM_CALC_COUNT,
@@ -2586,6 +2591,16 @@ export function MockExamBank({
       q.type === '判断题'
         ? formatAnswerKeysLabel(q)
         : answerDisplay.join('') || formatAnswerKeysLabel(q);
+    const shuffleMapSummary =
+      isObjective && isShuffledNow ? formatShuffleMappingSummary(currentShuffledOptions) : '';
+    const displayedAnswerMarkdown =
+      isObjective && isShuffledNow
+        ? remapOptionLettersInMarkdown(q.answerMarkdown, currentShuffledOptions)
+        : q.answerMarkdown;
+    const displayedErrataNote =
+      q.errata && isObjective && isShuffledNow
+        ? remapOptionLettersInMarkdown(q.errata.note, currentShuffledOptions)
+        : q.errata?.note;
 
     const handleResetCurrent = () => {
       onResetQuestionRound(q.dedupeKey);
@@ -2818,7 +2833,7 @@ export function MockExamBank({
               <AlertTriangle size={16} className="callout__icon" aria-hidden="true" />
               <div className="callout__body">
                 <strong>【平台错配提醒】</strong>
-                <RichInline text={q.errata.note} />
+                <RichInline text={displayedErrataNote ?? q.errata.note} />
               </div>
             </div>
           )}
@@ -3054,6 +3069,14 @@ export function MockExamBank({
                       {isShuffledNow ? `（原卷 ${formatAnswerKeysLabel(q)}）` : ''}
                     </span>
                   )}
+                  {isObjective && isShuffledNow && shuffleMapSummary && (
+                    <span
+                      className="badge badge--xs num"
+                      title={`本轮解析中的选项字母与逐项顺序已同步当前乱序：${shuffleMapSummary}`}
+                    >
+                      解析已同步乱序（{shuffleMapSummary}）
+                    </span>
+                  )}
                 </div>
                 <button
                   type="button"
@@ -3072,7 +3095,7 @@ export function MockExamBank({
                       {isShuffledNow ? `（原卷 ${formatAnswerKeysLabel(q)}）` : ''}
                     </p>
                   )}
-                  {hasRichExplanation && <RichExamContent markdown={q.answerMarkdown} />}
+                  {hasRichExplanation && <RichExamContent markdown={displayedAnswerMarkdown} />}
                 </>
               ) : (
                 <RichExamContent markdown={q.answerMarkdown} />
@@ -3083,7 +3106,7 @@ export function MockExamBank({
                   <AlertTriangle size={15} className="callout__icon" aria-hidden="true" />
                   <div className="callout__body">
                     <strong>【{q.errata.tag}】</strong>
-                    <RichInline text={q.errata.note} />
+                    <RichInline text={displayedErrataNote ?? q.errata.note} />
                   </div>
                 </div>
               )}
@@ -3108,7 +3131,7 @@ export function MockExamBank({
               <AlertTriangle size={15} className="callout__icon" aria-hidden="true" />
               <div className="callout__body">
                 <strong>【{q.errata.tag}】</strong>
-                <RichInline text={q.errata.note} />
+                <RichInline text={displayedErrataNote ?? q.errata.note} />
               </div>
             </div>
           )}

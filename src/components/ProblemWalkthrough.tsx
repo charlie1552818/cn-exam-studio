@@ -23,7 +23,13 @@ import type {
   UserAnnotationState,
 } from '../types';
 import { CwndChart, ManchesterDiagram, TopologyDiagram } from './InteractiveDiagrams';
-import { buildShuffledOptions, mapOrigKeysToDisplay } from '../utils/optionShuffle';
+import {
+  buildShuffledOptions,
+  formatShuffleMappingSummary,
+  mapOrigKeysToDisplay,
+  remapOptionLettersInMarkdown,
+  type ShuffledOption,
+} from '../utils/optionShuffle';
 import { LocatorBar, VerbatimCitationBlock } from './VerbatimLocatorBar';
 import { parsePptRefChips } from '../utils/pptRefParser';
 import { RichExamContent, RichInline } from './RichExamContent';
@@ -376,7 +382,31 @@ export function ProblemWalkthrough({
     </div>
   );
 
-  const renderFullWalkthroughSections = (prob: Problem) => (
+  const renderFullWalkthroughSections = (
+    prob: Problem,
+    shuffledOpts?: ShuffledOption<NonNullable<Problem['options']>[number]>[],
+  ) => {
+    const useShuffled = Boolean(shuffledOpts && shuffledOpts.some((s) => s.wasShuffled));
+    const remapText = (txt: string) =>
+      useShuffled && shuffledOpts ? remapOptionLettersInMarkdown(txt, shuffledOpts) : txt;
+    const orderedMcqOptions =
+      prob.type === 'mcq' && prob.options
+        ? useShuffled && shuffledOpts
+          ? shuffledOpts.map((s) => ({
+              displayKey: s.displayKey,
+              origKey: s.origKey,
+              opt: s.item,
+              wasShuffled: true,
+            }))
+          : prob.options.map((opt) => ({
+              displayKey: opt.label,
+              origKey: opt.label,
+              opt,
+              wasShuffled: false,
+            }))
+        : [];
+    const displayedExamReadyAnswer = remapText(prob.examReadyAnswer);
+    return (
     <>
       {studyMode === 'guided' && renderTriggersSection(prob, false)}
 
@@ -451,13 +481,16 @@ export function ProblemWalkthrough({
           </div>
         ) : prob.type === 'mcq' && prob.options ? (
           <div>
-            {prob.options.slice(0, revealedCount).map((opt) => (
-              <article key={opt.label} className="step-item">
+            {orderedMcqOptions.slice(0, revealedCount).map(({ displayKey, origKey, opt, wasShuffled }) => (
+              <article key={`${displayKey}-${origKey}`} className="step-item">
                 <div className="step-head">
                   <span className="step-title">
-                    选项 {opt.label}：{opt.optionText}
+                    选项 {displayKey}：{opt.optionText}
                   </span>
                   <div className="source-row">
+                    {wasShuffled && (
+                      <span className="tag num">原卷 {origKey}</span>
+                    )}
                     <span className={opt.isCorrect ? 'tag tag--success' : 'tag tag--error'}>
                       {opt.isCorrect ? '正确选项' : '错误干扰项'}
                     </span>
@@ -481,22 +514,22 @@ export function ProblemWalkthrough({
                 {opt.kind === 'derivation' && opt.derivedFromDefinition && (
                   <div className="derive-banner">
                     <strong>【从此步开始是推导】</strong> 推导依据定义：
-                    <RichInline text={opt.derivedFromDefinition} />
+                    <RichInline text={remapText(opt.derivedFromDefinition)} />
                   </div>
                 )}
 
                 <div className="walkthrough-prose">
-                  <RichExamContent markdown={opt.teacherWalkthrough} />
+                  <RichExamContent markdown={remapText(opt.teacherWalkthrough)} />
                 </div>
 
                 <div className="step-margin-strip">
                   <strong>对应教材旁批注：</strong>
-                  <RichInline text={opt.marginNote} />
+                  <RichInline text={remapText(opt.marginNote)} />
                 </div>
 
                 <div className="option-verdict">
                   <strong>本选项考试直接写法：</strong>
-                  <RichInline text={opt.examReadyVerdict} />
+                  <RichInline text={remapText(opt.examReadyVerdict)} />
                 </div>
               </article>
             ))}
@@ -667,7 +700,7 @@ export function ProblemWalkthrough({
               <button
                 type="button"
                 className="btn btn--quiet btn--sm"
-                onClick={() => handleCopyBlock('answer', prob.examReadyAnswer)}
+                onClick={() => handleCopyBlock('answer', displayedExamReadyAnswer)}
               >
                 {copiedWhich === 'answer' ? (
                   <Check size={14} aria-hidden="true" />
@@ -687,7 +720,7 @@ export function ProblemWalkthrough({
         ) : (
           <>
             <div className="answer-sheet role-answer">
-              <RichExamContent markdown={prob.examReadyAnswer} />
+              <RichExamContent markdown={displayedExamReadyAnswer} />
             </div>
             <AnswerFolioCards
               items={activeFolioItems}
@@ -721,26 +754,27 @@ export function ProblemWalkthrough({
             <div className="recap-cell">
               <div className="recap-cell__label">一句话说这题在考什么</div>
               <p className="recap-cell__text">
-                <RichInline text={prob.closingRecap.oneSentenceCore} />
+                <RichInline text={remapText(prob.closingRecap.oneSentenceCore)} />
               </p>
             </div>
             <div className="recap-cell">
               <div className="recap-cell__label">看到题目里的哪个条件</div>
               <p className="recap-cell__text">
-                <RichInline text={prob.closingRecap.keyConditions} />
+                <RichInline text={remapText(prob.closingRecap.keyConditions)} />
               </p>
             </div>
             <div className="recap-cell">
               <div className="recap-cell__label">为什么会想到这个知识点</div>
               <p className="recap-cell__text">
-                <RichInline text={prob.closingRecap.whyTriggered} />
+                <RichInline text={remapText(prob.closingRecap.whyTriggered)} />
               </p>
             </div>
           </div>
         </div>
       )}
     </>
-  );
+    );
+  };
 
   const renderPracticeStage = (prob: Problem) => {
     const picked = userState.problemMcqPicks[prob.id] ?? '';
@@ -767,6 +801,12 @@ export function ProblemWalkthrough({
           )
         : [];
     const isShuffledNow = shuffledOptions.some((s) => s.wasShuffled);
+    const shuffleMapSummary = isShuffledNow
+      ? formatShuffleMappingSummary(shuffledOptions)
+      : '';
+    const displayedPracticeAnswer = isShuffledNow
+      ? remapOptionLettersInMarkdown(prob.examReadyAnswer, shuffledOptions)
+      : prob.examReadyAnswer;
     const pickedDisplay =
       mapOrigKeysToDisplay(picked ? [picked] : [], shuffledOptions)[0] || picked;
     const correctDisplay =
@@ -904,12 +944,22 @@ export function ProblemWalkthrough({
         {hasSubmitted && (
           <div className="mock-answer-panel">
             <div className="mock-answer-panel__head">
-              <span className="mock-answer-panel__title">考场标准答案核对</span>
+              <div className="badge-row">
+                <span className="mock-answer-panel__title">考场标准答案核对</span>
+                {isShuffledNow && shuffleMapSummary && (
+                  <span
+                    className="badge badge--xs num"
+                    title={`本轮解析中的选项字母与逐项顺序已同步当前乱序：${shuffleMapSummary}`}
+                  >
+                    解析已同步乱序（{shuffleMapSummary}）
+                  </span>
+                )}
+              </div>
               <div className="mock-pager">
                 <button
                   type="button"
                   className="btn btn--quiet btn--sm"
-                  onClick={() => handleCopyBlock('answer', prob.examReadyAnswer)}
+                  onClick={() => handleCopyBlock('answer', displayedPracticeAnswer)}
                 >
                   {copiedWhich === 'answer' ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
                   <span>{copiedWhich === 'answer' ? '已复制' : '复制答案'}</span>
@@ -927,7 +977,7 @@ export function ProblemWalkthrough({
             </div>
 
             <div className="answer-sheet">
-              <RichExamContent markdown={prob.examReadyAnswer} />
+              <RichExamContent markdown={displayedPracticeAnswer} />
             </div>
 
             <AnswerFolioCards
@@ -971,7 +1021,7 @@ export function ProblemWalkthrough({
 
         {renderProblemHistory(prob)}
 
-        {hasSubmitted && showFullWalkthrough && renderFullWalkthroughSections(prob)}
+        {hasSubmitted && showFullWalkthrough && renderFullWalkthroughSections(prob, shuffledOptions)}
       </div>
     );
   };

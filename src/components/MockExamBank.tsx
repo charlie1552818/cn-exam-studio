@@ -2247,7 +2247,7 @@ export function MockExamBank({
     );
   };
 
-  const renderAnswerSheet = (onSelectCell?: () => void) => {
+  const renderAnswerSheet = (onSelectCell?: () => void, inMobileSheet = false) => {
     const allowShowAnswer = quizRuleMode === 'instant' || isExamHandedIn;
     const isCompose = focusDeck === 'compose';
     const objPct =
@@ -2332,10 +2332,10 @@ export function MockExamBank({
     };
 
     return (
-      <div className="sheet-card">
+      <div className={inMobileSheet ? 'sheet-card sheet-card--in-sheet' : 'sheet-card'}>
         <div className="sheet-card__head">
           <div>
-            <strong>{isCompose ? '考场标准答题卡' : '答题卡'}</strong>
+            {!inMobileSheet && <strong>{isCompose ? '考场标准答题卡' : '答题卡'}</strong>}
             <span className="sheet-card__sub num">
               {isCompose
                 ? `${baseFocusQuestions.length} 题${activeReinforcementTail.length > 0 ? ` + ${activeReinforcementTail.length} 强化` : ''} · 满分 ${composeScoreStats.totalMax} 分 · 卷 #${composeSeed}`
@@ -3294,7 +3294,7 @@ export function MockExamBank({
           variant="sheet"
           onClose={() => setMobileSheetOpen(false)}
         >
-          {renderAnswerSheet(() => setMobileSheetOpen(false))}
+          {renderAnswerSheet(() => setMobileSheetOpen(false), true)}
         </MobileSheet>
       </div>
     );
@@ -4236,7 +4236,8 @@ export function MockExamBank({
                 focusDeck === 'highfreq' ||
                 focusDeck === 'wrong' ||
                 focusDeck === 'bookmark') && (
-                <ScrollStrip role="group" ariaLabel="筛选题型" className="toolbar-row__strip">
+                <div className="type-filter-bar" role="group" aria-label="按题型切换">
+                  <span className="type-filter-bar__label">题型：</span>
                   {ALL_TYPES.map((t) => (
                     <button
                       key={t.id}
@@ -4251,33 +4252,11 @@ export function MockExamBank({
                       {t.label}
                     </button>
                   ))}
-                </ScrollStrip>
+                </div>
               )}
             </div>
 
             <div className="paper-picker-bar__right">
-              {(focusDeck === 'paper' ||
-                focusDeck === 'topic' ||
-                focusDeck === 'ppt' ||
-                focusDeck === 'extra' ||
-                focusDeck === 'chapter') && (
-                <select
-                  className="select-input"
-                  aria-label="筛选题型"
-                  value={typeFilter}
-                  onChange={(e) => {
-                    setTypeFilter(e.target.value as 'all' | 'objective' | MockQuestionType);
-                    setFocusIndex(0);
-                  }}
-                >
-                  {ALL_TYPES.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.label}
-                    </option>
-                  ))}
-                </select>
-              )}
-
               <ToggleSwitch
                 id="cn-shuffle-options-switch"
                 checked={shuffleOptionsEnabled}
@@ -4285,6 +4264,30 @@ export function MockExamBank({
                 label="选项自动乱序"
               />
             </div>
+
+            {(focusDeck === 'paper' ||
+              focusDeck === 'topic' ||
+              focusDeck === 'ppt' ||
+              focusDeck === 'extra' ||
+              focusDeck === 'chapter') && (
+              <div className="type-filter-bar" role="group" aria-label="按题型切换">
+                <span className="type-filter-bar__label">题型：</span>
+                {ALL_TYPES.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    className={typeFilter === t.id ? 'chip chip--active' : 'chip'}
+                    aria-pressed={typeFilter === t.id}
+                    onClick={() => {
+                      setTypeFilter(t.id);
+                      setFocusIndex(0);
+                    }}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {renderSingleQuestionStage()}
@@ -4321,23 +4324,7 @@ export function MockExamBank({
             </ScrollStrip>
 
             <div className="toolbar-row__right">
-              <select
-                className="select-input"
-                aria-label="按题型筛选"
-                value={typeFilter}
-                onChange={(e) => {
-                  setTypeFilter(e.target.value as 'all' | 'objective' | MockQuestionType);
-                  setListPage(1);
-                }}
-              >
-                {ALL_TYPES.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.label}
-                  </option>
-                ))}
-              </select>
-
-              <div className="search-field" style={{ width: '250px' }}>
+              <div className="search-field search-field--list">
                 <Search size={14} className="search-field__icon" aria-hidden="true" />
                 <input
                   type="search"
@@ -4365,6 +4352,24 @@ export function MockExamBank({
                 )}
               </div>
             </div>
+          </div>
+
+          <div className="type-filter-bar" role="group" aria-label="按题型切换">
+            <span className="type-filter-bar__label">题型：</span>
+            {ALL_TYPES.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className={typeFilter === t.id ? 'chip chip--active' : 'chip'}
+                aria-pressed={typeFilter === t.id}
+                onClick={() => {
+                  setTypeFilter(t.id);
+                  setListPage(1);
+                }}
+              >
+                {t.label}
+              </button>
+            ))}
           </div>
 
           <div className="paper-picker-bar">

@@ -728,7 +728,7 @@ export function KnowledgeFramework({
         <div>
           <h1 className="ledger-strip__title">计算机网络知识框架</h1>
           <p className="ledger-strip__desc">
-            按五层体系结构梳理赖粤班 PPT 考纲与谢希仁第 9 版全书主线，内置 7 幅 R 矢量思维导图、64 页高清手写图谱与{' '}
+            按五层体系结构梳理赖粤班 PPT 考纲与谢希仁第 9 版全书主线，内置 6 幅 R 矢量思维导图、64 页高清手写图谱与{' '}
             {manifest ? manifest.totalFiles : 112} 份课程原件（含第 9 版教案/大纲/习题解答与 408 历年真题）。
           </p>
         </div>
@@ -1513,11 +1513,11 @@ export function KnowledgeFramework({
                     document.getElementById(`fw-chapter-${item.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
                 >
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
+                  <span className="layer-stack__head">
                     <span className={`layer-badge layer-badge--${item.id}`}>{item.layer}</span>
-                    <strong>{item.chapter}</strong>
+                    <strong className="layer-stack__ch">{item.chapter}</strong>
                   </span>
-                  <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-muted)' }}>{item.summary}</span>
+                  <span className="layer-stack__summary">{item.summary}</span>
                 </button>
                 <button
                   type="button"

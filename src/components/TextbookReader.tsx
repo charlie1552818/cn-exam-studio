@@ -640,67 +640,67 @@ export function TextbookReader({
                           .filter(Boolean)
                           .join(' ')}
                       >
-                        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 'var(--space-md)' }}>
-                          <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--space-sm)', minWidth: 0, flex: 1 }}>
-                            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)', color: 'var(--color-muted)', flexShrink: 0, minWidth: '72px' }}>
+                        <div className="reader-book-row">
+                          <div className="reader-book-row__top">
+                            <span className="reader-book-row__meta num">
                               {rec.page || '—'} · ¶{rec.paraIndex}
                             </span>
-                            <div style={{ minWidth: 0, flex: 1 }}>
-                              <p style={{ margin: 0, fontFamily: isFigureDesc ? 'var(--font-sans)' : 'var(--font-serif)', fontSize: isFigureDesc ? 'var(--text-xs)' : 'var(--text-md)', lineHeight: 1.85 }}>
-                                {curated ? (
-                                  <HighlightedText
-                                    text={rec.text}
-                                    highlight={curated.highlight}
-                                    highlights={curated.highlights}
-                                  />
-                                ) : (
-                                  <RichInline text={rec.text} />
-                                )}
-                              </p>
-                              {curated && (
-                                <div className="reader-margin-strip">
-                                  <div className="reader-margin-strip__text">
-                                    <span className="reader-margin-strip__badge">
-                                      {curated.importance === 'core'
-                                        ? '★ 必背核心'
-                                        : curated.importance === 'trap'
-                                          ? '⚠ 易错防坑'
-                                          : '高频考点'}
-                                    </span>
-                                    <span>
-                                      <RichInline text={curated.marginNote} />
-                                    </span>
-                                  </div>
-                                  <button
-                                    type="button"
-                                    className={isChecked ? 'btn btn--secondary btn--xs' : 'btn btn--gold btn--xs'}
-                                    onClick={() => onToggleChecked(curated.checkKey)}
-                                  >
-                                    {isChecked ? <Check size={12} aria-hidden="true" /> : null}
-                                    <span>{isChecked ? '已勾到书上' : '标记已勾'}</span>
-                                  </button>
-                                </div>
-                              )}
+                            <div className="reader-book-row__actions">
+                              <button
+                                type="button"
+                                className="btn btn--tertiary btn--sm"
+                                onClick={() => handleCopyPrefix(rec.id, rec.searchPrefix)}
+                                title="复制段首"
+                              >
+                                {copiedId === rec.id ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+                                <span>{copiedId === rec.id ? '已复制' : '复制段首'}</span>
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn--quiet btn--sm"
+                                onClick={() => onOpenContext(rec.id, curated?.highlight)}
+                              >
+                                <BookOpen size={13} aria-hidden="true" />
+                                <span>上下文</span>
+                              </button>
                             </div>
                           </div>
-                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2xs)', flexShrink: 0 }}>
-                            <button
-                              type="button"
-                              className="btn btn--tertiary btn--sm"
-                              onClick={() => handleCopyPrefix(rec.id, rec.searchPrefix)}
-                              title="复制段首"
-                            >
-                              {copiedId === rec.id ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
-                              <span>{copiedId === rec.id ? '已复制' : '复制段首'}</span>
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn--quiet btn--sm"
-                              onClick={() => onOpenContext(rec.id, curated?.highlight)}
-                            >
-                              <BookOpen size={13} aria-hidden="true" />
-                              <span>上下文</span>
-                            </button>
+                          <div className="reader-book-row__body">
+                            <p style={{ margin: 0, fontFamily: isFigureDesc ? 'var(--font-sans)' : 'var(--font-serif)', fontSize: isFigureDesc ? 'var(--text-xs)' : 'var(--text-md)', lineHeight: 1.85 }}>
+                              {curated ? (
+                                <HighlightedText
+                                  text={rec.text}
+                                  highlight={curated.highlight}
+                                  highlights={curated.highlights}
+                                />
+                              ) : (
+                                <RichInline text={rec.text} />
+                              )}
+                            </p>
+                            {curated && (
+                              <div className="reader-margin-strip">
+                                <div className="reader-margin-strip__text">
+                                  <span className="reader-margin-strip__badge">
+                                    {curated.importance === 'core'
+                                      ? '★ 必背核心'
+                                      : curated.importance === 'trap'
+                                        ? '⚠ 易错防坑'
+                                        : '高频考点'}
+                                  </span>
+                                  <span>
+                                    <RichInline text={curated.marginNote} />
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  className={isChecked ? 'btn btn--secondary btn--xs' : 'btn btn--gold btn--xs'}
+                                  onClick={() => onToggleChecked(curated.checkKey)}
+                                >
+                                  {isChecked ? <Check size={12} aria-hidden="true" /> : null}
+                                  <span>{isChecked ? '已勾到书上' : '标记已勾'}</span>
+                                </button>
+                              </div>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -1426,6 +1426,7 @@ export function TextbookReader({
               </button>
             </div>
           ) : (
+            <div className="table-scroll">
             <table className="bundle-table">
               <thead>
                 <tr>
@@ -1482,6 +1483,7 @@ export function TextbookReader({
                 ))}
               </tbody>
             </table>
+            </div>
           )}
         </div>
       )}

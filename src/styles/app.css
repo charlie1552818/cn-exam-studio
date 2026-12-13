@@ -8235,3 +8235,667 @@ a.btn--accent-outline:hover {
   border-color: var(--frame-ink);
   box-shadow: inset 0 0 0 1px var(--frame-ink);
 }
+
+/* ==========================================================================
+   Desktop-Mobile Parity Layer:
+   1. Unified Question-Type / Filter Chip & Mode Switcher System
+   2. Zero Horizontal Overflow Guardrails (Badges / Starred Hub / Drawers)
+   3. Archival Mobile Bottom Nav (.mobile-bottom-nav__btn) & Docked Quiz Bar
+   4. Clean Mobile Option Cards, Single-Scroll Answer Sheet & Responsive Grids
+   ========================================================================== */
+
+html,
+body,
+.app-shell,
+.workspace {
+  overflow-x: clip;
+}
+
+/* Global Badge Wrapping Guardrail: never punch through black frames or viewport */
+.badge {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  text-align: left;
+  line-height: 1.4;
+}
+
+/* Unified Question-Type Filter Bar (identical across ALL decks, list view, desktop & mobile) */
+.type-filter-bar {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0px;
+}
+
+.type-filter-bar__label {
+  font-size: var(--text-12);
+  font-weight: 700;
+  color: var(--color-text-2);
+  margin-right: 2px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Unify ALL filter/type/chapter chips across every view (.chip, .chip--sm, .chapter-chip) */
+.chip,
+.chip--sm,
+.chapter-chip,
+.archive-cat-chips .chapter-chip {
+  min-height: 30px;
+  height: auto;
+  padding: 4px 10px;
+  font-size: var(--text-12);
+  font-weight: 500;
+  line-height: 1.35;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0px;
+  background: var(--color-surface);
+  color: var(--color-text-2);
+  box-shadow: none;
+}
+
+.scroll-strip__inner > .chip,
+.scroll-strip__inner > .chapter-chip {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.chip--active,
+.chip[aria-pressed="true"],
+.chapter-chip[aria-pressed="true"],
+.archive-cat-chips .chapter-chip[aria-pressed="true"] {
+  border: 2px solid var(--frame-ink);
+  outline: none;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.chip--gold[aria-pressed="true"],
+.chip--gold.chip--active {
+  border: 2px solid var(--frame-ink);
+  outline: none;
+  background: var(--color-ink);
+  color: var(--color-on-accent);
+  font-weight: 700;
+}
+
+/* Unify ALL mode switchers (.segmented, .seg-group, .mode-switch) across desktop & mobile */
+.segmented,
+.seg-group,
+.mode-switch {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 3px;
+  padding: 3px;
+  min-height: 34px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0px;
+  background: var(--color-surface-2);
+  box-shadow: none;
+}
+
+.segmented__btn,
+.seg-btn,
+.mode-switch__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 3px 10px;
+  border: 1px solid transparent;
+  border-radius: 0px;
+  background: transparent;
+  color: var(--color-text-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-12);
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.segmented__btn[aria-pressed="true"],
+.seg-btn[aria-pressed="true"],
+.mode-switch__btn[aria-pressed="true"] {
+  border: 1.5px solid var(--frame-ink);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.search-field--list {
+  width: 250px;
+  max-width: 100%;
+}
+
+/* Safe flexible sizing for starred hub, layer stack, materials grid & drawers */
+.starred-hub__title-wrap {
+  flex: 1 1 min(100%, 360px);
+  max-width: 100%;
+  min-width: 0;
+}
+
+.starred-hub__actions {
+  max-width: 100%;
+}
+
+.starred-pill,
+.starred-pill-split {
+  max-width: 100%;
+}
+
+.starred-pill-split__main {
+  min-width: 0;
+  flex-wrap: wrap;
+  text-align: left;
+}
+
+.layer-stack__head {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.layer-stack__ch {
+  white-space: nowrap;
+}
+
+.layer-stack__summary {
+  font-size: var(--text-12);
+  color: var(--color-text-2);
+  min-width: 0;
+  line-height: 1.45;
+}
+
+.materials-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+
+.combobox__panel {
+  z-index: 90;
+  max-height: 55vh;
+}
+
+.drawer-panel .btn,
+.drawer-panel a.btn {
+  max-width: 100%;
+  height: auto;
+  min-height: 32px;
+  padding-block: 5px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  text-align: left;
+}
+
+/* TextbookReader clean non-colliding paragraph row */
+.reader-book-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reader-book-row__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+.reader-book-row__meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  color: var(--color-text-3);
+}
+
+.reader-book-row__actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.reader-book-row__body {
+  min-width: 0;
+}
+
+/* Mobile slide-over directory list & single-scroll bottom answer sheet */
+.rail-list--drawer {
+  max-height: none;
+  overflow: visible;
+  border-bottom: 0;
+}
+
+.sheet-card--in-sheet {
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  background: transparent;
+  gap: var(--space-3);
+}
+
+.sheet-card--in-sheet .sheet-grid,
+.sheet-card--in-sheet .sheet-grid--reinf {
+  max-height: none;
+  overflow-y: visible;
+  scrollbar-gutter: auto;
+}
+
+.sheet-card--in-sheet .sheet-grid-tray__foot {
+  display: none;
+}
+
+.sheet-panel--bottom {
+  max-height: 84dvh;
+}
+
+.sheet-panel--bottom .sheet-panel__body {
+  padding: var(--space-3) var(--space-3) calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+}
+
+/* Option text wrapping guardrail across all viewports */
+.option-card__text {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@media (max-width: 768px) {
+  /* Keep 15 deck sub-tabs sleek single-row scrollable on mobile so question stays above the fold */
+  .underline-tabs-strip .scroll-strip__inner {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    column-gap: 10px;
+    padding: 2px 0;
+  }
+
+  .subtabs-bar .segmented {
+    width: 100%;
+  }
+
+  .subtabs-bar .segmented__btn {
+    flex: 1 1 0;
+  }
+
+  .paper-picker-bar {
+    gap: var(--space-2);
+  }
+
+  .paper-picker-bar__left {
+    flex: 1 1 100%;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .paper-picker-bar__combo {
+    min-width: 0;
+    max-width: none;
+    flex: 1 1 180px;
+  }
+
+  .paper-picker-bar__right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .search-field--list {
+    width: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  /* Harmonized Topbar (32px controls, zero right-edge clipping down to 360px) */
+  .topbar__inner {
+    padding-inline: 10px;
+    gap: 6px;
+  }
+
+  .brand__mark {
+    width: 24px;
+    height: 24px;
+  }
+
+  .brand__title {
+    font-size: var(--text-14);
+    gap: 6px;
+  }
+
+  .topbar__meta {
+    gap: 5px;
+  }
+
+  .topbar-starred-btn,
+  .topbar-search-btn,
+  .progress-widget,
+  .topbar .btn-icon {
+    height: 32px;
+    min-height: 32px;
+  }
+
+  .topbar-search-btn,
+  .progress-widget,
+  .topbar .btn-icon {
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .topbar-starred-btn {
+    padding: 0 8px;
+    font-size: 11px;
+    box-shadow: 2px 2px 0 var(--frame-ink);
+  }
+
+  /* Crisp Archival Mobile Bottom Nav — ALWAYS visible (including quiz focus) & centered icons */
+  .mobile-bottom-nav,
+  .app-shell--quiz-focus .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(58px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--color-surface);
+    border-top: 1.5px solid var(--frame-ink);
+    box-shadow: 0 -2px 0 rgba(20, 19, 17, 0.08);
+    z-index: 65;
+  }
+
+  .mobile-bottom-nav__btn,
+  .mobile-bottom-tab {
+    appearance: none;
+    -webkit-appearance: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    width: 100%;
+    height: 58px;
+    margin: 0;
+    padding: 6px 2px;
+    border: 0;
+    border-top: 2.5px solid transparent;
+    border-right: 1px solid var(--color-border);
+    border-radius: 0px;
+    background: transparent;
+    color: var(--color-text-3);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.1;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: none;
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+
+  .mobile-bottom-nav__btn:last-child,
+  .mobile-bottom-tab:last-child {
+    border-right: 0;
+  }
+
+  .mobile-bottom-nav__btn svg,
+  .mobile-bottom-tab svg {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .mobile-bottom-nav__btn[aria-current="page"],
+  .mobile-bottom-tab[aria-selected="true"] {
+    border-top-color: var(--frame-ink);
+    background: var(--color-surface-2);
+    color: var(--color-ink);
+    font-weight: 700;
+  }
+
+  /* Docked Mobile Quiz Action Bar flush above Bottom Nav (zero dead gap, crisp archival surface) */
+  .mobile-quiz-bar,
+  .app-shell--quiz-focus .mobile-quiz-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+    margin: 0;
+    padding: 8px 10px;
+    border-top: 1.5px solid var(--frame-ink);
+    background: var(--color-surface-2);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: 0 -2px 0 rgba(20, 19, 17, 0.06);
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .mobile-quiz-bar .btn {
+    flex-shrink: 0;
+    padding-inline: 10px;
+  }
+
+  .workspace {
+    padding-inline: 10px;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app-shell--quiz-focus .workspace {
+    padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .toast-pill,
+  .toast-notice {
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 24px);
+    white-space: normal;
+    text-align: left;
+  }
+
+  .app-shell--quiz-focus .toast-pill,
+  .app-shell--quiz-focus .toast-notice {
+    bottom: calc(126px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Stop ProblemWalkthrough sticky footer from colliding with .option-lock-bar */
+  .focus-nav-bar {
+    position: static;
+    margin: var(--space-4) 0 0;
+    padding: 10px 12px;
+    border: 1.5px solid var(--frame-ink);
+    box-shadow: var(--frame-shadow-sm);
+    background: var(--color-surface);
+  }
+
+  /* Starred hub & wrapped action buttons stay cleanly inside frame */
+  .starred-hub__actions {
+    width: 100%;
+    flex-shrink: 1;
+  }
+
+  .starred-hub__actions .btn,
+  .compose-banner__actions .btn,
+  .compose-banner__actions a.btn {
+    max-width: 100%;
+    height: auto;
+    min-height: 32px;
+    padding-block: 5px;
+    white-space: normal;
+    text-align: left;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Comfortable mobile card padding so nested AnswerFolioCards & quotes stay wide */
+  .role-card,
+  .surface-card,
+  .desk,
+  .detail-card-head,
+  .result-card,
+  .reader-card {
+    padding: 14px 12px !important;
+  }
+
+  .folio-passage,
+  .folio-margin,
+  .folio-row--answer .folio-passage,
+  .folio-row--answer .folio-margin {
+    padding: 11px 12px;
+  }
+
+  /* Clean mobile option cards: top-aligned square bubble + compact status badge */
+  .option-card {
+    align-items: flex-start;
+    padding: 11px 12px;
+    gap: 10px;
+    min-height: 48px;
+  }
+
+  .option-card__bubble {
+    width: 28px;
+    height: 28px;
+    margin-top: 1px;
+    font-size: var(--text-12);
+  }
+
+  .option-card__text {
+    font-size: var(--text-14);
+    line-height: 1.55;
+  }
+
+  .option-card__status {
+    font-size: 11px;
+    gap: 3px;
+    margin-top: 3px;
+  }
+
+  .option-lock-bar {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  /* Five-layer protocol stack: clean 2-line layout so "第 5 章" never stacks vertically */
+  .layer-stack__row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 10px 12px;
+  }
+
+  .layer-stack__caption {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  /* Compose calc 10-point score picker: 5 equal columns so "0 分" never orphans */
+  .calc-score-picker {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .calc-score-picker__label {
+    grid-column: 1 / -1;
+    margin-right: 0;
+  }
+
+  .calc-score-picker .chip {
+    justify-content: center;
+    text-align: center;
+    padding: 4px 2px;
+  }
+
+  /* Annotation table horizontal readability inside .table-scroll */
+  .bundle-table {
+    display: table;
+    min-width: 520px;
+    width: 100%;
+  }
+
+  .bundle-table th:first-child,
+  .bundle-table td:first-child {
+    white-space: nowrap;
+    width: 72px;
+  }
+
+  .bundle-table th:nth-child(2),
+  .bundle-table td:nth-child(2) {
+    min-width: 145px;
+  }
+
+  .bundle-table th:nth-child(3),
+  .bundle-table td:nth-child(3) {
+    min-width: 240px;
+  }
+
+  /* Mobile reinforcement status bar stacks cleanly */
+  .reinf-status-bar {
+    padding: 10px;
+  }
+
+  .reinf-status-bar__body {
+    flex: 1 1 100%;
+  }
+
+  .reinf-status-bar__actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 400px) {
+  .topbar__inner {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+
+  .brand__title {
+    font-size: 13px;
+    gap: 5px;
+  }
+
+  .topbar__meta {
+    gap: 4px;
+  }
+
+  .topbar-starred-btn {
+    padding: 0 6px;
+    gap: 3px;
+  }
+
+  .topbar-search-btn,
+  .progress-widget,
+  .topbar .btn-icon {
+    width: 30px;
+    height: 30px;
+    min-height: 30px;
+  }
+
+  .topbar-starred-btn {
+    height: 30px;
+    min-height: 30px;
+  }
+}

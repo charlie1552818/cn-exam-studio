@@ -25,7 +25,7 @@ import { HighlightedText, LocatorBar } from './VerbatimLocatorBar';
 import { RichInline } from './RichExamContent';
 import { IpBinaryCheatSheet, shouldShowIpBinaryCheatSheet } from './IpBinaryCheatSheet';
 import { parsePptRefChips } from '../utils/pptRefParser';
-import { ScrollStrip } from './UiPrimitives';
+import { MobileSheet, ScrollStrip } from './UiPrimitives';
 
 interface Props {
   chapters: Chapter[];
@@ -799,9 +799,66 @@ export function KnowledgeStudio({
 
       {/* MODE A: Section-by-Section Cards Studio */}
       {studyMode === 'cards' && (
+        <>
+        <MobileSheet
+          open={mobileIndexOpen}
+          title={`考纲精读目录（${visibleCards.length} 节）`}
+          variant="drawer"
+          onClose={() => setMobileIndexOpen(false)}
+        >
+          <div className="rail-search">
+            <label htmlFor="kc-search-mobile" className="visually-hidden">
+              筛选考纲知识点或关键词
+            </label>
+            <input
+              id="kc-search-mobile"
+              type="search"
+              className="text-input"
+              placeholder="搜考点、页码或教材原词…"
+              value={filterText}
+              onChange={(e) => setFilterText(e.target.value)}
+            />
+          </div>
+          {visibleCards.length === 0 ? (
+            <div className="state-panel">
+              <p>当前筛选条件下没有匹配的考纲精读卡片。</p>
+            </div>
+          ) : (
+            <ul className="rail-list rail-list--drawer">
+              {visibleCards.map((card) => {
+                const doneCount = card.anchors.filter(
+                  (_, idx) => userState.checkedIds[`${card.id}-a-${idx}`],
+                ).length;
+                const chObj = chapterMap.get(card.chapterId);
+                return (
+                  <li key={card.id} className="rail-item">
+                    <button
+                      type="button"
+                      className="rail-item__btn"
+                      aria-current={activeCard?.id === card.id ? 'true' : undefined}
+                      onClick={() => {
+                        onSelectCard(card.id);
+                        setMobileIndexOpen(false);
+                      }}
+                    >
+                      <span className="rail-item__meta">
+                        <span>{chObj?.title}</span>
+                        <span className={doneCount === card.anchors.length ? 'rail-item__done num' : 'num'}>
+                          已勾 {doneCount}/{card.anchors.length}
+                        </span>
+                      </span>
+                      <span className="rail-item__title">{card.title}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </MobileSheet>
+
         <div className="workbench-grid">
           <aside
-            className={`index-rail ${mobileIndexOpen ? '' : 'index-rail--desktop'}`}
+            className="index-rail index-rail--desktop"
             aria-label="考纲精读目录"
           >
             <div className="rail-search">
@@ -1036,6 +1093,7 @@ export function KnowledgeStudio({
             )}
           </section>
         </div>
+        </>
       )}
 
       {/* MODE B: Full-Book Page-by-Page Guided Walkthrough */}

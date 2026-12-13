@@ -29,6 +29,7 @@ import { parsePptRefChips } from '../utils/pptRefParser';
 import { RichExamContent, RichInline } from './RichExamContent';
 import { AnswerFolioCards, buildProblemFolioItems } from './AnswerFolioCards';
 import { IpBinaryCheatSheet, shouldShowIpBinaryCheatSheet } from './IpBinaryCheatSheet';
+import { MobileSheet } from './UiPrimitives';
 import { TEACHER_STARRED_BY_PID, TEACHER_STARRED_ID_SET } from '../data/teacherStarred';
 
 type SelfRating = 'mastered' | 'fuzzy' | 'missed';
@@ -595,6 +596,7 @@ export function ProblemWalkthrough({
                 </div>
               )}
 
+            <div className="table-scroll">
             <table className="bundle-table">
               <thead>
                 <tr>
@@ -644,6 +646,7 @@ export function ProblemWalkthrough({
                 })}
               </tbody>
             </table>
+            </div>
           </div>
         )}
 
@@ -1116,9 +1119,70 @@ export function ProblemWalkthrough({
         </div>
       </div>
 
+      <MobileSheet
+        open={mobileIndexOpen}
+        title={`精讲题目目录（${visibleProblems.length} 题）`}
+        variant="drawer"
+        onClose={() => setMobileIndexOpen(false)}
+      >
+        <div className="rail-search">
+          <label htmlFor="prob-search-mobile" className="visually-hidden">
+            搜索题目关键词
+          </label>
+          <input
+            id="prob-search-mobile"
+            type="search"
+            className="text-input"
+            placeholder="搜题干、知识点或题号…"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+        {visibleProblems.length === 0 ? (
+          <div className="state-panel">
+            <p>没有符合当前条件的题目。</p>
+          </div>
+        ) : (
+          <ul className="rail-list rail-list--drawer">
+            {visibleProblems.map((prob, idx) => {
+              const isSolved = !!userState.solvedProblems[prob.id];
+              const histLen = (userState.problemAttempts[prob.id] ?? []).length;
+              const starredMeta = TEACHER_STARRED_BY_PID[prob.id];
+              return (
+                <li key={prob.id} className="rail-item">
+                  <button
+                    type="button"
+                    className="rail-item__btn"
+                    aria-current={activeProblem?.id === prob.id ? 'true' : undefined}
+                    onClick={() => {
+                      onSelectProblem(prob.id);
+                      setMobileIndexOpen(false);
+                    }}
+                  >
+                    <span className="rail-item__meta">
+                      <span className="num">
+                        #{String(idx + 1).padStart(2, '0')}{' '}
+                        {starredMeta
+                          ? `★ 勾 ${starredMeta.code}${starredMeta.alias ? `/${starredMeta.alias}` : ''}`
+                          : prob.typeLabel}
+                      </span>
+                      <span>
+                        {histLen > 0 ? `刷${histLen}次 ` : ''}
+                        {isSolved && <span className="rail-item__done">已掌握</span>}
+                      </span>
+                    </span>
+                    <span className="rail-item__title">{prob.title}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </MobileSheet>
+
       {/* Two-column Workbench */}
       <div className="workbench-grid">
-        <aside className={`index-rail ${mobileIndexOpen ? '' : 'index-rail--desktop'}`} aria-label="精讲题目列表">
+        <aside className="index-rail index-rail--desktop" aria-label="精讲题目列表">
           <div className="rail-search">
             <label htmlFor="prob-search" className="visually-hidden">
               搜索题目关键词

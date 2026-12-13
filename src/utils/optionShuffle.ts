@@ -197,18 +197,18 @@ function remapSingleProseSegment(
       String.raw`(?<bracketTag>[✅❌]\s*(?:\*\*)?\s*【[^】\n]+】)`,
       // 2. Answer label + key(s): 参考答案：**C**, **标准答案**：**A**, 答案：B, 正确答案：A, 答案为 C
       String.raw`(?<ansPre>(?:参考答案|标准答案|正确答案|官方答案|原题答案|标答|答案)\s*(?:\*\*|\*)?\s*(?:[：:]|为|是)\s*(?:\*\*|\*|\x60)?)(?<ansKeys>[A-H](?:(?:\s*[、，,和与及/+]\s*|[A-H])*[A-H])?)(?![A-Za-z0-9_]|(?:\s*(?:类|站|端|机)))`,
-      // 3. Selection / exclusion verbs + key(s): 选 **B**, 故选 C, 全选 ABCD, 排除 A/C/D, 故含 C
-      String.raw`(?<verbPre>(?:因此选|所以选|故选|应选|全选|单选|多选|故含|不选|漏选|误选|排除|选)\s*(?:\*\*|\*|\x60)?)(?<verbKeys>[A-H](?:\s*[、，,和与及/+]\s*[A-H]|[A-H])*)(?!\s*/\s*S\b)(?![A-Za-z0-9_]|(?:\s*(?:类|站|端|机|向|到|把|发|收)))`,
-      // 4. Explicit noun before key(s): 选项 C, 选项 C/D/E, 选项 A、B
-      String.raw`(?<optPre>选项\s*(?:\*\*|\*|\x60)?)(?<optKeys>[A-H](?:\s*[、，,和与及/+]\s*[A-H])*)(?![A-Za-z0-9_]|(?:\s*类))`,
+      // 3. Selection / exclusion verbs + key(s): 选 **B**, 故选 C, 必然选择 C, 全选 ABCD, 排除 A/C/D, 故含 C
+      String.raw`(?<verbPre>(?:因此选|所以选|故选|应选|全选|单选|多选|故含|不选|漏选|误选|排除|选择|选)\s*(?:\*\*|\*|\x60)?)(?<verbKeys>[A-H](?:\s*[、，,和与及/+]\s*[A-H]|[A-H])*)(?!\s*/\s*S\b)(?![A-Za-z0-9_]|(?:\s*(?:类|站|端|机|向|到|把|发|收)))`,
+      // 4. Explicit noun before key(s): 选项 C, 匹配项 A、B、C, 干扰项 A/B, 选项 C/D/E
+      String.raw`(?<optPre>(?:选项|匹配项|干扰项|候选项)\s*(?:\*\*|\*|\x60)?)(?<optKeys>[A-H](?:\s*[、，,和与及/+]\s*[A-H])*)(?![A-Za-z0-9_]|(?:\s*类))`,
       // 5. Explicit noun after key(s): C 项, A、B、D 项, A 选项
       String.raw`(?<![A-Za-z0-9_类机站端])(?<postKeys>(?:\*\*|\*|\x60)?[A-H](?:\*\*|\*|\x60)?(?:\s*[、，,和与及/+]\s*(?:\*\*|\*|\x60)?[A-H](?:\*\*|\*|\x60)?)*)(?<postSuf>\s*(?:选项|项))`,
       // 6. Per-option line/bullet starter: "• A（0.0.0.0/0）：", "- B 正确：", "- A、B、C 均...", "A: 1111...", "A 错误："
       String.raw`(?<lineStart>(?:^|\n)[ \t]*(?:(?:[-*•·]|[①②③④⑤])\s*)?(?:\*\*|\*|\x60)?)(?<lineKeys>[A-H](?:\s*[、，,和与及/+]\s*[A-H])*)(?<lineBold>(?:\*\*|\*|\x60)?)(?=\s*(?:[：:.、)）]|（(?![^）\n]*(?:Byte|字节|比特|类))|正确|错误|不对|是对|错[：:，,。；;]|对[：:，,。；;]|均|准确|混入|说法|描述|属于|符合|不符|是\s))`,
-      // 6b. Inline enumerated option with parenthetical description: "与 C（HFC...）", "、F（Ethernet SNAP）", "；G（PPP-Multilink...）"
-      String.raw`(?<midPre>[、，,；;与和及]\s*)(?<midKey>[A-H])(?=\s*（(?![^）\n]*(?:Byte|字节|比特|类)))`,
-      // 7. Inline verdict clauses: "故 B、D 错", "C 说反了", "A 正确", "B 错误", "A、B、C 准确无误", "C 混入了 BGP", "D 是 CDMA"
-      String.raw`(?<![A-Za-z0-9_类机站端])(?<verBold1>(?:\*\*|\*)?)(?<verKeys>[A-H](?:\s*[、，,/]\s*[A-H])*)(?<verBold2>(?:\*\*|\*)?)(?=\s*(?:正确|错误|不对|是对的|错[，,。：:；;）)]|对[，,。：:；;）)]|说反了|均完全|准确无误|混入了|说法错误|说法正确|是\s*(?:FDM|TDM|STDM|WDM|CDMA|OFDM|TCP|UDP|RIP|OSPF|BGP)))`,
+      // 6b. Inline enumerated option with parenthetical description: "与 C（HFC...）", "前缀最长的 C（8.1.0.0/16）", "、F（Ethernet SNAP）"
+      String.raw`(?<midPre>(?:[、，,；;与和及的]|选择|选|为|是)\s*)(?<midKey>[A-H])(?=\s*（(?![^）\n]*(?:Byte|字节|比特|类)))`,
+      // 7. Inline verdict clauses: "故 B、D 错", "故 B 落败", "C 说反了", "A 正确", "B 错误", "A、B、C 准确无误", "C 混入了 BGP", "D 是 CDMA"
+      String.raw`(?<![A-Za-z0-9_类机站端])(?<verBold1>(?:\*\*|\*)?)(?<verKeys>[A-H](?:\s*[、，,/]\s*[A-H])*)(?<verBold2>(?:\*\*|\*)?)(?=\s*(?:正确|错误|不对|是对的|错[，,。：:；;）)]|对[，,。：:；;）)]|说反了|落败|淘汰|入选|胜出|当选|均完全|准确无误|混入了|说法错误|说法正确|是\s*(?:FDM|TDM|STDM|WDM|CDMA|OFDM|TCP|UDP|RIP|OSPF|BGP)))`,
       // 7b. Parenthesized single option reference: "MAC 地址（C）", "UDP 520（C）" (protecting 字节（B）/ 主机（A）)
       String.raw`(?<!字节|比特|主机|站点|路由器|工作站|节点|原卷)(?<parenPre>[（(]\s*)(?<parenKey>[A-H])(?<parenPost>\s*[）)])`,
       // 8. Slash-separated >=2 option keys (e.g. A/B/C/E, excluding C/S, A/D, D/A)

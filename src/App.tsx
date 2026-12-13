@@ -9,6 +9,7 @@ import {
   Search,
   Star,
   Sun,
+  Zap,
 } from 'lucide-react';
 import rawStudyData from './data/studyData.json';
 import { TEACHER_STARRED_EXERCISES, TEACHER_STARRED_TOTAL_COUNT } from './data/teacherStarred';
@@ -35,6 +36,7 @@ import { KnowledgeStudio } from './components/KnowledgeStudio';
 import { ProgressRing, UsageTipPopover } from './components/UiPrimitives';
 import { ProblemWalkthrough } from './components/ProblemWalkthrough';
 import { MockExamBank } from './components/MockExamBank';
+import { ExamCramHub } from './components/ExamCramHub';
 import { TextbookReader } from './components/TextbookReader';
 import { ContextDrawer } from './components/ContextDrawer';
 import { collectActiveReinfDedupeKeys } from './utils/mcqReinforcementEngine';
@@ -44,7 +46,7 @@ const STORAGE_KEY = 'cn-exam-studio-annotations-v1';
 const MOCK_STORAGE_KEY = 'cn-exam-studio-mock-v1';
 const THEME_STORAGE_KEY = 'cn-exam-studio-theme';
 
-type WorkspaceView = 'framework' | 'knowledge' | 'problems' | 'mockbank' | 'reader';
+type WorkspaceView = 'framework' | 'knowledge' | 'problems' | 'mockbank' | 'cram' | 'reader';
 type ThemeMode = 'light' | 'dark';
 
 function getInitialTheme(): ThemeMode {
@@ -68,6 +70,7 @@ function readUrlParams() {
     rawView === 'knowledge' ||
     rawView === 'problems' ||
     rawView === 'mockbank' ||
+    rawView === 'cram' ||
     rawView === 'reader'
       ? rawView
       : 'framework';
@@ -1077,6 +1080,7 @@ export default function App() {
     { id: 'knowledge', label: '考纲精读', shortLabel: '考纲', icon: BookOpen },
     { id: 'problems', label: '真题精讲', shortLabel: '精讲', icon: ClipboardCheck },
     { id: 'mockbank', label: '题库刷题', shortLabel: '刷题', icon: Layers },
+    { id: 'cram', label: '考前速背', shortLabel: '速背', icon: Zap },
     { id: 'reader', label: '资料定位', shortLabel: '资料', icon: Search },
   ];
 
@@ -1098,6 +1102,14 @@ export default function App() {
       stats: [
         { val: `${solvedCount}/${studyData.problems.length}`, label: '已掌握' },
         { val: String(studyData.meta.verifiedQuotesCount), label: '核对引文' },
+      ],
+    },
+    cram: {
+      title: '考前高回报速背总库',
+      subtitle: '集中汇总第 1–5 章考前死记硬背回报率最高的公式、单位换算、二级结论、必背对比、大题模板与防坑口诀，支持遮盖盲测与本机掌握打卡。',
+      stats: [
+        { val: '36 张', label: '速背卡片' },
+        { val: '32+18', label: '常量与公式' },
       ],
     },
     reader: {
@@ -1247,7 +1259,7 @@ export default function App() {
       </header>
 
       <main id="main-workspace" className="workspace">
-        {(activeView === 'knowledge' || activeView === 'problems' || activeView === 'reader') && (
+        {(activeView === 'knowledge' || activeView === 'problems' || activeView === 'cram' || activeView === 'reader') && (
           <header className="page-header" aria-label="当前视图概览">
             <div className="page-header__main">
               <h1>{compactHeaderMeta[activeView].title}</h1>
@@ -1385,6 +1397,17 @@ export default function App() {
             onJumpToDeepProblem={handleJumpToProblem}
             onJumpToStarredProblems={handleJumpToStarredProblems}
           />
+          </div>
+        )}
+
+        {activeView === 'cram' && (
+          <div id="panel-cram" role="tabpanel" aria-labelledby="tab-cram">
+            <ExamCramHub
+              onOpenContext={handleOpenContext}
+              onJumpToProblem={handleJumpToProblem}
+              onJumpToExtraBank={handleJumpToExtraBank}
+              onCopied={showToast}
+            />
           </div>
         )}
 

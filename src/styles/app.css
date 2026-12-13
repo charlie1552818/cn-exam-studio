@@ -2879,7 +2879,7 @@ a.btn--quiet:hover {
   display: none;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1220px) {
   .primary-tab__full {
     display: none;
   }
@@ -3108,7 +3108,7 @@ a.btn--quiet:hover {
 
   .mobile-bottom-nav {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     position: fixed;
     left: 0;
     right: 0;
@@ -8636,7 +8636,7 @@ body,
   .mobile-bottom-nav,
   .app-shell--quiz-focus .mobile-bottom-nav {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     position: fixed;
     left: 0;
     right: 0;
@@ -8925,5 +8925,369 @@ body,
   .topbar-starred-btn {
     height: 30px;
     min-height: 30px;
+  }
+}
+
+/* ==========================================================================
+   Exam Cram Hub (考前速背 · 高回报公式/换算/二级结论/模板/防坑板块)
+   Style-1 Hard-Shadow Square Archival Frames + Style-2 Crisp Flat Filters
+   ========================================================================== */
+@media (max-width: 1340px) and (min-width: 1221px) {
+  .primary-tab {
+    padding: 0 9px;
+    font-size: var(--text-13);
+  }
+}
+
+.cram-hub {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.cram-hero-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 16px 18px;
+  background: var(--color-surface);
+  border: 1.5px solid var(--frame-ink);
+  box-shadow: var(--frame-shadow-md);
+}
+
+.cram-hero-bar__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.cram-hero-bar__info {
+  flex: 1 1 360px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.cram-hero-bar__sub {
+  margin: 0;
+  font-size: var(--text-14);
+  line-height: 1.65;
+  color: var(--color-text-2);
+}
+
+.cram-hero-bar__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.cram-quick-sheets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px dashed var(--color-border-strong);
+}
+
+.cram-quick-sheets__tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cram-sheet-drawer {
+  margin-top: 4px;
+  padding: 12px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border-strong);
+  min-width: 0;
+}
+
+.cram-ref-table {
+  margin: 0;
+  background: var(--color-surface);
+}
+
+.cram-ref-table th,
+.cram-ref-table td {
+  vertical-align: top;
+}
+
+.cram-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+}
+
+.cram-filters__row2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border);
+}
+
+.cram-filters__chapters {
+  flex: 1 1 auto;
+}
+
+.cram-filters__tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cram-search-field {
+  min-width: 240px;
+  max-width: 340px;
+  flex: 1 1 240px;
+}
+
+.cram-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.cram-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  background: var(--color-surface);
+  border: 1.5px solid var(--frame-ink);
+  box-shadow: var(--frame-shadow-md);
+  min-width: 0;
+  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+
+.cram-card--done {
+  border-color: var(--color-success);
+  box-shadow: 3px 3px 0 var(--color-success);
+}
+
+.cram-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cram-card__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.cram-trigger {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--frame-ink);
+  font-size: var(--text-13);
+  line-height: 1.55;
+  color: var(--color-text-2);
+  overflow-wrap: anywhere;
+}
+
+.cram-trigger__icon {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--color-ink);
+}
+
+.cram-veil {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 148px;
+  padding: 20px 16px;
+  background: var(--color-surface-2);
+  border: 1.5px dashed var(--frame-ink);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  text-align: center;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.cram-veil:hover {
+  background: var(--color-gold-soft);
+  border-color: var(--color-gold-accent);
+}
+
+.cram-veil strong {
+  font-size: var(--text-14);
+  font-weight: 700;
+}
+
+.cram-veil span {
+  font-size: var(--text-12);
+  color: var(--color-text-3);
+}
+
+.cram-card__body {
+  font-size: var(--text-14);
+  line-height: 1.72;
+  color: var(--color-text);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cram-card__body .rich-exam-content {
+  font-size: var(--text-14);
+}
+
+.cram-card__body table {
+  font-size: var(--text-13);
+}
+
+.cram-mnemonic {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--color-gold-soft);
+  border: 1px solid var(--color-gold-border);
+  border-left: 3.5px solid var(--color-textbook-mark-border);
+}
+
+.cram-mnemonic__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  font-size: var(--text-12);
+  font-weight: 700;
+  color: var(--color-gold-ink);
+}
+
+.cram-mnemonic__text {
+  margin: 0;
+  font-family: var(--font-highlight);
+  font-size: 16px;
+  line-height: 1.68;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.cram-pitfall {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  background: var(--color-error-soft);
+  border: 1px solid var(--color-error-border);
+  border-left: 3px solid var(--color-error);
+  font-size: var(--text-13);
+  line-height: 1.6;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.cram-pitfall__icon {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--color-error);
+}
+
+.cram-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+}
+
+.cram-card__links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cram-card__foot .btn {
+  max-width: 100%;
+}
+
+@media (max-width: 1080px) {
+  .cram-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .cram-hero-bar {
+    padding: 13px 12px;
+  }
+
+  .cram-hero-bar__actions {
+    width: 100%;
+  }
+
+  .cram-hero-bar__actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .cram-filters {
+    padding: 12px;
+  }
+
+  .cram-filters__tools {
+    width: 100%;
+  }
+
+  .cram-search-field {
+    min-width: 0;
+    max-width: none;
+    flex: 1 1 100%;
+  }
+
+  .cram-card {
+    padding: 14px 12px;
+    box-shadow: var(--frame-shadow-sm);
+  }
+
+  .cram-card--done {
+    box-shadow: 2px 2px 0 var(--color-success);
+  }
+
+  .cram-card__title {
+    font-size: var(--text-16);
+  }
+
+  .cram-sheet-drawer {
+    padding: 8px;
   }
 }

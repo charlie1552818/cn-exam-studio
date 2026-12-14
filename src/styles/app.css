@@ -9291,3 +9291,89 @@ body,
     padding: 8px;
   }
 }
+
+/* ==========================================================================
+   Bank Edition Switcher (精简冲刺版 vs 完整题库版)
+   Style-1 Active Ink Hard-Shadow Frame + Style-2 Flat Resting Frame
+   ========================================================================== */
+.bank-edition-switcher {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.bank-edition-card {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 13px 15px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0px;
+  box-shadow: none;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.bank-edition-card:hover {
+  background: var(--color-surface-2);
+  border-color: var(--frame-ink);
+}
+
+.bank-edition-card--active {
+  background: var(--color-surface);
+  border: 1.5px solid var(--frame-ink);
+  box-shadow: var(--frame-shadow-md);
+}
+
+.bank-edition-card--active:hover {
+  background: var(--color-surface);
+}
+
+.bank-edition-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bank-edition-card__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-15);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.bank-edition-card__desc {
+  margin: 0;
+  font-size: var(--text-13);
+  line-height: 1.58;
+  color: var(--color-text-2);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .bank-edition-switcher {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .bank-edition-card {
+    padding: 11px 12px;
+  }
+
+  .bank-edition-card--active {
+    box-shadow: var(--frame-shadow-sm);
+  }
+}

@@ -28,7 +28,15 @@ import {
   TrendingUp,
   X,
   XCircle,
+  Zap,
 } from 'lucide-react';
+import {
+  buildCompactExamBank,
+  type BankEdition,
+  type CompactChapterFilter,
+  type CompactDeckId,
+  type CompactKindFilter,
+} from '../utils/compactExamBank';
 import {
   buildShuffledOptions,
   formatShuffleMappingSummary,
@@ -180,6 +188,17 @@ const RATING_LABELS: Record<SelfRating, string> = {
 };
 
 const PAGE_SIZE = 20;
+const BANK_EDITION_STORAGE_KEY = 'cn-exam-studio-bank-edition-v1';
+
+function loadSavedBankEdition(): BankEdition {
+  try {
+    const saved = window.localStorage.getItem(BANK_EDITION_STORAGE_KEY);
+    if (saved === 'compact' || saved === 'full') return saved;
+  } catch {
+    // Ignore storage error
+  }
+  return 'compact';
+}
 
 function formatAnswerKeysLabel(q: MockQuestion): string {
   if (!q.answerKeys || q.answerKeys.length === 0) return '';
@@ -710,6 +729,15 @@ export function MockExamBank({
   onJumpToDeepProblem,
   onJumpToStarredProblems,
 }: MockExamBankProps) {
+  const hasInitialExternalJump =
+    initialPaperId !== undefined || Boolean(initialChapterFilter && initialChapterFilter !== 'all');
+  const [bankEdition, setBankEdition] = useState<BankEdition>(() =>
+    hasInitialExternalJump ? 'full' : loadSavedBankEdition(),
+  );
+  const [compactDeck, setCompactDeck] = useState<CompactDeckId>('all');
+  const [compactChapterFilter, setCompactChapterFilter] = useState<CompactChapterFilter>('all');
+  const [compactKindFilter, setCompactKindFilter] = useState<CompactKindFilter>('all');
+  const [compactReviewSub, setCompactReviewSub] = useState<'wrong' | 'bookmark'>('wrong');
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>('focus');
   const [focusDeck, setFocusDeck] = useState<FocusDeck>(
     initialPaperId === -500
@@ -806,9 +834,10 @@ export function MockExamBank({
     return () => onQuizFocusChange?.(false);
   }, [workspaceMode, onQuizFocusChange]);
 
-  // Sync incoming jump-to-chapter or jump-to-extra-bank from KnowledgeFramework page
+  // Sync incoming jump-to-chapter or jump-to-extra-bank from KnowledgeFramework / ExamCramHub
   useEffect(() => {
     if (initialPaperId !== undefined) {
+      setBankEdition('full');
       setWorkspaceMode('focus');
       const topicMap: Record<number, TopicDeckFilter> = {
         [-31]: 'topic-bw',
@@ -864,6 +893,7 @@ export function MockExamBank({
         setFocusIndex(0);
       }
     } else if (initialChapterFilter && initialChapterFilter !== 'all') {
+      setBankEdition('full');
       setWorkspaceMode('focus');
       setFocusDeck('chapter');
       setChapterFilter(initialChapterFilter);
@@ -943,9 +973,35 @@ export function MockExamBank({
     return [...realQuestions, ...allExtraDatasetQuestions, ...(dataset?.questions ?? [])];
   }, [realQuestions, allExtraDatasetQuestions, dataset]);
 
+  const compactBank = useMemo(
+    () => buildCompactExamBank(realQuestions, allExtraDatasetQuestions),
+    [realQuestions, allExtraDatasetQuestions],
+  );
+
+  const isCompactMode = bankEdition === 'compact';
+  const isComposeDeck = isCompactMode ? compactDeck === 'compose' : focusDeck === 'compose';
+
+  const handleSwitchBankEdition = useCallback((nextEdition: BankEdition) => {
+    setBankEdition(nextEdition);
+    try {
+      window.localStorage.setItem(BANK_EDITION_STORAGE_KEY, nextEdition);
+    } catch {
+      // Ignore storage error
+    }
+    setWorkspaceMode('focus');
+    setFocusIndex(0);
+    setLastSubmission(null);
+  }, []);
+
   const composedExam = useMemo(
-    () => composeStandardExam(allQuestions, composePreset, composeSeed, practiceStateRef.current),
-    [allQuestions, composePreset, composeSeed],
+    () =>
+      composeStandardExam(
+        isCompactMode ? compactBank.allQuestions : allQuestions,
+        composePreset,
+        composeSeed,
+        practiceStateRef.current,
+      ),
+    [isCompactMode, compactBank.allQuestions, allQuestions, composePreset, composeSeed],
   );
 
   const pureMcqTopicCounts = useMemo(() => {
@@ -1001,6 +1057,31 @@ export function MockExamBank({
   const allReinforceablePool = useMemo(
     () => uniqueQuestions.filter((q) => q.chapterId !== 'ch6'),
     [uniqueQuestions],
+  );
+
+  const activeObjectivePool = useMemo(
+    () => (isCompactMode ? compactBank.mcqQuestions : allObjectivePool),
+    [isCompactMode, compactBank.mcqQuestions, allObjectivePool],
+  );
+
+  const activeReinforceablePool = useMemo(
+    () => (isCompactMode ? compactBank.allQuestions : allReinforceablePool),
+    [isCompactMode, compactBank.allQuestions, allReinforceablePool],
+  );
+
+  const compactDoneCount = useMemo(
+    () => compactBank.allQuestions.filter((q) => practiceState.doneKeys[q.dedupeKey]).length,
+    [compactBank.allQuestions, practiceState.doneKeys],
+  );
+
+  const compactWrongQuestions = useMemo(
+    () => compactBank.allQuestions.filter((q) => hasEverBeenWrong(q, practiceState)),
+    [compactBank.allQuestions, practiceState],
+  );
+
+  const compactBookmarkedQuestions = useMemo(
+    () => compactBank.allQuestions.filter((q) => practiceState.bookmarkedKeys[q.dedupeKey]),
+    [compactBank.allQuestions, practiceState.bookmarkedKeys],
   );
 
   const doneUniqueCount = useMemo(
@@ -1104,8 +1185,19 @@ export function MockExamBank({
 
   const activePaper = allPapers[activePaperIndex] ?? null;
 
-  const deckPaperKey =
-    focusDeck === 'compose'
+  const deckPaperKey = isCompactMode
+    ? compactDeck === 'compose'
+      ? -600
+      : compactDeck === 'all'
+        ? -601
+        : compactDeck === 'mcq'
+          ? -602
+          : compactDeck === 'starredCalc'
+            ? -603
+            : compactDeck === 'realBig'
+              ? -604
+              : -605
+    : focusDeck === 'compose'
       ? -500
       : focusDeck === 'mcqtopic'
         ? -510
@@ -1128,6 +1220,16 @@ export function MockExamBank({
                         : 0;
 
   const activeDeckTitle = useMemo(() => {
+    if (isCompactMode) {
+      if (compactDeck === 'compose') {
+        return `100 分精简模考 #${composeSeed}（${EXAM_MCQ_COUNT}选×${EXAM_MCQ_SCORE}分 + ${EXAM_CALC_COUNT}算×${EXAM_CALC_SCORE}分 = ${EXAM_TOTAL_SCORE}分）`;
+      }
+      if (compactDeck === 'all') return `精简冲刺总集（去重 ${compactBank.counts.total} 题）`;
+      if (compactDeck === 'mcq') return `精简核心单选精选（${compactBank.counts.mcq} 题）`;
+      if (compactDeck === 'starredCalc') return `老师勾课后必做计算（${compactBank.counts.starredCalc} 题）`;
+      if (compactDeck === 'realBig') return `广工 A 卷与压轴大题（${compactBank.counts.realBig} 题）`;
+      return compactReviewSub === 'wrong' ? '精简版错题清零队列' : '精简版收藏专练';
+    }
     if (focusDeck === 'compose') {
       return `考场标准组卷 #${composeSeed}（${EXAM_MCQ_COUNT}选×${EXAM_MCQ_SCORE}分 + ${EXAM_CALC_COUNT}算×${EXAM_CALC_SCORE}分 = ${EXAM_TOTAL_SCORE}分）`;
     }
@@ -1183,38 +1285,74 @@ export function MockExamBank({
     if (focusDeck === 'bookmark') return '收藏夹专练';
     const ch = chapters.find((c) => c.id === chapterFilter);
     return ch ? (ch.title.startsWith('第') ? ch.title : `第${ch.num}章 ${ch.title}`) : '按章节专练';
-  }, [focusDeck, composeSeed, mcqTopicFilter, kaoyanDeckFilter, topicDeckFilter, pptDeckFilter, activePaper, chapters, chapterFilter]);
+  }, [isCompactMode, compactDeck, compactBank.counts.total, compactBank.counts.mcq, compactBank.counts.starredCalc, compactBank.counts.realBig, compactReviewSub, focusDeck, composeSeed, mcqTopicFilter, kaoyanDeckFilter, topicDeckFilter, pptDeckFilter, activePaper, chapters, chapterFilter, starredQuestions.length]);
 
   const currentRound = useMemo(() => {
     return practiceState.paperRounds[deckPaperKey] ?? 1;
   }, [deckPaperKey, practiceState.paperRounds]);
 
-  const examDeckBaseKey = `${focusDeck}-${
-    focusDeck === 'compose'
-      ? `${composePreset}-${composeSeed}`
-      : focusDeck === 'starred'
-        ? `${starredChapterFilter}-${starredSourceFilter}`
-        : focusDeck === 'mcqtopic'
-          ? `${mcqTopicFilter}-${mcqIncludeMulti ? 'm' : 's'}`
-          : focusDeck === 'kaodian'
-            ? kaodianSubFilter
-            : focusDeck === 'paper'
-              ? selectedPaperId
-              : focusDeck === 'kaoyan'
-                ? kaoyanDeckFilter
-                : focusDeck === 'topic'
-                  ? topicDeckFilter
-                  : focusDeck === 'ppt'
-                    ? pptDeckFilter
-                    : focusDeck === 'extra'
-                      ? extraBankFilter
-                      : chapterFilter
-  }`;
+  const examDeckBaseKey = isCompactMode
+    ? `compact-${compactDeck}-${
+        compactDeck === 'compose'
+          ? `${composePreset}-${composeSeed}`
+          : compactDeck === 'review'
+            ? compactReviewSub
+            : `${compactChapterFilter}-${compactKindFilter}`
+      }`
+    : `${focusDeck}-${
+        focusDeck === 'compose'
+          ? `${composePreset}-${composeSeed}`
+          : focusDeck === 'starred'
+            ? `${starredChapterFilter}-${starredSourceFilter}`
+            : focusDeck === 'mcqtopic'
+              ? `${mcqTopicFilter}-${mcqIncludeMulti ? 'm' : 's'}`
+              : focusDeck === 'kaodian'
+                ? kaodianSubFilter
+                : focusDeck === 'paper'
+                  ? selectedPaperId
+                  : focusDeck === 'kaoyan'
+                    ? kaoyanDeckFilter
+                    : focusDeck === 'topic'
+                      ? topicDeckFilter
+                      : focusDeck === 'ppt'
+                        ? pptDeckFilter
+                        : focusDeck === 'extra'
+                          ? extraBankFilter
+                          : chapterFilter
+      }`;
   const examRoundKey = `${examDeckBaseKey}-r${currentRound}`;
   const isExamHandedIn = Boolean(examHandedInMap[examRoundKey]);
 
   // Build base single-question deck (before dynamic wrong-MCQ reinforcement tail)
   const baseFocusQuestions = useMemo(() => {
+    if (isCompactMode) {
+      if (compactDeck === 'compose') {
+        return composedExam.questions;
+      }
+      if (compactDeck === 'review') {
+        return compactReviewSub === 'wrong' ? compactWrongQuestions : compactBookmarkedQuestions;
+      }
+      let cpool: MockQuestion[];
+      if (compactDeck === 'mcq') {
+        cpool = compactBank.mcqQuestions;
+      } else if (compactDeck === 'starredCalc') {
+        cpool = compactBank.starredCalcQuestions;
+      } else if (compactDeck === 'realBig') {
+        cpool = compactBank.realBigQuestions;
+      } else {
+        cpool = compactBank.allQuestions;
+      }
+      if (compactChapterFilter !== 'all') {
+        cpool = cpool.filter((q) => q.chapterId === compactChapterFilter);
+      }
+      if (compactDeck === 'all' && compactKindFilter !== 'all') {
+        cpool =
+          compactKindFilter === 'mcq'
+            ? cpool.filter((q) => Boolean(q.answerKeys && q.answerKeys.length > 0))
+            : cpool.filter((q) => !q.answerKeys || q.answerKeys.length === 0);
+      }
+      return cpool;
+    }
     if (focusDeck === 'compose') {
       return composedExam.questions;
     }
@@ -1294,6 +1432,14 @@ export function MockExamBank({
       return item.type === typeFilter;
     });
   }, [
+    isCompactMode,
+    compactDeck,
+    compactChapterFilter,
+    compactKindFilter,
+    compactReviewSub,
+    compactBank,
+    compactWrongQuestions,
+    compactBookmarkedQuestions,
     composedExam.questions,
     starredQuestions,
     starredChapterFilter,
@@ -1443,7 +1589,7 @@ export function MockExamBank({
             missed,
             existingTail: curTail,
             answeredKeys,
-            allMcqs: isObj ? allObjectivePool : allReinforceablePool,
+            allMcqs: isObj ? activeObjectivePool : activeReinforceablePool,
             baseDeckDedupeKeys: baseDeckKeys,
             seqStart: seq,
             profileCache: reinfProfileCacheRef.current,
@@ -1487,9 +1633,9 @@ export function MockExamBank({
       }
     }
   }, [
-    allObjectivePool,
+    activeObjectivePool,
     allQuestions.length,
-    allReinforceablePool,
+    activeReinforceablePool,
     baseFocusQuestions,
     examRoundKey,
     isExamHandedIn,
@@ -1531,7 +1677,7 @@ export function MockExamBank({
           missed,
           existingTail: curTail,
           answeredKeys,
-          allMcqs: isObj ? allObjectivePool : allReinforceablePool,
+          allMcqs: isObj ? activeObjectivePool : activeReinforceablePool,
           baseDeckDedupeKeys: baseDeckKeys,
           seqStart: seq,
           profileCache: reinfProfileCacheRef.current,
@@ -1574,8 +1720,8 @@ export function MockExamBank({
       );
     },
     [
-      allObjectivePool,
-      allReinforceablePool,
+      activeObjectivePool,
+      activeReinforceablePool,
       baseFocusQuestions,
       examRoundKey,
       persistDeckReinforcement,
@@ -1986,7 +2132,7 @@ export function MockExamBank({
         triggerWrongReinforcement(missedObjs);
       }
     }
-    if (focusDeck === 'compose') {
+    if (isComposeDeck) {
       const mcqPts = sub.objectiveCorrect * EXAM_MCQ_SCORE;
       showToast(
         `已交卷结算 · 选择题 ${mcqPts}/${composedExam.mcqCount * EXAM_MCQ_SCORE} 分（请核对第 21–26 题计算题并勾选 10 分自评）`,
@@ -2017,7 +2163,7 @@ export function MockExamBank({
     }
     setReinforcementByDeck(nextRef);
     setLastReinforcementNotice(null);
-    if (focusDeck === 'compose') {
+    if (isComposeDeck) {
       setComposeCalcScores((prev) => {
         const next = { ...prev };
         for (const q of composedExam.questions) {
@@ -2037,22 +2183,25 @@ export function MockExamBank({
   const handleRecomposeExam = (nextPreset?: ComposePreset) => {
     const presetToUse = nextPreset ?? composePreset;
     const nextSeed = composeSeed + 1 + Math.floor(Math.random() * 7);
-    const nextExam = composeStandardExam(allQuestions, presetToUse, nextSeed, practiceStateRef.current);
-    onStartNewRound(-500, [
+    const composePool = isCompactMode ? compactBank.allQuestions : allQuestions;
+    const composePaperKey = isCompactMode ? -600 : -500;
+    const composePrefix = isCompactMode ? 'compact-compose' : 'compose';
+    const nextExam = composeStandardExam(composePool, presetToUse, nextSeed, practiceStateRef.current);
+    onStartNewRound(composePaperKey, [
       ...composedExam.questions.map((q) => q.dedupeKey),
       ...nextExam.questions.map((q) => q.dedupeKey),
       ...activeReinforcementTail.map((q) => q.dedupeKey),
     ]);
-    clearStoredReinforcementsByPrefix('compose');
+    clearStoredReinforcementsByPrefix(composePrefix);
     const nextRef: Record<string, ReinforcedMockQuestion[]> = {};
     for (const [k, v] of Object.entries(reinforcementByDeckRef.current)) {
-      if (!k.startsWith('compose-')) {
+      if (!k.startsWith(`${composePrefix}-`)) {
         nextRef[k] = v;
       }
     }
     reinforcementByDeckRef.current = nextRef;
     for (const k of Array.from(hydratedReinfKeysRef.current)) {
-      if (k.startsWith('compose-')) hydratedReinfKeysRef.current.delete(k);
+      if (k.startsWith(`${composePrefix}-`)) hydratedReinfKeysRef.current.delete(k);
     }
     setReinforcementByDeck(nextRef);
     setLastReinforcementNotice(null);
@@ -2065,7 +2214,7 @@ export function MockExamBank({
     setLastSubmission(null);
     setFocusIndex(0);
     showToast(
-      `已组新卷 #${nextSeed}（${EXAM_MCQ_COUNT}选×${EXAM_MCQ_SCORE}分 + ${EXAM_CALC_COUNT}算×${EXAM_CALC_SCORE}分 = ${EXAM_TOTAL_SCORE}分），新增强化题已清零`,
+      `已组${isCompactMode ? '精简' : ''}新卷 #${nextSeed}（${EXAM_MCQ_COUNT}选×${EXAM_MCQ_SCORE}分 + ${EXAM_CALC_COUNT}算×${EXAM_CALC_SCORE}分 = ${EXAM_TOTAL_SCORE}分），新增强化题已清零`,
     );
   };
 
@@ -2075,10 +2224,10 @@ export function MockExamBank({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `计网考场标准模拟卷_${composeSeed}_20选6算100分.md`;
+    a.download = `计网${isCompactMode ? '精简冲刺' : '考场标准'}模拟卷_${composeSeed}_20选6算100分.md`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast(`已导出 100 分标准模拟卷 #${composeSeed} (.md)`);
+    showToast(`已导出 100 分${isCompactMode ? '精简' : '标准'}模拟卷 #${composeSeed} (.md)`);
   };
 
   const handleJumpIntoFocus = (q: MockQuestion) => {
@@ -2254,7 +2403,7 @@ export function MockExamBank({
 
   const renderAnswerSheet = (onSelectCell?: () => void, inMobileSheet = false) => {
     const allowShowAnswer = quizRuleMode === 'instant' || isExamHandedIn;
-    const isCompose = focusDeck === 'compose';
+    const isCompose = isComposeDeck;
     const objPct =
       deckStats.objTotal > 0 ? Math.round((deckStats.objDone / deckStats.objTotal) * 100) : 0;
 
@@ -2522,28 +2671,50 @@ export function MockExamBank({
 
   const renderSingleQuestionStage = () => {
     if (!currentQuestion) {
+      const isWrongEmpty = isCompactMode
+        ? compactDeck === 'review' && compactReviewSub === 'wrong'
+        : focusDeck === 'wrong';
+      const isBookmarkEmpty = isCompactMode
+        ? compactDeck === 'review' && compactReviewSub === 'bookmark'
+        : focusDeck === 'bookmark';
       return (
         <EmptyState
-          icon={focusDeck === 'wrong' ? <CheckCircle2 size={24} /> : <Layers size={24} />}
+          icon={isWrongEmpty ? <CheckCircle2 size={24} /> : <Layers size={24} />}
           title={
-            focusDeck === 'wrong'
-              ? '太棒了，错题本目前为空'
-              : focusDeck === 'bookmark'
-                ? '收藏夹暂无题目'
+            isWrongEmpty
+              ? isCompactMode
+                ? '太棒了，精简版错题已全部清空'
+                : '太棒了，错题本目前为空'
+              : isBookmarkEmpty
+                ? isCompactMode
+                  ? '精简版收藏夹暂无题目'
+                  : '收藏夹暂无题目'
                 : '当前筛选下暂无题目'
           }
-          description="可切换其他题源队列或放宽题型筛选后继续刷题。"
+          description={
+            isCompactMode
+              ? '可切换其他精简冲刺队列或恢复全部章节继续刷题。'
+              : '可切换其他题源队列或放宽题型筛选后继续刷题。'
+          }
           action={
             <button
               type="button"
               className="btn btn--primary btn--sm"
               onClick={() => {
-                setFocusDeck('real');
-                setTypeFilter('all');
+                if (isCompactMode) {
+                  setCompactDeck('all');
+                  setCompactChapterFilter('all');
+                  setCompactKindFilter('all');
+                } else {
+                  setFocusDeck('real');
+                  setTypeFilter('all');
+                }
                 setFocusIndex(0);
               }}
             >
-              回到广工真题与必做（{realQuestions.length} 题）
+              {isCompactMode
+                ? `回到精简冲刺总集（${compactBank.counts.total} 题）`
+                : `回到广工真题与必做（${realQuestions.length} 题）`}
             </button>
           }
         />
@@ -2632,18 +2803,18 @@ export function MockExamBank({
                 <div className="badge-row">
                   <span
                     className={
-                      (focusDeck === 'compose'
+                      (isComposeDeck
                         ? composeScoreStats.totalPoints
                         : getSubAccuracyPct(lastSubmission)) >= 85
                         ? 'badge badge--success num'
-                        : (focusDeck === 'compose'
+                        : (isComposeDeck
                               ? composeScoreStats.totalPoints
                               : getSubAccuracyPct(lastSubmission)) >= 60
                           ? 'badge badge--accent num'
                           : 'badge badge--error num'
                     }
                   >
-                    {focusDeck === 'compose' ? (
+                    {isComposeDeck ? (
                       <>
                         总分 {composeScoreStats.totalPoints} / {composeScoreStats.totalMax} 分（选择{' '}
                         {composeScoreStats.mcqPoints}/{composeScoreStats.mcqMax} 分 · 计算自评{' '}
@@ -2674,13 +2845,18 @@ export function MockExamBank({
                     type="button"
                     className="btn btn--secondary btn--sm"
                     onClick={() => {
-                      setFocusDeck('wrong');
-                      setTypeFilter('all');
+                      if (isCompactMode) {
+                        setCompactDeck('review');
+                        setCompactReviewSub('wrong');
+                      } else {
+                        setFocusDeck('wrong');
+                        setTypeFilter('all');
+                      }
                       setFocusIndex(0);
                       setLastSubmission(null);
                     }}
                   >
-                    去重刷错题本（{wrongUniqueCount} 题）
+                    去重刷错题本（{isCompactMode ? compactWrongQuestions.length : wrongUniqueCount} 题）
                   </button>
                 )}
               </div>
@@ -2693,9 +2869,9 @@ export function MockExamBank({
               <span className="badge badge--accent">{formatPaperShortLabel(q)}</span>
               <span className="badge num">第 {currentRound} 轮</span>
               <span className="badge">
-                {focusDeck === 'compose' && !isObjective ? '计算题' : q.type}
+                {isComposeDeck && !isObjective ? '计算题' : q.type}
               </span>
-              <span className={focusDeck === 'compose' ? 'badge badge--ink num' : 'badge num'}>
+              <span className={isComposeDeck ? 'badge badge--ink num' : 'badge num'}>
                 {q.score}
               </span>
               <span className="badge">{chapterTitleMap[q.chapterId] ?? q.chapterId}</span>
@@ -2981,7 +3157,7 @@ export function MockExamBank({
                   </button>
                 )}
                 {allowShowAnswer &&
-                  (focusDeck === 'compose' ? (
+                  (isComposeDeck ? (
                     <div className="calc-score-picker" role="group" aria-label="计算题10分制自评打分">
                       <span className="calc-score-picker__label">本题 10 分自评：</span>
                       {[10, 8, 6, 4, 0].map((pts) => {
@@ -3361,10 +3537,27 @@ export function MockExamBank({
       {/* Unified Page Header (ds-style) */}
       <header className="page-header">
         <div className="page-header__main">
-          <h1>在线刷题 · 广工真题与题库</h1>
+          <h1>
+            {isCompactMode ? '在线刷题 · 精简冲刺版' : '在线刷题 · 完整题库版'}
+          </h1>
           <p className="page-header__sub">
-            {realQuestions.length} 道广工真题与必做 + {!extraLoading ? `${kaoyanQuestions.length} 道 408 考研真题（含 2026）与第 9 版官方习题解答 + ${pptQuestions.length} 道本地 PPT 例题 + ` : ''}4 套扩展题库 + 60 套模拟卷（每套附原卷 PDF），共{' '}
-            {statsReady ? allQuestions.length.toLocaleString() : '4,000+'} 题，支持自动乱序、防剧透与原文直达。
+            {isCompactMode ? (
+              <>
+                严格去重并剔除超纲内容，将全库压缩至{' '}
+                <strong>{statsReady ? `${compactBank.counts.total} 道高命中核心题` : '约 133 道核心题'}</strong>
+                （{compactBank.counts.mcq} 道精选纯单选 + {compactBank.counts.starredCalc} 道老师勾课后必做 +{' '}
+                {compactBank.counts.realBig} 道广工 A 卷与压轴大题），另配 100 分精简模考；进度与完整题库版实时同步。
+              </>
+            ) : (
+              <>
+                {realQuestions.length} 道广工真题与必做 +{' '}
+                {!extraLoading
+                  ? `${kaoyanQuestions.length} 道 408 考研真题（含 2026）与第 9 版官方习题解答 + ${pptQuestions.length} 道本地 PPT 例题 + `
+                  : ''}
+                4 套扩展题库 + 60 套模拟卷（每套附原卷 PDF），共{' '}
+                {statsReady ? allQuestions.length.toLocaleString() : '3,600+'} 题，支持自动乱序、防剧透与原文直达。
+              </>
+            )}
           </p>
         </div>
         <div className="page-header__meta">
@@ -3390,10 +3583,68 @@ export function MockExamBank({
             <span>导出错题 (.md)</span>
           </button>
           <UsageTipPopover
-            summary="支持「即时判分」与「模拟交卷」双模式，默认开启客观题 A/B/C/D 自动乱序；判分后本轮锁定，点「再刷一遍」可解锁并重新乱序。键盘 A–E / 1–5 作答，← / → 切题。"
+            summary="顶部可一键切换「精简冲刺版（133题去重精华）」与「完整题库版（全量3,600+题）」，两版作答、错题与收藏进度完全互通。支持即时判分/模拟交卷、选项乱序与键盘 A–E / ← → 切题。"
           />
         </div>
       </header>
+
+      {/* Clear Edition Switcher: Compact Sprint Edition vs Full Archive Edition */}
+      <section className="bank-edition-switcher" aria-label="刷题版本切换：精简冲刺版与完整题库版">
+        <button
+          type="button"
+          className={
+            isCompactMode
+              ? 'bank-edition-card bank-edition-card--active'
+              : 'bank-edition-card'
+          }
+          aria-pressed={isCompactMode}
+          onClick={() => handleSwitchBankEdition('compact')}
+        >
+          <div className="bank-edition-card__head">
+            <span className="bank-edition-card__title">
+              <Zap size={15} aria-hidden="true" />
+              <span>精简冲刺版</span>
+            </span>
+            <div className="badge-row">
+              <span className="badge badge--warning num">
+                {statsReady ? `${compactBank.counts.total} 题 · 6 队列` : '精简核心'}
+              </span>
+              {isCompactMode && <span className="badge badge--ink">当前</span>}
+            </div>
+          </div>
+          <p className="bank-edition-card__desc">
+            考前减负必刷（较完整版精简 96%、0 重复、剔除超纲 CDMA）：{compactBank.counts.mcq} 道核心纯单选 +{' '}
+            {compactBank.counts.starredCalc} 道老师勾课后必做 + {compactBank.counts.realBig} 道广工 A 卷/压轴大题 + 100 分精简模考。
+          </p>
+        </button>
+
+        <button
+          type="button"
+          className={
+            !isCompactMode
+              ? 'bank-edition-card bank-edition-card--active'
+              : 'bank-edition-card'
+          }
+          aria-pressed={!isCompactMode}
+          onClick={() => handleSwitchBankEdition('full')}
+        >
+          <div className="bank-edition-card__head">
+            <span className="bank-edition-card__title">
+              <Layers size={15} aria-hidden="true" />
+              <span>完整题库版</span>
+            </span>
+            <div className="badge-row">
+              <span className="badge num">
+                {statsReady ? `${allQuestions.length.toLocaleString()} 题 · ${allPapers.length} 套` : '全量题库'}
+              </span>
+              {!isCompactMode && <span className="badge badge--ink">当前</span>}
+            </div>
+          </div>
+          <p className="bank-edition-card__desc">
+            保留全部 15 个刷题队列与全库检索：60 套模拟卷 + 14 大核心专题 + 408 考研真题 + 考点全 14 份资料 + 4 套扩展题库，刷题进度与精简版完全同步。
+          </p>
+        </button>
+      </section>
 
       {extraError && (
         <div className="callout callout--error" role="alert">
@@ -3412,13 +3663,21 @@ export function MockExamBank({
         <div className="kpi-grid">
           <div className="kpi-tile">
             <span className="kpi-tile__icon kpi-tile__icon--accent" aria-hidden="true">
-              <Layers size={18} />
+              {isCompactMode ? <Zap size={18} /> : <Layers size={18} />}
             </span>
             <div className="kpi-tile__body">
               <span className="kpi-tile__val num">
-                {statsReady ? allQuestions.length.toLocaleString() : '—'}
+                {statsReady
+                  ? isCompactMode
+                    ? compactBank.counts.total.toLocaleString()
+                    : allQuestions.length.toLocaleString()
+                  : '—'}
               </span>
-              <span className="kpi-tile__label">总题量 · {allPapers.length} 套</span>
+              <span className="kpi-tile__label">
+                {isCompactMode
+                  ? `精简总题量 · 省去 ${Math.max(0, allQuestions.length - compactBank.counts.total).toLocaleString()} 题`
+                  : `完整总题量 · ${allPapers.length} 套`}
+              </span>
             </div>
           </div>
 
@@ -3446,9 +3705,15 @@ export function MockExamBank({
             </span>
             <div className="kpi-tile__body">
               <span className="kpi-tile__val num">
-                {statsReady ? `${doneUniqueCount}/${uniqueQuestions.length}` : '—'}
+                {statsReady
+                  ? isCompactMode
+                    ? `${compactDoneCount}/${compactBank.counts.total}`
+                    : `${doneUniqueCount}/${uniqueQuestions.length}`
+                  : '—'}
               </span>
-              <span className="kpi-tile__label">去重已刷覆盖</span>
+              <span className="kpi-tile__label">
+                {isCompactMode ? '精简版已刷覆盖' : '全库去重已刷覆盖'}
+              </span>
             </div>
           </div>
 
@@ -3457,8 +3722,12 @@ export function MockExamBank({
               <AlertTriangle size={18} />
             </span>
             <div className="kpi-tile__body">
-              <span className="kpi-tile__val num">{wrongUniqueCount}</span>
-              <span className="kpi-tile__label">待重刷错题数</span>
+              <span className="kpi-tile__val num">
+                {isCompactMode ? compactWrongQuestions.length : wrongUniqueCount}
+              </span>
+              <span className="kpi-tile__label">
+                {isCompactMode ? '精简版待消错题' : '全库待重刷错题'}
+              </span>
             </div>
           </div>
         </div>
@@ -3495,8 +3764,14 @@ export function MockExamBank({
                         className="btn btn--secondary btn--xs"
                         onClick={() => {
                           setWorkspaceMode('focus');
-                          setFocusDeck('paper');
-                          setTypeFilter(row.key);
+                          if (isCompactMode) {
+                            setCompactDeck('all');
+                            setCompactKindFilter(row.key === '单选题' ? 'mcq' : 'big');
+                            setCompactChapterFilter('all');
+                          } else {
+                            setFocusDeck('paper');
+                            setTypeFilter(row.key);
+                          }
                           setFocusIndex(0);
                           setShowDashboard(false);
                         }}
@@ -3529,9 +3804,23 @@ export function MockExamBank({
                         className="btn btn--secondary btn--xs"
                         onClick={() => {
                           setWorkspaceMode('focus');
-                          setFocusDeck('chapter');
-                          setChapterFilter(row.key);
-                          setTypeFilter('all');
+                          if (
+                            isCompactMode &&
+                            (row.key === 'ch1' ||
+                              row.key === 'ch2' ||
+                              row.key === 'ch3' ||
+                              row.key === 'ch4' ||
+                              row.key === 'ch5')
+                          ) {
+                            setCompactDeck('all');
+                            setCompactChapterFilter(row.key);
+                            setCompactKindFilter('all');
+                          } else {
+                            setBankEdition('full');
+                            setFocusDeck('chapter');
+                            setChapterFilter(row.key);
+                            setTypeFilter('all');
+                          }
                           setFocusIndex(0);
                           setShowDashboard(false);
                         }}
@@ -3591,8 +3880,13 @@ export function MockExamBank({
                                     className="btn btn--secondary btn--xs"
                                     onClick={() => {
                                       setWorkspaceMode('focus');
-                                      setFocusDeck('wrong');
-                                      setTypeFilter('all');
+                                      if (isCompactMode) {
+                                        setCompactDeck('review');
+                                        setCompactReviewSub('wrong');
+                                      } else {
+                                        setFocusDeck('wrong');
+                                        setTypeFilter('all');
+                                      }
                                       setFocusIndex(0);
                                       setShowDashboard(false);
                                     }}
@@ -3641,56 +3935,97 @@ export function MockExamBank({
 
       {/* Row 1: Unified Underline Sub-Tabs + Grading Segmented Control */}
       <div className="subtabs-bar" ref={quizAreaRef}>
-        <ScrollStrip role="tablist" ariaLabel="刷题队列与全库检索" className="underline-tabs-strip">
-          {(
-            [
-              ['real', '广工真题与必做', realQuestions.length],
-              ['starred', `★ 老师勾${starredQuestions.length || 90}题`, extraLoading ? null : starredQuestions.length],
-              ['compose', '考场标准组卷', composedExam.questions.length],
-              ['mcqtopic', '核心考点纯选特训', pureMcqTopicCounts.all ?? 0],
-              ['kaodian', '考点+课堂实录', extraLoading ? null : kaodianQuestions.length],
-              ['topic', '14大专题特训', extraLoading ? null : topicQuestions.length],
-              ['kaoyan', '408 真题与第9版解答', extraLoading ? null : kaoyanQuestions.length],
-              ['ppt', 'PPT 与教材补盲', extraLoading ? null : pptQuestions.length],
-              ['paper', '按套卷刷题', allPapers.length],
-              ['extra', '扩展专项题库', extraLoading ? null : extraQuestions.length],
-              ['highfreq', '高频母题', dataset.summary.repeatedUnique],
-              ['wrong', '错题重刷', wrongUniqueCount],
-              ['bookmark', '收藏专练', bookmarkedUniqueCount],
-              ['chapter', '按章节刷题', chapters.filter((ch) => ch.id !== 'ch6').length],
-              ['list', '全库检索', allQuestions.length],
-            ] as Array<[FocusDeck | 'list', string, number | null]>
-          ).map(([id, label, count]) => {
-            const active =
-              id === 'list' ? workspaceMode === 'list' : workspaceMode === 'focus' && focusDeck === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                className="underline-tab"
-                aria-selected={active}
-                onClick={() => {
-                  if (id === 'list') {
-                    setWorkspaceMode('list');
-                  } else {
+        {isCompactMode ? (
+          <ScrollStrip role="tablist" ariaLabel="精简冲刺版刷题队列" className="underline-tabs-strip">
+            {(
+              [
+                ['all', '精简冲刺总集', extraLoading ? null : compactBank.counts.total],
+                ['mcq', '核心单选精选', extraLoading ? null : compactBank.counts.mcq],
+                ['starredCalc', '老师勾课后必做', extraLoading ? null : compactBank.counts.starredCalc],
+                ['realBig', '广工A卷与压轴', compactBank.counts.realBig],
+                ['compose', '100分精简模考', composedExam.questions.length],
+                [
+                  'review',
+                  '精简错题与收藏',
+                  compactWrongQuestions.length + compactBookmarkedQuestions.length,
+                ],
+              ] as Array<[CompactDeckId, string, number | null]>
+            ).map(([id, label, count]) => {
+              const active = compactDeck === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  className="underline-tab"
+                  aria-selected={active}
+                  onClick={() => {
                     setWorkspaceMode('focus');
-                    setFocusDeck(id);
+                    setCompactDeck(id);
                     setFocusIndex(0);
                     setLastSubmission(null);
-                  }
-                }}
-              >
-                <span>{label}</span>
-                {count !== null && (
-                  <span className="underline-tab__count num">{count.toLocaleString()}</span>
-                )}
-              </button>
-            );
-          })}
-        </ScrollStrip>
+                  }}
+                >
+                  <span>{label}</span>
+                  {count !== null && (
+                    <span className="underline-tab__count num">{count.toLocaleString()}</span>
+                  )}
+                </button>
+              );
+            })}
+          </ScrollStrip>
+        ) : (
+          <ScrollStrip role="tablist" ariaLabel="完整题库版刷题队列与全库检索" className="underline-tabs-strip">
+            {(
+              [
+                ['real', '广工真题与必做', realQuestions.length],
+                ['starred', `★ 老师勾${starredQuestions.length || 90}题`, extraLoading ? null : starredQuestions.length],
+                ['compose', '考场标准组卷', composedExam.questions.length],
+                ['mcqtopic', '核心考点纯选特训', pureMcqTopicCounts.all ?? 0],
+                ['kaodian', '考点+课堂实录', extraLoading ? null : kaodianQuestions.length],
+                ['topic', '14大专题特训', extraLoading ? null : topicQuestions.length],
+                ['kaoyan', '408 真题与第9版解答', extraLoading ? null : kaoyanQuestions.length],
+                ['ppt', 'PPT 与教材补盲', extraLoading ? null : pptQuestions.length],
+                ['paper', '按套卷刷题', allPapers.length],
+                ['extra', '扩展专项题库', extraLoading ? null : extraQuestions.length],
+                ['highfreq', '高频母题', dataset.summary.repeatedUnique],
+                ['wrong', '错题重刷', wrongUniqueCount],
+                ['bookmark', '收藏专练', bookmarkedUniqueCount],
+                ['chapter', '按章节刷题', chapters.filter((ch) => ch.id !== 'ch6').length],
+                ['list', '全库检索', allQuestions.length],
+              ] as Array<[FocusDeck | 'list', string, number | null]>
+            ).map(([id, label, count]) => {
+              const active =
+                id === 'list' ? workspaceMode === 'list' : workspaceMode === 'focus' && focusDeck === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  className="underline-tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    if (id === 'list') {
+                      setWorkspaceMode('list');
+                    } else {
+                      setWorkspaceMode('focus');
+                      setFocusDeck(id);
+                      setFocusIndex(0);
+                      setLastSubmission(null);
+                    }
+                  }}
+                >
+                  <span>{label}</span>
+                  {count !== null && (
+                    <span className="underline-tab__count num">{count.toLocaleString()}</span>
+                  )}
+                </button>
+              );
+            })}
+          </ScrollStrip>
+        )}
 
-        {workspaceMode === 'focus' && (
+        {(isCompactMode || workspaceMode === 'focus') && (
           <div className="segmented" role="group" aria-label="判分方式">
             <button
               type="button"
@@ -3712,12 +4047,132 @@ export function MockExamBank({
         )}
       </div>
 
-      {workspaceMode === 'focus' ? (
+      {isCompactMode || workspaceMode === 'focus' ? (
         <>
-          {/* Row 2: Context Picker (PaperCombobox / Sub-bank / Chapters / Types) + Auto-Shuffle Switch */}
+          {/* Row 2: Context Picker (Compact Sprint Filters OR Full-Bank Sub-Pickers) + Auto-Shuffle Switch */}
           <div className="paper-picker-bar">
             <div className="paper-picker-bar__left">
-              {focusDeck === 'starred' && (
+              {isCompactMode && compactDeck !== 'compose' && (
+                <div className="compose-banner" role="region" aria-label="精简冲刺版筛选与说明">
+                  <div className="compose-banner__top">
+                    <div className="compose-banner__meta">
+                      <span className="badge badge--ink">
+                        {compactDeck === 'all'
+                          ? `⚡ 精简冲刺总集 · 去重 ${compactBank.counts.total} 题`
+                          : compactDeck === 'mcq'
+                            ? `⚡ 核心单选精选 · ${compactBank.counts.mcq} 道纯单选`
+                            : compactDeck === 'starredCalc'
+                              ? `★ 老师勾课后必做 · ${compactBank.counts.starredCalc} 题（已剔除超纲 CDMA）`
+                              : compactDeck === 'realBig'
+                                ? `★ 广工 A 卷与压轴大题 · ${compactBank.counts.realBig} 题`
+                                : `⚡ 精简版错题与收藏 · 专攻盲点清零`}
+                      </span>
+                      <span className="compose-banner__rule">
+                        {compactDeck === 'mcq'
+                          ? `51 道老师勾第 9 版 PPT 页码纯选 + ${compactBank.counts.realPptMcq} 道课堂原题单选 + ${compactBank.counts.classMcq} 道课堂实录纠偏 + ${compactBank.counts.tcpSeqMcq} 道 TCP 序号/确认号 + ${compactBank.counts.csmaMcq} 道 CSMA/CD 专项单选`
+                          : compactDeck === 'starredCalc'
+                            ? '覆盖第 1–5 章全部老师勾画课后计算大题，每题附分步解析与教材金橙高亮定位'
+                            : compactDeck === 'realBig'
+                              ? '含广工期末 A 卷全套 10 题（5 简答 + 4 计算 + 25 分综合拓扑）+ 5 道未重叠高回报计算母题'
+                              : compactDeck === 'review'
+                                ? '仅汇总精简 133 题范围内的错题与收藏，方便考前快速全部清零'
+                                : '合集 = 85 核心纯单选 + 33 老师勾课后必做 + 15 广工真题与压轴大题，零重复、全考纲'}
+                      </span>
+                    </div>
+                    <div className="compose-banner__actions">
+                      <button
+                        type="button"
+                        className="btn btn--secondary btn--xs"
+                        onClick={() => handleSwitchBankEdition('full')}
+                      >
+                        <Layers size={12} aria-hidden="true" />
+                        <span>切完整题库版 ({allQuestions.length.toLocaleString()} 题)</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {compactDeck === 'review' ? (
+                    <div className="compose-banner__presets" role="group" aria-label="切换精简版错题或收藏">
+                      <button
+                        type="button"
+                        className={compactReviewSub === 'wrong' ? 'chip chip--active chip--sm' : 'chip chip--sm'}
+                        aria-pressed={compactReviewSub === 'wrong'}
+                        onClick={() => {
+                          setCompactReviewSub('wrong');
+                          setFocusIndex(0);
+                        }}
+                      >
+                        精简版错题 ({compactWrongQuestions.length})
+                      </button>
+                      <button
+                        type="button"
+                        className={compactReviewSub === 'bookmark' ? 'chip chip--active chip--sm' : 'chip chip--sm'}
+                        aria-pressed={compactReviewSub === 'bookmark'}
+                        onClick={() => {
+                          setCompactReviewSub('bookmark');
+                          setFocusIndex(0);
+                        }}
+                      >
+                        精简版收藏 ({compactBookmarkedQuestions.length})
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="compose-banner__presets" role="group" aria-label="按章节筛选精简题库">
+                        {(
+                          [
+                            ['all', '全书 1–5 章'],
+                            ['ch1', '第 1 章'],
+                            ['ch2', '第 2 章'],
+                            ['ch3', '第 3 章'],
+                            ['ch4', '第 4 章'],
+                            ['ch5', '第 5 章'],
+                          ] as Array<[CompactChapterFilter, string]>
+                        ).map(([cid, label]) => (
+                          <button
+                            key={cid}
+                            type="button"
+                            className={compactChapterFilter === cid ? 'chip chip--active chip--sm' : 'chip chip--sm'}
+                            aria-pressed={compactChapterFilter === cid}
+                            onClick={() => {
+                              setCompactChapterFilter(cid);
+                              setFocusIndex(0);
+                            }}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                      {compactDeck === 'all' && (
+                        <div className="compose-banner__presets" role="group" aria-label="按题型筛选精简总集">
+                          {(
+                            [
+                              ['all', `全部 (${compactBank.counts.total})`],
+                              ['mcq', `仅核心单选 (${compactBank.counts.mcq})`],
+                              ['big', `仅计算与简答 (${compactBank.counts.starredCalc + compactBank.counts.realBig})`],
+                            ] as Array<[CompactKindFilter, string]>
+                          ).map(([kid, label]) => (
+                            <button
+                              key={kid}
+                              type="button"
+                              className={compactKindFilter === kid ? 'chip chip--active chip--sm' : 'chip chip--sm'}
+                              aria-pressed={compactKindFilter === kid}
+                              onClick={() => {
+                                setCompactKindFilter(kid);
+                                setFocusIndex(0);
+                              }}
+                            >
+                              {label}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+
+              {!isCompactMode && focusDeck === 'starred' && (
                 <div className="compose-banner" role="region" aria-label="老师勾的重点考察习题筛选">
                   <div className="compose-banner__top">
                     <div className="compose-banner__meta">
@@ -3822,12 +4277,12 @@ export function MockExamBank({
                 </div>
               )}
 
-              {focusDeck === 'compose' && (
+              {isComposeDeck && (
                 <div className="compose-banner" role="region" aria-label="考场标准组卷配置">
                   <div className="compose-banner__top">
                     <div className="compose-banner__meta">
                       <span className="badge badge--ink">
-                        考场标准组卷 · 满分 {EXAM_TOTAL_SCORE} 分
+                        {isCompactMode ? '⚡ 100 分精简模考（高命中精选题池）' : `考场标准组卷 · 满分 ${EXAM_TOTAL_SCORE} 分`}
                       </span>
                       <span className="compose-banner__rule num">
                         一、选择题 {composedExam.mcqCount} 题 × {EXAM_MCQ_SCORE} 分 = {composedExam.mcqCount * EXAM_MCQ_SCORE} 分
@@ -3878,7 +4333,7 @@ export function MockExamBank({
                 </div>
               )}
 
-              {focusDeck === 'mcqtopic' && (
+              {!isCompactMode && focusDeck === 'mcqtopic' && (
                 <div className="compose-banner" role="region" aria-label="核心考点纯选择题特训筛选">
                   <div className="compose-banner__top">
                     <div className="compose-banner__meta">
@@ -3933,7 +4388,7 @@ export function MockExamBank({
                 </div>
               )}
 
-              {focusDeck === 'kaodian' && (
+              {!isCompactMode && focusDeck === 'kaodian' && (
                 <div className="compose-banner" role="region" aria-label="考点全14份资料抽题筛选与原件预览">
                   <div className="compose-banner__top">
                     <div className="compose-banner__meta">
@@ -4014,7 +4469,7 @@ export function MockExamBank({
                 </div>
               )}
 
-              {focusDeck === 'paper' && (
+              {!isCompactMode && focusDeck === 'paper' && (
                 <>
                   <button
                     type="button"
@@ -4082,7 +4537,7 @@ export function MockExamBank({
                 </>
               )}
 
-              {focusDeck === 'kaoyan' && (
+              {!isCompactMode && focusDeck === 'kaoyan' && (
                 <ScrollStrip role="group" ariaLabel="选择 408 真题或第9版官方习题解答" className="toolbar-row__strip">
                   {(
                     [
@@ -4141,7 +4596,7 @@ export function MockExamBank({
                 </ScrollStrip>
               )}
 
-              {focusDeck === 'topic' && (
+              {!isCompactMode && focusDeck === 'topic' && (
                 <div className="archive-cat-chips" role="group" aria-label="选择 14 大考纲核心专题" style={{ width: '100%' }}>
                   {(
                     [
@@ -4178,7 +4633,7 @@ export function MockExamBank({
                 </div>
               )}
 
-              {focusDeck === 'ppt' && (
+              {!isCompactMode && focusDeck === 'ppt' && (
                 <ScrollStrip role="group" ariaLabel="选择本地 PPT 课件与教材补盲" className="toolbar-row__strip">
                   {(
                     [
@@ -4209,7 +4664,7 @@ export function MockExamBank({
                 </ScrollStrip>
               )}
 
-              {focusDeck === 'extra' && (
+              {!isCompactMode && focusDeck === 'extra' && (
                 <ScrollStrip role="group" ariaLabel="选择扩展题库来源" className="toolbar-row__strip">
                   {(
                     [
@@ -4236,7 +4691,7 @@ export function MockExamBank({
                 </ScrollStrip>
               )}
 
-              {focusDeck === 'chapter' && (
+              {!isCompactMode && focusDeck === 'chapter' && (
                 <ScrollStrip role="group" ariaLabel="选择刷题章节" className="toolbar-row__strip">
                   {chapters.filter((ch) => ch.id !== 'ch6').map((ch) => (
                     <button
@@ -4255,10 +4710,11 @@ export function MockExamBank({
                 </ScrollStrip>
               )}
 
-              {(focusDeck === 'real' ||
-                focusDeck === 'highfreq' ||
-                focusDeck === 'wrong' ||
-                focusDeck === 'bookmark') && (
+              {!isCompactMode &&
+                (focusDeck === 'real' ||
+                  focusDeck === 'highfreq' ||
+                  focusDeck === 'wrong' ||
+                  focusDeck === 'bookmark') && (
                 <div className="type-filter-bar" role="group" aria-label="按题型切换">
                   <span className="type-filter-bar__label">题型：</span>
                   {ALL_TYPES.map((t) => (
@@ -4288,11 +4744,12 @@ export function MockExamBank({
               />
             </div>
 
-            {(focusDeck === 'paper' ||
-              focusDeck === 'topic' ||
-              focusDeck === 'ppt' ||
-              focusDeck === 'extra' ||
-              focusDeck === 'chapter') && (
+            {!isCompactMode &&
+              (focusDeck === 'paper' ||
+                focusDeck === 'topic' ||
+                focusDeck === 'ppt' ||
+                focusDeck === 'extra' ||
+                focusDeck === 'chapter') && (
               <div className="type-filter-bar" role="group" aria-label="按题型切换">
                 <span className="type-filter-bar__label">题型：</span>
                 {ALL_TYPES.map((t) => (

@@ -45,13 +45,18 @@ import {
 } from '../utils/optionShuffle';
 import {
   composeStandardExam,
+  createEmptyComposeHistory,
   EXAM_CALC_COUNT,
   EXAM_CALC_SCORE,
   EXAM_MCQ_COUNT,
   EXAM_MCQ_SCORE,
   EXAM_TOTAL_SCORE,
   exportComposedExamMarkdown,
+  loadComposeHistoryMap,
+  recordComposedPaperInHistory,
+  saveComposeHistoryMap,
   type ComposePreset,
+  type ComposeRotationHistory,
 } from '../utils/examComposer';
 import {
   buildPureMcqTopicPool,
@@ -757,6 +762,10 @@ export function MockExamBank({
   const [quizRuleMode, setQuizRuleMode] = useState<QuizRuleMode>('instant');
   const [composePreset, setComposePreset] = useState<ComposePreset>('balanced');
   const [composeSeed, setComposeSeed] = useState<number>(101);
+  const [composeHistoryByEdition, setComposeHistoryByEdition] = useState<
+    Record<string, ComposeRotationHistory>
+  >(() => loadComposeHistoryMap());
+  const [showComposeMcqTopics, setShowComposeMcqTopics] = useState<boolean>(false);
   const [composeCalcScores, setComposeCalcScores] = useState<Record<string, number>>({});
   const [mcqTopicFilter, setMcqTopicFilter] = useState<McqTopicId>(
     initialPaperId === -511 ? 'mcq-ppt9-starred' : 'all',
@@ -993,6 +1002,12 @@ export function MockExamBank({
     setLastSubmission(null);
   }, []);
 
+  const composeEditionKey = isCompactMode ? 'compact' : 'full';
+  const activeComposeHistory = useMemo(
+    () => composeHistoryByEdition[composeEditionKey] ?? createEmptyComposeHistory(),
+    [composeHistoryByEdition, composeEditionKey],
+  );
+
   const composedExam = useMemo(
     () =>
       composeStandardExam(
@@ -1000,8 +1015,16 @@ export function MockExamBank({
         composePreset,
         composeSeed,
         practiceStateRef.current,
+        activeComposeHistory,
       ),
-    [isCompactMode, compactBank.allQuestions, allQuestions, composePreset, composeSeed],
+    [
+      isCompactMode,
+      compactBank.allQuestions,
+      allQuestions,
+      composePreset,
+      composeSeed,
+      activeComposeHistory,
+    ],
   );
 
   const pureMcqTopicCounts = useMemo(() => {
@@ -2186,7 +2209,23 @@ export function MockExamBank({
     const composePool = isCompactMode ? compactBank.allQuestions : allQuestions;
     const composePaperKey = isCompactMode ? -600 : -500;
     const composePrefix = isCompactMode ? 'compact-compose' : 'compose';
-    const nextExam = composeStandardExam(composePool, presetToUse, nextSeed, practiceStateRef.current);
+
+    // Record the previous composed paper into rotation memory so the new paper avoids its questions & knowledge points
+    const nextEditionHistory = recordComposedPaperInHistory(activeComposeHistory, composedExam);
+    const nextHistoryMap = {
+      ...composeHistoryByEdition,
+      [composeEditionKey]: nextEditionHistory,
+    };
+    saveComposeHistoryMap(nextHistoryMap);
+    setComposeHistoryByEdition(nextHistoryMap);
+
+    const nextExam = composeStandardExam(
+      composePool,
+      presetToUse,
+      nextSeed,
+      practiceStateRef.current,
+      nextEditionHistory,
+    );
     onStartNewRound(composePaperKey, [
       ...composedExam.questions.map((q) => q.dedupeKey),
       ...nextExam.questions.map((q) => q.dedupeKey),
@@ -2213,9 +2252,27 @@ export function MockExamBank({
     setHistoryOpenMap({});
     setLastSubmission(null);
     setFocusIndex(0);
-    showToast(
-      `已组${isCompactMode ? '精简' : ''}新卷 #${nextSeed}（${EXAM_MCQ_COUNT}选×${EXAM_MCQ_SCORE}分 + ${EXAM_CALC_COUNT}算×${EXAM_CALC_SCORE}分 = ${EXAM_TOTAL_SCORE}分），新增强化题已清零`,
-    );
+    const vs = nextExam.diversity.vsPrev;
+    const diffSummary = vs
+      ? `新题 ${vs.freshQuestions}/${vs.totalQuestions} · 单选新换 ${vs.freshMcqSubtopics}/${vs.totalMcqs} 考点 · 计算新换 ${vs.freshCalcSubtopics}/${vs.totalCalcs} 考点`
+      : `${EXAM_MCQ_COUNT}选×${EXAM_MCQ_SCORE}分 + ${EXAM_CALC_COUNT}算×${EXAM_CALC_SCORE}分 = ${EXAM_TOTAL_SCORE}分`;
+    showToast(`已组${isCompactMode ? '精简' : ''}新卷 #${nextSeed}（${diffSummary}）`);
+  };
+
+  const handleResetComposeHistory = () => {
+    const emptyHist = createEmptyComposeHistory();
+    const nextHistoryMap = {
+      ...composeHistoryByEdition,
+      [composeEditionKey]: emptyHist,
+    };
+    saveComposeHistoryMap(nextHistoryMap);
+    setComposeHistoryByEdition(nextHistoryMap);
+    setComposeSeed((s) => s + 1);
+    setComposeCalcScores({});
+    setRevealedMap({});
+    setLastSubmission(null);
+    setFocusIndex(0);
+    showToast('已清空本模式组卷轮换记录，开始全新知识点轮换周期');
   };
 
   const handleExportComposedExam = () => {
@@ -4329,6 +4386,95 @@ export function MockExamBank({
                         {label}
                       </button>
                     ))}
+                  </div>
+
+                  {/* Knowledge-Point Cross-Paper Rotation & Coverage Telemetry */}
+                  <div className="compose-diversity-panel" aria-label="跨卷知识点避重与本卷考点分布">
+                    <div className="compose-diversity-panel__top">
+                      <div className="badge-row">
+                        <span className="badge badge--accent num">
+                          智能避重第 {composedExam.diversity.rotationCount + 1} 套 · 本卷 {composedExam.diversity.uniqueSubtopicCount} 个细分考点
+                        </span>
+                        <span className="badge num">
+                          累计覆盖 {composedExam.diversity.cumulativeSubtopicsCovered}/{composedExam.diversity.poolSubtopicTotal} 细分考点
+                        </span>
+                        {composedExam.diversity.vsPrev && (
+                          <span className="badge badge--success num">
+                            较上卷 #{composedExam.diversity.vsPrev.prevSeed}：新题 {composedExam.diversity.vsPrev.freshQuestions}/{composedExam.diversity.vsPrev.totalQuestions} · 单选新考点 {composedExam.diversity.vsPrev.freshMcqSubtopics}/{composedExam.diversity.vsPrev.totalMcqs} · 计算新考点 {composedExam.diversity.vsPrev.freshCalcSubtopics}/{composedExam.diversity.vsPrev.totalCalcs}
+                          </span>
+                        )}
+                      </div>
+                      <div className="compose-diversity-panel__ops">
+                        <button
+                          type="button"
+                          className="btn btn--ghost btn--xs"
+                          aria-expanded={showComposeMcqTopics}
+                          onClick={() => setShowComposeMcqTopics((v) => !v)}
+                        >
+                          <span>
+                            {showComposeMcqTopics
+                              ? '收起单选考点'
+                              : `单选考点分布 (${composedExam.diversity.mcqTagSummary.length})`}
+                          </span>
+                        </button>
+                        {composedExam.diversity.rotationCount > 0 && (
+                          <button
+                            type="button"
+                            className="btn btn--ghost btn--xs"
+                            title="清空跨卷轮换记录，开始新一轮完整覆盖"
+                            onClick={handleResetComposeHistory}
+                          >
+                            <RotateCcw size={12} aria-hidden="true" />
+                            <span>重置轮换</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="compose-calc-topics" role="group" aria-label="本卷 6 道计算题细分考点直达">
+                      <span className="compose-calc-topics__label">本卷 6 道计算题考点：</span>
+                      {composedExam.diversity.calcTags.map((tag, idx) => (
+                        <button
+                          key={`${composeSeed}-ctag-${tag.num}`}
+                          type="button"
+                          className={
+                            safeFocusIndex === composedExam.mcqCount + idx
+                              ? 'compose-topic-tag compose-topic-tag--active'
+                              : 'compose-topic-tag'
+                          }
+                          title={`跳至第 ${tag.num} 题（${tag.subtopicLabel}）`}
+                          onClick={() => setFocusIndex(composedExam.mcqCount + idx)}
+                        >
+                          <span className="num">Q{tag.num}</span>
+                          <span>{tag.subtopicLabel}</span>
+                          {composedExam.diversity.vsPrev && tag.isFreshVsPrev && (
+                            <span className="compose-topic-tag__new">新</span>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+
+                    {showComposeMcqTopics && (
+                      <div className="compose-mcq-topics" aria-label="本卷 20 道单选题细分考点">
+                        <span className="compose-calc-topics__label">本卷 20 道单选覆盖考点：</span>
+                        {composedExam.diversity.mcqTagSummary.map((mt) => (
+                          <span
+                            key={`${composeSeed}-mtag-${mt.subtopicId}`}
+                            className={
+                              composedExam.diversity.vsPrev && mt.isFreshVsPrev
+                                ? 'compose-mcq-chip compose-mcq-chip--fresh'
+                                : 'compose-mcq-chip'
+                            }
+                          >
+                            <span>{mt.subtopicLabel}</span>
+                            {mt.count > 1 && <span className="num">×{mt.count}</span>}
+                            {composedExam.diversity.vsPrev && mt.isFreshVsPrev && (
+                              <span className="compose-topic-tag__new">新</span>
+                            )}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               )}

@@ -768,10 +768,13 @@ export function interleaveReinforcementPending(
 
 /**
  * Build an updated reinforcement tail after a user misses an MCQ:
- *   - Keeps already-answered reinforcement items in place (immutable history!)
+ *   - Freezes every item up through `pinnedTailIndex` (so the question the user is
+ *     currently viewing/just answered NEVER moves or disappears from `safeFocusIndex`!)
+ *   - Explicitly treats `missed.dedupeKey` as answered even before async React state commits
+ *   - Keeps already-answered reinforcement items after the frozen prefix in place
  *   - Appends 3 fresh repeat clones of `missed` + ALL newly located related MCQs
- *   - Re-interleaves the unanswered pending portion so NO 3 consecutive repeats ever occur
- *     unless all other similar questions have been exhausted.
+ *   - Re-interleaves ONLY the strictly future unanswered pending items so NO 3 consecutive
+ *     repeats ever occur unless all other similar questions have been exhausted.
  */
 export function appendWrongMcqReinforcement(opts: {
   missed: MockQuestion;
@@ -780,6 +783,8 @@ export function appendWrongMcqReinforcement(opts: {
   allMcqs: MockQuestion[];
   baseDeckDedupeKeys: Set<string>;
   seqStart: number;
+  /** Current 0-based index inside `existingTail` that must stay pinned in place */
+  pinnedTailIndex?: number;
   profileCache?: Map<string, McqClassificationProfile>;
 }): {
   nextTail: ReinforcedMockQuestion[];
@@ -788,19 +793,42 @@ export function appendWrongMcqReinforcement(opts: {
   addedRelated: number;
   triggerCategories: string[];
 } {
-  const { missed, existingTail, answeredKeys, allMcqs, baseDeckDedupeKeys, profileCache } = opts;
+  const {
+    missed,
+    existingTail,
+    answeredKeys,
+    allMcqs,
+    baseDeckDedupeKeys,
+    pinnedTailIndex,
+    profileCache,
+  } = opts;
   let seq = opts.seqStart;
 
-  // Split existing tail into locked (already answered) vs pending (unanswered)
-  const locked: ReinforcedMockQuestion[] = [];
+  // Always treat the triggering missed question as already answered (React setState may still be pending)
+  const effectiveAnswered = new Set<string>(answeredKeys);
+  effectiveAnswered.add(missed.dedupeKey);
+
+  // Determine immutable prefix boundary: NEVER move any item at index <= pinnedTailIndex or <= missed's tail index
+  const missedTailIdx = existingTail.findIndex((it) => it.dedupeKey === missed.dedupeKey);
+  const maxPinnedIdx = Math.max(
+    pinnedTailIndex !== undefined && pinnedTailIndex >= 0 ? pinnedTailIndex : -1,
+    missedTailIdx,
+  );
+  const frozenCount =
+    maxPinnedIdx >= 0 ? Math.min(existingTail.length, maxPinnedIdx + 1) : 0;
+
+  const frozenPrefix: ReinforcedMockQuestion[] = existingTail.slice(0, frozenCount);
+  const lockedAfterPrefix: ReinforcedMockQuestion[] = [];
   const pending: ReinforcedMockQuestion[] = [];
-  for (const item of existingTail) {
-    if (answeredKeys.has(item.dedupeKey)) {
-      locked.push(item);
+  for (let i = frozenCount; i < existingTail.length; i += 1) {
+    const item = existingTail[i];
+    if (effectiveAnswered.has(item.dedupeKey)) {
+      lockedAfterPrefix.push(item);
     } else {
       pending.push(item);
     }
   }
+  const locked: ReinforcedMockQuestion[] = [...frozenPrefix, ...lockedAfterPrefix];
 
   // Determine the base question & avoid duplicating related MCQs already pending in tail or already answered in tail
   const missedBase = (missed as ReinforcedMockQuestion).reinforcementMeta?.baseDedupeKey ?? missed.dedupeKey;

@@ -790,6 +790,11 @@ export function MockExamBank({
   const reinfSeqRef = useRef<number>(0);
   const practiceStateRef = useRef<MockPracticeState>(practiceState);
   practiceStateRef.current = practiceState;
+  const safeFocusIndexRef = useRef<number>(0);
+  const lastViewedSlotRef = useRef<{ deckKey: string; dedupeKey: string; focusIndex: number } | null>(null);
+  const [sessionRetainedKeysByDeck, setSessionRetainedKeysByDeck] = useState<
+    Record<string, string[]>
+  >({});
   const [selectedPaperId, setSelectedPaperId] = useState<number>(initialPaperId ?? -1);
   const [extraBankFilter, setExtraBankFilter] = useState<ExtraBankFilter>('all');
   const [kaoyanDeckFilter, setKaoyanDeckFilter] = useState<KaoyanDeckFilter>('all');
@@ -1347,13 +1352,41 @@ export function MockExamBank({
   const isExamHandedIn = Boolean(examHandedInMap[examRoundKey]);
 
   // Build base single-question deck (before dynamic wrong-MCQ reinforcement tail)
+  const retainedSetForDeck = useMemo(
+    () => new Set(sessionRetainedKeysByDeck[examDeckBaseKey] ?? []),
+    [sessionRetainedKeysByDeck, examDeckBaseKey],
+  );
+
+  const retainCurrentQuestionInReviewDeck = useCallback(
+    (dedupeKey: string) => {
+      const isDynamicReviewDeck = isCompactMode
+        ? compactDeck === 'review'
+        : focusDeck === 'wrong' || focusDeck === 'bookmark';
+      if (!isDynamicReviewDeck) return;
+      setSessionRetainedKeysByDeck((prev) => {
+        const cur = prev[examDeckBaseKey] ?? [];
+        if (cur.includes(dedupeKey)) return prev;
+        return { ...prev, [examDeckBaseKey]: [...cur, dedupeKey] };
+      });
+    },
+    [isCompactMode, compactDeck, focusDeck, examDeckBaseKey],
+  );
+
   const baseFocusQuestions = useMemo(() => {
     if (isCompactMode) {
       if (compactDeck === 'compose') {
         return composedExam.questions;
       }
       if (compactDeck === 'review') {
-        return compactReviewSub === 'wrong' ? compactWrongQuestions : compactBookmarkedQuestions;
+        return compactReviewSub === 'wrong'
+          ? compactBank.allQuestions.filter(
+              (q) => hasEverBeenWrong(q, practiceState) || retainedSetForDeck.has(q.dedupeKey),
+            )
+          : compactBank.allQuestions.filter(
+              (q) =>
+                Boolean(practiceState.bookmarkedKeys[q.dedupeKey]) ||
+                retainedSetForDeck.has(q.dedupeKey),
+            );
       }
       let cpool: MockQuestion[];
       if (compactDeck === 'mcq') {
@@ -1442,9 +1475,15 @@ export function MockExamBank({
         .filter((q) => q.freq >= 2)
         .sort((a, b) => b.freq - a.freq || a.paperId - b.paperId || a.num - b.num);
     } else if (focusDeck === 'wrong') {
-      pool = uniqueQuestions.filter((q) => hasEverBeenWrong(q, practiceState));
+      pool = uniqueQuestions.filter(
+        (q) => hasEverBeenWrong(q, practiceState) || retainedSetForDeck.has(q.dedupeKey),
+      );
     } else if (focusDeck === 'bookmark') {
-      pool = uniqueQuestions.filter((q) => practiceState.bookmarkedKeys[q.dedupeKey]);
+      pool = uniqueQuestions.filter(
+        (q) =>
+          Boolean(practiceState.bookmarkedKeys[q.dedupeKey]) ||
+          retainedSetForDeck.has(q.dedupeKey),
+      );
     } else {
       pool = uniqueQuestions.filter((q) => q.chapterId === chapterFilter);
     }
@@ -1484,6 +1523,7 @@ export function MockExamBank({
     questionById,
     uniqueQuestions,
     practiceState,
+    retainedSetForDeck,
     chapterFilter,
     typeFilter,
   ]);
@@ -1686,7 +1726,12 @@ export function MockExamBank({
       for (const [k, v] of Object.entries(curState.selfRatings)) {
         if (v) answeredKeys.add(k);
       }
+      // Explicitly include every newly-missed question so stale async React state can never treat it as pending
+      for (const m of validMissed) {
+        answeredKeys.add(m.dedupeKey);
+      }
       const baseDeckKeys = new Set(baseFocusQuestions.map((q) => q.dedupeKey));
+      const activeTailIndex = safeFocusIndexRef.current - baseFocusQuestions.length;
 
       let curTail = reinforcementByDeckRef.current[examRoundKey] ?? [];
       let seq = reinfSeqRef.current;
@@ -1703,6 +1748,7 @@ export function MockExamBank({
           allMcqs: isObj ? activeObjectivePool : activeReinforceablePool,
           baseDeckDedupeKeys: baseDeckKeys,
           seqStart: seq,
+          pinnedTailIndex: activeTailIndex >= 0 ? activeTailIndex : undefined,
           profileCache: reinfProfileCacheRef.current,
         });
         curTail = res.nextTail;
@@ -1739,7 +1785,7 @@ export function MockExamBank({
         totalTail: curTail.length,
       });
       showToast(
-        `已扩展答题卡末尾：+${totalRep} 遍原题 + ${totalRel} 道同考点/同溯源题（已交错防连续三重复）`,
+        `本题保留当前页方便核对解析 · 答题卡末尾已追加 +${totalRep} 遍原题 + ${totalRel} 道关联题`,
       );
     },
     [
@@ -1755,6 +1801,7 @@ export function MockExamBank({
   const handlePickMcqOption = useCallback(
     (q: MockQuestion, origKey: string, isMulti: boolean, instant: boolean) => {
       const alreadySubmitted = Boolean(practiceStateRef.current.submittedKeys[q.dedupeKey]);
+      retainCurrentQuestionInReviewDeck(q.dedupeKey);
       onRecordOptionSelect(q.dedupeKey, origKey, isMulti, instant, q.answerKeys, currentRound);
       if (
         !alreadySubmitted &&
@@ -1770,13 +1817,14 @@ export function MockExamBank({
         }
       }
     },
-    [currentRound, onRecordOptionSelect, triggerWrongReinforcement],
+    [currentRound, onRecordOptionSelect, retainCurrentQuestionInReviewDeck, triggerWrongReinforcement],
   );
 
   const handleSubmitMultiWithReinforcement = useCallback(
     (q: MockQuestion) => {
       const sel = practiceStateRef.current.selectedOptions[q.dedupeKey] ?? [];
       const alreadySubmitted = Boolean(practiceStateRef.current.submittedKeys[q.dedupeKey]);
+      retainCurrentQuestionInReviewDeck(q.dedupeKey);
       onSubmitMultiOption(q.dedupeKey, q.answerKeys, currentRound);
       if (
         !alreadySubmitted &&
@@ -1791,18 +1839,19 @@ export function MockExamBank({
         }
       }
     },
-    [currentRound, onSubmitMultiOption, triggerWrongReinforcement],
+    [currentRound, onSubmitMultiOption, retainCurrentQuestionInReviewDeck, triggerWrongReinforcement],
   );
 
   const handleRecordSubjectiveWithReinforcement = useCallback(
     (q: MockQuestion, rating: SelfRating, mode: 'exam' | 'instant', round: number) => {
       const prevRating = practiceStateRef.current.selfRatings[q.dedupeKey];
+      retainCurrentQuestionInReviewDeck(q.dedupeKey);
       onRecordSubjective(q.dedupeKey, rating, mode, round);
       if (rating === 'missed' && prevRating !== 'missed') {
         triggerWrongReinforcement([q]);
       }
     },
-    [onRecordSubjective, triggerWrongReinforcement],
+    [onRecordSubjective, retainCurrentQuestionInReviewDeck, triggerWrongReinforcement],
   );
 
   const handleClearReinforcement = useCallback(() => {
@@ -1839,7 +1888,47 @@ export function MockExamBank({
   ]);
 
   const safeFocusIndex = Math.min(focusIndex, Math.max(0, focusQuestions.length - 1));
+  safeFocusIndexRef.current = safeFocusIndex;
   const currentQuestion: ReinforcedMockQuestion | null = focusQuestions[safeFocusIndex] ?? null;
+
+  // Clear stale review-deck pins when switching to a different deck
+  useEffect(() => {
+    setSessionRetainedKeysByDeck((prev) =>
+      Object.keys(prev).length === 0 ? prev : {},
+    );
+  }, [examDeckBaseKey]);
+
+  // Identity preservation guard: if the same deck mutates in-place while `safeFocusIndex` itself did NOT change
+  // (e.g. an item is inserted before the active slot), keep focusIndex pinned on the exact question the user was viewing!
+  useEffect(() => {
+    const prev = lastViewedSlotRef.current;
+    const curKey = currentQuestion?.dedupeKey ?? '';
+    if (
+      prev &&
+      prev.deckKey === examDeckBaseKey &&
+      prev.focusIndex === safeFocusIndex &&
+      prev.dedupeKey &&
+      curKey !== prev.dedupeKey
+    ) {
+      const relocatedIdx = focusQuestions.findIndex((q) => q.dedupeKey === prev.dedupeKey);
+      if (relocatedIdx >= 0) {
+        lastViewedSlotRef.current = {
+          deckKey: examDeckBaseKey,
+          dedupeKey: prev.dedupeKey,
+          focusIndex: relocatedIdx,
+        };
+        setFocusIndex(relocatedIdx);
+        return;
+      }
+    }
+    if (curKey) {
+      lastViewedSlotRef.current = {
+        deckKey: examDeckBaseKey,
+        dedupeKey: curKey,
+        focusIndex: safeFocusIndex,
+      };
+    }
+  }, [examDeckBaseKey, safeFocusIndex, focusQuestions, currentQuestion?.dedupeKey]);
 
   const deckStats = useMemo(() => {
     let answered = 0;
@@ -2958,7 +3047,10 @@ export function MockExamBank({
                 aria-pressed={isBookmarked}
                 aria-label={isBookmarked ? '取消收藏本题' : '收藏本题'}
                 title={isBookmarked ? '已收藏（点击取消）' : '收藏本题'}
-                onClick={() => onToggleBookmark(q.dedupeKey)}
+                onClick={() => {
+                  retainCurrentQuestionInReviewDeck(q.dedupeKey);
+                  onToggleBookmark(q.dedupeKey);
+                }}
               >
                 <Star size={17} fill={isBookmarked ? 'currentColor' : 'none'} aria-hidden="true" />
               </button>
@@ -3558,13 +3650,13 @@ export function MockExamBank({
 
   const statsReady = !loading && !extraLoading;
 
-  if (loading) {
+  if (loading || (extraLoading && allExtraDatasetQuestions.length === 0 && !extraError)) {
     return (
       <div className="mock-page">
         <header className="page-header">
           <div className="page-header__main">
             <h1>在线刷题</h1>
-            <p className="page-header__sub">正在载入 66 套试卷与完整刷题题库…</p>
+            <p className="page-header__sub">正在载入精简核心题库与全部模拟试卷…</p>
           </div>
         </header>
         <SkeletonCards count={4} label="正在加载计算机网络完整刷题题库" />

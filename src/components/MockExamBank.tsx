@@ -1898,9 +1898,10 @@ export function MockExamBank({
     );
   }, [examDeckBaseKey]);
 
-  // Identity preservation guard: if the same deck mutates in-place while `safeFocusIndex` itself did NOT change
-  // (e.g. an item is inserted before the active slot), keep focusIndex pinned on the exact question the user was viewing!
+  // Identity preservation guard: once full corpus is ready, if the same deck mutates in-place while `safeFocusIndex`
+  // itself did NOT change (e.g. an item is inserted before the active slot), keep focusIndex pinned on the exact question!
   useEffect(() => {
+    if (!isFullCorpusReady) return;
     const prev = lastViewedSlotRef.current;
     const curKey = currentQuestion?.dedupeKey ?? '';
     if (
@@ -1928,7 +1929,7 @@ export function MockExamBank({
         focusIndex: safeFocusIndex,
       };
     }
-  }, [examDeckBaseKey, safeFocusIndex, focusQuestions, currentQuestion?.dedupeKey]);
+  }, [isFullCorpusReady, examDeckBaseKey, safeFocusIndex, focusQuestions, currentQuestion?.dedupeKey]);
 
   const deckStats = useMemo(() => {
     let answered = 0;
@@ -3650,7 +3651,7 @@ export function MockExamBank({
 
   const statsReady = !loading && !extraLoading;
 
-  if (loading || (extraLoading && allExtraDatasetQuestions.length === 0 && !extraError)) {
+  if (loading || (!extraDataset && !extraError)) {
     return (
       <div className="mock-page">
         <header className="page-header">

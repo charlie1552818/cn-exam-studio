@@ -16,6 +16,7 @@ export type McqTopicId =
   | 'mcq-tcp-wnd'
   | 'mcq-tcp-fsm'
   | 'mcq-headers'
+  | 'mcq-ch6-ext'
   | 'mcq-kaodian';
 
 export interface McqTopicDef {
@@ -29,8 +30,8 @@ export const MCQ_TOPIC_DEFS: McqTopicDef[] = [
   {
     id: 'all',
     shortLabel: '全部核心考点纯选',
-    title: '全部强调核心考点 · 纯选择题特训总库（第 1–5 章考纲）',
-    desc: '汇总全库（408 真题 + 考点2026课件 + 老师勾第9版PPT页码 + 13大专题 + 60套模拟卷 + 扩展题库）命中全部重点考点的去重纯选择题。',
+    title: '全部强调核心考点 · 纯选择题特训总库（全书第 1–6 章及第 7–9 章扩展）',
+    desc: '汇总全库（408 真题 + 考点2026课件 + 老师勾第9版PPT页码 + 14大专题 + 60套模拟卷 + 扩展题库，含第6章应用层、第7–9章安全/无线/多媒体、4.7–4.9 与 CDMA）去重纯选择题。',
   },
   {
     id: 'mcq-ppt9-starred',
@@ -122,10 +123,15 @@ export const MCQ_TOPIC_DEFS: McqTopicDef[] = [
     title: 'MAC 帧 / IPv4 / UDP / TCP 协议首部字段与单位纯选择题',
     desc: '涵盖以太网 V2 帧 18B+8B、IPv4 20B（1-4-8 单位口诀）、IPv6 40B、UDP 8B 伪首部与 TCP 20B 首部字段。',
   },
+  {
+    id: 'mcq-ch6-ext',
+    shortLabel: '⑫ 第6章应用层与7–9章扩展',
+    title: '第 6 章应用层与第 7–9 章安全 / 无线 / 多媒体扩展纯选择题',
+    desc: '涵盖 DNS / HTTP / WWW / Cookie / FTP / SMTP / POP3 / DHCP / SNMP / Socket，以及网络安全（RSA/数字签名/防火墙）、802.11 CSMA/CA 无线网与音视频 QoS。',
+  },
 ];
 
 export function matchMcqTopic(q: MockQuestion, topicId: McqTopicId): boolean {
-  if (q.chapterId === 'ch6') return false;
   const bid = q.sourceBankId ?? '';
   const hay = `${q.stemMarkdown} ${q.options.map((o) => o.text).join(' ')} ${q.searchKeyword ?? ''} ${q.sourceLabel ?? ''}`;
 
@@ -154,7 +160,7 @@ export function matchMcqTopic(q: MockQuestion, topicId: McqTopicId): boolean {
       return (
         bid === 'topic-nyq' ||
         (q.chapterId === 'ch2' &&
-          /(奈氏|奈奎斯特|香农|信噪比|dB|波特|码元|曼彻斯特|编码|频分复用|时分复用|波分复用|FDM|TDM|STDM|WDM|码间串扰)/i.test(
+          /(奈氏|奈奎斯特|香农|信噪比|dB|波特|码元|曼彻斯特|编码|频分复用|时分复用|波分复用|码分复用|码分多址|CDMA|码片|FDM|TDM|STDM|WDM|码间串扰|ADSL)/i.test(
             hay,
           ))
       );
@@ -201,7 +207,7 @@ export function matchMcqTopic(q: MockQuestion, topicId: McqTopicId): boolean {
       return (
         bid === 'topic-route' ||
         (q.chapterId === 'ch4' &&
-          /(路由表|路由查找|最长前缀|路由聚合|聚合|超网|合并网|RIP|距离向量|OSPF|链路状态|BGP|默认路由|特定主机路由|自治系统)/i.test(
+          /(路由表|路由查找|最长前缀|路由聚合|聚合|超网|合并网|RIP|距离向量|OSPF|链路状态|BGP|默认路由|特定主机路由|自治系统|多播|组播|IGMP|NAT|NAPT|VPN|虚拟专用网|IPv6|MPLS|SDN)/i.test(
             hay,
           ))
       );
@@ -235,6 +241,8 @@ export function matchMcqTopic(q: MockQuestion, topicId: McqTopicId): boolean {
           hay,
         )
       );
+    case 'mcq-ch6-ext':
+      return q.chapterId === 'ch6' || bid === 'ppt-06' || bid === 'ppt-sup-79';
     case 'all':
     default:
       return (
@@ -264,7 +272,6 @@ export function buildPureMcqTopicPool(
   };
 
   for (const q of allQuestions) {
-    if (q.chapterId === 'ch6') continue;
     const validType = includeMulti
       ? q.type === '单选题' || q.type === '多选题'
       : q.type === '单选题';

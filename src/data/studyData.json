@@ -14469,6 +14469,340 @@
           "note": "【规则② · 第(3)问陷阱】一个 IPv6 地址中 `::` 最多只允许出现一次，应优先压缩最长的连续全 0 段（其余单组全 0 保留为单个 `0`，如 `::AF36:7328:0:87AA:398`）！"
         }
       ]
+    },
+    {
+      "id": "tb-calc-cdma",
+      "chapterId": "ch2",
+      "sourceBadge": "赖粤老师 02.pptx Slide 62 · 课堂小练习",
+      "type": "calculation",
+      "typeLabel": "计算题",
+      "pptRef": "02.pptx S62 · 复习(2).pptx S43–S46",
+      "title": "CDMA 码分多址正交码片序列规格化内积解码",
+      "stem": "在某个校园内有三个基站，分别为 A、B、C，使用码分多址 CDMA 共享链路，已知这三个基站的码片序列分别为：\n  A：(1, -1, 1, -1)，B：(1, 1, 1, 1)，C：(1, 1, -1, -1)。\n现在链路中收到这样一个信号：(2, 0, 2, 0, 0, -2, 0, -2, 0, 2, 0, 2)。\n问哪些站点发送了数据，发送了什么样的数据？",
+      "triggers": [
+        {
+          "stemClause": "码分多址 CDMA … 码片序列 … 链路中收到信号 (2,0,2,0, 0,-2,0,-2, 0,2,0,2)",
+          "knowledgePoint": "CDMA 码片长度为 m=4，收到的 12 维向量按每 4 位切成 3 个比特周期，分别与各站码片做规格化内积 (X · S) / m",
+          "why": "码片长 m=4 而收到信号长 12，12 ÷ 4 = 3，说明一共传输了 3 个连续比特周期！每个周期内用规格化内积分离出各站比特（+1→1，-1→0，0→未发）！",
+          "locator": {
+            "corpusId": "Ch1-3-P945",
+            "sourceKind": "word_textbook",
+            "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+            "paraIndex": 945,
+            "chapter": "第2章 物理层",
+            "section": "2.4 信道复用技术",
+            "subHeading": "2.4  信道复用技术",
+            "page": "P49",
+            "searchPrefix": "另一种共享信道的方法是码分复用 CDM (Cod"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "kind": "textbook",
+          "title": "第 1 步：核对教材与复习 PPT S44–S46 的 CDMA 正交解码原理",
+          "citations": [
+            {
+              "corpusId": "Ch1-3-P945",
+              "sourceKind": "word_textbook",
+              "docFile": "Computer_Network_Textbook_Ch1-3.docx",
+              "paraIndex": 945,
+              "chapter": "第2章 物理层",
+              "section": "2.4 信道复用技术",
+              "subHeading": "2.4  信道复用技术",
+              "page": "P49",
+              "searchPrefix": "另一种共享信道的方法是码分复用 CDM (Cod",
+              "fullText": "另一种共享信道的方法是码分复用 CDM (Code Division Multiplexing)。当码分复用信道为多个异地用户共享时，就称为码分多址 CDMA (Code Division Multiple Access)。码分多址的特点是每一个用户必须使用经过特殊挑选的不同码型来发送数据。这些用户在同一时间所发送的数据信号都占用同样的频带，因而在频域或时域上都混杂在一起。但如果用户 A 要向 B 发送信息，那么 B 必须知道 A 所使用的码型。只有这样，B 才能使用专门的解码设备，从混杂的信号中把 A 发送给 B 的数据准确地接收下来。",
+              "quote": "码分多址的特点是每一个用户必须使用经过特殊挑选的不同码型来发送数据。这些用户在同一时间所发送的数据信号都占用同样的频带，因而在频域或时域上都混杂在一起。"
+            }
+          ],
+          "teacherWalkthrough": "【结合复习(2).pptx S44–S46 优先补充】：每个站被指派唯一且两两正交的 m 位码片向量 S（本题 m=4）：\n• 发比特 `1` → 发送自己的码片向量 `+S`；发比特 `0` → 发送反码 `-S`；不发 → 发送全 `0` 向量。\n• 信道上叠加信号 X = 各发数据站向量之和。\n• 解码法则：算规格化内积 `(X · S) / m`：结果为 `+1` 表示该站发了 `1`；结果为 `-1` 表示发了 `0`；结果为 `0` 表示该站未发送数据！",
+          "marginNote": "【第2章 2.4 P49 旁批注（补 PPT S44-46）】CDMA 解码口诀：先按码片长度 m 分段！每段算 (段 · 站码片)/m：+1→发1，-1→发0，0→没发！"
+        },
+        {
+          "kind": "derivation",
+          "derivedFromDefinition": "复习(2).pptx S44–S46 CDMA 正交规格化内积公式 (X_k · S_i) / 4（将 12 维信号切为 3 段：X1=(2,0,2,0), X2=(0,-2,0,-2), X3=(0,2,0,2)）",
+          "title": "第 2 步【从此步开始推导】：逐站逐段计算规格化内积",
+          "citations": [],
+          "teacherWalkthrough": "将收到信号按每 m=4 个码片分成 3 个比特时间段：\n  第 1 段 X1 = (2, 0, 2, 0) · 第 2 段 X2 = (0, -2, 0, -2) · 第 3 段 X3 = (0, 2, 0, 2)\n\n① 检验 A 站，S_A = (1, -1, 1, -1)：\n  • X1 · S_A / 4 = (2×1 + 0×(-1) + 2×1 + 0×(-1)) / 4 = 4/4 = +1 → 发比特 **1**\n  • X2 · S_A / 4 = (0×1 + (-2)×(-1) + 0×1 + (-2)×(-1)) / 4 = 4/4 = +1 → 发比特 **1**\n  • X3 · S_A / 4 = (0×1 + 2×(-1) + 0×1 + 2×(-1)) / 4 = -4/4 = -1 → 发比特 **0**\n  → A 站发送了比特序列：**110**。\n\n② 检验 B 站，S_B = (1, 1, 1, 1)：\n  • X1 · S_B / 4 = (2 + 0 + 2 + 0) / 4 = +1 → 发比特 **1**\n  • X2 · S_B / 4 = (0 - 2 + 0 - 2) / 4 = -1 → 发比特 **0**\n  • X3 · S_B / 4 = (0 + 2 + 0 + 2) / 4 = +1 → 发比特 **1**\n  → B 站发送了比特序列：**101**。\n\n③ 检验 C 站，S_C = (1, 1, -1, -1)：\n  • X1 · S_C / 4 = (2 + 0 - 2 + 0) / 4 = 0 → 未发送\n  • X2 · S_C / 4 = (0 - 2 - 0 + 2) / 4 = 0 → 未发送\n  • X3 · S_C / 4 = (0 + 2 - 0 - 2) / 4 = 0 → 未发送\n  → C 站**未发送数据**！\n\n【验算回代】X1 = S_A + S_B = (2,0,2,0) ✓；X2 = S_A - S_B = (0,-2,0,-2) ✓；X3 = -S_A + S_B = (0,2,0,2) ✓！100% 精准！",
+          "marginNote": "【验算技巧】算出结果后顺手把各站发出的 +S/-S 加回去看是否等于原信号，10 秒确保零计算失误！"
+        }
+      ],
+      "examReadyAnswer": "解：因码片长度 m = 4，将收到的 12 维信号按每 4 位分为 3 段：\n  X1 = (2, 0, 2, 0)，X2 = (0, -2, 0, -2)，X3 = (0, 2, 0, 2)。\n分别与各站码片求规格化内积 (X_k · S) / 4：\n\n（1）A 站 S_A = (1, -1, 1, -1)：\n  X1·S_A / 4 = (2+0+2+0)/4 = +1（比特 1）；\n  X2·S_A / 4 = (0+2+0+2)/4 = +1（比特 1）；\n  X3·S_A / 4 = (0-2+0-2)/4 = -1（比特 0）。\n  故 A 站发送了数据：110。\n\n（2）B 站 S_B = (1, 1, 1, 1)：\n  X1·S_B / 4 = (2+0+2+0)/4 = +1（比特 1）；\n  X2·S_B / 4 = (0-2+0-2)/4 = -1（比特 0）；\n  X3·S_B / 4 = (0+2+0+2)/4 = +1（比特 1）。\n  故 B 站发送了数据：101。\n\n（3）C 站 S_C = (1, 1, -1, -1)：\n  X1·S_C / 4 = 0，X2·S_C / 4 = 0，X3·S_C / 4 = 0。\n  故 C 站未发送数据。\n\n结论：A 站发送了 110，B 站发送了 101，C 站未发送数据。",
+      "closingRecap": {
+        "oneSentenceCore": "考查 CDMA 正交码片序列的分段规格化内积解码算法。",
+        "keyConditions": "给出各站 4 位码片向量及 12 位混合叠加信号向量。",
+        "whyTriggered": "出现 CDMA 与 ±1 向量叠加，直接分段（12/4=3 段）做规格化内积，按 +1/–1/0 判 1/0/未发送。"
+      },
+      "annotationBundle": [
+        {
+          "id": "tb-calc-cdma-step-1",
+          "sourceTag": "步骤 1",
+          "locationLabel": "第2章 物理层 · 2.4 信道复用技术 · P49（Computer_Network_Textbook_Ch1-3.docx 第945段）",
+          "corpusId": "Ch1-3-P945",
+          "searchPrefix": "另一种共享信道的方法是码分复用 CDM (Cod",
+          "note": "【第2章 2.4 P49 旁批注（补 PPT S44-46）】CDMA 解码口诀：先按码片长度 m 分段！每段算 (段 · 站码片)/m：+1→发1，-1→发0，0→没发！"
+        },
+        {
+          "id": "tb-calc-cdma-step-2",
+          "sourceTag": "步骤 2",
+          "locationLabel": "复习(2).pptx S44–S46 CDMA 正交规格化内积公式 (X_k · S_i) / 4（将 12 维信号切为 3 段：X1=(2,0,2,0), X2=(0,-2,0,-2), X3=(0,2,0,2)）",
+          "corpusId": null,
+          "searchPrefix": null,
+          "note": "【验算技巧】算出结果后顺手把各站发出的 +S/-S 加回去看是否等于原信号，10 秒确保零计算失误！"
+        }
+      ]
+    },
+    {
+      "id": "tb-calc-ch6",
+      "chapterId": "ch6",
+      "sourceBadge": "复习大纲第6章 8 考点全解 · 06.pptx & 复习(2).pptx S262–S271",
+      "type": "comprehensive",
+      "typeLabel": "综合简答（课件原文核对）",
+      "pptRef": "06.pptx S16, S24, S33, S74, S82, S112, S141, S219, S223 · 复习(2).pptx S268",
+      "title": "第 6 章应用层核心全链路：DNS 解析、HTTP 访问 URL、FTP 主进程与 TCP 建连系统调用",
+      "stem": "综合回答第 6 章《复习大纲》四大高频简答：\n（1）简述用户点击 URL `http://www.tsinghua.edu.cn/chn/yxsz/index.htm` 后发生的主要事件，并说明 DNS 解析过程中递归查询与迭代查询分别用在何处；\n（2）简述 FTP 服务器主进程的工作步骤，以及代理服务器（万维网高速缓存）的作用；\n（3）写出 HTTP 报文的种类、电子邮件地址的标准格式，并说明什么是活动万维网文档；\n（4）写出 TCP 连接建立阶段，服务器端与客户端各自使用的系统调用名称、顺序和功能。",
+      "triggers": [
+        {
+          "stemClause": "点击 URL … DNS 递归查询与迭代查询",
+          "knowledgePoint": "访问网页 8 大步骤（分析 URL→DNS 解析→TCP 建连→HTTP GET→响应→释放 TCP→显示）+ 主机到本地域名服务器用递归、本地到根/顶级/权限用迭代",
+          "why": "这是《复习(2).pptx》S264 和 S268 专门单列的两整页大考点，每年必考其一！",
+          "locator": {
+            "corpusId": "06-S24",
+            "sourceKind": "ch6_ppt",
+            "docFile": "06.pptx",
+            "paraIndex": 24,
+            "chapter": "第6章 应用层",
+            "section": "Slide 24",
+            "subHeading": "域名的解析过程",
+            "page": "第24页",
+            "searchPrefix": "域名的解析过程\n主机向本地域名服务器的查询一般都"
+          }
+        },
+        {
+          "stemClause": "FTP 主进程的工作步骤 … 代理服务器 … HTTP 报文种类 … 活动万维网文档",
+          "knowledgePoint": "严格对应《复习大纲.doc》第 6 章中间 5 条考纲，全部出自赖粤老师 06.pptx 原文",
+          "why": "这几个概念短小精悍，常出名词解释或 5 分简答，直接背 06.pptx 原话即可零丢分。",
+          "locator": {
+            "corpusId": "06-S33",
+            "sourceKind": "ch6_ppt",
+            "docFile": "06.pptx",
+            "paraIndex": 33,
+            "chapter": "第6章 应用层",
+            "section": "Slide 33",
+            "subHeading": "主进程的工作步骤",
+            "page": "第33页",
+            "searchPrefix": "主进程的工作步骤\n打开熟知端口（端口号为 21）"
+          }
+        },
+        {
+          "stemClause": "TCP 连接建立阶段，服务器端与客户端各自使用的系统调用名称、顺序和功能",
+          "knowledgePoint": "服务器 socket→bind→listen→accept；客户端 socket→connect（附注数据传送 send/recv、释放 close）",
+          "why": "大纲第 6 章最后一条点名考查“TCP 连接建立阶段，服务器和客户所使用的系统调用的名称和功能”，对应 06.pptx S219 & S223！",
+          "locator": {
+            "corpusId": "06-S219",
+            "sourceKind": "ch6_ppt",
+            "docFile": "06.pptx",
+            "paraIndex": 219,
+            "chapter": "第6章 应用层",
+            "section": "Slide 219",
+            "subHeading": "6.8.2  几种常用的系统调用",
+            "page": "第219页",
+            "searchPrefix": "6.8.2  几种常用的系统调用\n1. 连接建立"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "kind": "textbook",
+          "title": "得分点 1：点击 URL 发生事件 + DNS 四类服务器与递归/迭代解析（06.pptx 原文）",
+          "citations": [
+            {
+              "corpusId": "06-S16",
+              "sourceKind": "ch6_ppt",
+              "docFile": "06.pptx",
+              "paraIndex": 16,
+              "chapter": "第6章 应用层",
+              "section": "Slide 16",
+              "subHeading": "域名服务器有以下四种类型",
+              "page": "第16页",
+              "searchPrefix": "域名服务器有以下四种类型\n根域名服务器 \n顶级域",
+              "fullText": "域名服务器有以下四种类型\n根域名服务器 \n顶级域名服务器 \n权限域名服务器 \n本地域名服务器",
+              "quote": "域名服务器有以下四种类型\n根域名服务器 \n顶级域名服务器 \n权限域名服务器 \n本地域名服务器"
+            },
+            {
+              "corpusId": "06-S24",
+              "sourceKind": "ch6_ppt",
+              "docFile": "06.pptx",
+              "paraIndex": 24,
+              "chapter": "第6章 应用层",
+              "section": "Slide 24",
+              "subHeading": "域名的解析过程",
+              "page": "第24页",
+              "searchPrefix": "域名的解析过程\n主机向本地域名服务器的查询一般都",
+              "fullText": "域名的解析过程\n主机向本地域名服务器的查询一般都是采用递归查询。如果主机所询问的本地域名服务器不知道被查询域名的 IP 地址，那么本地域名服务器就以 DNS 客户的身份，向其他根域名服务器继续发出查询请求报文。\n本地域名服务器向根域名服务器的查询通常是采用迭代查询。当根域名服务器收到本地域名服务器的迭代查询请求报文时，要么给出所要查询的 IP 地址，要么告诉本地域名服务器：“你下一步应当向哪一个域名服务器进行查询”。然后让本地域名服务器进行后续的查询。",
+              "quote": "主机向本地域名服务器的查询一般都是采用递归查询。如果主机所询问的本地域名服务器不知道被查询域名的 IP 地址，那么本地域名服务器就以 DNS 客户的身份，向其他根域名服务器继续发出查询请求报文。\n本地域名服务器向根域名服务器的查询通常是采用迭代查询。"
+            }
+          ],
+          "teacherWalkthrough": "（注：文件夹无第 6 章教材 Word，以下均逐字核对自赖粤老师 `06.pptx` 与 `复习(2).pptx`！）\n点击 URL 全流程按《复习(2).pptx》S268 记 8 步：①浏览器分析超链 URL；②浏览器向 DNS 请求解析域名 IP；③DNS 解析出服务器 IP（主机→本地 DNS 用**递归查询**；本地 DNS→根→顶级→权限 DNS 用**迭代查询**）；④浏览器与服务器建立 TCP 连接（端口 80）；⑤浏览器发 HTTP 请求命令 `GET /chn/yxsz/index.htm`；⑥服务器发 HTTP 响应送回文件；⑦释放 TCP 连接；⑧浏览器解析显示页面文本。",
+          "marginNote": "【第6章 06.pptx S16, S24 & 复习PPT S268 批注】访问 URL 8 步链：拆 URL → DNS(主机递归+本地迭代) → TCP 建连 → HTTP GET → HTTP 响应 → TCP 释放 → 渲染页面。"
+        },
+        {
+          "kind": "textbook",
+          "title": "得分点 2：FTP 主进程工作步骤 + 代理服务器（万维网缓存）",
+          "citations": [
+            {
+              "corpusId": "06-S33",
+              "sourceKind": "ch6_ppt",
+              "docFile": "06.pptx",
+              "paraIndex": 33,
+              "chapter": "第6章 应用层",
+              "section": "Slide 33",
+              "subHeading": "主进程的工作步骤",
+              "page": "第33页",
+              "searchPrefix": "主进程的工作步骤\n打开熟知端口（端口号为 21）",
+              "fullText": "主进程的工作步骤\n打开熟知端口（端口号为 21），使客户进程能够连接上。\n等待客户进程发出连接请求。\n启动从属进程来处理客户进程发来的请求。从属进程对客户进程的请求处理完毕后即终止，但从属进程在运行期间根据需要还可能创建其他一些子进程。\n回到等待状态，继续接受其他客户进程发来的请求。主进程与从属进程的处理是并发地进行。",
+              "quote": "打开熟知端口（端口号为 21），使客户进程能够连接上。\n等待客户进程发出连接请求。\n启动从属进程来处理客户进程发来的请求。从属进程对客户进程的请求处理完毕后即终止，但从属进程在运行期间根据需要还可能创建其他一些子进程。\n回到等待状态，继续接受其他客户进程发来的请求。主进程与从属进程的处理是并发地进行。"
+            },
+            {
+              "corpusId": "06-S74",
+              "sourceKind": "ch6_ppt",
+              "docFile": "06.pptx",
+              "paraIndex": 74,
+              "chapter": "第6章 应用层",
+              "section": "Slide 74",
+              "subHeading": "2. 代理服务器",
+              "page": "第74页",
+              "searchPrefix": "2. 代理服务器\n代理服务器 (proxy se",
+              "fullText": "2. 代理服务器\n代理服务器 (proxy server) 又称为万维网高速缓存 (Web cache)，它代表浏览器发出 HTTP 请求。\n万维网高速缓存把最近的一些请求和响应暂存在本地磁盘中。\n当与暂时存放的请求相同的新请求到达时，万维网高速缓存就把暂存的响应发送出去，而不需要按 URL 的地址再去互联网访问该资源。",
+              "quote": "代理服务器 (proxy server) 又称为万维网高速缓存 (Web cache)，它代表浏览器发出 HTTP 请求。\n万维网高速缓存把最近的一些请求和响应暂存在本地磁盘中。"
+            }
+          ],
+          "teacherWalkthrough": "FTP 主进程 4 步一字不差背下来（顺便记住 FTP 控制连接端口 21、数据连接端口 20，主进程和从属进程并发工作）；代理服务器记清双名（proxy server / 万维网高速缓存 Web cache）和两步动作（命中本地缓存直接回，未命中则代替浏览器向源服务器请求、复制缓存后再返给浏览器）。",
+          "marginNote": "【第6章 06.pptx S33, S74 批注】FTP 主进程：开 21 → 等请求 → 启从属进程处理（并发）→ 回等待。代理服务器=Web Cache，减少时延和外网链路流量。"
+        },
+        {
+          "kind": "textbook",
+          "title": "得分点 3：HTTP 报文种类、电子邮件地址格式与活动万维网文档",
+          "citations": [
+            {
+              "corpusId": "06-S82",
+              "sourceKind": "ch6_ppt",
+              "docFile": "06.pptx",
+              "paraIndex": 82,
+              "chapter": "第6章 应用层",
+              "section": "Slide 82",
+              "subHeading": "3. HTTP 的报文结构",
+              "page": "第82页",
+              "searchPrefix": "3. HTTP 的报文结构\nHTTP 有两类报文",
+              "fullText": "3. HTTP 的报文结构\nHTTP 有两类报文：\n请求报文——从客户向服务器发送请求报文。\n响应报文——从服务器到客户的回答。\n由于 HTTP 是面向正文的 (text-oriented)，因此在报文中的每一个字段都是一些 ASCII 码串，因而每个字段的长度都是不确定的。",
+              "quote": "HTTP 有两类报文：\n请求报文——从客户向服务器发送请求报文。\n响应报文——从服务器到客户的回答。"
+            },
+            {
+              "corpusId": "06-S141",
+              "sourceKind": "ch6_ppt",
+              "docFile": "06.pptx",
+              "paraIndex": 141,
+              "chapter": "第6章 应用层",
+              "section": "Slide 141",
+              "subHeading": "电子邮件地址的格式",
+              "page": "第141页",
+              "searchPrefix": "电子邮件地址的格式\nTCP/IP 体系的电子邮件",
+              "fullText": "电子邮件地址的格式\nTCP/IP 体系的电子邮件系统规定电子邮件地址的格式如下：\n \t 收件人邮箱名@邮箱所在主机的域名      (6-1)\n符号“@”读作“at”，表示“在”的意思。 \n例如电子邮件地址 xiexiren@tsinghua.org.cn",
+              "quote": "TCP/IP 体系的电子邮件系统规定电子邮件地址的格式如下：\n \t 收件人邮箱名@邮箱所在主机的域名"
+            },
+            {
+              "corpusId": "06-S112",
+              "sourceKind": "ch6_ppt",
+              "docFile": "06.pptx",
+              "paraIndex": 112,
+              "chapter": "第6章 应用层",
+              "section": "Slide 112",
+              "subHeading": "3. 活动万维网文档",
+              "page": "第112页",
+              "searchPrefix": "3. 活动万维网文档\n活动文档 (active ",
+              "fullText": "3. 活动万维网文档\n活动文档 (active document) 技术把所有的工作都转移给浏览器端。\n每当浏览器请求一个活动文档时，服务器就返回一段程序副本在浏览器端运行。\n活动文档程序可与用户直接交互，并可连续地改变屏幕的显示。\n由于活动文档技术不需要服务器的连续更新传送，对网络带宽的要求也不会太高。",
+              "quote": "活动文档 (active document) 技术把所有的工作都转移给浏览器端。\n每当浏览器请求一个活动文档时，服务器就返回一段程序副本在浏览器端运行。"
+            }
+          ],
+          "teacherWalkthrough": "三个高频名词/填空考点一口气拿下：①HTTP 两类报文：请求报文（开始行=请求行）与响应报文（开始行=状态行），面向正文（ASCII 码串）；②邮件地址格式：`收件人邮箱名@邮箱所在主机的域名`（如 `xiexiren@tsinghua.org.cn`）；③活动万维网文档：把工作转移到浏览器端，服务器返回程序副本在客户端运行，可与用户直接交互并连续改变显示，省带宽（典型如 Java Applet）。",
+          "marginNote": "【第6章 06.pptx S82, S112, S141 批注】HTTP=请求+响应；邮件=用户名@域名；活动文档=返回程序副本到浏览器本地运行交互。"
+        },
+        {
+          "kind": "textbook",
+          "title": "得分点 4：TCP 连接建立阶段服务器与客户端系统调用（大纲压轴必背！）",
+          "citations": [
+            {
+              "corpusId": "06-S219",
+              "sourceKind": "ch6_ppt",
+              "docFile": "06.pptx",
+              "paraIndex": 219,
+              "chapter": "第6章 应用层",
+              "section": "Slide 219",
+              "subHeading": "6.8.2  几种常用的系统调用",
+              "page": "第219页",
+              "searchPrefix": "6.8.2  几种常用的系统调用\n1. 连接建立",
+              "fullText": "6.8.2  几种常用的系统调用\n1. 连接建立阶段\n当套接字被创建后，它的端口号和 IP 地址都是空的，因此应用进程要调用 bind（绑定）来指明套接字的本地地址。在服务器端调用 bind 时就是把熟知端口号和本地IP地址填写到已创建的套接字中。这就叫做把本地地址绑定到套接字。\n服务器在调用 bind 后，还必须调用 listen（收听）把套接字设置为被动方式，以便随时接受客户的服务请求。UDP 服务器由于只提供无连接服务，不使用 listen 系统调用。\n服务器紧接着就调用 accept（接受），以便把远地客户进程发来的连接请求提取出来。系统调用 accept 的一个变量就是要指明从哪一个套接字发起的连接。",
+              "quote": "当套接字被创建后，它的端口号和 IP 地址都是空的，因此应用进程要调用 bind（绑定）来指明套接字的本地地址。在服务器端调用 bind 时就是把熟知端口号和本地IP地址填写到已创建的套接字中。这就叫做把本地地址绑定到套接字。\n服务器在调用 bind 后，还必须调用 listen（收听）把套接字设置为被动方式，以便随时接受客户的服务请求。UDP 服务器由于只提供无连接服务，不使用 listen 系统调用。\n服务器紧接着就调用 accept（接受），以便把远地客户"
+            },
+            {
+              "corpusId": "06-S223",
+              "sourceKind": "ch6_ppt",
+              "docFile": "06.pptx",
+              "paraIndex": 223,
+              "chapter": "第6章 应用层",
+              "section": "Slide 223",
+              "subHeading": "系统调用使用顺序的例子",
+              "page": "第223页",
+              "searchPrefix": "系统调用使用顺序的例子\n服务器端\nsocket\n",
+              "fullText": "系统调用使用顺序的例子\n服务器端\nsocket\nbind\nlisten\naccept\nrecv\nsend\nclose\n客户端\nsocket\nrecv\nsend\nclose\nconnect\n连接建立请求",
+              "quote": "服务器端\nsocket\nbind\nlisten\naccept"
+            }
+          ],
+          "teacherWalkthrough": "看 `06.pptx S219` 和 `S223` 的流程图，必须把顺序和功能配对背得滚瓜烂熟：\n• **服务器端（4 个）**：\n  1. `socket`：创建套接字，请求操作系统分配网络通信所需资源并返回套接字描述符；\n  2. `bind`（绑定）：将服务器的本地 IP 地址与熟知端口号填入已创建的空套接字中；\n  3. `listen`（收听）：把套接字设为被动监听方式，准备接受客户服务请求（仅 TCP 使用，UDP 不用）；\n  4. `accept`（接受）：从连接队列中提取远地客户发来的连接请求，并创建新的连接套接字以并发处理客户请求。\n• **客户端（2 个）**：\n  1. `socket`：创建本地客户端套接字；\n  2. `connect`（连接）：向服务器主动发起 TCP 连接建立请求（系统自动为客户分配临时端口）。\n（数据传送阶段双方用 `send` / `recv`，释放阶段用 `close`。）",
+          "marginNote": "【第6章 06.pptx S219, S223 批注】TCP 建连系统调用口诀：服务器四连「socket → bind → listen → accept」；客户端二连「socket → connect」！（附：UDP 无 listen/accept）"
+        }
+      ],
+      "examReadyAnswer": "（1）点击 URL 发生的主要事件与 DNS 查询方式：\n  ① 浏览器分析超链指向的 URL；② 浏览器向 DNS 请求解析域名对应的 IP 地址（主机→本地域名服务器一般采用【递归查询】；本地域名服务器→根/顶级/权限域名服务器通常采用【迭代查询】）；③ DNS 返回服务器 IP；④ 浏览器与服务器建立 TCP 连接；⑤ 浏览器发送 HTTP GET 请求报文；⑥ 服务器发回 HTTP 响应报文及网页文档；⑦ 释放 TCP 连接；⑧ 浏览器渲染显示页面内容。\n\n（2）FTP 主进程工作步骤与代理服务器：\n  • FTP 主进程：① 打开熟知端口 21 使客户能连接；② 等待客户连接请求；③ 启动从属进程处理单个客户请求（主、从进程并发执行，处理完终止从属进程）；④ 回到等待状态继续接受其他客户请求。\n  • 代理服务器（万维网高速缓存 Web cache）：代表浏览器发出 HTTP 请求，将最近请求与响应暂存本地磁盘；命中时直接向浏览器返回缓存对象，未命中时代替浏览器向源服务器请求并本地缓存后返回，从而降低访问时延与外网流量。\n\n（3）HTTP 报文种类、邮件格式与活动万维网文档：\n  • HTTP 报文分为两类：请求报文（客户→服务器）和响应报文（服务器→客户），均由开始行、首部行、实体主体构成。\n  • 电子邮件地址格式：收件人邮箱名@邮箱所在主机的域名（例如 xiexiren@tsinghua.org.cn）。\n  • 活动万维网文档：把工作转移到浏览器端，浏览器请求时服务器返回一段程序副本在客户端运行，可与用户直接交互并连续改变屏幕显示，无需服务器连续传送，节省网络带宽。\n\n（4）TCP 连接建立阶段的系统调用：\n  • 服务器端（依次调用）：\n    ① socket：创建套接字并分配通信资源，返回套接字描述符；\n    ② bind（绑定）：将本地 IP 地址与熟知端口号绑定到已创建的套接字；\n    ③ listen（收听）：将套接字置为被动监听方式以等待客户请求（UDP 不用）；\n    ④ accept（接受）：提取远地客户的连接请求并创建新套接字用于并发通信。\n  • 客户端（依次调用）：\n    ① socket：创建本地套接字；\n    ② connect（连接）：向服务器主动发起 TCP 连接建立请求。",
+      "closingRecap": {
+        "oneSentenceCore": "一题打包《复习大纲》第 6 章全部 8 个必考知识点（DNS、FTP、代理缓存、HTTP、邮件、活动文档、Socket 系统调用）。",
+        "keyConditions": "分别提问 URL 全过程与 DNS 查询、FTP 主进程与代理服务器、HTTP/邮件/活动文档、TCP 建连系统调用。",
+        "whyTriggered": "严格对应《复习大纲.doc》第 6 章 8 行原话与赖粤老师《06.pptx》对应页面，全部逐字核对零偏差。"
+      },
+      "annotationBundle": [
+        {
+          "id": "tb-calc-ch6-step-1",
+          "sourceTag": "步骤 1",
+          "locationLabel": "第6章 应用层 · Slide 16 · 第16页（06.pptx 第16段）",
+          "corpusId": "06-S16",
+          "searchPrefix": "域名服务器有以下四种类型\n根域名服务器 \n顶级域",
+          "note": "【第6章 06.pptx S16, S24 & 复习PPT S268 批注】访问 URL 8 步链：拆 URL → DNS(主机递归+本地迭代) → TCP 建连 → HTTP GET → HTTP 响应 → TCP 释放 → 渲染页面。"
+        },
+        {
+          "id": "tb-calc-ch6-step-2",
+          "sourceTag": "步骤 2",
+          "locationLabel": "第6章 应用层 · Slide 33 · 第33页（06.pptx 第33段）",
+          "corpusId": "06-S33",
+          "searchPrefix": "主进程的工作步骤\n打开熟知端口（端口号为 21）",
+          "note": "【第6章 06.pptx S33, S74 批注】FTP 主进程：开 21 → 等请求 → 启从属进程处理（并发）→ 回等待。代理服务器=Web Cache，减少时延和外网链路流量。"
+        },
+        {
+          "id": "tb-calc-ch6-step-3",
+          "sourceTag": "步骤 3",
+          "locationLabel": "第6章 应用层 · Slide 82 · 第82页（06.pptx 第82段）",
+          "corpusId": "06-S82",
+          "searchPrefix": "3. HTTP 的报文结构\nHTTP 有两类报文",
+          "note": "【第6章 06.pptx S82, S112, S141 批注】HTTP=请求+响应；邮件=用户名@域名；活动文档=返回程序副本到浏览器本地运行交互。"
+        },
+        {
+          "id": "tb-calc-ch6-step-4",
+          "sourceTag": "步骤 4",
+          "locationLabel": "第6章 应用层 · Slide 219 · 第219页（06.pptx 第219段）",
+          "corpusId": "06-S219",
+          "searchPrefix": "6.8.2  几种常用的系统调用\n1. 连接建立",
+          "note": "【第6章 06.pptx S219, S223 批注】TCP 建连系统调用口诀：服务器四连「socket → bind → listen → accept」；客户端二连「socket → connect」！（附：UDP 无 listen/accept）"
+        }
+      ]
     }
   ]
 }

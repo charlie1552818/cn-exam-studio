@@ -196,62 +196,53 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-/** Strictly filter out out-of-syllabus Ch6, Ch4 4.7/4.9 (NAT/VPN), and CDMA questions */
-const EXCLUDED_SYLLABUS_RE =
-  /码片序列|内积.*码片|规格化内积|2-16|tb-calc-t216|STAR-09|求各站.*发送.*码片|CDMA.*发送.*比特|虚拟专用网|VPN\b|NAPT|网络地址转换\s*NAT|4\.7\s*节|4\.9\s*节/i;
-
-function isExcludedByExamSyllabus(q: MockQuestion): boolean {
-  if (q.chapterId === 'ch6') return true;
-  if (q.id === 'STAR-09' || q.id === 'REAL-tb-calc-t216' || q.relatedProblemId === 'tb-calc-t216') {
-    return true;
-  }
-  const probe = `${q.id} ${q.sourceLabel ?? ''} ${q.stemMarkdown}`;
-  if (EXCLUDED_SYLLABUS_RE.test(probe)) return true;
-  return false;
-}
-
+/** All syllabus chapters & restored extensions (Ch1–Ch6, Ch7–Ch9, 4.7–4.9, CDMA) are included */
 const CALC_STRONG_RE =
-  /计算|试求|求出|求得|多少|几片|片偏移|子网划分|子网掩码|VLSM|CIDR|聚合|合并网|最长前缀|前缀.*匹配|IPv6|零压缩|吞吐量|发送时延|传播时延|总时延|传输效率|波特率|码元速率|带宽|信噪比|奈氏|奈奎斯特|香农|曼彻斯特|CRC|模\s*2|余数|生成多项式|争用期|退避|最短帧长|碰撞域|交换表|RTO|RTT|cwnd|rwnd|swnd|ssthresh|慢启动|慢开始|拥塞窗口|可用窗口|发送窗口|序号|确认号|seq|ack|路由表.*更新|RIP|分片|T4-02|T4-07|T4-15|T4-16|T4-32|T3-14|T5-12|T1-01|3-20|3-22/i;
+  /计算|试求|求出|求得|多少|几片|片偏移|子网划分|子网掩码|VLSM|CIDR|聚合|合并网|最长前缀|前缀.*匹配|IPv6|零压缩|NAT|NAPT|多播|组播|VPN|MPLS|吞吐量|发送时延|传播时延|总时延|传输效率|波特率|码元速率|带宽|信噪比|奈氏|奈奎斯特|香农|曼彻斯特|CDMA|码片|规格化内积|CRC|模\s*2|余数|生成多项式|争用期|退避|最短帧长|碰撞域|交换表|RTO|RTT|cwnd|rwnd|swnd|ssthresh|慢启动|慢开始|拥塞窗口|可用窗口|发送窗口|序号|确认号|seq|ack|路由表.*更新|RIP|分片|DNS|域名解析|URL|HTTP|非持续|流水线|FTP|Socket|系统调用|RSA|公钥|私钥|数字签名|加密|防火墙|802\.11|CSMA\/CA|T4-02|T4-07|T4-15|T4-16|T4-32|T3-14|T5-12|T1-01|3-20|3-22/i;
 
 const PURE_CONCEPT_ONLY_RE =
   /^(【名词解释】|简述|试述|什么是|比较.*异同|解释下列名词|名词解释)/;
 
-/** True calculation question detector (Ch1-Ch5 only, excluding pure essay / concept-only & CDMA) */
+/** True calculation / comprehensive protocol problem detector across all chapters (Ch1–Ch6 + Ch7–9/CDMA/4.7–4.9) */
 export function isCalculationQuestion(q: MockQuestion): boolean {
-  if (isExcludedByExamSyllabus(q)) return false;
   if (q.type !== '问答题') return false;
   if (q.options && q.options.length > 0) return false;
   const stem = q.stemMarkdown.trim();
-  if (PURE_CONCEPT_ONLY_RE.test(stem) && !/\d/.test(stem)) return false;
+  if (q.chapterId !== 'ch6' && PURE_CONCEPT_ONLY_RE.test(stem) && !/\d/.test(stem)) return false;
 
   if (
     q.sourceBankId?.startsWith('topic-') ||
     q.sourceBankId === 'kaoyan-408-big' ||
-    q.sourceBankId === 'kaodian-2026'
+    q.sourceBankId === 'kaodian-2026' ||
+    q.sourceBankId === 'ppt-06' ||
+    q.sourceBankId === 'ppt-sup-79'
   ) {
     return CALC_STRONG_RE.test(stem) || /\d/.test(stem);
   }
   if (
     q.isRealExam &&
     q.relatedProblemId &&
-    /calc|t\d{3}|shannon|frag|rip|cwnd|cidr|tcpseq|comp/i.test(q.relatedProblemId)
+    /calc|t\d{3}|shannon|frag|rip|cwnd|cidr|tcpseq|comp|cdma|ch6/i.test(q.relatedProblemId)
   ) {
     return true;
   }
   if (q.sourceBankId === 'kaoyan-sol-9ed') {
-    return CALC_STRONG_RE.test(stem) && /\d/.test(stem);
+    return CALC_STRONG_RE.test(stem) && (/\d/.test(stem) || q.chapterId === 'ch6');
+  }
+  if (q.chapterId === 'ch6') {
+    return CALC_STRONG_RE.test(stem) && stem.length >= 28;
   }
   return /\d/.test(stem) && CALC_STRONG_RE.test(stem) && stem.length >= 36;
 }
 
 /**
- * 43 fine-grained exam micro-topics across Ch1–Ch5 used to guarantee:
+ * Fine-grained exam micro-topics across Ch1–Ch6 & Ch7–9 extensions used to guarantee:
  *   1. Intra-paper diversity (no two questions in the same paper test the exact same micro-skill when alternatives exist);
  *   2. Cross-paper rotation (each recompose rotates aggressively into micro-topics NOT tested in the previous paper(s)).
  */
 interface MicroTopicRule {
   id: string;
-  chapterId: 'ch1' | 'ch2' | 'ch3' | 'ch4' | 'ch5';
+  chapterId: 'ch1' | 'ch2' | 'ch3' | 'ch4' | 'ch5' | 'ch6';
   label: string;
   pattern: RegExp;
 }
@@ -301,7 +292,13 @@ const MICRO_TOPIC_RULES: readonly MicroTopicRule[] = [
     pattern: /(边缘部分|核心部分|P2P|C\/S|星形|总线型|环形|网状|局域网.*广域网|连通性|ISP)/i,
   },
 
-  // Ch2 (6 micro-topics)
+  // Ch2 (7 micro-topics)
+  {
+    id: 'ch2-cdma',
+    chapterId: 'ch2',
+    label: 'CDMA码分多址与码片内积',
+    pattern: /(CDMA|码分多址|码分复用|码片|规格化内积|正交码|2-16|tb-calc-t216|tb-calc-cdma)/i,
+  },
   {
     id: 'ch2-manchester',
     chapterId: 'ch2',
@@ -389,7 +386,13 @@ const MICRO_TOPIC_RULES: readonly MicroTopicRule[] = [
     pattern: /(三个基本问题|封装成帧|透明传输|SOH|EOT|ESC|字节填充|适配器|网卡|前同步码|帧开始定界符|以太网\s*V2|46.*1500)/i,
   },
 
-  // Ch4 (12 micro-topics, ordered from most specific mechanism to general)
+  // Ch4 (13 micro-topics, ordered from most specific mechanism to general)
+  {
+    id: 'ch4-nat-vpn-multicast',
+    chapterId: 'ch4',
+    label: 'NAT/VPN、IP多播与MPLS/SDN',
+    pattern: /(NAT|NAPT|网络地址转换|VPN|虚拟专用网|多播|组播|IGMP|MPLS|SDN|软件定义网络|OpenFlow|RFC1918|私用地址|专用地址)/i,
+  },
   {
     id: 'ch4-ipv6',
     chapterId: 'ch4',
@@ -518,6 +521,44 @@ const MICRO_TOPIC_RULES: readonly MicroTopicRule[] = [
     label: 'TCP序号seq与确认号ack',
     pattern: /(TCPSEQ|序号.*确认号|确认号.*序号|seq\s*[=＝]|ack\s*[=＝]|失序|累积确认|SACK|序号回绕|报文段序号)/i,
   },
+
+  // Ch6 & Ch7-9 Extensions (6 micro-topics)
+  {
+    id: 'ch6-dns',
+    chapterId: 'ch6',
+    label: 'DNS域名系统与递归迭代查询',
+    pattern: /(DNS|域名系统|域名服务器|根域名|顶级域名|权限域名|本地域名|递归查询|迭代查询|高速缓存.*域名)/i,
+  },
+  {
+    id: 'ch6-http-www',
+    chapterId: 'ch6',
+    label: 'HTTP持续流水线、代理与Cookie',
+    pattern: /(HTTP|HTTPS|WWW|万维网|URL|URI|非持续|持续连接|流水线|代理服务器|Web缓存|Cookie|Session|状态码|静态.*动态.*活动|浏览器)/i,
+  },
+  {
+    id: 'ch6-ftp-mail-socket',
+    chapterId: 'ch6',
+    label: 'FTP双连接、电子邮件与Socket',
+    pattern: /(FTP|TFTP|SMTP|POP3|IMAP|MIME|电子邮件|邮件|Socket|系统调用|控制连接|数据连接)/i,
+  },
+  {
+    id: 'ch6-dhcp-snmp-p2p',
+    chapterId: 'ch6',
+    label: 'DHCP、SNMP网管与P2P',
+    pattern: /(DHCP|动态主机配置|SNMP|网络管理|MIB|ASN\.1|Telnet|SSH|P2P|BitTorrent)/i,
+  },
+  {
+    id: 'ch6-security',
+    chapterId: 'ch6',
+    label: '网络安全、密码体制与防火墙',
+    pattern: /(网络安全|防火墙|对称密钥|公钥|私钥|非对称|RSA|DES|AES|数字签名|报文摘要|MD5|SHA|CA|数字证书|PKI|SSL|TLS|IPsec|PGP|DoS|DDoS|入侵检测|密钥)/i,
+  },
+  {
+    id: 'ch6-wireless-media',
+    chapterId: 'ch6',
+    label: '802.11无线CSMA/CA、移动IP与多媒体QoS',
+    pattern: /(802\.11|802\.15|WLAN|Wi-Fi|WiFi|CSMA\/CA|RTS|CTS|隐蔽站|暴露站|无线|蓝牙|ZigBee|蜂窝|移动IP|归属代理|外地代理|转交地址|自组网络|Ad Hoc|AP\b|BSS|ESS|多媒体|音频|视频|流媒体|RTP|RTCP|RTSP|SIP|H\.323|VoIP|QoS|服务质量|IntServ|DiffServ|漏桶|令牌桶|排队)/i,
+  },
 ];
 
 /** Canonical fallback mapping from Level-A taxonomy node -> canonical Level-B micro-topic */
@@ -549,6 +590,13 @@ const TAXONOMY_TO_CANONICAL_SUBTOPIC: Record<string, { id: string; label: string
   'ch5-tcp-arq-rto': { id: 'ch5-stopwait-arq', label: '停止等待与连续ARQ' },
   'ch5-tcp-handshake-fsm': { id: 'ch5-fsm-handshake', label: '三次握手/四次挥手与状态机' },
   'ch5-tcp-wnd-congestion': { id: 'ch5-cwnd-congestion', label: 'TCP拥塞控制cwnd演化' },
+  'ch4-router-nat-vpn': { id: 'ch4-nat-vpn-multicast', label: 'NAT/VPN、IP多播与MPLS/SDN' },
+  'ch6-dns-ftp': { id: 'ch6-dns', label: 'DNS域名系统与递归迭代查询' },
+  'ch6-www-http': { id: 'ch6-http-www', label: 'HTTP持续流水线、代理与Cookie' },
+  'ch6-mail-dhcp-snmp': { id: 'ch6-ftp-mail-socket', label: 'FTP双连接、电子邮件与Socket' },
+  'ch6-security': { id: 'ch6-security', label: '网络安全、密码体制与防火墙' },
+  'ch6-multimedia-qos': { id: 'ch6-wireless-media', label: '802.11无线CSMA/CA、移动IP与多媒体QoS' },
+  'ch6-wireless-mobile': { id: 'ch6-wireless-media', label: '802.11无线CSMA/CA、移动IP与多媒体QoS' },
 };
 
 const CHAPTER_FALLBACK_SUBTOPIC: Record<string, { id: string; label: string }> = {
@@ -557,6 +605,7 @@ const CHAPTER_FALLBACK_SUBTOPIC: Record<string, { id: string; label: string }> =
   ch3: { id: 'ch3-framing-mac', label: '成帧透明传输与网卡MAC帧' },
   ch4: { id: 'ch4-campus-ipclass', label: '分类IP/特殊地址与校园组网' },
   ch5: { id: 'ch5-udp-ports', label: 'UDP特性、端口号与复用分用' },
+  ch6: { id: 'ch6-http-www', label: 'HTTP持续流水线、代理与Cookie' },
 };
 
 /**
@@ -607,9 +656,12 @@ export function getQuestionTopicTag(
     }
   }
 
-  // Pass 3: Canonical taxonomy node fallback (strictly within our unified micro-topic namespace)
+  // Pass 3: Canonical taxonomy node fallback (strictly within same chapter's micro-topic namespace)
   if (!subtopicId) {
-    const mapped = TAXONOMY_TO_CANONICAL_SUBTOPIC[topicId] ?? CHAPTER_FALLBACK_SUBTOPIC[q.chapterId];
+    const sameChapterMapped = topicId.startsWith(`${q.chapterId}-`)
+      ? TAXONOMY_TO_CANONICAL_SUBTOPIC[topicId]
+      : undefined;
+    const mapped = sameChapterMapped ?? CHAPTER_FALLBACK_SUBTOPIC[q.chapterId];
     if (mapped) {
       subtopicId = mapped.id;
       subtopicLabel = mapped.label;
@@ -808,8 +860,8 @@ function pickDiverseQuestions(
 
 /**
  * Compose a unified 100-point final exam paper with cross-paper knowledge-point rotation:
- *   Part I:  20 single-choice MCQs × 2 pts = 40 pts (stratified Ch1:3, Ch2:3, Ch3:4, Ch4:6, Ch5:4)
- *   Part II:  6 calculation problems × 10 pts = 60 pts (6 core domains: Ch1, Ch2, Ch3, Ch4-A, Ch4-B, Ch5)
+ *   Part I:  20 single-choice MCQs × 2 pts = 40 pts (stratified Ch1:2, Ch2:3, Ch3:3, Ch4:5, Ch5:4, Ch6+:3)
+ *   Part II:  6 calculation/comprehensive problems × 10 pts = 60 pts (all 6 domains: Ch1, Ch2, Ch3, Ch4, Ch5, Ch6+)
  */
 export function composeStandardExam(
   allQuestions: MockQuestion[],
@@ -822,10 +874,9 @@ export function composeStandardExam(
   const history = rotationHistory ?? createEmptyComposeHistory();
   const topicCache = new Map<string, QuestionTopicTag>();
 
-  // Deduplicate source pool while preferring richer curated versions and excluding out-of-syllabus items
+  // Deduplicate source pool while preferring richer curated versions (all chapters Ch1–Ch6 & Ch7–9 included)
   const dedupeMap = new Map<string, MockQuestion>();
   for (const q of allQuestions) {
-    if (isExcludedByExamSyllabus(q)) continue;
     const prev = dedupeMap.get(q.dedupeKey);
     if (!prev) {
       dedupeMap.set(q.dedupeKey, q);
@@ -881,11 +932,12 @@ export function composeStandardExam(
       q.options.length >= 4,
   );
   const mcqQuotas: Array<[string, number]> = [
-    ['ch1', 3],
+    ['ch1', 2],
     ['ch2', 3],
-    ['ch3', 4],
-    ['ch4', 6],
+    ['ch3', 3],
+    ['ch4', 5],
     ['ch5', 4],
+    ['ch6', 3],
   ];
   const mcqCtx: DiversityPickContext = { ...baseCtx, kind: 'mcq' };
   const pickedMcqs: MockQuestion[] = [];
@@ -912,34 +964,26 @@ export function composeStandardExam(
       ),
     );
   }
-  const chOrder: Record<string, number> = { ch1: 1, ch2: 2, ch3: 3, ch4: 4, ch5: 5 };
+  const chOrder: Record<string, number> = { ch1: 1, ch2: 2, ch3: 3, ch4: 4, ch5: 5, ch6: 6 };
   pickedMcqs.sort((a, b) => (chOrder[a.chapterId] ?? 9) - (chOrder[b.chapterId] ?? 9));
 
-  // 2. Part II: 6 Calculation Problems (10 pts each = 60 pts) with hard cross-paper subtopic rotation
+  // 2. Part II: 6 Calculation/Comprehensive Problems (10 pts each = 60 pts) across Ch1–Ch6+ with cross-paper rotation
   const allCalcs = pool.filter(isCalculationQuestion);
   const calcCtx: DiversityPickContext = { ...baseCtx, kind: 'calc' };
 
   const slotFilters: Array<(q: MockQuestion) => boolean> = [
     // Q21: Ch1 Bandwidth / Delay / Pipeline / Throughput / Encapsulation
     (q) => q.chapterId === 'ch1',
-    // Q22: Ch2 Nyquist / Shannon / Manchester
+    // Q22: Ch2 Nyquist / Shannon / Manchester / CDMA
     (q) => q.chapterId === 'ch2',
     // Q23: Ch3 CRC / CSMA-CD / Hub vs Switch / Self-learning
     (q) => q.chapterId === 'ch3',
-    // Q24: Ch4 Part A — IPv4 Fragmentation / TTL / Subnetting / VLSM / CIDR / IPv6
-    (q) =>
-      q.chapterId === 'ch4' &&
-      /分片|片偏移|MTU|TTL|子网|VLSM|掩码|局域网.*地址块|CIDR.*地址块|IPv6|零压缩|校园网|T4-04|T4-05|T4-13|T4-14|T4-15|T4-16|T4-32/i.test(
-        `${q.stemMarkdown} ${q.sourceLabel ?? ''}`,
-      ),
-    // Q25: Ch4 Part B — Longest-prefix / Prefix Matching / Route Aggregation / RIP
-    (q) =>
-      q.chapterId === 'ch4' &&
-      /路由表|最长前缀|前缀.*匹配|聚合|合并网|RIP|距离向量|下一跳|T4-02|T4-07|T4-27|T4-37/i.test(
-        `${q.stemMarkdown} ${q.sourceLabel ?? ''}`,
-      ),
-    // Q26: Ch5 — TCP Seq/Ack / rwnd / cwnd / RTO / Karn / Slow-start / FSM
+    // Q24: Ch4 — IPv4 Fragmentation / Subnetting / VLSM / CIDR / Route Aggregation / RIP / IPv6 / NAT / VPN
+    (q) => q.chapterId === 'ch4',
+    // Q25: Ch5 — TCP Seq/Ack / rwnd / cwnd / RTO / Karn / Slow-start / FSM
     (q) => q.chapterId === 'ch5',
+    // Q26: Ch6 & Extensions — DNS / HTTP / FTP / Socket / Security / Wireless / Multimedia
+    (q) => q.chapterId === 'ch6',
   ];
 
   const pickedCalcs: MockQuestion[] = [];
@@ -970,11 +1014,11 @@ export function composeStandardExam(
 
   const slotLabels = [
     '第1章 带宽/时延/吞吐计算',
-    '第2章 奈氏/香农/曼码计算',
+    '第2章 奈氏/香农/曼码/CDMA计算',
     '第3章 CRC/CSMA-CD/交换机计算',
-    '第4章 分片/TTL/子网划分计算',
-    '第4章 路由查找/聚合/RIP计算',
+    '第4章 IP分片/子网/路由/IPv6/NAT计算',
     '第5章 TCP窗口/拥塞/RTO计算',
+    '第6章 应用层与安全/无线综合题',
   ];
 
   const finalMcqs = pickedMcqs.slice(0, EXAM_MCQ_COUNT);
@@ -1101,7 +1145,7 @@ export function composeStandardExam(
 
 export function exportComposedExamMarkdown(result: ComposedExamResult): string {
   const presetNames: Record<ComposePreset, string> = {
-    balanced: '均衡全真模考（第1～5章考纲）',
+    balanced: '均衡全真模考（全书第1～6章及扩展分层）',
     highfreq: '高频母题与 408 冲刺',
     unseen: '错题与未刷优先组卷',
   };
@@ -1114,7 +1158,7 @@ export function exportComposedExamMarkdown(result: ComposedExamResult): string {
   const lines: string[] = [
     `# 计算机网络考场标准模拟卷（${presetNames[result.preset]} · 卷号 #${result.seed}）`,
     '',
-    `> **试卷结构**：共 **${result.questions.length} 题**，满分 **${result.totalScore} 分**（一、单项选择题 ${result.mcqCount} 题 × ${result.mcqUnitScore} 分 = ${result.mcqCount * result.mcqUnitScore} 分；二、计算题 ${result.calcCount} 题 × ${result.calcUnitScore} 分 = ${result.calcCount * result.calcUnitScore} 分）。本卷覆盖 **${result.diversity.uniqueSubtopicCount} 个细分考点**；计算题分布：${calcTopicsLine}。范围严格限定谢希仁第 9 版第 1～5 章考纲（不含 4.7～4.9 与码分复用）。`,
+    `> **试卷结构**：共 **${result.questions.length} 题**，满分 **${result.totalScore} 分**（一、单项选择题 ${result.mcqCount} 题 × ${result.mcqUnitScore} 分 = ${result.mcqCount * result.mcqUnitScore} 分；二、计算与综合题 ${result.calcCount} 题 × ${result.calcUnitScore} 分 = ${result.calcCount * result.calcUnitScore} 分）。本卷覆盖 **${result.diversity.uniqueSubtopicCount} 个细分考点**；大题分布：${calcTopicsLine}。覆盖谢希仁第 9 版全书第 1～6 章及第 7–9 章、4.7–4.9 与 CDMA 扩展内容。`,
     '',
     `## 一、单项选择题（共 ${result.mcqCount} 题，每题 ${result.mcqUnitScore} 分，共 ${result.mcqCount * result.mcqUnitScore} 分）`,
     '',

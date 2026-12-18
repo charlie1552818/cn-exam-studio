@@ -93,7 +93,7 @@ type SourceCategory =
 
 const T14_PROBLEM_IDS = TEACHER_STARRED_ID_SET;
 const TOPIC_BW_IDS = new Set(['tb-calc-t101', 'tb-calc-t103', 'tb-calc-t105', 'tb-calc-t107', 'tb-calc-t111', 'tb-calc-t113', 'exam-a-calc1']);
-const TOPIC_NYQ_IDS = new Set(['tb-calc-t201', 'tb-calc-t202', 'tb-calc-shannon', 'tb-calc-t216']);
+const TOPIC_NYQ_IDS = new Set(['tb-calc-t201', 'tb-calc-t202', 'tb-calc-shannon', 'tb-calc-t216', 'tb-calc-cdma']);
 const TOPIC_CRC_IDS = new Set(['tb-calc-t301', 'tb-calc-t306', 'tb-calc-t307', 'tb-calc-t308', 'tb-calc-csmacd-all', 'exam-a-calc2']);
 const TOPIC_RTO_IDS = new Set(['tb-calc-t512', 'tb-calc-t513', 'tb-calc-t514', 'tb-calc-t517', 'tb-calc-t532', 'tb-calc-t534', 'tb-calc-tcp-seq-all', 'exam-a-calc3']);
 

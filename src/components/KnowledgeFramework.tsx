@@ -110,7 +110,7 @@ const MIND_MAPS: MindMapItem[] = [
     label: '全书总纲',
     file: 'overview-mindmap.svg',
     chapterId: 'all',
-    caption: '《计算机网络》五层协议体系与第 1–5 章考纲核心全景（R 4.6.1 svglite 矢量绘制）',
+    caption: '《计算机网络》五层协议体系与第 1–6 章全书核心全景（R 4.6.1 svglite 矢量绘制）',
   },
   {
     id: 'ch1',
@@ -146,6 +146,13 @@ const MIND_MAPS: MindMapItem[] = [
     file: 'ch5-mindmap.svg',
     chapterId: 'ch5',
     caption: '第 5 章：复用分用与 UDP、TCP 首部与 RTO 迭代、三次握手 / 四次挥手 2MSL、流量控制与拥塞控制（含双口径对照）',
+  },
+  {
+    id: 'ch6',
+    label: '第6章 应用层',
+    file: 'ch6-mindmap.svg',
+    chapterId: 'ch6',
+    caption: '第 6 章：DNS 域名解析（递归/迭代）、FTP 双连接、万维网 WWW/HTTP/Cookie、电子邮件 SMTP/POP3/MIME、DHCP 与 SNMP',
   },
 ];
 
@@ -239,7 +246,7 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
     ],
     formulas: [
       '奈氏准则：$C = 2W\\log_2 V$；香农公式：$C = W\\log_2(1 + S/N)$',
-      '信噪比换算：$\\text{dB} = 10\\lg(S/N)$（如 $30\\text{ dB} \\Rightarrow S/N = 1000$，不考码分复用 CDMA）',
+      '信噪比换算：$\\text{dB} = 10\\lg(S/N)$（如 $30\\text{ dB} \\Rightarrow S/N = 1000$）；码分复用 CDMA 按码片向量规格化内积解码',
     ],
     examTraps: '课程统一固定曼彻斯特编码约定为“位周期中点低电平到高电平表示 1，高电平到低电平表示 0”；统计时分复用（STDM）属 PPT 高频重点。',
     pptFile: '02.pptx',
@@ -913,10 +920,10 @@ export function KnowledgeFramework({
         <div className="fw-section__head">
           <div>
             <h2 id="calc-topics-heading" className="fw-section__title">
-              14 大核心考纲专题特训 + 考点全 14 份资料与课堂实录抽题（仅第 1–5 章考纲）
+              14 大核心专题特训 + 考点全 14 份资料与课堂实录抽题（全书题库完整版）
             </h2>
             <p className="fw-section__sub">
-              已按考纲清除第 5 章之外与 4.7～4.9 题目；统一曼彻斯特编码为「低→高(↑)=1，高→低(↓)=0」；同步考点全 14 份资料与 4 次课堂实录整理笔记（共 95 题）、TCP 序号与确认号全源专题（49 题）、CSMA/CD 冲突检测特训（46 题）及核心考点纯选择题特训。
+              已完整恢复第 6–10 章（应用层 / 网络安全 / 多媒体 / 无线移动）、4.7–4.9 与码分复用 CDMA 全部历史题目；统一曼彻斯特编码为「低→高(↑)=1，高→低(↓)=0」；同步考点全 14 份资料与 4 次课堂实录整理笔记（共 95 题）、TCP 序号与确认号全源专题（49 题）、CSMA/CD 冲突检测特训（46 题）及核心考点纯选择题特训。
             </p>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-xs)', flexShrink: 0 }}>

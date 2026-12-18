@@ -2,7 +2,7 @@ import type { MockQuestion } from '../types';
 
 export interface KnowledgeCategoryNode {
   id: string;
-  chapterId: 'ch1' | 'ch2' | 'ch3' | 'ch4' | 'ch5';
+  chapterId: 'ch1' | 'ch2' | 'ch3' | 'ch4' | 'ch5' | 'ch6';
   label: string;
   patterns: RegExp[];
   coreKeywords: string[];
@@ -12,7 +12,7 @@ export interface KnowledgeCategoryNode {
 
 /**
  * ============================================================================
- * 分类核心（四维归类体系：28 个第 1–5 章精细知识点节点）
+ * 分类核心（四维归类体系：34 个全书第 1–6 章及第 7–9 章扩展精细知识点节点）
  * 用于：
  *   1. 精确给每道选择题打上可解释的知识点分类标签；
  *   2. 结合「知识点分类 + 教材逐字溯源(corpusId/section) + PPT页码溯源 + 关键词语义」
@@ -280,6 +280,59 @@ export const KNOWLEDGE_TAXONOMY_CORE: readonly KnowledgeCategoryNode[] = [
     coreKeywords: ['发送窗口', '流量控制', 'rwnd', 'cwnd', '拥塞控制', '慢启动', '拥塞避免', '快恢复', '持续计时器'],
     sectionHints: ['5.7', '5.8', '5.9'],
     pptSlideWindows: [{ docMatch: /ch5-9ed|05\.pptx|05--jiang/i, min: 106, max: 175 }],
+  },
+
+  // ---------------- 第 6 章 应用层与第 7–9 章扩展（6 类） ----------------
+  {
+    id: 'ch6-dns-ftp',
+    chapterId: 'ch6',
+    label: 'DNS域名解析与 FTP 双连接',
+    patterns: [/(DNS|域名系统|域名服务器|根域名|顶级域名|权限域名|本地域名|递归查询|迭代查询|高速缓存.*域名|FTP|TFTP|控制连接.*21|数据连接.*20|主进程.*从属进程|主动模式|被动模式)/i],
+    coreKeywords: ['DNS', '域名解析', '递归查询', '迭代查询', 'FTP', 'TFTP', '21端口', '20端口'],
+    sectionHints: ['6.1', '6.2'],
+    pptSlideWindows: [{ docMatch: /06\.pptx|ch6/i, min: 1, max: 55 }],
+  },
+  {
+    id: 'ch6-www-http',
+    chapterId: 'ch6',
+    label: '万维网 WWW、URL、HTTP 与代理/Cookie',
+    patterns: [/(万维网|WWW|URL|URI|HTTP\/1\.0|HTTP\/1\.1|HTTP|HTTPS|非持续连接|持续连接|流水线|代理服务器|Web缓存|Cookie|Session|状态码|GET|POST|静态文档|动态文档|活动文档|浏览器)/i],
+    coreKeywords: ['HTTP', 'WWW', 'URL', '持续连接', '代理服务器', 'Cookie', '状态码'],
+    sectionHints: ['6.4'],
+    pptSlideWindows: [{ docMatch: /06\.pptx|ch6/i, min: 56, max: 130 }],
+  },
+  {
+    id: 'ch6-mail-dhcp-snmp',
+    chapterId: 'ch6',
+    label: '电子邮件、DHCP、SNMP、P2P 与 Socket',
+    patterns: [/(电子邮件|SMTP|POP3|IMAP|MIME|用户代理|邮件服务器|DHCP|动态主机配置|中继代理|SNMP|网络管理|MIB|SMI|ASN\.1|Telnet|SSH|P2P|BitTorrent|Socket|系统调用|listen|accept|bind)/i],
+    coreKeywords: ['SMTP', 'POP3', 'IMAP', 'MIME', 'DHCP', 'SNMP', 'P2P', 'Socket'],
+    sectionHints: ['6.3', '6.5', '6.6', '6.7', '6.8'],
+    pptSlideWindows: [{ docMatch: /06\.pptx|ch6/i, min: 131, max: 260 }],
+  },
+  {
+    id: 'ch6-security',
+    chapterId: 'ch6',
+    label: '网络安全（密码体制/数字签名/防火墙/SSL/IPsec）',
+    patterns: [/(网络安全|防火墙|分组过滤|对称密钥|公钥密码|非对称|RSA|DES|AES|数字签名|报文鉴别|报文摘要|MD5|SHA|散列函数|CA|数字证书|PKI|SSL|TLS|IPsec|PGP|Kerberos|DoS|DDoS|入侵检测|窃听|篡改|重放攻击)/i],
+    coreKeywords: ['防火墙', '公钥密码', '对称密钥', 'RSA', '数字签名', 'MD5', 'SSL', 'IPsec'],
+    sectionHints: ['7.1', '7.2', '7.3', '7.4', '7.5', '7.6'],
+  },
+  {
+    id: 'ch6-multimedia-qos',
+    chapterId: 'ch6',
+    label: '音视频多媒体通信与 QoS（RTP/IntServ/DiffServ）',
+    patterns: [/(多媒体|音频|视频|流媒体|RTP|RTCP|RTSP|SIP|H\.323|VoIP|IP电话|服务质量|QoS|综合服务|IntServ|区分服务|DiffServ|RSVP|漏桶|令牌桶|公平排队|WFQ|FIFO)/i],
+    coreKeywords: ['多媒体', '流媒体', 'RTP', 'QoS', 'IntServ', 'DiffServ', '漏桶', '令牌桶'],
+    sectionHints: ['8.1', '8.2', '8.3', '8.4'],
+  },
+  {
+    id: 'ch6-wireless-mobile',
+    chapterId: 'ch6',
+    label: '无线局域网 802.11 / CSMA-CA 与移动 IP',
+    patterns: [/(无线局域网|WLAN|802\.11|Wi-Fi|WiFi|CSMA\/CA|RTS|CTS|隐蔽站|暴露站|AP|BSS|ESS|SSID|蓝牙|802\.15|ZigBee|蜂窝|移动IP|归属代理|外地代理|转交地址|自组网络|Ad Hoc)/i],
+    coreKeywords: ['802.11', 'WLAN', 'CSMA/CA', 'RTS/CTS', '隐蔽站', '移动IP', 'AP'],
+    sectionHints: ['9.1', '9.2', '9.3', '9.4'],
   },
 ] as const;
 
@@ -562,9 +615,8 @@ export function findRelatedMcqsForMiss(
   const matches: RelatedMcqMatch[] = [];
 
   for (const cand of allMcqs) {
-    if (cand.chapterId === 'ch6') continue;
     // For objective misses (单选题 / 多选题 / 判断题), match ALL related objective questions.
-    // For subjective/calculation misses (问答题 / 填空题), match top related Ch1-Ch5 questions across corpus.
+    // For subjective/calculation misses (问答题 / 填空题), match top related questions across full corpus.
     if (missedIsObjective && !isObjectiveReinforceable(cand)) continue;
     const candBase = (cand as ReinforcedMockQuestion).reinforcementMeta?.baseDedupeKey ?? cand.dedupeKey;
     if (seenBase.has(candBase)) continue;

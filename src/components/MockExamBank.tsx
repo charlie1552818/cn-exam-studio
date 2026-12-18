@@ -172,8 +172,10 @@ type PptDeckFilter =
   | 'ppt-03'
   | 'ppt-04'
   | 'ppt-05'
+  | 'ppt-06'
   | 'ppt-review'
-  | 'ppt-sup-16';
+  | 'ppt-sup-16'
+  | 'ppt-sup-79';
 type SelfRating = 'mastered' | 'fuzzy' | 'missed';
 
 const ALL_TYPES: Array<{ id: 'all' | 'objective' | MockQuestionType; label: string }> = [
@@ -988,8 +990,8 @@ export function MockExamBank({
   }, [realQuestions, allExtraDatasetQuestions, dataset]);
 
   const compactBank = useMemo(
-    () => buildCompactExamBank(realQuestions, allExtraDatasetQuestions),
-    [realQuestions, allExtraDatasetQuestions],
+    () => buildCompactExamBank(realQuestions, allExtraDatasetQuestions, dataset?.questions ?? []),
+    [realQuestions, allExtraDatasetQuestions, dataset],
   );
 
   const isCompactMode = bankEdition === 'compact';
@@ -1073,19 +1075,13 @@ export function MockExamBank({
     return m;
   }, [uniqueQuestions]);
 
-  // Full unique Ch1–Ch5 objective pool (单选题/多选题/判断题) & full Ch1–Ch5 pool for dynamic reinforcement
+  // Full unique objective pool (单选题/多选题/判断题) & full corpus pool across all chapters (Ch1–Ch6+) for dynamic reinforcement
   const allObjectivePool = useMemo(
-    () =>
-      uniqueQuestions.filter(
-        (q) => q.chapterId !== 'ch6' && isObjectiveReinforceable(q),
-      ),
+    () => uniqueQuestions.filter((q) => isObjectiveReinforceable(q)),
     [uniqueQuestions],
   );
 
-  const allReinforceablePool = useMemo(
-    () => uniqueQuestions.filter((q) => q.chapterId !== 'ch6'),
-    [uniqueQuestions],
-  );
+  const allReinforceablePool = useMemo(() => uniqueQuestions, [uniqueQuestions]);
 
   const activeObjectivePool = useMemo(
     () => (isCompactMode ? compactBank.mcqQuestions : allObjectivePool),
@@ -1169,7 +1165,6 @@ export function MockExamBank({
     });
 
     const byChapter = chapters
-      .filter((ch) => ch.id !== 'ch6')
       .map((ch) => {
         const list = uniqueQuestions.filter((q) => q.chapterId === ch.id);
         let attempted = 0;
@@ -1283,7 +1278,7 @@ export function MockExamBank({
     }
     if (focusDeck === 'topic') {
       const names: Record<TopicDeckFilter, string> = {
-        all: '14 大核心考纲专题特训（仅第 1–5 章考纲 · 含 PPT 原图）',
+        all: '14 大核心专题特训（含 PPT 原图）',
         'topic-tcp-seq': '【新增专题】TCP 序号 (seq) 与确认号 (ack) 全考点专项（小题 + 全源汇总）',
         'topic-csmacd': '【新增专题】CSMA/CD 冲突检测全考点特训（31页新讲义 + 全源汇总）',
         'topic-bw': '【专题一】带宽、时延与吞吐量（含 T1-03/05/07/11/13）',
@@ -1622,7 +1617,6 @@ export function MockExamBank({
       }
 
       const missingWrong = baseFocusQuestions.filter((q) => {
-        if (q.chapterId === 'ch6') return false;
         if (triggeredSet.has(q.dedupeKey)) return false;
         if (q.answerKeys && q.answerKeys.length > 0) {
           return getGradeResult(q, curState) === 'wrong';
@@ -1712,7 +1706,7 @@ export function MockExamBank({
   // Trigger dynamic wrong-question reinforcement: append 3 repeats + related questions interleaved (never 3 consecutive repeats unless all others exhausted)
   const triggerWrongReinforcement = useCallback(
     (missedList: MockQuestion[]) => {
-      const validMissed = missedList.filter((m) => m.chapterId !== 'ch6');
+      const validMissed = missedList;
       if (validMissed.length === 0) return;
 
       const answeredKeys = new Set<string>();
@@ -3693,10 +3687,10 @@ export function MockExamBank({
           <p className="page-header__sub">
             {isCompactMode ? (
               <>
-                严格去重并剔除超纲内容，将全库压缩至{' '}
-                <strong>{statsReady ? `${compactBank.counts.total} 道高命中核心题` : '约 133 道核心题'}</strong>
+                严格去重并覆盖全书第 1–6 章及第 7–9 章、4.7–4.9 与 CDMA 扩展内容，将全库提炼为{' '}
+                <strong>{statsReady ? `${compactBank.counts.total} 道高命中核心题` : '全章精选核心题'}</strong>
                 （{compactBank.counts.mcq} 道精选纯单选 + {compactBank.counts.starredCalc} 道老师勾课后必做 +{' '}
-                {compactBank.counts.realBig} 道广工 A 卷与压轴大题），另配 100 分精简模考；进度与完整题库版实时同步。
+                {compactBank.counts.realBig} 道真题与全章压轴大题），另配 100 分精简模考；进度与完整题库版实时同步。
               </>
             ) : (
               <>
@@ -3705,7 +3699,7 @@ export function MockExamBank({
                   ? `${kaoyanQuestions.length} 道 408 考研真题（含 2026）与第 9 版官方习题解答 + ${pptQuestions.length} 道本地 PPT 例题 + `
                   : ''}
                 4 套扩展题库 + 60 套模拟卷（每套附原卷 PDF），共{' '}
-                {statsReady ? allQuestions.length.toLocaleString() : '3,600+'} 题，支持自动乱序、防剧透与原文直达。
+                {statsReady ? allQuestions.length.toLocaleString() : '4,300+'} 题，支持自动乱序、防剧透与原文直达。
               </>
             )}
           </p>
@@ -3733,7 +3727,7 @@ export function MockExamBank({
             <span>导出错题 (.md)</span>
           </button>
           <UsageTipPopover
-            summary="顶部可一键切换「精简冲刺版（133题去重精华）」与「完整题库版（全量3,600+题）」，两版作答、错题与收藏进度完全互通。支持即时判分/模拟交卷、选项乱序与键盘 A–E / ← → 切题。"
+            summary={`顶部可一键切换「精简冲刺版（${compactBank.counts.total}题去重精华，覆盖全书1–6章及7–9章扩展/CDMA/4.7–4.9）」与「完整题库版（全量${allQuestions.length.toLocaleString()}题）」，两版作答、错题与收藏进度完全互通。支持即时判分/模拟交卷、选项乱序与键盘 A–E / ← → 切题。`}
           />
         </div>
       </header>
@@ -3763,8 +3757,8 @@ export function MockExamBank({
             </div>
           </div>
           <p className="bank-edition-card__desc">
-            考前减负必刷（较完整版精简 96%、0 重复、剔除超纲 CDMA）：{compactBank.counts.mcq} 道核心纯单选 +{' '}
-            {compactBank.counts.starredCalc} 道老师勾课后必做 + {compactBank.counts.realBig} 道广工 A 卷/压轴大题 + 100 分精简模考。
+            全章去重精华（覆盖 1–6 章及第 7–9 章/4.7–4.9/CDMA）：{compactBank.counts.mcq} 道核心纯单选 +{' '}
+            {compactBank.counts.starredCalc} 道老师勾课后必做 + {compactBank.counts.realBig} 道真题与全章压轴大题 + 100 分精简模考。
           </p>
         </button>
 
@@ -3960,7 +3954,8 @@ export function MockExamBank({
                               row.key === 'ch2' ||
                               row.key === 'ch3' ||
                               row.key === 'ch4' ||
-                              row.key === 'ch5')
+                              row.key === 'ch5' ||
+                              row.key === 'ch6')
                           ) {
                             setCompactDeck('all');
                             setCompactChapterFilter(row.key);
@@ -4141,7 +4136,7 @@ export function MockExamBank({
                 ['highfreq', '高频母题', dataset.summary.repeatedUnique],
                 ['wrong', '错题重刷', wrongUniqueCount],
                 ['bookmark', '收藏专练', bookmarkedUniqueCount],
-                ['chapter', '按章节刷题', chapters.filter((ch) => ch.id !== 'ch6').length],
+                ['chapter', '按章节刷题', chapters.length],
                 ['list', '全库检索', allQuestions.length],
               ] as Array<[FocusDeck | 'list', string, number | null]>
             ).map(([id, label, count]) => {
@@ -4212,21 +4207,21 @@ export function MockExamBank({
                           : compactDeck === 'mcq'
                             ? `⚡ 核心单选精选 · ${compactBank.counts.mcq} 道纯单选`
                             : compactDeck === 'starredCalc'
-                              ? `★ 老师勾课后必做 · ${compactBank.counts.starredCalc} 题（已剔除超纲 CDMA）`
+                              ? `★ 老师勾课后必做 · ${compactBank.counts.starredCalc} 题（含 CDMA 2-16）`
                               : compactDeck === 'realBig'
-                                ? `★ 广工 A 卷与压轴大题 · ${compactBank.counts.realBig} 题`
+                                ? `★ 广工 A 卷与全章压轴大题 · ${compactBank.counts.realBig} 题`
                                 : `⚡ 精简版错题与收藏 · 专攻盲点清零`}
                       </span>
                       <span className="compose-banner__rule">
                         {compactDeck === 'mcq'
-                          ? `51 道老师勾第 9 版 PPT 页码纯选 + ${compactBank.counts.realPptMcq} 道课堂原题单选 + ${compactBank.counts.classMcq} 道课堂实录纠偏 + ${compactBank.counts.tcpSeqMcq} 道 TCP 序号/确认号 + ${compactBank.counts.csmaMcq} 道 CSMA/CD 专项单选`
+                          ? `51 道老师勾第 9 版 PPT 页码纯选 + ${compactBank.counts.realPptMcq} 道课堂原题单选 + ${compactBank.counts.classMcq} 道课堂实录纠偏 + ${compactBank.counts.tcpSeqMcq} 道 TCP 序号/确认号 + ${compactBank.counts.csmaMcq} 道 CSMA/CD + ${compactBank.counts.restoredMcq} 道第 6–9 章/4.7–4.9/CDMA 恢复单选`
                           : compactDeck === 'starredCalc'
-                            ? '覆盖第 1–5 章全部老师勾画课后计算大题，每题附分步解析与教材金橙高亮定位'
+                            ? '覆盖全部老师勾画课后计算大题（含 CDMA 2-16），每题附分步解析与教材金橙高亮定位'
                             : compactDeck === 'realBig'
-                              ? '含广工期末 A 卷全套 10 题（5 简答 + 4 计算 + 25 分综合拓扑）+ 5 道未重叠高回报计算母题'
+                              ? '含广工期末 A 卷 10 题 + 7 道经典计算（含第 6 章全链路与 CDMA）+ 06.pptx / 补充7–9章 PPT 例题与第 9 版官方习题解答（4.7–4.9 及 T6–T9）'
                               : compactDeck === 'review'
-                                ? '仅汇总精简 133 题范围内的错题与收藏，方便考前快速全部清零'
-                                : '合集 = 85 核心纯单选 + 33 老师勾课后必做 + 15 广工真题与压轴大题，零重复、全考纲'}
+                                ? `仅汇总精简 ${compactBank.counts.total} 题范围内的错题与收藏，方便考前快速全部清零`
+                                : `合集 = ${compactBank.counts.mcq} 核心纯单选 + ${compactBank.counts.starredCalc} 老师勾课后必做 + ${compactBank.counts.realBig} 真题与全章压轴大题，零重复、全章覆盖`}
                       </span>
                     </div>
                     <div className="compose-banner__actions">
@@ -4271,12 +4266,13 @@ export function MockExamBank({
                       <div className="compose-banner__presets" role="group" aria-label="按章节筛选精简题库">
                         {(
                           [
-                            ['all', '全书 1–5 章'],
+                            ['all', '全书 1–6 章及扩展'],
                             ['ch1', '第 1 章'],
                             ['ch2', '第 2 章'],
                             ['ch3', '第 3 章'],
                             ['ch4', '第 4 章'],
                             ['ch5', '第 5 章'],
+                            ['ch6', '第 6 章及扩展'],
                           ] as Array<[CompactChapterFilter, string]>
                         ).map(([cid, label]) => (
                           <button
@@ -4464,7 +4460,7 @@ export function MockExamBank({
                   <div className="compose-banner__presets" role="group" aria-label="组卷策略">
                     {(
                       [
-                        ['balanced', '均衡全真模考（Ch1–5分层）'],
+                        ['balanced', '均衡全真模考（Ch1–6+全章分层）'],
                         ['highfreq', '高频母题与 408 冲刺'],
                         ['unseen', '错题与未刷优先'],
                       ] as Array<[ComposePreset, string]>
@@ -4783,7 +4779,7 @@ export function MockExamBank({
                       ['all', `全部 (${kaoyanQuestions.length})`],
                       ['kaoyan-408-mcq', `408 历年单选 · 含2026 (${extraDataset?.summary.bankCounts['kaoyan-408-mcq'] ?? 63})`],
                       ['kaoyan-408-big', `408 综合应用大题 (${extraDataset?.summary.bankCounts['kaoyan-408-big'] ?? 9})`],
-                      ['kaoyan-sol-9ed', `第9版官方重点习题解答 T1~T5 (${extraDataset?.summary.bankCounts['kaoyan-sol-9ed'] ?? 109})`],
+                      ['kaoyan-sol-9ed', `第9版官方重点习题解答 T1~T9 (${extraDataset?.summary.bankCounts['kaoyan-sol-9ed'] ?? 147})`],
                     ] as Array<[KaoyanDeckFilter, string]>
                   ).map(([id, label]) => (
                     <button
@@ -4883,8 +4879,10 @@ export function MockExamBank({
                       ['ppt-03', `03.pptx (${extraDataset?.summary.bankCounts['ppt-03'] ?? 0})`],
                       ['ppt-04', `04.pptx (${extraDataset?.summary.bankCounts['ppt-04'] ?? 0})`],
                       ['ppt-05', `05.pptx (${extraDataset?.summary.bankCounts['ppt-05'] ?? 0})`],
+                      ['ppt-06', `06.pptx (${extraDataset?.summary.bankCounts['ppt-06'] ?? 0})`],
                       ['ppt-review', `复习(2) (${extraDataset?.summary.bankCounts['ppt-review'] ?? 0})`],
-                      ['ppt-sup-16', `补充1–5章 (${extraDataset?.summary.bankCounts['ppt-sup-16'] ?? 0})`],
+                      ['ppt-sup-16', `补充1–6章 (${extraDataset?.summary.bankCounts['ppt-sup-16'] ?? 0})`],
+                      ['ppt-sup-79', `补充7–9章 (${extraDataset?.summary.bankCounts['ppt-sup-79'] ?? 0})`],
                     ] as Array<[PptDeckFilter, string]>
                   ).map(([id, label]) => (
                     <button
@@ -4932,7 +4930,7 @@ export function MockExamBank({
 
               {!isCompactMode && focusDeck === 'chapter' && (
                 <ScrollStrip role="group" ariaLabel="选择刷题章节" className="toolbar-row__strip">
-                  {chapters.filter((ch) => ch.id !== 'ch6').map((ch) => (
+                  {chapters.map((ch) => (
                     <button
                       key={ch.id}
                       type="button"
@@ -5105,7 +5103,7 @@ export function MockExamBank({
                 >
                   所有章节
                 </button>
-                {chapters.filter((ch) => ch.id !== 'ch6').map((ch) => (
+                {chapters.map((ch) => (
                   <button
                     key={ch.id}
                     type="button"
